@@ -1,0 +1,78 @@
+# Publishes the game to GitHub Pages:
+#   main branch            -> https://<owner>.github.io/mycotycoon/
+#   each open pull request -> https://<owner>.github.io/mycotycoon/preview/pr-<number>/
+# Runs after every merge to main and after every pull request check.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build main
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npx vite build --outDir "$RUNNER_TEMP/site"
+
+      - name: Build a preview for each open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only pull requests from this repository (never forks) get a preview.
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 50 \
+                --json number,headRefName,isCrossRepository \
+                --jq '.[] | select(.isCrossRepository == false) | "\(.number) \(.headRefName)"')
+          echo "$prs" | while read -r num ref; do
+            [ -z "$num" ] && continue
+            echo "::group::Preview for PR #$num ($ref)"
+            git fetch --no-tags origin "$ref"
+            dir="$RUNNER_TEMP/pr-$num"
+            git worktree add --detach "$dir" FETCH_HEAD
+            if (cd "$dir" && npm ci && npx vite build --outDir "$RUNNER_TEMP/site/preview/pr-$num"); then
+              echo "Built preview for PR #$num"
+            else
+              echo "::warning::Preview for PR #$num failed to build"
+            fi
+            echo "::endgroup::"
+          done
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

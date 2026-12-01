@@ -1,0 +1,31 @@
+# Runs on every pull request: checks the game still builds.
+# This is the green tick / red cross you see on each pull request.
+# When it finishes, "publish.yml" refreshes the preview links.
+name: Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  closed:
+    # Nothing to check; this only exists so the preview of a closed PR gets removed.
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR closed; previews will be refreshed."
