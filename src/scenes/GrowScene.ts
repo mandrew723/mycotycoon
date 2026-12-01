@@ -3,7 +3,16 @@ import * as G from '../game/growLogic';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
-import { C, SANS, SERIF, drawCabinWall, drawWindow, hex } from '../ui/theme';
+import { C, SANS, SERIF, drawCabinWall, hex } from '../ui/theme';
+
+/** Pixel sprites are drawn 3x their real size. */
+const PX = 3;
+/** Top of the shelf board in the cabin-corner picture (row 44 of 50). */
+const SHELF_Y = 58 + 44 * PX;
+const PIXEL_SPRITES = [
+  'cabin-corner', 'bag-0', 'bag-1', 'bag-2', 'bag-3', 'bag-open', 'bag-spent',
+  'oyster-pins', 'oyster-babies', 'oyster-young', 'oyster-ready', 'mold-spot', 'mold-lost',
+];
 
 // The cabin shelf: one grow spot, daily care, and Sleep to pass the day.
 // Flat placeholder UI; game rules live in src/game/growLogic.ts.
@@ -13,6 +22,9 @@ export class GrowScene extends Phaser.Scene {
   private dayText!: Phaser.GameObjects.Text;
   private basketText!: Phaser.GameObjects.Text;
   private art!: Phaser.GameObjects.Graphics;
+  private bagImg!: Phaser.GameObjects.Image;
+  private moldImg!: Phaser.GameObjects.Image;
+  private shroomImg!: Phaser.GameObjects.Image;
   private stageTitle!: Phaser.GameObjects.Text;
   private stageDetail!: Phaser.GameObjects.Text;
   private meters!: Phaser.GameObjects.Graphics;
@@ -42,7 +54,13 @@ export class GrowScene extends Phaser.Scene {
     this.s = data.state;
   }
 
+  preload() {
+    for (const key of PIXEL_SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+  }
+
   create() {
+    // Keep pixel art crisp when scaled up (no blurring), without affecting text.
+    for (const key of PIXEL_SPRITES) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.meterLabels = [];
     this.overlay = undefined;
     const panel = (x: number, y: number, w: number, h: number) => {
@@ -62,12 +80,11 @@ export class GrowScene extends Phaser.Scene {
 
     // Left: the shelf card
     panel(16, 56, 448, 400);
-    // The shelf's corner of the cabin, inside the card: wall boards and a foggy window
-    const nook = this.add.graphics();
-    nook.fillStyle(C.wall, 1).fillRoundedRect(18, 58, 444, 148, { tl: 11, tr: 11, bl: 0, br: 0 });
-    nook.fillStyle(C.wallLine, 1);
-    for (let x = 60; x < 460; x += 44) nook.fillRect(x, 58, 2, 148);
-    drawWindow(nook, 34, 76, 72, 62);
+    // The shelf's corner of the cabin, in pixel art (sprites live in public/assets/pixel/)
+    this.add.image(18, 58, 'cabin-corner').setOrigin(0).setScale(PX);
+    this.bagImg = this.add.image(240, SHELF_Y, 'bag-0').setOrigin(0.5, 1).setScale(PX);
+    this.shroomImg = this.add.image(240, SHELF_Y - 60, 'oyster-ready').setScale(PX).setVisible(false);
+    this.moldImg = this.add.image(0, 0, 'mold-spot').setScale(PX).setVisible(false);
     this.art = this.add.graphics();
     this.stageTitle = this.add.text(36, 212, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
     this.stageDetail = this.add.text(36, 244, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
@@ -309,62 +326,58 @@ export class GrowScene extends Phaser.Scene {
       .setText(`Shelf ${g.cleanliness}% clean  ·  Mold risk: ${icon} ${r.level}${r.reason ? ` (${r.reason})` : ''}`);
   }
 
-  /** Placeholder drawing of the grow kit on its shelf. */
+  /** The grow kit on its shelf, using the pixel sprites. Which picture shows depends on the stage. */
   private drawArt() {
     const a = this.art;
     a.clear();
     const g = this.s.grow;
-    const cx = 240, shelfY = 200;
-    a.fillStyle(C.shelf, 1).fillRect(18, shelfY, 444, 8); // shelf board
-    a.fillStyle(C.shelfDark, 1).fillRect(18, shelfY + 8, 444, 4);
+    const bag = this.bagImg, shroom = this.shroomImg, mold = this.moldImg;
+    shroom.setVisible(false);
+    mold.setVisible(false);
+    bag.clearTint();
     if (!g) {
-      a.lineStyle(2, C.wallLine, 1).strokeRoundedRect(cx - 50, shelfY - 120, 100, 120, 10);
+      // An empty spot waiting for a kit
+      bag.setVisible(false);
+      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(240 - 54, SHELF_Y - 120, 108, 120, 10);
       return;
     }
+    bag.setVisible(true);
     const sp = G.species(g.speciesId);
-    // The bag
-    const bagW = 110, bagH = 130, bx = cx - bagW / 2, by = shelfY - bagH;
-    a.fillStyle(C.substrate, 1).fillRoundedRect(bx, by, bagW, bagH, 10);
-    let white = 1;
-    if (g.stage === 'colonizing') white = (g.daysInStage + 1) / (sp.colonizeDays + 1);
-    if (g.stage === 'spent') white = 0.6;
-    a.fillStyle(g.stage === 'spent' ? C.bagShade : C.bag, 1).fillRoundedRect(bx + 6, by + bagH - 6 - (bagH - 12) * white, bagW - 12, (bagH - 12) * white, 8);
+    const top = SHELF_Y - bag.displayHeight;
+
+    if (g.stage === 'colonizing') {
+      const frac = (g.daysInStage + 1) / (sp.colonizeDays + 1);
+      bag.setTexture(`bag-${Math.min(3, Math.floor(frac * 3.999))}`);
+    } else if (g.stage === 'resting') bag.setTexture('bag-3');
+    else if (g.stage === 'spent') bag.setTexture('bag-spent');
+    else bag.setTexture('bag-open');
+
     if (g.stage === 'lost') {
-      // Ruined: mold all over the bag
+      // Ruined: mold all over the bag, in that mold's colour
       const c = G.contaminant(g.lostTo ?? 'green_mold');
-      a.fillStyle(Number(c.color), 0.85).fillRoundedRect(bx + 6, by + 6, bagW - 12, bagH - 12, 8);
-      for (const [dx, dy, r] of [[20, 30, 14], [70, 50, 18], [40, 90, 16], [85, 105, 10]]) {
-        a.fillStyle(0x2f4f22, 0.6).fillCircle(bx + dx, by + dy, r);
-      }
+      mold.setTexture('mold-lost').setPosition(240, top + 66).setTint(Number(c.color)).setVisible(true);
       return;
     }
     if (g.contamination) {
       // A spot of mold, with a warning marker so it doesn't rely on colour alone
       const c = G.contaminant(g.contamination.type);
-      a.fillStyle(Number(c.color), 1).fillCircle(bx + 30, by + 70, 14).fillCircle(bx + 42, by + 80, 9).fillCircle(bx + 22, by + 84, 7);
-      a.fillStyle(C.red, 1).fillTriangle(bx - 42, by + 28, bx - 26, by, bx - 10, by + 28);
-      a.fillStyle(C.cream, 1).fillRect(bx - 27, by + 9, 2, 10).fillRect(bx - 27, by + 21, 2, 3);
+      mold.setTexture('mold-spot').setPosition(212, top + 84).setTint(Number(c.color)).setVisible(true);
+      const bx = 240 - bag.displayWidth / 2;
+      a.fillStyle(C.red, 1).fillTriangle(bx - 42, top + 28, bx - 26, top, bx - 10, top + 28);
+      a.fillStyle(C.cream, 1).fillRect(bx - 27, top + 9, 2, 10).fillRect(bx - 27, top + 21, 2, 3);
     }
-    if (g.stage === 'colonizing' || g.stage === 'resting') {
-      a.lineStyle(2, C.fog, 0.8).strokeRoundedRect(bx - 4, by - 10, bagW + 8, bagH + 10, 12); // sealed plastic
-      return;
-    }
-    // Mushrooms growing out of the side
-    let size = 0;
-    if (g.stage === 'pinning') size = 0.15;
-    if (g.stage === 'fruiting') size = 0.45 + 0.25 * g.daysInStage;
-    if (g.stage === 'ready') size = 1;
-    if (size === 0) return;
-    const capColor = g.stage === 'ready' && g.daysInStage >= 2 ? 0xbdb7a8 : g.quality < 65 ? C.pearlGill : C.pearl;
-    const ox = bx + bagW - 4, oy = by + bagH / 2;
-    const caps = [ [0, -26], [14, 0], [2, 26] ];
-    for (const [dx, dy] of caps) {
-      const w = 22 + 70 * size, h = 10 + 26 * size;
-      a.fillStyle(capColor, 1).fillEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
-      a.lineStyle(2, C.pearlEdge, 1).strokeEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
-    }
-    if (g.stage === 'ready' && g.daysInStage >= 2) {
-      a.fillStyle(0xffffff, 0.6).fillRect(18, shelfY - 4, 444, 4); // spore dust
-    }
+
+    // Mushrooms growing out of the cut in the bag
+    let key = '';
+    if (g.stage === 'pinning') key = 'oyster-pins';
+    if (g.stage === 'fruiting') key = g.daysInStage === 0 ? 'oyster-babies' : 'oyster-young';
+    if (g.stage === 'ready') key = 'oyster-ready';
+    if (!key) return;
+    const overripe = g.stage === 'ready' && g.daysInStage >= 2;
+    shroom.setTexture(key).setPosition(240, top + 78).setVisible(true);
+    if (overripe) shroom.setTint(0xc8c2b4); // greying, past their best
+    else if (g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
+    else shroom.clearTint();
+    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(18, SHELF_Y - 4, 444, 4); // spore dust
   }
 }
