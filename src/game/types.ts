@@ -13,9 +13,9 @@ export interface SpeciesConfig {
   flushes: number;
   baseYieldGrams: number;
   flushYield: number[];
-  humidity: { afterOpening: number; nightlyDrop: number; mistAmount: number; goodMin: number; tooWet: number };
-  freshAir: { afterOpening: number; nightlyDrop: number; goodMin: number; fanHumidityCost: number };
-  penalties: { dry: number; wet: number; stuffy: number; qualityFloor: number };
+  humidity: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; mistAmount: number; goodMin: number; tooWet: number };
+  freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number };
+  penalties: { dry: number; wet: number; stuffy: number; qualityFloor: number; hoursBeforeDamage: number; hoursBeforeWetDamage: number };
   harvest: { earlyFactor: number; gettingOldFactor: number; overripeFactor: number; gradeA: number; gradeB: number };
 }
 
@@ -27,6 +27,10 @@ export interface Grow {
   humidity: number;
   freshAir: number;
   quality: number; // 0-100, drops when care is missed
+  // Hours today spent in bad conditions; judged when the day ends.
+  dryHours: number;
+  wetHours: number;
+  stuffyHours: number;
 }
 
 export type Grade = 'A' | 'B' | 'C';
@@ -46,6 +50,7 @@ export interface LogEntry {
 export interface GameState {
   version: 1;
   day: number;
+  minutes: number; // time of day, minutes since midnight
   grow: Grow | null;
   basketGrams: number;
   harvests: Harvest[];

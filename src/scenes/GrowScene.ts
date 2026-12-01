@@ -26,7 +26,11 @@ export class GrowScene extends Phaser.Scene {
   private fanBtn!: Button;
   private mainBtn!: Button;
   private sleepBtn!: Button;
+  private activitiesBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
+  private msPerGameMinute = (G.TIME.realSecondsPerGameHour * 1000) / 60;
+  private pendingMs = 0;
+  private lastShownClock = '';
 
   constructor() {
     super('Grow');
@@ -76,9 +80,35 @@ export class GrowScene extends Phaser.Scene {
     this.mistBtn = new Button(this, 16, 472, 134, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
     this.fanBtn = new Button(this, 173, 472, 134, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
     this.mainBtn = new Button(this, 330, 472, 134, 56, '', () => this.mainAction());
+    this.activitiesBtn = new Button(this, 480, 472, 170, 56, 'Activities', () => this.showActivities(), 0x6b5a2f, C.amber);
     this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
 
     this.refresh();
+  }
+
+  update(_time: number, delta: number) {
+    if (this.overlay) return; // the clock stops while a report is open
+    this.pendingMs += Math.min(delta, 1000);
+    const mins = Math.floor(this.pendingMs / this.msPerGameMinute);
+    if (mins <= 0) return;
+    this.pendingMs -= mins * this.msPerGameMinute;
+    const hourBefore = Math.floor(this.s.minutes / 60);
+    const bedtime = G.advanceClock(this.s, mins);
+    if (bedtime) {
+      this.doSleep('Midnight. You\'re worn out and fall asleep.');
+      return;
+    }
+    if (Math.floor(this.s.minutes / 60) !== hourBefore) {
+      saveGame(this.s);
+      this.refresh(); // meters move each hour
+    } else if (G.clockText(this.s.minutes) !== this.lastShownClock) {
+      this.refreshClock();
+    }
+  }
+
+  private refreshClock() {
+    this.lastShownClock = G.clockText(this.s.minutes);
+    this.dayText.setText(`Day ${this.s.day}  \u00b7  ${this.lastShownClock}`);
   }
 
   private act(message: string) {
@@ -94,18 +124,53 @@ export class GrowScene extends Phaser.Scene {
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
 
-  private doSleep() {
+  private doSleep(reason?: string) {
     if (this.overlay) return;
+    this.pendingMs = 0;
     const before = this.s.grow ? { stage: this.s.grow.stage, quality: this.s.grow.quality } : null;
     const { nights, report } = G.sleepUntilSomethingHappens(this.s);
     saveGame(this.s);
     const after = this.s.grow;
     const nightsText = nights > 1 ? `You slept ${nights} nights.` : 'You slept one night.';
     // Only interrupt with the morning report when something changed or went wrong.
-    const important = !!before && !!after && (after.stage !== before.stage || after.quality < before.quality);
+    const important = !!reason || (!!before && !!after && (after.stage !== before.stage || after.quality < before.quality));
     this.feedback.setText(important ? '' : `${nightsText} ${report.join(' ')}`);
     this.refresh();
-    if (important) this.showMorning(nights > 1 ? [nightsText, ...report] : report);
+    if (important) this.showMorning([...(reason ? [reason] : []), ...(nights > 1 ? [nightsText] : []), ...report]);
+  }
+
+  private showActivities() {
+    if (this.overlay) return;
+    const c = this.add.container(0, 0).setDepth(10);
+    const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
+    const box = this.add.graphics();
+    box.fillStyle(C.panel, 1).fillRoundedRect(170, 24, 620, 492, 14);
+    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(170, 24, 620, 492, 14);
+    const left = G.hoursLeftToday(this.s);
+    const title = this.add.text(480, 40, 'What will you do?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.tan),
+    }).setOrigin(0.5, 0);
+    c.add([dim, box, title, sub]);
+    const close = () => {
+      c.destroy();
+      this.overlay = undefined;
+    };
+    G.ACTIVITIES.forEach((a, i) => {
+      const label = `${a.name}  \u00b7  ${a.hours} h${a.status === 'placeholder' ? '  (preview)' : ''}`;
+      const b = new Button(this, 200, 106 + i * 62, 560, 52, label, () => {
+        close();
+        const { message, bedtime } = G.doActivity(this.s, a.id);
+        saveGame(this.s);
+        this.feedback.setText(message);
+        this.refresh();
+        if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
+      }, 0x4f4a3a, C.tan);
+      b.setEnabled(a.hours <= left);
+      c.add(b);
+    });
+    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, 0x4a3b6b, 0x8a76b8));
+    this.overlay = c;
   }
 
   private showMorning(lines: string[]) {
@@ -130,7 +195,7 @@ export class GrowScene extends Phaser.Scene {
   private refresh() {
     const s = this.s;
     const g = s.grow;
-    this.dayText.setText(`Day ${s.day}`);
+    this.refreshClock();
     this.basketText.setText(`Basket: ${s.basketGrams} g`);
 
     const label = G.stageLabel(g);
@@ -189,8 +254,8 @@ export class GrowScene extends Phaser.Scene {
     };
     const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
     const aOk = g.freshAir >= sp.freshAir.goodMin;
-    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good for tonight' : g.humidity < sp.humidity.goodMin ? '✗ too dry for tonight' : '✗ too wet'}`);
-    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good for tonight' : '✗ too stuffy for tonight'}`);
+    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}`);
+    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}`);
     bar(328, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
     bar(372, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
   }

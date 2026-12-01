@@ -9,7 +9,15 @@ export function loadGame(): GameState | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as GameState;
-    return s.version === 1 ? s : null;
+    if (s.version !== 1) return null;
+    // Saves from before the clock existed
+    if (typeof s.minutes !== 'number') s.minutes = 6 * 60;
+    if (s.grow) {
+      s.grow.dryHours ??= 0;
+      s.grow.wetHours ??= 0;
+      s.grow.stuffyHours ??= 0;
+    }
+    return s;
   } catch {
     return null;
   }

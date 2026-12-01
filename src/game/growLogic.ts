@@ -1,17 +1,22 @@
 // All grow-loop rules live here, separate from what's drawn on screen,
 // so the visuals can later become pixel art without touching the rules.
 import speciesData from '../data/species.json';
+import timeData from '../data/time.json';
+import activityData from '../data/activities.json';
 import type { GameState, Grade, Grow, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
 const LOG_LIMIT = 40;
+export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number };
+const DAY_START = TIME.dayStartHour * 60;
+const BEDTIME = TIME.bedtimeHour * 60;
 
 export function species(id: string): SpeciesConfig {
   return SPECIES[id];
 }
 
 export function newGame(): GameState {
-  const s: GameState = { version: 1, day: 1, grow: null, basketGrams: 0, harvests: [], journal: {}, log: [] };
+  const s: GameState = { version: 1, day: 1, minutes: DAY_START, grow: null, basketGrams: 0, harvests: [], journal: {}, log: [] };
   log(s, 'You arrive at the cabin near Port Bellows. A pearl oyster grow kit sits on the shelf.');
   return s;
 }
@@ -37,7 +42,7 @@ export function canHarvest(g: Grow | null): boolean {
 export function startKit(s: GameState, speciesId = 'pearl_oyster'): string {
   if (s.grow) return 'The shelf is already in use.';
   const sp = species(speciesId);
-  s.grow = { speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100 };
+  s.grow = { speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0 };
   const msg = `You start the ${sp.kitName}. The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Nothing to do but wait.`;
   log(s, msg);
   return msg;
@@ -129,6 +134,44 @@ export function compost(s: GameState): string {
   return msg;
 }
 
+// ---------- The clock ----------
+
+/** "9:40 AM" */
+export function clockText(minutes: number): string {
+  const step = TIME.displayStepMinutes;
+  const m = Math.floor(minutes / step) * step;
+  const h24 = Math.floor(m / 60) % 24;
+  const mm = String(m % 60).padStart(2, '0');
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${mm} ${h24 < 12 ? 'AM' : 'PM'}`;
+}
+
+/** One in-game hour passes: conditions drift, and bad hours are counted. */
+function passHour(s: GameState) {
+  const g = s.grow;
+  if (!g || !needsCare(g)) return;
+  const sp = species(g.speciesId);
+  if (g.humidity < sp.humidity.goodMin) g.dryHours++;
+  else if (g.humidity >= sp.humidity.tooWet) g.wetHours++;
+  if (g.freshAir < sp.freshAir.goodMin) g.stuffyHours++;
+  g.humidity = clamp(g.humidity - sp.humidity.hourlyDrop);
+  g.freshAir = clamp(g.freshAir - sp.freshAir.hourlyDrop);
+}
+
+/**
+ * Moves the clock forward. Returns true when it reaches bedtime
+ * (the caller should then put the player to bed).
+ */
+export function advanceClock(s: GameState, gameMinutes: number): boolean {
+  const target = Math.min(BEDTIME, s.minutes + gameMinutes);
+  while (Math.floor(s.minutes / 60) < Math.floor(target / 60)) {
+    s.minutes = (Math.floor(s.minutes / 60) + 1) * 60;
+    passHour(s);
+  }
+  s.minutes = target;
+  return s.minutes >= BEDTIME;
+}
+
 // ---------- Sleeping: ends the day, checks overnight conditions, grows things. ----------
 
 /** Ends the day. Returns the lines of the next morning's report. */
@@ -136,30 +179,40 @@ export function sleep(s: GameState): string[] {
   const report: string[] = [];
   const g = s.grow;
 
+  // Going to bed early doesn't pause the shelf: the rest of the day still plays out.
+  advanceClock(s, BEDTIME - s.minutes);
+
   if (g && needsCare(g)) {
     const sp = species(g.speciesId);
     const before = g.quality;
-    if (g.humidity < sp.humidity.goodMin) {
-      g.quality -= sp.penalties.dry;
-      report.push('The caps look dry and cracked. Oysters need damp air while fruiting: mist before bed.');
-    } else if (g.humidity >= sp.humidity.tooWet) {
-      g.quality -= sp.penalties.wet;
-      report.push('Water pooled on the caps overnight and some went soggy. A little less misting next time.');
+    const p = sp.penalties;
+    const hrs = (n: number) => (n === 1 ? '1 hour' : `${n} hours`);
+    if (g.dryHours >= p.hoursBeforeDamage) {
+      g.quality -= g.dryHours >= p.hoursBeforeDamage * 3 ? p.dry * 2 : p.dry;
+      report.push(`The caps look dry and cracked after ${hrs(g.dryHours)} of dry air. Mist whenever humidity drops below the line.`);
     }
-    if (g.freshAir < sp.freshAir.goodMin) {
-      g.quality -= sp.penalties.stuffy;
-      report.push('The stems grew long and leggy, stretching for air. Fan them during the day.');
+    if (g.wetHours >= p.hoursBeforeWetDamage) {
+      g.quality -= p.wet;
+      report.push(`Water sat on the caps for ${hrs(g.wetHours)} and some went soggy. A little less misting next time.`);
     }
-    g.quality = Math.max(sp.penalties.qualityFloor, g.quality);
-    if (g.quality === before) report.push('The mushrooms had a comfortable night.');
+    if (g.stuffyHours >= p.hoursBeforeDamage) {
+      g.quality -= g.stuffyHours >= p.hoursBeforeDamage * 3 ? p.stuffy * 2 : p.stuffy;
+      report.push(`The stems grew long and leggy after ${hrs(g.stuffyHours)} of stale air. Fan them during the day.`);
+    }
+    g.quality = Math.max(p.qualityFloor, g.quality);
+    if (g.quality === before) report.push('The mushrooms had a good day yesterday.');
 
     g.humidity = clamp(g.humidity - sp.humidity.nightlyDrop);
     g.freshAir = clamp(g.freshAir - sp.freshAir.nightlyDrop);
   }
 
   s.day++;
+  s.minutes = DAY_START;
 
   if (g) {
+    g.dryHours = 0;
+    g.wetHours = 0;
+    g.stuffyHours = 0;
     const sp = species(g.speciesId);
     g.daysInStage++;
     if (g.stage === 'colonizing' && g.daysInStage >= sp.colonizeDays) {
@@ -244,4 +297,34 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
     nights++;
   } while (skippable(s.grow) && s.grow?.stage === startStage && nights < 30);
   return { nights, report };
+}
+
+// ---------- Activities between care tasks ----------
+
+export interface Activity {
+  id: string;
+  name: string;
+  hours: number;
+  status: string;
+  results: string[];
+}
+
+export const ACTIVITIES = (activityData as { activities: Activity[] }).activities;
+
+export function hoursLeftToday(s: GameState): number {
+  return Math.floor((BEDTIME - s.minutes) / 60);
+}
+
+/** Spends the activity's hours. Returns the message, and whether bedtime was reached. */
+export function doActivity(s: GameState, id: string): { message: string; bedtime: boolean } {
+  const a = ACTIVITIES.find((x) => x.id === id);
+  if (!a) return { message: 'Nothing happens.', bedtime: false };
+  if (hoursLeftToday(s) < a.hours) {
+    return { message: `It's too late in the day for that (${a.hours} h needed).`, bedtime: false };
+  }
+  const bedtime = advanceClock(s, a.hours * 60);
+  const result = a.results[Math.floor(Math.random() * a.results.length)];
+  const message = `${a.name} (${a.hours} h): ${result}`;
+  log(s, message);
+  return { message, bedtime };
 }
