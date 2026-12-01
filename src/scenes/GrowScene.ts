@@ -3,7 +3,7 @@ import * as G from '../game/growLogic';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
-import { C, SANS, SERIF, hex } from '../ui/theme';
+import { C, SANS, SERIF, drawCabinWall, drawWindow, hex } from '../ui/theme';
 
 // The cabin shelf: one grow spot, daily care, and Sleep to pass the day.
 // Flat placeholder UI; game rules live in src/game/growLogic.ts.
@@ -51,13 +51,23 @@ export class GrowScene extends Phaser.Scene {
       g.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(x, y, w, h, 12);
     };
 
-    // Top bar
+    // Cabin wall behind everything, and a top bar
+    drawCabinWall(this, 532);
+    const top = this.add.graphics();
+    top.fillStyle(C.panel, 1).fillRect(0, 0, 960, 48);
+    top.fillStyle(C.panelEdge, 1).fillRect(0, 48, 960, 2);
     this.dayText = this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
     this.add.text(480, 18, 'Cabin near Port Bellows', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
     this.basketText = this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '20px', color: hex(C.cream) }).setOrigin(1, 0);
 
     // Left: the shelf card
     panel(16, 56, 448, 400);
+    // The shelf's corner of the cabin, inside the card: wall boards and a foggy window
+    const nook = this.add.graphics();
+    nook.fillStyle(C.wall, 1).fillRoundedRect(18, 58, 444, 148, { tl: 11, tr: 11, bl: 0, br: 0 });
+    nook.fillStyle(C.wallLine, 1);
+    for (let x = 60; x < 460; x += 44) nook.fillRect(x, 58, 2, 148);
+    drawWindow(nook, 34, 76, 72, 62);
     this.art = this.add.graphics();
     this.stageTitle = this.add.text(36, 212, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
     this.stageDetail = this.add.text(36, 244, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
@@ -80,12 +90,12 @@ export class GrowScene extends Phaser.Scene {
     this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
 
     // Bottom: actions
-    this.mistBtn = new Button(this, 16, 472, 100, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
-    this.fanBtn = new Button(this, 128, 472, 100, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
-    this.cleanBtn = new Button(this, 240, 472, 100, 56, 'Clean', () => this.doClean(), 0x3f6a86, C.blue);
+    this.mistBtn = new Button(this, 16, 472, 100, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge);
+    this.fanBtn = new Button(this, 128, 472, 100, 56, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge);
+    this.cleanBtn = new Button(this, 240, 472, 100, 56, 'Clean', () => this.doClean(), C.care, C.careEdge);
     this.mainBtn = new Button(this, 352, 472, 112, 56, '', () => this.mainAction());
-    this.activitiesBtn = new Button(this, 480, 472, 170, 56, 'Activities', () => this.showActivities(), 0x6b5a2f, C.amber);
-    this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
+    this.activitiesBtn = new Button(this, 480, 472, 170, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge);
 
     this.refresh();
   }
@@ -176,11 +186,11 @@ export class GrowScene extends Phaser.Scene {
         this.feedback.setText(message);
         this.refresh();
         if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
-      }, 0x4f4a3a, C.tan);
+      }, C.plain, C.plainEdge);
       b.setEnabled(a.hours <= left);
       c.add(b);
     });
-    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, 0x4a3b6b, 0x8a76b8));
+    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
   }
 
@@ -262,7 +272,7 @@ export class GrowScene extends Phaser.Scene {
     const sp = G.species(g.speciesId);
     const bar = (y: number, value: number, goodMin: number, goodMax: number, color: number) => {
       const x = 36, w = 410, h = 14;
-      m.fillStyle(0x1f1812, 1).fillRoundedRect(x, y, w, h, 7);
+      m.fillStyle(C.track, 1).fillRoundedRect(x, y, w, h, 7);
       m.fillStyle(C.green, 0.22).fillRect(x + (w * goodMin) / 100, y, (w * (goodMax - goodMin)) / 100, h);
       m.fillStyle(color, 1).fillRoundedRect(x, y, Math.max(8, (w * value) / 100), h, 7);
       m.lineStyle(2, C.cream, 0.8).lineBetween(x + (w * goodMin) / 100, y - 3, x + (w * goodMin) / 100, y + h + 3);
@@ -305,19 +315,20 @@ export class GrowScene extends Phaser.Scene {
     a.clear();
     const g = this.s.grow;
     const cx = 240, shelfY = 200;
-    a.fillStyle(0x6b4a2f, 1).fillRect(56, shelfY, 368, 12); // shelf board
+    a.fillStyle(C.shelf, 1).fillRect(18, shelfY, 444, 8); // shelf board
+    a.fillStyle(C.shelfDark, 1).fillRect(18, shelfY + 8, 444, 4);
     if (!g) {
-      a.lineStyle(2, C.dim, 1).strokeRoundedRect(cx - 50, shelfY - 120, 100, 120, 10);
+      a.lineStyle(2, C.wallLine, 1).strokeRoundedRect(cx - 50, shelfY - 120, 100, 120, 10);
       return;
     }
     const sp = G.species(g.speciesId);
     // The bag
     const bagW = 110, bagH = 130, bx = cx - bagW / 2, by = shelfY - bagH;
-    a.fillStyle(0xa58a62, 1).fillRoundedRect(bx, by, bagW, bagH, 10);
+    a.fillStyle(C.substrate, 1).fillRoundedRect(bx, by, bagW, bagH, 10);
     let white = 1;
     if (g.stage === 'colonizing') white = (g.daysInStage + 1) / (sp.colonizeDays + 1);
     if (g.stage === 'spent') white = 0.6;
-    a.fillStyle(g.stage === 'spent' ? 0xbfae8f : 0xf4efe4, 1).fillRoundedRect(bx + 6, by + bagH - 6 - (bagH - 12) * white, bagW - 12, (bagH - 12) * white, 8);
+    a.fillStyle(g.stage === 'spent' ? C.bagShade : C.bag, 1).fillRoundedRect(bx + 6, by + bagH - 6 - (bagH - 12) * white, bagW - 12, (bagH - 12) * white, 8);
     if (g.stage === 'lost') {
       // Ruined: mold all over the bag
       const c = G.contaminant(g.lostTo ?? 'green_mold');
@@ -335,7 +346,7 @@ export class GrowScene extends Phaser.Scene {
       a.fillStyle(C.cream, 1).fillRect(bx - 27, by + 9, 2, 10).fillRect(bx - 27, by + 21, 2, 3);
     }
     if (g.stage === 'colonizing' || g.stage === 'resting') {
-      a.lineStyle(2, 0xd8d0c0, 0.7).strokeRoundedRect(bx - 4, by - 10, bagW + 8, bagH + 10, 12); // sealed plastic
+      a.lineStyle(2, C.fog, 0.8).strokeRoundedRect(bx - 4, by - 10, bagW + 8, bagH + 10, 12); // sealed plastic
       return;
     }
     // Mushrooms growing out of the side
@@ -344,16 +355,16 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'fruiting') size = 0.45 + 0.25 * g.daysInStage;
     if (g.stage === 'ready') size = 1;
     if (size === 0) return;
-    const capColor = g.stage === 'ready' && g.daysInStage >= 2 ? 0xbdb7a8 : g.quality < 65 ? 0xcfc6b0 : 0xe8e1d2;
+    const capColor = g.stage === 'ready' && g.daysInStage >= 2 ? 0xbdb7a8 : g.quality < 65 ? C.pearlGill : C.pearl;
     const ox = bx + bagW - 4, oy = by + bagH / 2;
     const caps = [ [0, -26], [14, 0], [2, 26] ];
     for (const [dx, dy] of caps) {
       const w = 22 + 70 * size, h = 10 + 26 * size;
       a.fillStyle(capColor, 1).fillEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
-      a.lineStyle(1, 0x9a907c, 1).strokeEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
+      a.lineStyle(2, C.pearlEdge, 1).strokeEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
     }
     if (g.stage === 'ready' && g.daysInStage >= 2) {
-      a.fillStyle(0xffffff, 0.5).fillRect(56, shelfY - 4, 368, 4); // spore dust
+      a.fillStyle(0xffffff, 0.6).fillRect(18, shelfY - 4, 444, 4); // spore dust
     }
   }
 }
