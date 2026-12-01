@@ -1,0 +1,233 @@
+import Phaser from 'phaser';
+import * as G from '../game/growLogic';
+import { saveGame } from '../game/save';
+import type { GameState } from '../game/types';
+import { Button } from '../ui/Button';
+import { C, SANS, SERIF, hex } from '../ui/theme';
+
+// The cabin shelf: one grow spot, daily care, and Sleep to pass the day.
+// Flat placeholder UI; game rules live in src/game/growLogic.ts.
+export class GrowScene extends Phaser.Scene {
+  private s!: GameState;
+
+  private dayText!: Phaser.GameObjects.Text;
+  private basketText!: Phaser.GameObjects.Text;
+  private art!: Phaser.GameObjects.Graphics;
+  private stageTitle!: Phaser.GameObjects.Text;
+  private stageDetail!: Phaser.GameObjects.Text;
+  private meters!: Phaser.GameObjects.Graphics;
+  private meterLabels: Phaser.GameObjects.Text[] = [];
+  private meterHint!: Phaser.GameObjects.Text;
+  private feedback!: Phaser.GameObjects.Text;
+  private logText!: Phaser.GameObjects.Text;
+  private journalText!: Phaser.GameObjects.Text;
+
+  private mistBtn!: Button;
+  private fanBtn!: Button;
+  private mainBtn!: Button;
+  private sleepBtn!: Button;
+  private overlay?: Phaser.GameObjects.Container;
+
+  constructor() {
+    super('Grow');
+  }
+
+  init(data: { state: GameState }) {
+    this.s = data.state;
+  }
+
+  create() {
+    this.meterLabels = [];
+    this.overlay = undefined;
+    const panel = (x: number, y: number, w: number, h: number) => {
+      const g = this.add.graphics();
+      g.fillStyle(C.panel, 1).fillRoundedRect(x, y, w, h, 12);
+      g.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(x, y, w, h, 12);
+    };
+
+    // Top bar
+    this.dayText = this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
+    this.add.text(480, 18, 'Cabin near Port Bellows', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.basketText = this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '20px', color: hex(C.cream) }).setOrigin(1, 0);
+
+    // Left: the shelf card
+    panel(16, 56, 448, 400);
+    this.art = this.add.graphics();
+    this.stageTitle = this.add.text(36, 236, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
+    this.stageDetail = this.add.text(36, 270, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
+    this.meters = this.add.graphics();
+    this.meterLabels.push(
+      this.add.text(36, 306, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+      this.add.text(36, 350, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+    );
+    this.meterHint = this.add.text(36, 320, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.dim), wordWrap: { width: 410 } });
+    this.feedback = this.add.text(36, 394, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.amber), wordWrap: { width: 410 } });
+
+    // Right: notebook (log) and journal
+    panel(480, 56, 464, 320);
+    this.add.text(500, 70, 'Notebook', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) });
+    this.logText = this.add.text(500, 104, '', {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 }, lineSpacing: 4,
+    });
+    panel(480, 388, 464, 68);
+    this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
+
+    // Bottom: actions
+    this.mistBtn = new Button(this, 16, 472, 140, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
+    this.fanBtn = new Button(this, 170, 472, 140, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
+    this.mainBtn = new Button(this, 324, 472, 140, 56, '', () => this.mainAction());
+    this.sleepBtn = new Button(this, 724, 472, 220, 56, 'Sleep  \u{1F319}', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
+
+    this.refresh();
+  }
+
+  private act(message: string) {
+    this.feedback.setText(message);
+    saveGame(this.s);
+    this.refresh();
+  }
+
+  private mainAction() {
+    const g = this.s.grow;
+    if (!g) this.act(G.startKit(this.s));
+    else if (g.stage === 'spent') this.act(G.compost(this.s));
+    else if (G.canHarvest(g)) this.act(G.harvest(this.s));
+  }
+
+  private doSleep() {
+    if (this.overlay) return;
+    const report = G.sleep(this.s);
+    saveGame(this.s);
+    this.feedback.setText('');
+    this.refresh();
+    this.showMorning(report);
+  }
+
+  private showMorning(lines: string[]) {
+    const c = this.add.container(0, 0).setDepth(10);
+    const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
+    const box = this.add.graphics();
+    box.fillStyle(C.panel, 1).fillRoundedRect(150, 70, 660, 400, 14);
+    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, 70, 660, 400, 14);
+    const title = this.add.text(480, 96, `Morning of day ${this.s.day}`, { fontFamily: SERIF, fontSize: '28px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    const body = this.add.text(180, 150, lines.map((l) => '• ' + l).join('\n\n'), {
+      fontFamily: SANS, fontSize: '18px', color: hex(C.tan), wordWrap: { width: 600 }, lineSpacing: 2,
+    });
+    c.add([dim, box, title, body]);
+    const btn = new Button(this, 370, 394, 220, 56, 'Start the day', () => {
+      c.destroy();
+      this.overlay = undefined;
+    });
+    c.add(btn);
+    this.overlay = c;
+  }
+
+  private refresh() {
+    const s = this.s;
+    const g = s.grow;
+    this.dayText.setText(`Day ${s.day}`);
+    this.basketText.setText(`Basket: ${s.basketGrams} g`);
+
+    const label = G.stageLabel(g);
+    this.stageTitle.setText(label.title);
+    this.stageDetail.setText(label.detail);
+    this.drawArt();
+    this.drawMeters();
+
+    // Buttons
+    const care = G.needsCare(g);
+    this.mistBtn.setEnabled(care);
+    this.fanBtn.setEnabled(care);
+    if (!g) this.mainBtn.setText('Start kit').setEnabled(true);
+    else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
+    else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
+
+    // Notebook: newest first
+    this.logText.setText(
+      s.log.slice(0, 6).map((e) => `Day ${e.day}: ${e.text}`).join('\n'),
+    );
+    // Trim if it overflows the panel
+    while (this.logText.height > 262 && this.logText.text.includes('\n')) {
+      this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
+    }
+
+    const entries = Object.entries(s.journal);
+    this.journalText.setText(
+      entries.length === 0
+        ? 'Journal: no mushrooms grown yet. Harvest one to add its page.'
+        : 'Journal: ' + entries.map(([id, j]) => `${G.species(id).name}, harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`).join('; '),
+    );
+  }
+
+  private drawMeters() {
+    const m = this.meters;
+    m.clear();
+    const g = this.s.grow;
+    const [hum, air] = this.meterLabels;
+    if (!g || !G.needsCare(g)) {
+      hum.setText('');
+      air.setText('');
+      this.meterHint.setText(
+        !g ? '' : g.stage === 'spent' ? '' : 'Humidity and fresh air will matter once the mushrooms start to fruit.',
+      );
+      return;
+    }
+    this.meterHint.setText('');
+    const sp = G.species(g.speciesId);
+    const bar = (y: number, value: number, goodMin: number, goodMax: number, color: number) => {
+      const x = 36, w = 410, h = 14;
+      m.fillStyle(0x1f1812, 1).fillRoundedRect(x, y, w, h, 7);
+      m.fillStyle(C.green, 0.22).fillRect(x + (w * goodMin) / 100, y, (w * (goodMax - goodMin)) / 100, h);
+      m.fillStyle(color, 1).fillRoundedRect(x, y, Math.max(8, (w * value) / 100), h, 7);
+      m.lineStyle(2, C.cream, 0.8).lineBetween(x + (w * goodMin) / 100, y - 3, x + (w * goodMin) / 100, y + h + 3);
+    };
+    const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
+    const aOk = g.freshAir >= sp.freshAir.goodMin;
+    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good for tonight' : g.humidity < sp.humidity.goodMin ? '✗ too dry for tonight' : '✗ too wet'}`);
+    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good for tonight' : '✗ too stuffy for tonight'}`);
+    bar(328, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
+    bar(372, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
+  }
+
+  /** Placeholder drawing of the grow kit on its shelf. */
+  private drawArt() {
+    const a = this.art;
+    a.clear();
+    const g = this.s.grow;
+    const cx = 240, shelfY = 216;
+    a.fillStyle(0x6b4a2f, 1).fillRect(56, shelfY, 368, 12); // shelf board
+    if (!g) {
+      a.lineStyle(2, C.dim, 1).strokeRoundedRect(cx - 50, shelfY - 120, 100, 120, 10);
+      return;
+    }
+    const sp = G.species(g.speciesId);
+    // The bag
+    const bagW = 110, bagH = 130, bx = cx - bagW / 2, by = shelfY - bagH;
+    a.fillStyle(0xa58a62, 1).fillRoundedRect(bx, by, bagW, bagH, 10);
+    let white = 1;
+    if (g.stage === 'colonizing') white = (g.daysInStage + 1) / (sp.colonizeDays + 1);
+    if (g.stage === 'spent') white = 0.6;
+    a.fillStyle(g.stage === 'spent' ? 0xbfae8f : 0xf4efe4, 1).fillRoundedRect(bx + 6, by + bagH - 6 - (bagH - 12) * white, bagW - 12, (bagH - 12) * white, 8);
+    if (g.stage === 'colonizing' || g.stage === 'resting') {
+      a.lineStyle(2, 0xd8d0c0, 0.7).strokeRoundedRect(bx - 4, by - 10, bagW + 8, bagH + 10, 12); // sealed plastic
+      return;
+    }
+    // Mushrooms growing out of the side
+    let size = 0;
+    if (g.stage === 'pinning') size = 0.15;
+    if (g.stage === 'fruiting') size = 0.45 + 0.25 * g.daysInStage;
+    if (g.stage === 'ready') size = 1;
+    if (size === 0) return;
+    const capColor = g.stage === 'ready' && g.daysInStage >= 2 ? 0xbdb7a8 : g.quality < 65 ? 0xcfc6b0 : 0xe8e1d2;
+    const ox = bx + bagW - 4, oy = by + bagH / 2;
+    const caps = [ [0, -26], [14, 0], [2, 26] ];
+    for (const [dx, dy] of caps) {
+      const w = 22 + 70 * size, h = 10 + 26 * size;
+      a.fillStyle(capColor, 1).fillEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
+      a.lineStyle(1, 0x9a907c, 1).strokeEllipse(ox + dx + w / 2 - 6, oy + dy, w, h);
+    }
+    if (g.stage === 'ready' && g.daysInStage >= 2) {
+      a.fillStyle(0xffffff, 0.5).fillRect(56, shelfY - 4, 368, 4); // spore dust
+    }
+  }
+}

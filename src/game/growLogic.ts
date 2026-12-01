@@ -1,0 +1,223 @@
+// All grow-loop rules live here, separate from what's drawn on screen,
+// so the visuals can later become pixel art without touching the rules.
+import speciesData from '../data/species.json';
+import type { GameState, Grade, Grow, SpeciesConfig } from './types';
+
+const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
+const LOG_LIMIT = 40;
+
+export function species(id: string): SpeciesConfig {
+  return SPECIES[id];
+}
+
+export function newGame(): GameState {
+  const s: GameState = { version: 1, day: 1, grow: null, basketGrams: 0, harvests: [], journal: {}, log: [] };
+  log(s, 'You arrive at the cabin near Port Bellows. A pearl oyster grow kit sits on the shelf.');
+  return s;
+}
+
+function log(s: GameState, text: string) {
+  s.log.unshift({ day: s.day, text });
+  if (s.log.length > LOG_LIMIT) s.log.length = LOG_LIMIT;
+}
+
+const clamp = (n: number) => Math.max(0, Math.min(100, n));
+
+/** True while the mushrooms are out of the bag and need moisture and fresh air. */
+export function needsCare(g: Grow | null): boolean {
+  return !!g && (g.stage === 'pinning' || g.stage === 'fruiting' || g.stage === 'ready');
+}
+
+export function canHarvest(g: Grow | null): boolean {
+  return !!g && (g.stage === 'fruiting' || g.stage === 'ready');
+}
+
+// ---------- Player actions. Each returns a short message for the screen. ----------
+
+export function startKit(s: GameState, speciesId = 'pearl_oyster'): string {
+  if (s.grow) return 'The shelf is already in use.';
+  const sp = species(speciesId);
+  s.grow = { speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100 };
+  const msg = `You start the ${sp.kitName}. The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Nothing to do but wait.`;
+  log(s, msg);
+  return msg;
+}
+
+export function mist(s: GameState): string {
+  const g = s.grow;
+  if (!g) return 'Nothing to mist.';
+  if (!needsCare(g)) {
+    return g.stage === 'colonizing' || g.stage === 'resting'
+      ? 'No need yet. The bag is sealed and stays moist inside.'
+      : 'This kit is spent. Misting won\'t help.';
+  }
+  g.humidity = clamp(g.humidity + species(g.speciesId).humidity.mistAmount);
+  return g.humidity >= species(g.speciesId).humidity.tooWet
+    ? 'Dripping wet! Too much water can cause rot overnight.'
+    : 'Psst psst. The air feels damp.';
+}
+
+export function fan(s: GameState): string {
+  const g = s.grow;
+  if (!g) return 'Nothing to fan.';
+  if (!needsCare(g)) {
+    return g.stage === 'colonizing' || g.stage === 'resting'
+      ? 'No need yet. Mycelium likes still, stale air while it grows.'
+      : 'This kit is spent. Fanning won\'t help.';
+  }
+  const sp = species(g.speciesId);
+  g.freshAir = 100;
+  g.humidity = clamp(g.humidity - sp.freshAir.fanHumidityCost);
+  return 'Fresh air in. It dries the air a little, too.';
+}
+
+export function harvest(s: GameState): string {
+  const g = s.grow;
+  if (!g || !canHarvest(g)) return 'Nothing ready to pick.';
+  const sp = species(g.speciesId);
+  const h = sp.harvest;
+
+  let timing = 1;
+  let timingNote = 'picked at the perfect moment';
+  if (g.stage === 'fruiting') {
+    timing = h.earlyFactor;
+    timingNote = 'picked early, so they were still small';
+  } else if (g.daysInStage === 1) {
+    timing = h.gettingOldFactor;
+    timingNote = 'a day past their best, edges curling';
+  } else if (g.daysInStage >= 2) {
+    timing = h.overripeFactor;
+    timingNote = 'overripe and dropping white spore dust';
+  }
+
+  const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
+  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * (g.quality / 100)) / 5) * 5);
+  const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
+
+  s.basketGrams += grams;
+  s.harvests.push({ day: s.day, speciesId: g.speciesId, grams, grade });
+  const j = s.journal[g.speciesId];
+  if (!j) s.journal[g.speciesId] = { timesHarvested: 1, bestGrade: grade };
+  else {
+    j.timesHarvested++;
+    if (grade < j.bestGrade) j.bestGrade = grade; // 'A' < 'B' < 'C'
+  }
+
+  const first = !j;
+  g.flush++;
+  let next: string;
+  if (g.flush >= sp.flushes) {
+    g.stage = 'spent';
+    next = 'The kit is spent now. Compost it to free the shelf.';
+  } else {
+    g.stage = 'resting';
+    next = `The kit will rest ${sp.restDays} days, then fruit again.`;
+  }
+  g.daysInStage = 0;
+  g.quality = 100; // each flush starts fresh
+
+  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}.${first ? ' New journal entry!' : ''} ${next}`;
+  log(s, msg);
+  return msg;
+}
+
+export function compost(s: GameState): string {
+  if (!s.grow || s.grow.stage !== 'spent') return 'Nothing to compost.';
+  s.grow = null;
+  const msg = 'You compost the spent kit. The shelf is free for a new one.';
+  log(s, msg);
+  return msg;
+}
+
+// ---------- Sleeping: ends the day, checks overnight conditions, grows things. ----------
+
+/** Ends the day. Returns the lines of the next morning's report. */
+export function sleep(s: GameState): string[] {
+  const report: string[] = [];
+  const g = s.grow;
+
+  if (g && needsCare(g)) {
+    const sp = species(g.speciesId);
+    const before = g.quality;
+    if (g.humidity < sp.humidity.goodMin) {
+      g.quality -= sp.penalties.dry;
+      report.push('The caps look dry and cracked. Oysters need damp air while fruiting: mist before bed.');
+    } else if (g.humidity >= sp.humidity.tooWet) {
+      g.quality -= sp.penalties.wet;
+      report.push('Water pooled on the caps overnight and some went soggy. A little less misting next time.');
+    }
+    if (g.freshAir < sp.freshAir.goodMin) {
+      g.quality -= sp.penalties.stuffy;
+      report.push('The stems grew long and leggy, stretching for air. Fan them during the day.');
+    }
+    g.quality = Math.max(sp.penalties.qualityFloor, g.quality);
+    if (g.quality === before) report.push('The mushrooms had a comfortable night.');
+
+    g.humidity = clamp(g.humidity - sp.humidity.nightlyDrop);
+    g.freshAir = clamp(g.freshAir - sp.freshAir.nightlyDrop);
+  }
+
+  s.day++;
+
+  if (g) {
+    const sp = species(g.speciesId);
+    g.daysInStage++;
+    if (g.stage === 'colonizing' && g.daysInStage >= sp.colonizeDays) {
+      g.stage = 'pinning';
+      g.daysInStage = 0;
+      g.humidity = sp.humidity.afterOpening;
+      g.freshAir = sp.freshAir.afterOpening;
+      report.push('The bag is fully white! You cut it open and tiny pins are forming. From now on they need moist air and fresh air every day.');
+    } else if (g.stage === 'pinning' && g.daysInStage >= sp.pinDays) {
+      g.stage = 'fruiting';
+      g.daysInStage = 0;
+      report.push('The pins have become baby oyster clusters. You could pick them now, but they\'d be small.');
+    } else if (g.stage === 'fruiting' && g.daysInStage >= sp.fruitDays) {
+      g.stage = 'ready';
+      g.daysInStage = 0;
+      report.push('The clusters are full-sized with flat caps: ready to harvest! Pick today for the best yield.');
+    } else if (g.stage === 'ready') {
+      report.push(g.daysInStage === 1
+        ? 'The cap edges are starting to curl up. Harvest soon.'
+        : 'White spore dust covers the shelf. They\'re overripe.');
+    } else if (g.stage === 'resting' && g.daysInStage >= sp.restDays) {
+      g.stage = 'pinning';
+      g.daysInStage = 0;
+      g.humidity = sp.humidity.afterOpening;
+      g.freshAir = sp.freshAir.afterOpening;
+      report.push('New pins are forming for another flush. Back to misting and fanning.');
+    } else if (g.stage === 'colonizing') {
+      const pct = Math.round((g.daysInStage / sp.colonizeDays) * 100);
+      report.push(`The mycelium has spread through about ${pct}% of the bag.`);
+    }
+  }
+
+  if (report.length === 0) report.push('A quiet night. The shelf is empty.');
+  // The notebook shows newest first, so add lines in reverse to keep them in reading order.
+  for (const line of [...report].reverse()) log(s, line);
+  return report;
+}
+
+/** A short line describing where the grow is, for the card on screen. */
+export function stageLabel(g: Grow | null): { title: string; detail: string } {
+  if (!g) return { title: 'Empty shelf', detail: 'Start a grow kit to begin.' };
+  const sp = species(g.speciesId);
+  switch (g.stage) {
+    case 'colonizing':
+      return { title: 'Colonizing', detail: `Day ${g.daysInStage + 1} of ${sp.colonizeDays}. Sealed bag, just wait.` };
+    case 'pinning':
+      return { title: 'Pinning', detail: 'Tiny pins forming. Keep it damp and airy.' };
+    case 'fruiting':
+      return { title: 'Fruiting', detail: `Growing. Day ${g.daysInStage + 1} of ${sp.fruitDays}.` };
+    case 'ready':
+      return g.daysInStage === 0
+        ? { title: 'Ready!', detail: 'Perfect size. Harvest today.' }
+        : g.daysInStage === 1
+          ? { title: 'Getting old', detail: 'Edges curling. Harvest soon.' }
+          : { title: 'Overripe', detail: 'Dropping spores. Still edible.' };
+    case 'resting':
+      return { title: 'Resting', detail: `Recovering for the next flush. Day ${g.daysInStage + 1} of ${sp.restDays}.` };
+    case 'spent':
+      return { title: 'Spent', detail: 'No more flushes. Compost it.' };
+  }
+}
