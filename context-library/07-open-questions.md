@@ -20,9 +20,9 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-14 · Unlocks.** Progress by money, by knowledge/experience, or both?
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
 
-- **Q-26 · Market days.** Is the farmers' market open every day (built that way for now, 8 AM to 4 PM), or only on one market day a week?
-- **Q-27 · Freshness.** Should harvested mushrooms lose value after a few days in the basket, or keep forever for now?
-- **Q-28 · Prices.** First guesses: $5 per 100 g pearl oyster, $10 kit, $20 humidity tent, $35 second shelf spot, odd jobs $4 to $6. Do they feel right after playing?
+- **Q-27 · Market days.** Is the farmers' market open every day (built that way for now, 8 AM to 4 PM), or only on one market day a week?
+- **Q-28 · Freshness.** Should harvested mushrooms lose value after a few days in the basket, or keep forever for now?
+- **Q-29 · Prices.** First guesses: $5 per 100 g pearl oyster, $10 kit, $20 humidity tent, $35 second shelf spot, odd jobs $4 to $6. Do they feel right after playing?
 
 ## Style
 
