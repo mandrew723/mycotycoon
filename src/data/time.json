@@ -1,0 +1,7 @@
+{
+  "_readme": "How fast the in-game clock runs. Change these to speed up or slow down a day. A day runs from dayStartHour until bedtimeHour (24 = midnight), when you fall asleep automatically.",
+  "dayStartHour": 6,
+  "bedtimeHour": 24,
+  "realSecondsPerGameHour": 10,
+  "displayStepMinutes": 10
+}

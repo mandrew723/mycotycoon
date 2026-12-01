@@ -1,0 +1,48 @@
+{
+  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100.",
+  "pearl_oyster": {
+    "name": "Pearl oyster",
+    "flavor": "The friendliest mushroom in the forest.",
+    "kitName": "Pearl oyster grow kit",
+    "colonizeDays": 3,
+    "pinDays": 1,
+    "fruitDays": 2,
+    "restDays": 2,
+    "flushes": 2,
+    "baseYieldGrams": 300,
+    "flushYield": [
+      1,
+      0.6
+    ],
+    "humidity": {
+      "afterOpening": 70,
+      "nightlyDrop": 35,
+      "mistAmount": 30,
+      "goodMin": 60,
+      "tooWet": 100,
+      "hourlyDrop": 4
+    },
+    "freshAir": {
+      "afterOpening": 70,
+      "nightlyDrop": 40,
+      "goodMin": 50,
+      "fanHumidityCost": 15,
+      "hourlyDrop": 6
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 15,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    }
+  }
+}

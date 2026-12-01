@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { newGame } from '../game/growLogic';
+import { clearSave, loadGame, saveGame } from '../game/save';
+import { Button } from '../ui/Button';
 
 // Title screen. Placeholder visuals only: final pixel art comes later.
 export class TitleScene extends Phaser.Scene {
@@ -34,15 +37,35 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const prompt = this.add
-      .text(cx, 460, 'Tap or click to start', {
-        fontFamily: 'sans-serif',
-        fontSize: '24px',
-        color: '#f1e4c8',
-      })
-      .setOrigin(0.5);
-
-    this.tweens.add({ targets: prompt, alpha: 0.3, duration: 900, yoyo: true, repeat: -1 });
+    const saved = loadGame();
+    if (saved) {
+      new Button(this, cx - 230, 430, 220, 56, `Continue (day ${saved.day})`, () => this.scene.start('Grow', { state: saved }));
+      let armed = false;
+      const restart = new Button(this, cx + 10, 430, 220, 56, 'New game', () => {
+        if (!armed) {
+          armed = true;
+          restart.setText('Tap again to erase');
+          return;
+        }
+        clearSave();
+        const s = newGame();
+        saveGame(s);
+        this.scene.start('Grow', { state: s });
+      }, 0x6b3b2f, 0xc0503a);
+    } else {
+      const prompt = this.add
+        .text(cx, 460, 'Tap or click to start', { fontFamily: 'sans-serif', fontSize: '24px', color: '#f1e4c8' })
+        .setOrigin(0.5);
+      this.tweens.add({ targets: prompt, alpha: 0.3, duration: 900, yoyo: true, repeat: -1 });
+      const start = () => {
+        const s = newGame();
+        saveGame(s);
+        this.scene.start('Grow', { state: s });
+      };
+      this.input.once('pointerdown', start);
+      this.input.keyboard?.once('keydown-SPACE', start);
+      this.input.keyboard?.once('keydown-ENTER', start);
+    }
 
     this.add
       .text(width - 12, height - 10, `v${__APP_VERSION__}`, {
@@ -52,10 +75,5 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(1, 1);
 
-    // Works for mouse clicks, phone taps, and the keyboard.
-    const start = () => this.scene.start('Start');
-    this.input.once('pointerdown', start);
-    this.input.keyboard?.once('keydown-SPACE', start);
-    this.input.keyboard?.once('keydown-ENTER', start);
   }
 }

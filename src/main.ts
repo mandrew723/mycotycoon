@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
-import { StartScene } from './scenes/StartScene';
+import { GrowScene } from './scenes/GrowScene';
 
 // The game is laid out on a 960x540 landscape canvas and scaled to fit
 // any screen, so it works on a PC window and a phone held sideways.
@@ -14,5 +14,5 @@ new Phaser.Game({
     width: 960,
     height: 540,
   },
-  scene: [TitleScene, StartScene],
+  scene: [TitleScene, GrowScene],
 });
