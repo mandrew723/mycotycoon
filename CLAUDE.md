@@ -21,4 +21,5 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 
 ## Workflow
 - Work on a branch, open a pull request with a plain-language summary and a link to try it. Andrew plays it and says "merge it".
+- Every open pull request gets a preview at `https://mandrew723.github.io/mycotycoon/preview/pr-<number>/` (built by `.github/workflows/publish.yml` a few minutes after each push). The main game lives at `https://mandrew723.github.io/mycotycoon/`.
 - Never push straight to `main`.
