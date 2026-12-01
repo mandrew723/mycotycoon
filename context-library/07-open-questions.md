@@ -5,7 +5,6 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 ## Big picture (answer these first)
 - **Q-01 · Realism.** How true to real mushroom growing should it be? Close to real (players could actually try it at home), or loosely inspired and simplified for fun?
 - **Q-02 · Audience (partly answered).** First players are Andrew's friends. Still open: if it's ever released, who is it for, and any age to avoid?
-- **Q-05 · Time (partly answered).** Sleeping passes time to the next day. Still open: does a clock also tick during the day (e.g. shops close at night), or does the day only end when you sleep?
 - **Q-08 · The money moment.** What pushes the hobby to start earning? Rising costs, a friend asking to buy, a story event, the player's choice?
 
 ## Player journey and story
@@ -23,7 +22,8 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 
 ## Style
 
-- **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy?
+- **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *First version to react to (game v0.4): mold always gives one day of warning, and you only lose the kit if you ignore it.*
+- **Q-25 · Temperature.** Should temperature be a third condition to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
 
 ## Answered (1 Dec 2026)
 - Q-12: Real **and** fantastical, funny-named mushrooms, with rarity tiers.
@@ -42,7 +42,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-16 (part): Finds start Unconfirmed; an expert confirms them early on; the field guide book later unlocks self-ID as a puzzle.
 - Q-10: Yes to a storyline that sets tone without being critical.
 - Q-24: Burnt-out worker inherits a cabin on land near the quaint town of Port Bellows.
-- Q-05 (part): Time passes by sleeping.
+- Q-05: A clock ticks during the day; sleeping ends the day (changed after playtesting).
 - Goals: learning project for friends to play; selling it is a long-term dream. 5 to 8 hours a week. Andrew directs, Claude builds. Start free. Mushrooms only grown in the game.
 - World: first visit to a place is on foot, then fast travel unlocks.
 

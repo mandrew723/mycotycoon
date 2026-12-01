@@ -1,6 +1,6 @@
 // The shapes of the game's data. No game rules here.
 
-export type Stage = 'colonizing' | 'pinning' | 'fruiting' | 'ready' | 'resting' | 'spent';
+export type Stage = 'colonizing' | 'pinning' | 'fruiting' | 'ready' | 'resting' | 'spent' | 'lost';
 
 export interface SpeciesConfig {
   name: string;
@@ -31,6 +31,29 @@ export interface Grow {
   dryHours: number;
   wetHours: number;
   stuffyHours: number;
+  cleanliness: number; // 0-100, how clean the shelf around the kit is
+  // A contamination spot that showed up overnight. Cut it out (Clean) that day, or it spreads.
+  contamination: { type: string; spottedDay: number } | null;
+  lostTo?: string; // which contaminant ruined it, when stage is 'lost'
+}
+
+export interface ContaminantConfig {
+  name: string;
+  cause: 'dirt' | 'wet';
+  color: string;
+  spotText: string;
+  lostText: string;
+  lesson: string;
+}
+
+export interface ContaminationConfig {
+  cleanMinutes: number;
+  dirtPerDay: number;
+  overripeExtraDirt: number;
+  chance: { base: number; fromDirt: number; perWetHour: number; sealedBagFactor: number; max: number };
+  riskLevels: { medium: number; high: number };
+  cutOutQualityCost: number;
+  contaminants: Record<string, ContaminantConfig>;
 }
 
 export type Grade = 'A' | 'B' | 'C';
@@ -55,5 +78,6 @@ export interface GameState {
   basketGrams: number;
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
+  kitsLost?: number;
   log: LogEntry[]; // newest first
 }
