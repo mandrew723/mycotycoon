@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import * as G from '../game/growLogic';
+import { basketGrams } from '../game/economy';
+import { ClockTicker } from '../game/clockTicker';
 import { saveGame } from '../game/save';
-import type { GameState } from '../game/types';
+import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, drawCabinWall, hex } from '../ui/theme';
 
@@ -13,18 +15,27 @@ const PIXEL_SPRITES = [
   'cabin-corner', 'bag-0', 'bag-1', 'bag-2', 'bag-3', 'bag-open', 'bag-spent',
   'oyster-pins', 'oyster-babies', 'oyster-young', 'oyster-ready', 'mold-spot', 'mold-lost',
 ];
+/** Where each shelf spot's kit stands, depending on how many spots you own. */
+const SLOT_X: Record<number, number[]> = { 1: [240], 2: [160, 340] };
 
-// The cabin shelf: one grow spot, daily care, and Sleep to pass the day.
+interface SlotArt {
+  bag: Phaser.GameObjects.Image;
+  shroom: Phaser.GameObjects.Image;
+  mold: Phaser.GameObjects.Image;
+  label: Phaser.GameObjects.Text;
+  hit: Phaser.GameObjects.Zone;
+}
+
+// The cabin shelf: grow spots, daily care, and Sleep to pass the day.
 // Flat placeholder UI; game rules live in src/game/growLogic.ts.
 export class GrowScene extends Phaser.Scene {
   private s!: GameState;
+  private startData: { sleepReason?: string; message?: string } = {};
 
   private dayText!: Phaser.GameObjects.Text;
   private basketText!: Phaser.GameObjects.Text;
   private art!: Phaser.GameObjects.Graphics;
-  private bagImg!: Phaser.GameObjects.Image;
-  private moldImg!: Phaser.GameObjects.Image;
-  private shroomImg!: Phaser.GameObjects.Image;
+  private slots: SlotArt[] = [];
   private stageTitle!: Phaser.GameObjects.Text;
   private stageDetail!: Phaser.GameObjects.Text;
   private meters!: Phaser.GameObjects.Graphics;
@@ -41,17 +52,18 @@ export class GrowScene extends Phaser.Scene {
   private mainBtn!: Button;
   private sleepBtn!: Button;
   private activitiesBtn!: Button;
+  private outsideBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
-  private msPerGameMinute = (G.TIME.realSecondsPerGameHour * 1000) / 60;
-  private pendingMs = 0;
+  private clock = new ClockTicker();
   private lastShownClock = '';
 
   constructor() {
     super('Grow');
   }
 
-  init(data: { state: GameState }) {
+  init(data: { state: GameState; sleepReason?: string; message?: string }) {
     this.s = data.state;
+    this.startData = { sleepReason: data.sleepReason, message: data.message };
   }
 
   preload() {
@@ -62,7 +74,9 @@ export class GrowScene extends Phaser.Scene {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
     for (const key of PIXEL_SPRITES) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.meterLabels = [];
+    this.slots = [];
     this.overlay = undefined;
+    this.clock.reset();
     const panel = (x: number, y: number, w: number, h: number) => {
       const g = this.add.graphics();
       g.fillStyle(C.panel, 1).fillRoundedRect(x, y, w, h, 12);
@@ -75,16 +89,24 @@ export class GrowScene extends Phaser.Scene {
     top.fillStyle(C.panel, 1).fillRect(0, 0, 960, 48);
     top.fillStyle(C.panelEdge, 1).fillRect(0, 48, 960, 2);
     this.dayText = this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
-    this.add.text(480, 18, 'Cabin near Port Bellows', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
-    this.basketText = this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '20px', color: hex(C.cream) }).setOrigin(1, 0);
+    this.add.text(400, 18, 'Your cabin', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.basketText = this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '18px', color: hex(C.cream) }).setOrigin(1, 0);
 
     // Left: the shelf card
     panel(16, 56, 448, 400);
     // The shelf's corner of the cabin, in pixel art (sprites live in public/assets/pixel/)
     this.add.image(18, 58, 'cabin-corner').setOrigin(0).setScale(PX);
-    this.bagImg = this.add.image(240, SHELF_Y, 'bag-0').setOrigin(0.5, 1).setScale(PX);
-    this.shroomImg = this.add.image(240, SHELF_Y - 60, 'oyster-ready').setScale(PX).setVisible(false);
-    this.moldImg = this.add.image(0, 0, 'mold-spot').setScale(PX).setVisible(false);
+    for (let i = 0; i < 2; i++) {
+      const bag = this.add.image(240, SHELF_Y, 'bag-0').setOrigin(0.5, 1).setScale(PX);
+      const shroom = this.add.image(240, SHELF_Y - 60, 'oyster-ready').setScale(PX).setVisible(false);
+      const mold = this.add.image(0, 0, 'mold-spot').setScale(PX).setVisible(false);
+      const label = this.add.text(240, 62, '', {
+        fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
+      }).setOrigin(0.5, 0).setDepth(2);
+      const hit = this.add.zone(240, SHELF_Y - 70, 170, 150).setInteractive({ useHandCursor: true });
+      hit.on('pointerup', () => this.selectSlot(i));
+      this.slots.push({ bag, shroom, mold, label, hit });
+    }
     this.art = this.add.graphics();
     this.stageTitle = this.add.text(36, 212, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
     this.stageDetail = this.add.text(36, 244, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
@@ -111,25 +133,24 @@ export class GrowScene extends Phaser.Scene {
     this.fanBtn = new Button(this, 128, 472, 100, 56, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge);
     this.cleanBtn = new Button(this, 240, 472, 100, 56, 'Clean', () => this.doClean(), C.care, C.careEdge);
     this.mainBtn = new Button(this, 352, 472, 112, 56, '', () => this.mainAction());
-    this.activitiesBtn = new Button(this, 480, 472, 170, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge);
+    this.activitiesBtn = new Button(this, 480, 472, 140, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = new Button(this, 632, 472, 140, 56, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge);
+    this.sleepBtn = new Button(this, 784, 472, 160, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge);
 
     this.refresh();
+    if (this.startData.message) this.feedback.setText(this.startData.message);
+    if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
   }
 
   update(_time: number, delta: number) {
     if (this.overlay) return; // the clock stops while a report is open
-    this.pendingMs += Math.min(delta, 1000);
-    const mins = Math.floor(this.pendingMs / this.msPerGameMinute);
-    if (mins <= 0) return;
-    this.pendingMs -= mins * this.msPerGameMinute;
-    const hourBefore = Math.floor(this.s.minutes / 60);
-    const bedtime = G.advanceClock(this.s, mins);
-    if (bedtime) {
+    const t = this.clock.tick(this.s, delta);
+    if (!t.moved) return;
+    if (t.bedtime) {
       this.doSleep('Midnight. You\'re worn out and fall asleep.');
       return;
     }
-    if (Math.floor(this.s.minutes / 60) !== hourBefore) {
+    if (t.hourChanged) {
       saveGame(this.s);
       this.refresh(); // meters move each hour
     } else if (G.clockText(this.s.minutes) !== this.lastShownClock) {
@@ -139,13 +160,27 @@ export class GrowScene extends Phaser.Scene {
 
   private refreshClock() {
     this.lastShownClock = G.clockText(this.s.minutes);
-    this.dayText.setText(`Day ${this.s.day}  \u00b7  ${this.lastShownClock}`);
+    this.dayText.setText(`Day ${this.s.day}  ·  ${this.lastShownClock}`);
   }
 
   private act(message: string) {
     this.feedback.setText(message);
     saveGame(this.s);
     this.refresh();
+  }
+
+  private selectSlot(i: number) {
+    if (this.overlay || i >= this.s.grows.length || i === this.s.selected) return;
+    this.s.selected = i;
+    this.feedback.setText('');
+    saveGame(this.s);
+    this.refresh();
+  }
+
+  private goOutside() {
+    if (this.overlay) return;
+    saveGame(this.s);
+    this.scene.start('Map', { state: this.s, at: 'cabin' });
   }
 
   private doClean() {
@@ -155,7 +190,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   private mainAction() {
-    const g = this.s.grow;
+    const g = G.cur(this.s);
     if (!g) this.act(G.startKit(this.s));
     else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
@@ -163,15 +198,18 @@ export class GrowScene extends Phaser.Scene {
 
   private doSleep(reason?: string) {
     if (this.overlay) return;
-    this.pendingMs = 0;
-    const before = this.s.grow ? { stage: this.s.grow.stage, quality: this.s.grow.quality, spot: !!this.s.grow.contamination } : null;
+    this.clock.reset();
+    const snap = (g: Grow | null) => (g ? { stage: g.stage, quality: g.quality, spot: !!g.contamination } : null);
+    const before = this.s.grows.map(snap);
     const { nights, report } = G.sleepUntilSomethingHappens(this.s);
     saveGame(this.s);
-    const after = this.s.grow;
     const nightsText = nights > 1 ? `You slept ${nights} nights.` : 'You slept one night.';
     // Only interrupt with the morning report when something changed or went wrong.
-    const important = !!reason || (!!before && !!after
-      && (after.stage !== before.stage || after.quality < before.quality || (!!after.contamination && !before.spot)));
+    const changed = this.s.grows.some((g, i) => {
+      const b = before[i];
+      return !!b && !!g && (g.stage !== b.stage || g.quality < b.quality || (!!g.contamination && !b.spot));
+    });
+    const important = !!reason || changed;
     this.feedback.setText(important ? '' : `${nightsText} ${report.join(' ')}`);
     this.refresh();
     if (important) this.showMorning([...(reason ? [reason] : []), ...(nights > 1 ? [nightsText] : []), ...report]);
@@ -189,13 +227,16 @@ export class GrowScene extends Phaser.Scene {
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
       fontFamily: SANS, fontSize: '15px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
-    c.add([dim, box, title, sub]);
+    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To visit Port Bellows, sell, shop or find odd jobs, tap Go outside and walk to town.', {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: 540 }, align: 'center',
+    }).setOrigin(0.5, 0);
+    c.add([dim, box, title, sub, townNote]);
     const close = () => {
       c.destroy();
       this.overlay = undefined;
     };
     G.ACTIVITIES.forEach((a, i) => {
-      const label = `${a.name}  \u00b7  ${a.hours} h${a.status === 'placeholder' ? '  (preview)' : ''}`;
+      const label = `${a.name}  ·  ${a.hours} h${a.status === 'placeholder' ? '  (preview)' : ''}`;
       const b = new Button(this, 200, 106 + i * 62, 560, 52, label, () => {
         close();
         const { message, bedtime } = G.doActivity(this.s, a.id);
@@ -215,14 +256,19 @@ export class GrowScene extends Phaser.Scene {
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.graphics();
-    box.fillStyle(C.panel, 1).fillRoundedRect(150, 70, 660, 400, 14);
-    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, 70, 660, 400, 14);
-    const title = this.add.text(480, 96, `Morning of day ${this.s.day}`, { fontFamily: SERIF, fontSize: '28px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    const body = this.add.text(180, 150, lines.map((l) => '• ' + l).join('\n\n'), {
+    box.fillStyle(C.panel, 1).fillRoundedRect(150, 40, 660, 460, 14);
+    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, 40, 660, 460, 14);
+    const title = this.add.text(480, 62, `Morning of day ${this.s.day}`, { fontFamily: SERIF, fontSize: '28px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    const body = this.add.text(180, 112, '', {
       fontFamily: SANS, fontSize: '18px', color: hex(C.tan), wordWrap: { width: 600 }, lineSpacing: 2,
     });
+    // Shrink the text if a two-kit morning has a lot to say
+    for (const [size, gap] of [[18, '\n\n'], [16, '\n\n'], [15, '\n']] as const) {
+      body.setFontSize(size).setText(lines.map((l) => '• ' + l).join(gap));
+      if (body.height <= 300) break;
+    }
     c.add([dim, box, title, body]);
-    const btn = new Button(this, 370, 394, 220, 56, 'Start the day', () => {
+    const btn = new Button(this, 370, 428, 220, 56, 'Start the day', () => {
       c.destroy();
       this.overlay = undefined;
     });
@@ -232,13 +278,18 @@ export class GrowScene extends Phaser.Scene {
 
   private refresh() {
     const s = this.s;
-    const g = s.grow;
+    const g = G.cur(s);
     this.refreshClock();
-    this.basketText.setText(`Basket: ${s.basketGrams} g`);
+    this.basketText.setText(`$${s.money}  ·  Basket ${basketGrams(s)} g  ·  ${s.kits} kit${s.kits === 1 ? '' : 's'}`);
 
+    const multi = s.grows.length > 1;
     const label = G.stageLabel(g);
-    this.stageTitle.setText(label.title);
-    this.stageDetail.setText(label.detail);
+    this.stageTitle.setText(multi ? `Kit ${s.selected + 1}  ·  ${label.title}` : label.title);
+    if (!g) {
+      this.stageDetail.setText(s.kits > 0
+        ? `Tap Start kit to begin. You have ${s.kits} kit${s.kits > 1 ? 's' : ''} in the cupboard.`
+        : 'No kits left. Buy one at the general store in Port Bellows (tap Go outside).');
+    } else this.stageDetail.setText(label.detail);
     this.drawArt();
     this.drawMeters();
 
@@ -246,9 +297,10 @@ export class GrowScene extends Phaser.Scene {
     const care = G.needsCare(g);
     this.mistBtn.setEnabled(care);
     this.fanBtn.setEnabled(care);
-    const cleanable = !!g && g.stage !== 'spent' && g.stage !== 'lost' && (g.cleanliness < 100 || !!g.contamination);
-    this.cleanBtn.setText(g?.contamination ? 'Cut out' : 'Clean').setEnabled(cleanable);
-    if (!g) this.mainBtn.setText('Start kit').setEnabled(true);
+    const live = s.grows.filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
+    const anySpot = live.some((k) => k.contamination);
+    this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
+    if (!g) this.mainBtn.setText('Start kit').setEnabled(s.kits > 0);
     else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
     else if (g.stage === 'lost') this.mainBtn.setText('Throw out').setEnabled(true);
     else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
@@ -274,7 +326,7 @@ export class GrowScene extends Phaser.Scene {
   private drawMeters() {
     const m = this.meters;
     m.clear();
-    const g = this.s.grow;
+    const g = G.cur(this.s);
     const [hum, air] = this.meterLabels;
     this.drawRisk();
     if (!g || !G.needsCare(g)) {
@@ -309,7 +361,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   private setRiskText() {
-    const g = this.s.grow;
+    const g = G.cur(this.s);
     if (!g || g.stage === 'spent' || g.stage === 'lost') {
       this.riskText.setText('');
       return;
@@ -319,26 +371,65 @@ export class GrowScene extends Phaser.Scene {
       this.riskText.setColor(hex(C.red)).setText(`⚠ ${c.name} spot! Cut it out today or it spreads.`);
       return;
     }
-    const r = G.contaminationRisk(this.s);
+    const r = G.contaminationRisk(g);
     const icon = r.level === 'Low' ? '✓' : r.level === 'Medium' ? '!' : '⚠';
     this.riskText
       .setColor(hex(r.level === 'Low' ? C.cream : r.level === 'Medium' ? C.amber : C.red))
       .setText(`Shelf ${g.cleanliness}% clean  ·  Mold risk: ${icon} ${r.level}${r.reason ? ` (${r.reason})` : ''}`);
   }
 
-  /** The grow kit on its shelf, using the pixel sprites. Which picture shows depends on the stage. */
+  /** Does this kit need something from the player right now? (Shown as ⚠ on its label.) */
+  private needsAttention(g: Grow | null): boolean {
+    if (!g) return false;
+    if (g.contamination || g.stage === 'ready' || g.stage === 'spent' || g.stage === 'lost') return true;
+    if (!G.needsCare(g)) return false;
+    const sp = G.species(g.speciesId);
+    return g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
+  }
+
+  /** The grow kits on the shelf, using the pixel sprites. Which picture shows depends on the stage. */
   private drawArt() {
     const a = this.art;
     a.clear();
-    const g = this.s.grow;
-    const bag = this.bagImg, shroom = this.shroomImg, mold = this.moldImg;
+    const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[1];
+    const multi = this.s.grows.length > 1;
+    this.slots.forEach((slot, i) => {
+      const owned = i < this.s.grows.length;
+      const x = xs[i] ?? 240;
+      slot.hit.setPosition(x, SHELF_Y - 70);
+      if (owned) slot.hit.setInteractive({ useHandCursor: multi });
+      else slot.hit.disableInteractive();
+      const g = owned ? this.s.grows[i] : null;
+      slot.label.setVisible(owned && multi).setX(x);
+      if (owned && multi) {
+        const sel = i === this.s.selected;
+        slot.label.setText(`${sel ? '▶ ' : ''}Kit ${i + 1}${this.needsAttention(g) ? ' ⚠' : ''}`)
+          .setColor(hex(sel ? C.cream : C.tan))
+          .setBackgroundColor(hex(sel ? C.button : C.panel));
+      }
+      this.drawSlot(slot, owned ? g : undefined, x);
+      if (owned && multi && i === this.s.selected) {
+        // A soft frame around the selected kit
+        a.lineStyle(2, C.cream, 0.7).strokeRoundedRect(x - 78, SHELF_Y - 142, 156, 146, 10);
+      }
+    });
+  }
+
+  /** g === undefined means this spot isn't owned yet; null means owned but empty. */
+  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number) {
+    const a = this.art;
+    const { bag, shroom, mold } = slot;
     shroom.setVisible(false);
     mold.setVisible(false);
-    bag.clearTint();
+    bag.clearTint().setX(x);
+    if (g === undefined) {
+      bag.setVisible(false);
+      return;
+    }
     if (!g) {
       // An empty spot waiting for a kit
       bag.setVisible(false);
-      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(240 - 54, SHELF_Y - 120, 108, 120, 10);
+      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(x - 54, SHELF_Y - 120, 108, 120, 10);
       return;
     }
     bag.setVisible(true);
@@ -355,16 +446,16 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'lost') {
       // Ruined: mold all over the bag, in that mold's colour
       const c = G.contaminant(g.lostTo ?? 'green_mold');
-      mold.setTexture('mold-lost').setPosition(240, top + 66).setTint(Number(c.color)).setVisible(true);
+      mold.setTexture('mold-lost').setPosition(x, top + 66).setTint(Number(c.color)).setVisible(true);
       return;
     }
     if (g.contamination) {
       // A spot of mold, with a warning marker so it doesn't rely on colour alone
       const c = G.contaminant(g.contamination.type);
-      mold.setTexture('mold-spot').setPosition(212, top + 84).setTint(Number(c.color)).setVisible(true);
-      const bx = 240 - bag.displayWidth / 2;
-      a.fillStyle(C.red, 1).fillTriangle(bx - 42, top + 28, bx - 26, top, bx - 10, top + 28);
-      a.fillStyle(C.cream, 1).fillRect(bx - 27, top + 9, 2, 10).fillRect(bx - 27, top + 21, 2, 3);
+      mold.setTexture('mold-spot').setPosition(x - 28, top + 84).setTint(Number(c.color)).setVisible(true);
+      const bx = x - bag.displayWidth / 2;
+      a.fillStyle(C.red, 1).fillTriangle(bx - 22, top + 28, bx - 6, top, bx + 10, top + 28);
+      a.fillStyle(C.cream, 1).fillRect(bx - 7, top + 9, 2, 10).fillRect(bx - 7, top + 21, 2, 3);
     }
 
     // Mushrooms growing out of the cut in the bag
@@ -374,10 +465,10 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'ready') key = 'oyster-ready';
     if (!key) return;
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
-    shroom.setTexture(key).setPosition(240, top + 78).setVisible(true);
+    shroom.setTexture(key).setPosition(x, top + 78).setVisible(true);
     if (overripe) shroom.setTint(0xc8c2b4); // greying, past their best
     else if (g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
-    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(18, SHELF_Y - 4, 444, 4); // spore dust
+    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 70, SHELF_Y - 4, 140, 4); // spore dust
   }
 }

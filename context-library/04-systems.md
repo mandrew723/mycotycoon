@@ -56,14 +56,27 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - Equipment examples: spray bottle, tubs, humidifier, fan, thermometer, grow tent, shelving, still-air box, pressure cooker, flow hood, climate controller, packaging station.
 - Each upgrade makes a condition easier to control, or lets you run more batches.
 
-## 4.5 Economy and selling 🔒 (mostly LATER, Stage 3+)
+## 4.5 Economy and selling (first version built 🟡)
+✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
+
+**🟡 First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`.
+- **Money** in whole dollars. You start with $5 and one kit.
+- **Basket:** harvests go in the basket with their grade. Nothing spoils yet (❓ Q-27).
+- **Selling:** at the Port Bellows farmers' market, open every day 8 AM to 4 PM for now (❓ Q-26). Pearl oysters $5 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $24.
+- **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
+- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
+- **Safety net:** a job board in town offers 4-hour odd jobs for $4 to $6, so a player who loses everything can always earn back a kit.
+- First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
-- **Costs:** supplies (substrate, grain, bags), electricity, rent for bigger spaces, staff wages.
-- **Sales channels (unlock over time):** friends and neighbors → farmers' market → restaurants → weekly subscription boxes → shops → wholesale.
-- **Prices** depend on species, freshness, quality, and demand.
-- **Products:** fresh, dried, grow kits, maybe sauces or seasonings. 🟡 Avoid medicinal/health claims for products like reishi; keep it about cooking.
-- **Orders and contracts:** "Chef Rosa wants 3 kg of lion's mane by Friday."
+- **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
+
+## 4.5b The walkable map (first version built 🟡)
+- ✅ Two camera views: top-down for walking, close-up shelf for growing. ✅ First visit on foot, then fast travel.
+- 🟡 One small map (`src/data/map.json`, editable rows of letters): cabin clearing, forest path over a creek, then Port Bellows with the market, general store, job board, cottages and a dock.
+- 🟡 Grid walking like classic handheld RPGs: arrow keys/WASD, or tap where you want to go. Walking cabin to town takes about an in-game hour; the clock runs while you walk and pauses inside shop menus.
+- 🟡 Walking into Port Bellows the first time unlocks the signposts: fast travel between cabin and town costs 20 in-game minutes.
+- 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
 
 ## 4.6 Staff and automation 🔒 LATER (Stage 5)
 Hire helpers to handle chores so the player can focus on bigger decisions.

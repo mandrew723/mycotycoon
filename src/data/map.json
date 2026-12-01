@@ -1,0 +1,173 @@
+{
+ "_readme": "The walkable map. Each row is one line of 16x16 tiles (drawn 3x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. Tiles from townFromX eastward count as Port Bellows.",
+ "tileSize": 16,
+ "stepMs": 150,
+ "townFromX": 28,
+ "start": {
+  "cabin": [
+   6,
+   8
+  ],
+  "town": [
+   31,
+   12
+  ]
+ },
+ "places": {
+  "cabin": {
+   "name": "your cabin",
+   "tile": [
+    6,
+    8
+   ]
+  },
+  "town": {
+   "name": "Port Bellows square",
+   "tile": [
+    31,
+    12
+   ]
+  }
+ },
+ "rows": [
+  "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.,TT.TTTT..TT,u.TTT~~.TTTT.TTT.TTT,TTTTT.,,TTTT",
+  "TT...........,.TTT,T~~T.TTT....................T",
+  "T,.*.....,.m.TT.T,TT~~T,T,,T.u................uT",
+  "Tu...###.....T,T,TT.~~TTTuT..*.####........##..T",
+  "TT...###....*TTTTTu,~~,TTuTT...####...###..##..T",
+  "TT.,.###.....TT,,,TT~~T.T,TT...####...###......T",
+  "T.*...=......TTTTTTT~~T.T,T......c.....c.......T",
+  "T.....=.#..,.,..,TTT~~TT..TT.*...c.....c....fffT",
+  "TT.o*.=...*..TT.TTT,~~TT,uu....cccc#cccccccc...T",
+  "T.....=.......,,,...~~TTTTT..#.ccccccccccccc...T",
+  "TuTTTT========.TT.TT~~T.T,.....ccccccccccccc.*.T",
+  "TTTTT,T.,.,,.=..u,T,~~TTT,====cccccccccccccc...T",
+  "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T",
+  "TTT,T.TT...T,=======bb=====T.##ccccccccccccc*..T",
+  "T.,TT.uTT.T..,,.,.TT~~,,..,..##ccccccccccccc...T",
+  "TT,Tu,TuT.,.TTT.T.T.~~,TTTTT..*.....c...##.....T",
+  "Tu.u,TTTT,T.TTTTT,TT~~.,.TTTu.......c...##....uT",
+  "T.TuTT,TTTT,TTTTTT.T~~T,uT.T........c..........T",
+  "TTTuT,TTT,TTT,TT.TTT~~.,TTssssssssssddssssssssss",
+  "TT.,T,,.T,TT,TTu..Tu~~~~ss~~~~~~~~~~dd~~~~~~~~~~",
+  "TTTuT.,.T,.,TTTT.,TT~~~~~~~~~~~~~~~~dd~~~~~~~~~~",
+  "TT,Tu,T.TTTTTT,uuTT,~~~~~~~~~~~~~~~~dd~~~~~~~~~~",
+  "T,T,,TTT.TTT.T,u,TT.~~~~~~~~~~~~~~~~dd~~~~~~~~~~",
+  "TTTTTTTTTTT.,T,uT.,T~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "objects": [
+  {
+   "id": "cabin",
+   "sprite": "map-cabin",
+   "x": 5,
+   "y": 4,
+   "w": 3,
+   "h": 3,
+   "door": [
+    6,
+    7
+   ],
+   "action": "cabin",
+   "label": "Your cabin"
+  },
+  {
+   "id": "store",
+   "sprite": "map-store",
+   "x": 31,
+   "y": 4,
+   "w": 4,
+   "h": 3,
+   "door": [
+    33,
+    7
+   ],
+   "action": "store",
+   "label": "General store"
+  },
+  {
+   "id": "market",
+   "sprite": "map-market",
+   "x": 38,
+   "y": 5,
+   "w": 3,
+   "h": 2,
+   "door": [
+    39,
+    7
+   ],
+   "action": "market",
+   "label": "Farmers' market"
+  },
+  {
+   "id": "house1",
+   "sprite": "map-house",
+   "x": 43,
+   "y": 4,
+   "w": 2,
+   "h": 2,
+   "label": "A cottage"
+  },
+  {
+   "id": "house2",
+   "sprite": "map-house-blue",
+   "x": 40,
+   "y": 16,
+   "w": 2,
+   "h": 2,
+   "label": "A cottage"
+  },
+  {
+   "id": "house3",
+   "sprite": "map-house-blue",
+   "x": 29,
+   "y": 14,
+   "w": 2,
+   "h": 2,
+   "label": "A cottage"
+  },
+  {
+   "id": "jobs",
+   "sprite": "map-board",
+   "x": 35,
+   "y": 9,
+   "w": 1,
+   "h": 1,
+   "door": [
+    35,
+    10
+   ],
+   "action": "jobs",
+   "label": "Job board"
+  },
+  {
+   "id": "sign-cabin",
+   "sprite": "map-sign",
+   "x": 8,
+   "y": 8,
+   "w": 1,
+   "h": 1,
+   "door": [
+    8,
+    9
+   ],
+   "action": "travel",
+   "label": "Signpost"
+  },
+  {
+   "id": "sign-town",
+   "sprite": "map-sign",
+   "x": 29,
+   "y": 10,
+   "w": 1,
+   "h": 1,
+   "door": [
+    29,
+    11
+   ],
+   "action": "travel",
+   "label": "Signpost"
+  }
+ ]
+}

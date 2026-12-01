@@ -70,12 +70,47 @@ export interface LogEntry {
   text: string;
 }
 
+export interface BasketLot {
+  day: number; // day it was picked
+  speciesId: string;
+  grams: number;
+  grade: Grade;
+}
+
+export interface ShopItem {
+  id: string;
+  name: string;
+  price: number;
+  kind: 'kit' | 'gear' | 'slot';
+  speciesId?: string;
+  humidityDropFactor?: number;
+  description: string;
+}
+
+export interface EconomyConfig {
+  startingMoney: number;
+  startingKits: number;
+  prices: Record<string, { perHundredGrams: number }>;
+  gradeMultiplier: Record<Grade, number>;
+  market: { name: string; openHour: number; closeHour: number; vendorLines: string[] };
+  store: { name: string; openHour: number; closeHour: number };
+  shop: ShopItem[];
+  oddJobs: { hours: number; payMin: number; payMax: number; results: string[] };
+  fastTravelMinutes: number;
+}
+
 export interface GameState {
   version: 1;
   day: number;
   minutes: number; // time of day, minutes since midnight
-  grow: Grow | null;
-  basketGrams: number;
+  grows: (Grow | null)[]; // one entry per shelf spot; null = empty spot
+  selected: number; // which shelf spot the care buttons act on
+  kits: number; // unopened grow kits waiting in the cupboard
+  money: number;
+  basket: BasketLot[]; // harvested mushrooms waiting to be sold
+  owned: string[]; // shop upgrades bought (gear and shelf spots)
+  visited: string[]; // places reached on foot at least once (unlocks fast travel)
+  totalEarned: number;
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
