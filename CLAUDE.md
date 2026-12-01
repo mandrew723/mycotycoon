@@ -15,6 +15,7 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 ## How the code is organised
 - Built with **Phaser 3** (game toolkit) + **TypeScript**, bundled by **Vite**.
 - `src/main.ts` starts the game; each screen is a "scene" in `src/scenes/`.
+- Pixel sprites are PNGs in `public/assets/pixel/`, drawn 3x size in game. The current ones are placeholders made by `node tools/make-pixel-art.mjs`; replacement art must keep the same file names and sizes. Colours are in `src/ui/theme.ts`.
 - The game is laid out on a 960x540 landscape canvas and scaled to fit any screen.
 - Commands: `npm install` once, `npm run dev` to play locally, `npm run build` to check and package it into `dist/`.
 - Before saying a change is done, run `npm run build` and play the change in a browser (desktop size and a phone held sideways).

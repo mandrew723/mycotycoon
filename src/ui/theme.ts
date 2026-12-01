@@ -67,19 +67,3 @@ export function drawCabinWall(scene: Phaser.Scene, floorY = 540) {
   }
   return g;
 }
-
-/** A small window looking out on foggy evergreens. */
-export function drawWindow(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number) {
-  g.fillStyle(C.frame, 1).fillRect(x - 5, y - 5, w + 10, h + 10);
-  g.fillStyle(C.sky, 1).fillRect(x, y, w, h);
-  g.fillStyle(C.fog, 1).fillRect(x, y + h * 0.4, w, h * 0.2);
-  // Trees are kept inside the glass: each one's half-width fits between the frame edges.
-  const tree = (f: number, base: number, th: number, color: number) => {
-    const half = th * 0.32;
-    const tx = x + half + f * (w - 2 * half);
-    g.fillStyle(color, 1).fillTriangle(tx - half, base, tx, base - th, tx + half, base);
-  };
-  for (let i = 0; i < 6; i++) tree(i / 5, y + h * 0.75, h * (0.35 + (i % 3) * 0.08), C.treesFar);
-  for (let i = 0; i < 4; i++) tree(0.1 + i * 0.27, y + h, h * (0.5 + (i % 2) * 0.15), C.trees);
-  g.fillStyle(C.frame, 1).fillRect(x + w / 2 - 2, y, 4, h).fillRect(x, y + h / 2 - 2, w, 4);
-}
