@@ -1,0 +1,24 @@
+# MycoTycoon — instructions for Claude Code
+
+MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, then grow a hobby into a business.
+
+**Before writing any code, read the design docs in `context-library/`**, starting with `README.md`.
+
+## Rules
+- Only build what is marked ✅ DECIDED. Ask before building anything marked 🟡 GUESS, and never build 🔒 LATER items.
+- If code needs a design answer that isn't in the library, stop and ask. Add the question to `context-library/07-open-questions.md`.
+- The project owner (Andrew) is not a programmer. Explain choices in plain language, avoid jargon, and say what he needs to do (if anything) in simple steps.
+- Keep game data (species stats, prices, timers) in data files, separate from code, so it can be tuned without coding.
+- Andrew is the director only (about 5 to 8 hours a week): Claude Code does all the building. Prefer free tools and assets. Goal for now: a learning project friends can play.
+- Platform: PC first, mobile alongside. Prototype as a web page so it runs on PC and phone browsers; design for touch and mouse. First build is a flat-UI prototype for testing gameplay; final art will be pixel art, so keep visuals separate from game logic.
+
+## How the code is organised
+- Built with **Phaser 3** (game toolkit) + **TypeScript**, bundled by **Vite**.
+- `src/main.ts` starts the game; each screen is a "scene" in `src/scenes/`.
+- The game is laid out on a 960x540 landscape canvas and scaled to fit any screen.
+- Commands: `npm install` once, `npm run dev` to play locally, `npm run build` to check and package it into `dist/`.
+- Before saying a change is done, run `npm run build` and play the change in a browser (desktop size and a phone held sideways).
+
+## Workflow
+- Work on a branch, open a pull request with a plain-language summary and a link to try it. Andrew plays it and says "merge it".
+- Never push straight to `main`.

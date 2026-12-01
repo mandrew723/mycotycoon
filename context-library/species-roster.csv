@@ -1,0 +1,66 @@
+id,name,latin_name,kind,parent,tier,find,grow,sell,hook,status
+pearl_oyster,Pearl oyster,Pleurotus ostreatus,real,,common,1,1,1,Tutorial mushroom; hard to fail,GUESS
+blue_oyster,Blue oyster,Pleurotus ostreatus (blue strain),real,,common,2,1,1,Cooler room = bluer = better price,GUESS
+phoenix_oyster,Phoenix oyster,Pleurotus pulmonarius,real,,common,1,1,1,Summer oyster; handles heat,GUESS
+golden_oyster,Golden oyster,Pleurotus citrinopileatus,real,,common,2,1,2,Striking color; invasive in US forests,GUESS
+pink_oyster,Pink oyster,Pleurotus djamor,real,,common,4,1,2,Spoils in a day or two; freshness lesson,GUESS
+wine_cap,Wine cap,Stropharia rugosoannulata,real,,common,2,1,2,Outdoor garden bed; idle-friendly,GUESS
+shaggy_mane,Shaggy mane,Coprinus comatus,real,,common,1,3,1,Melts into ink within hours,GUESS
+giant_puffball,Giant puffball,Calvatia gigantea,real,,common,2,x,1,Football-sized comedy find,GUESS
+lions_mane,Lion's mane,Hericium erinaceus,real,,uncommon,3,2,3,First chef's mushroom; unlocks restaurants,GUESS
+shiitake,Shiitake,Lentinula edodes,real,,uncommon,-,2,2,Logs take 6-18 months; soak to fruit,GUESS
+button,White button / cremini / portobello,Agaricus bisporus,real,,uncommon,2,4,1,One species three ages; volume business,GUESS
+king_oyster,King oyster,Pleurotus eryngii,real,,uncommon,5,3,3,"Needs high CO2, breaks the oyster rules",GUESS
+chestnut,Chestnut,Pholiota adiposa,real,,uncommon,3,2,3,Cafe favorite; first steady contract,GUESS
+pioppino,Pioppino,Cyclocybe aegerita,real,,uncommon,3,2,3,Italian chefs order it by name,GUESS
+nameko,Nameko,Pholiota microspora,real,,uncommon,4,3,3,"Slimy; some customers refuse, some pay extra",GUESS
+beech,Beech (shimeji),Hypsizygus tessellatus,real,,uncommon,3,3,3,Ties up a shelf ~3 months,GUESS
+chicken_of_the_woods,Chicken of the woods,Laetiporus sulphureus,real,,uncommon,2,4,3,"Easy to find, hard to grow",GUESS
+hedgehog,Hedgehog,Hydnum repandum,real,,uncommon,3,x,3,Beginner forage-only find,GUESS
+maitake,Maitake (hen of the woods),Grifola frondosa,real,,rare,3,4,4,Returns to the same tree every year,GUESS
+enoki,Enoki,Flammulina velutipes,real,,rare,3,3,3,Wild form looks nothing like store form,GUESS
+reishi,Reishi,Ganoderma lucidum,real,,rare,3,3,4,Non-food; antlers vs shelves; no health claims,GUESS
+cauliflower,Cauliflower mushroom,Sparassis crispa,real,,rare,4,4,4,Multi-kilo jackpot find,GUESS
+porcini,Porcini,Boletus edulis,real,,rare,3,x,4,Forage-only; dries well,GUESS
+chanterelle,Chanterelle,Cantharellus spp.,real,,rare,3,x,4,Signature forage find; toxic look-alike,GUESS
+black_trumpet,Black trumpet,Craterellus cornucopioides,real,,rare,4,x,4,Nearly invisible on leaf litter,GUESS
+lobster,Lobster mushroom,Hypomyces lactifluorum,real,,rare,3,x,4,A mold wearing a mushroom,GUESS
+cordyceps,Orange cordyceps,Cordyceps militaris,real,,rare,5,4,4,Grows in jars under light; no health claims,GUESS
+morel,Morel,Morchella spp.,real,,epic,4,5,5,Spring and after-fire seasons; master project,GUESS
+black_truffle,Black truffle,Tuber melanosporum,real,,epic,5,5,5,Orchard takes 5-10 years; truffle dog,GUESS
+matsutake,Matsutake,Tricholoma matsutake,real,,epic,5,x,5,Forage-only luxury gift,GUESS
+white_truffle,White truffle,Tuber magnatum,real,,legendary,5,x,5,The one real legend; auction only,GUESS
+bleeding_tooth,Bleeding tooth,Hydnellum peckii,curiosity,,rare,4,x,3,Oozes red droplets; collectors,GUESS
+jack_o_lantern,Jack-o'-lantern,Omphalotus spp.,curiosity,,uncommon,2,x,2,TOXIC chanterelle look-alike; glows,GUESS
+devils_fingers,Devil's fingers,Clathrus archeri,curiosity,,rare,4,x,3,Hatches from an egg; smells of rot,GUESS
+bitter_oyster,Bitter oyster,Panellus stipticus,curiosity,,uncommon,3,x,2,Glows in the dark,GUESS
+amethyst_deceiver,Amethyst deceiver,Laccaria amethystina,curiosity,,uncommon,3,x,2,Vivid purple that fades,GUESS
+turkey_tail,Turkey tail,Trametes versicolor,curiosity,,common,1,x,1,Striped decor item,GUESS
+doorbell_doug,Doorbell Doug,,fantastical,enoki,common,1,1,1,Tutorial helper; knocks when it needs something,GUESS
+oysterical,Oysterical,,fantastical,pink_oyster,common,2,1,1,Giggles when humidity is right; tips,BENCH
+puffball_mcgee,Puffball McGee,,fantastical,giant_puffball,common,2,x,1,"Doubles in size hourly, then pops",GUESS
+portobello_bello,Portobell-o-Bello,,fantastical,button,common,2,3,1,Rings at the perfect harvest moment,BENCH
+button_mash,Button Mash,,fantastical,button,common,2,3,1,Overripe becomes soup base,BENCH
+grumpus,Grumpus,,fantastical,lions_mane,uncommon,3,2,2,Yields more when left alone,GUESS
+trailboots_tilly,Trailboots Tilly,,fantastical,shiitake,uncommon,3,3,2,Only on logs you hiked home,GUESS
+inkredible_shaggy,Inkredible Shaggy,,fantastical,shaggy_mane,uncommon,1,3,2,Its ink is worth more than it is,BENCH
+capn_chips,Cap'n Chips,,fantastical,wine_cap,uncommon,2,1,2,Buries random treasure in its bed,BENCH
+chicken_little,Chicken Little,,fantastical,chicken_of_the_woods,uncommon,2,4,3,"Panics in storms, seeds new patches",BENCH
+prickly_pete,Prickly Pete,,fantastical,hedgehog,uncommon,3,x,2,Pokes you when picked,BENCH
+sir_bramblecap,Sir Bramblecap,,fantastical,king_oyster,rare,4,3,3,Shields its batch from mold,GUESS
+glowcap_tuesday,Glowcap Tuesday,,fantastical,enoki,rare,4,3,4,Fruits only on Tuesdays; glows,BENCH
+shroomba,Shroomba,,fantastical,beech,rare,4,3,3,Wanders its tub cleaning mold,BENCH
+morel_support,Morel Support,,fantastical,morel,rare,4,4,3,Boosts neighboring batches,BENCH
+captain_pinchworth,Captain Pinchworth,,fantastical,lobster,rare,3,x,4,"Converts others, doubling value",GUESS
+henry_the_eighth,Hen-ry the Eighth,,fantastical,maitake,rare,3,4,4,Fuses with neighboring batches,BENCH
+chanterelle_o_mine,Chanterelle-o-Mine,,fantastical,chanterelle,rare,4,x,4,Near mine shafts; sometimes gold,BENCH
+toot_toot_trumpet,Toot Toot Trumpet,,fantastical,black_trumpet,rare,4,x,4,Found by sound,BENCH
+cordy_sneaks,Cordy-sneaks,,fantastical,cordyceps,rare,5,4,4,"Spreads to neighbors, adds orange spikes",BENCH
+fungus_amongus,Fungus Amongus,,fantastical,(mimic),epic,5,4,4,Disguises itself as other species,GUESS
+moldfather,The Moldfather,,fantastical,reishi,epic,5,5,4,Thrives on contaminated batches,GUESS
+chanterhell,Chanterhell,,fantastical,chanterelle,epic,5,5,5,Needs a very hot room,BENCH
+matsu_take_my_money,Matsu-take-my-money,,fantastical,matsutake,epic,5,x,5,Live mini-auction,BENCH
+truffle_shuffle,Truffle Shuffle,,fantastical,black_truffle,epic,5,5,5,Moves underground; dog needed,BENCH
+old_mother_mossy,Old Mother Mossy,,fantastical,morel,legendary,5,x,5,Triggers a fortune event,GUESS
+myco_jagger,Myco Jagger,,fantastical,pearl_oyster,legendary,5,5,5,Fruits only with music,BENCH
+humongous_fungus,The Humongous Fungus,Armillaria (inspired by),fantastical,(honey fungus),legendary,5,x,5,Reveals every secret spot,GUESS

@@ -1,0 +1,50 @@
+# 07 · Open Questions
+
+Answer any of these in any order, even with a one-word reply. When one is answered, Claude updates the matching file and removes it here.
+
+## Big picture (answer these first)
+- **Q-01 · Realism.** How true to real mushroom growing should it be? Close to real (players could actually try it at home), or loosely inspired and simplified for fun?
+- **Q-02 · Audience (partly answered).** First players are Andrew's friends. Still open: if it's ever released, who is it for, and any age to avoid?
+- **Q-05 · Time (partly answered).** Sleeping passes time to the next day. Still open: does a clock also tick during the day (e.g. shops close at night), or does the day only end when you sleep?
+- **Q-08 · The money moment.** What pushes the hobby to start earning? Rising costs, a friend asking to buy, a story event, the player's choice?
+
+## Player journey and story
+- **Q-06 · First choice.** At the start, how many mushrooms can the player choose from, and does the choice matter later?
+- **Q-09 · Ending.** Is there a final goal or ending, or is it endless?
+
+## Content
+- **Q-16 · Foraging safety (partly answered).** The ID approach is decided (expert first, then the field guide puzzle). Still open: should the game show a real-world safety reminder, such as "never eat wild mushrooms without an expert"?
+
+
+## Systems
+- **Q-13 · Hands-on care.** Small mini-games (misting, cleaning) or set-and-wait dials?
+- **Q-14 · Unlocks.** Progress by money, by knowledge/experience, or both?
+- **Q-15 · Currencies.** Money only, or money plus reputation/stars?
+
+## Style
+
+- **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy?
+
+## Answered (1 Dec 2026)
+- Q-12: Real **and** fantastical, funny-named mushrooms, with rarity tiers.
+- Q-17: Flat UI for the prototype, pixel art for the final game.
+- Q-03: Pokémon Game Boy games and Stardew Valley for the pixel look. Likes farming-sim economy, not farming-sim feel.
+- Q-04: PC first, mobile alongside (both at once if possible).
+- Q-07: Foraging continues all game; the player walks a world with fast travel.
+- Fantastical share: a small share of the roster is fantastical (10 active, 18 benched).
+- Magic and medicinal: no magic mushrooms for now. Medicinal benefits are OK, handled lightly (see `03c-medicinal-lore.md`).
+- Q-19: Mushroom names mix parody and original, leaning original.
+- Q-11: First playable has pearl oyster, blue oyster, lion's mane, chanterelle (forage-only) and Doorbell Doug (silly, must be found first).
+- Q-18: Not everything can be farmed. Chanterelle, porcini, matsutake, black trumpet and white truffle stay forage-only; morel and black truffle are huge late-game projects.
+- Q-20: Fantastical species sit next to their real parents in the journal.
+- Q-22: White truffle is the only real Legendary.
+- Q-23: Yes to curiosities (inedible/toxic, sold to museums and collectors, never eaten).
+- Q-16 (part): Finds start Unconfirmed; an expert confirms them early on; the field guide book later unlocks self-ID as a puzzle.
+- Q-10: Yes to a storyline that sets tone without being critical.
+- Q-24: Burnt-out worker inherits a cabin on land near the quaint town of Port Bellows.
+- Q-05 (part): Time passes by sleeping.
+- Goals: learning project for friends to play; selling it is a long-term dream. 5 to 8 hours a week. Andrew directs, Claude builds. Start free. Mushrooms only grown in the game.
+- World: first visit to a place is on foot, then fast travel unlocks.
+
+## Your own ideas
+- Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.

@@ -1,0 +1,59 @@
+# MycoTycoon Context Library
+
+**Status:** Draft v0.10 (1 Dec 2026). Skeleton only. Expect most sections to change.
+
+This folder is the single source of truth for what MycoTycoon *is*. It is written for two readers:
+
+1. **Andrew** (the designer), to organize and grow ideas.
+2. **Claude Code** (the builder), to understand the game before writing any code.
+
+## How to read the markers
+
+| Marker | Meaning |
+|---|---|
+| ✅ **DECIDED** | Andrew has confirmed this. Build on it. |
+| 🟡 **GUESS** | Claude filled this in as a starting point. Not confirmed. Change freely. |
+| ❓ **Q-##** | An open question for Andrew. All of them are collected in `07-open-questions.md`. |
+| 🔒 **LATER** | Deliberately postponed. Don't design or build it yet. |
+
+Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to give you something to react to.
+
+## Files
+
+| File | What's in it |
+|---|---|
+| `00-vision.md` | The one-page pitch: what the game is, who it's for, how it should feel. |
+| `01-core-loop.md` | The moment-to-moment and day-to-day things the player repeats. |
+| `02-player-journey.md` | The arc from curious forager to hobby grower to mushroom business owner. |
+| `03-mushroom-species.md` | Species overview: the three ratings (FIND, GROW, SELL), rarity tiers, and design rules. Replaces the old 15-species placeholder list. |
+| `03a-real-species.md` | 31 real edible mushrooms, plus "curiosities" you find but never eat. |
+| `03b-fantastical-species.md` | Invented, funny-named mushrooms (10 active, 18 benched), each a cousin of a real one. |
+| `03c-medicinal-lore.md` | Real mushrooms and their supposed health benefits, handled lightly, to use if we want. No magic mushrooms. |
+| `species-roster.csv` | All 65 species in one table. Opens in Excel or Numbers; Claude Code can load it as game data. |
+| `04-systems.md` | How growing, contamination, money, upgrades, skills and customers work. |
+| `05-art-and-audio.md` | Look, feel, and sound direction. |
+| `06-glossary.md` | Shared vocabulary, both real mycology terms and game terms. |
+| `07-open-questions.md` | Every question waiting on Andrew, in one place. |
+
+## How to update it
+
+- When you decide something, change 🟡 to ✅ and delete the matching question in `07-open-questions.md`.
+- Keep each file short. If a section grows past a page, split it into its own file.
+- Add a line to the changelog below so Claude Code can see what moved.
+
+## Handing it to Claude Code
+
+When it's time to build, put this folder at the root of the code project and keep the `CLAUDE.md` file next to it. Claude Code reads `CLAUDE.md` automatically at the start of every session, and that file points it here.
+
+## Changelog
+
+- **v0.1 (1 Dec 2026):** First skeleton drafted by Claude.
+- **v0.2 (1 Dec 2026):** Andrew's direction folded in: Oregon Trail meets idle/tycoon; flat UI prototype then pixel art; retention hooks as a priority; real + fantastical funny-named mushrooms with rarity tiers; big rewards for rare finds; high barriers to cultivation and market access. New questions Q-18 to Q-21.
+- **v0.3 (1 Dec 2026):** Species library v1: 65 species (real, fantastical, curiosities) rated on FIND, GROW and SELL. The old 15-species placeholder roster is replaced. New files `03a`, `03b`, `species-roster.csv`. New questions Q-22, Q-23.
+- **v0.4 (1 Dec 2026):** PC first with mobile alongside; walkable world with fast travel; storyline premises to workshop; contamination risk scales with business; farming-sim economy without the farming-sim feel; Game Boy RPG / Stardew-style pixel art from AI or free assets; markets can grow horizontally or vertically with an optional buy-in. New question Q-24.
+- **v0.5 (1 Dec 2026):** Fantastical mushrooms trimmed to a small share (10 active, 18 benched). Magic mushrooms out for now. New `03c-medicinal-lore.md` with light-touch health benefits.
+- **v0.6 (1 Dec 2026):** Q-19 answered: fantastical names mix parody and original, leaning original.
+- **v0.7 (1 Dec 2026):** Species questions Q-11, Q-18, Q-20, Q-22, Q-23 answered. New rule: fantastical mushrooms must be found in the wild before they can be grown; they sit next to their real parents in the journal.
+- **v0.8 (1 Dec 2026):** Foraging ID decided: finds start Unconfirmed, an expert confirms early on, and the field guide unlocks a self-ID puzzle. Glossary terms added. Q-16 partly answered.
+- **v0.9 (1 Dec 2026):** Story premise decided: burnt-out worker inherits a cabin near Port Bellows. Time passes by sleeping. First visit on foot, then fast travel.
+- **v0.10 (1 Dec 2026):** Project goals and constraints added to the vision: learning project for friends, 5 to 8 hours a week, Andrew directs and Claude builds, start free.
