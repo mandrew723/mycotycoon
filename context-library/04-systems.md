@@ -23,6 +23,15 @@ Real cultivation, simplified into game steps:
 - Failure should teach. The game explains what went wrong.
 - ✅ **Risk matches reward.** Early on, contamination barely hurts (lose one cheap kit). As the business grows, it hits harder: a whole grow room, a missed restaurant order, a reputation hit. 🟡 Bigger farms get better tools to manage that risk (separate rooms, lab gear, staff who catch problems early) so it stays fair.
 
+**🟡 First version, built for playtesting (1 Dec, game v0.4).** Not confirmed by Andrew yet. Numbers live in `src/data/contamination.json`.
+- **Shelf cleanliness** (0 to 100%) drops about 20% a night, and faster when overripe mushrooms drop spore dust. A new **Clean** button wipes it back to 100%; it costs 30 minutes of the clock.
+- **Mold risk tonight** is always shown in words (Low / Medium / High) with the reason, e.g. "dirty shelf" or "wet caps". A sealed bag lowers the risk.
+- Two contaminants so far: **green mold** (comes from a dirty shelf) and **bacterial blotch** (comes from caps left dripping wet).
+- **Always a warning first.** Mold shows up as a spot in the morning report and on the bag. Tap **Cut out** that day and the kit is saved (a small quality hit). Ignore it, and it spreads overnight and the kit is ruined. Then **Throw out** frees the shelf, and a fresh kit is free.
+- Every loss explains the lesson ("Green mold loves a dirty shelf...").
+- Rough odds: cleaning every day or two, a spot shows up about once every 3 to 7 kits. Never cleaning, about one spot per kit.
+- Only the "one kit" level of risk exists now. Bigger levels (whole room, orders, reputation) come with bigger grow spaces.
+
 ## 4.2b Barriers and costs ✅ (details 🟡)
 Andrew's direction: everything comes at a cost. Barriers should be high both to **cultivating** rare mushrooms and to **reaching the markets** that buy them.
 
@@ -68,3 +77,13 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 
 ## 4.8 Saving, settings, accessibility 🟡
 Auto-save. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
+
+## 4.9 Time ✅
+- A clock ticks during the day (updated after playtesting, 1 Dec). Sleeping ends the day.
+- ✅ **Things to do between care tasks** (Andrew, 1 Dec). Each one uses clock time. All of them should exist as options, even if some are built later:
+  1. **Forage walk:** explore the woods for wild and rare finds.
+  2. **Visit Port Bellows:** chat with townsfolk, pick up tips, move the story along.
+  3. **Prep the next batch:** get substrate and spawn ready ahead of time.
+  4. **Tend the compost:** turn spent substrate into compost (the recycling loop).
+  5. **Odd jobs in town:** small tasks for pocket money, useful early before mushrooms sell.
+- 🟡 To decide: how long an in-game day lasts in real minutes, and whether shops and markets have opening hours.

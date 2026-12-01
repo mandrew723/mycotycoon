@@ -18,12 +18,14 @@ export class GrowScene extends Phaser.Scene {
   private meters!: Phaser.GameObjects.Graphics;
   private meterLabels: Phaser.GameObjects.Text[] = [];
   private meterHint!: Phaser.GameObjects.Text;
+  private riskText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private logText!: Phaser.GameObjects.Text;
   private journalText!: Phaser.GameObjects.Text;
 
   private mistBtn!: Button;
   private fanBtn!: Button;
+  private cleanBtn!: Button;
   private mainBtn!: Button;
   private sleepBtn!: Button;
   private activitiesBtn!: Button;
@@ -57,15 +59,16 @@ export class GrowScene extends Phaser.Scene {
     // Left: the shelf card
     panel(16, 56, 448, 400);
     this.art = this.add.graphics();
-    this.stageTitle = this.add.text(36, 236, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
-    this.stageDetail = this.add.text(36, 270, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
+    this.stageTitle = this.add.text(36, 212, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
+    this.stageDetail = this.add.text(36, 244, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
     this.meters = this.add.graphics();
     this.meterLabels.push(
-      this.add.text(36, 306, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
-      this.add.text(36, 350, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+      this.add.text(36, 274, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+      this.add.text(36, 314, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
     );
-    this.meterHint = this.add.text(36, 320, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.dim), wordWrap: { width: 410 } });
-    this.feedback = this.add.text(36, 394, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.amber), wordWrap: { width: 410 } });
+    this.meterHint = this.add.text(36, 284, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.dim), wordWrap: { width: 410 } });
+    this.riskText = this.add.text(36, 356, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream), wordWrap: { width: 410 } });
+    this.feedback = this.add.text(36, 384, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.amber), wordWrap: { width: 410 } });
 
     // Right: notebook (log) and journal
     panel(480, 56, 464, 320);
@@ -77,9 +80,10 @@ export class GrowScene extends Phaser.Scene {
     this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
 
     // Bottom: actions
-    this.mistBtn = new Button(this, 16, 472, 134, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
-    this.fanBtn = new Button(this, 173, 472, 134, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
-    this.mainBtn = new Button(this, 330, 472, 134, 56, '', () => this.mainAction());
+    this.mistBtn = new Button(this, 16, 472, 100, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
+    this.fanBtn = new Button(this, 128, 472, 100, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
+    this.cleanBtn = new Button(this, 240, 472, 100, 56, 'Clean', () => this.doClean(), 0x3f6a86, C.blue);
+    this.mainBtn = new Button(this, 352, 472, 112, 56, '', () => this.mainAction());
     this.activitiesBtn = new Button(this, 480, 472, 170, 56, 'Activities', () => this.showActivities(), 0x6b5a2f, C.amber);
     this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
 
@@ -117,23 +121,30 @@ export class GrowScene extends Phaser.Scene {
     this.refresh();
   }
 
+  private doClean() {
+    const { message, bedtime } = G.clean(this.s);
+    this.act(message);
+    if (bedtime) this.doSleep('Midnight. You finish scrubbing and fall into bed.');
+  }
+
   private mainAction() {
     const g = this.s.grow;
     if (!g) this.act(G.startKit(this.s));
-    else if (g.stage === 'spent') this.act(G.compost(this.s));
+    else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
 
   private doSleep(reason?: string) {
     if (this.overlay) return;
     this.pendingMs = 0;
-    const before = this.s.grow ? { stage: this.s.grow.stage, quality: this.s.grow.quality } : null;
+    const before = this.s.grow ? { stage: this.s.grow.stage, quality: this.s.grow.quality, spot: !!this.s.grow.contamination } : null;
     const { nights, report } = G.sleepUntilSomethingHappens(this.s);
     saveGame(this.s);
     const after = this.s.grow;
     const nightsText = nights > 1 ? `You slept ${nights} nights.` : 'You slept one night.';
     // Only interrupt with the morning report when something changed or went wrong.
-    const important = !!reason || (!!before && !!after && (after.stage !== before.stage || after.quality < before.quality));
+    const important = !!reason || (!!before && !!after
+      && (after.stage !== before.stage || after.quality < before.quality || (!!after.contamination && !before.spot)));
     this.feedback.setText(important ? '' : `${nightsText} ${report.join(' ')}`);
     this.refresh();
     if (important) this.showMorning([...(reason ? [reason] : []), ...(nights > 1 ? [nightsText] : []), ...report]);
@@ -208,8 +219,11 @@ export class GrowScene extends Phaser.Scene {
     const care = G.needsCare(g);
     this.mistBtn.setEnabled(care);
     this.fanBtn.setEnabled(care);
+    const cleanable = !!g && g.stage !== 'spent' && g.stage !== 'lost' && (g.cleanliness < 100 || !!g.contamination);
+    this.cleanBtn.setText(g?.contamination ? 'Cut out' : 'Clean').setEnabled(cleanable);
     if (!g) this.mainBtn.setText('Start kit').setEnabled(true);
     else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
+    else if (g.stage === 'lost') this.mainBtn.setText('Throw out').setEnabled(true);
     else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
     this.sleepBtn.setText(G.sleepLabel(s));
 
@@ -235,11 +249,12 @@ export class GrowScene extends Phaser.Scene {
     m.clear();
     const g = this.s.grow;
     const [hum, air] = this.meterLabels;
+    this.drawRisk();
     if (!g || !G.needsCare(g)) {
       hum.setText('');
       air.setText('');
       this.meterHint.setText(
-        !g ? '' : g.stage === 'spent' ? '' : 'Humidity and fresh air will matter once the mushrooms start to fruit.',
+        !g || g.stage === 'spent' || g.stage === 'lost' ? '' : 'Humidity and fresh air will matter once the mushrooms start to fruit.',
       );
       return;
     }
@@ -256,8 +271,32 @@ export class GrowScene extends Phaser.Scene {
     const aOk = g.freshAir >= sp.freshAir.goodMin;
     hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}`);
     air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}`);
-    bar(328, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
-    bar(372, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
+    bar(296, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
+    bar(336, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
+  }
+
+  /** One line about shelf cleanliness and tonight's mold risk (words and symbols, not only colour). */
+  private drawRisk() {
+    this.setRiskText();
+    this.feedback.setY(this.riskText.text ? this.riskText.y + this.riskText.height + 6 : 384);
+  }
+
+  private setRiskText() {
+    const g = this.s.grow;
+    if (!g || g.stage === 'spent' || g.stage === 'lost') {
+      this.riskText.setText('');
+      return;
+    }
+    if (g.contamination) {
+      const c = G.contaminant(g.contamination.type);
+      this.riskText.setColor(hex(C.red)).setText(`⚠ ${c.name} spot! Cut it out today or it spreads.`);
+      return;
+    }
+    const r = G.contaminationRisk(this.s);
+    const icon = r.level === 'Low' ? '✓' : r.level === 'Medium' ? '!' : '⚠';
+    this.riskText
+      .setColor(hex(r.level === 'Low' ? C.cream : r.level === 'Medium' ? C.amber : C.red))
+      .setText(`Shelf ${g.cleanliness}% clean  ·  Mold risk: ${icon} ${r.level}${r.reason ? ` (${r.reason})` : ''}`);
   }
 
   /** Placeholder drawing of the grow kit on its shelf. */
@@ -265,7 +304,7 @@ export class GrowScene extends Phaser.Scene {
     const a = this.art;
     a.clear();
     const g = this.s.grow;
-    const cx = 240, shelfY = 216;
+    const cx = 240, shelfY = 200;
     a.fillStyle(0x6b4a2f, 1).fillRect(56, shelfY, 368, 12); // shelf board
     if (!g) {
       a.lineStyle(2, C.dim, 1).strokeRoundedRect(cx - 50, shelfY - 120, 100, 120, 10);
@@ -279,6 +318,22 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'colonizing') white = (g.daysInStage + 1) / (sp.colonizeDays + 1);
     if (g.stage === 'spent') white = 0.6;
     a.fillStyle(g.stage === 'spent' ? 0xbfae8f : 0xf4efe4, 1).fillRoundedRect(bx + 6, by + bagH - 6 - (bagH - 12) * white, bagW - 12, (bagH - 12) * white, 8);
+    if (g.stage === 'lost') {
+      // Ruined: mold all over the bag
+      const c = G.contaminant(g.lostTo ?? 'green_mold');
+      a.fillStyle(Number(c.color), 0.85).fillRoundedRect(bx + 6, by + 6, bagW - 12, bagH - 12, 8);
+      for (const [dx, dy, r] of [[20, 30, 14], [70, 50, 18], [40, 90, 16], [85, 105, 10]]) {
+        a.fillStyle(0x2f4f22, 0.6).fillCircle(bx + dx, by + dy, r);
+      }
+      return;
+    }
+    if (g.contamination) {
+      // A spot of mold, with a warning marker so it doesn't rely on colour alone
+      const c = G.contaminant(g.contamination.type);
+      a.fillStyle(Number(c.color), 1).fillCircle(bx + 30, by + 70, 14).fillCircle(bx + 42, by + 80, 9).fillCircle(bx + 22, by + 84, 7);
+      a.fillStyle(C.red, 1).fillTriangle(bx - 42, by + 28, bx - 26, by, bx - 10, by + 28);
+      a.fillStyle(C.cream, 1).fillRect(bx - 27, by + 9, 2, 10).fillRect(bx - 27, by + 21, 2, 3);
+    }
     if (g.stage === 'colonizing' || g.stage === 'resting') {
       a.lineStyle(2, 0xd8d0c0, 0.7).strokeRoundedRect(bx - 4, by - 10, bagW + 8, bagH + 10, 12); // sealed plastic
       return;

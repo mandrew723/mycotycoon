@@ -16,6 +16,9 @@ export function loadGame(): GameState | null {
       s.grow.dryHours ??= 0;
       s.grow.wetHours ??= 0;
       s.grow.stuffyHours ??= 0;
+      // Saves from before contamination existed
+      s.grow.cleanliness ??= 100;
+      s.grow.contamination ??= null;
     }
     return s;
   } catch {

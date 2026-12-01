@@ -1,6 +1,6 @@
 # MycoTycoon Context Library
 
-**Status:** Draft v0.10 (1 Dec 2026). Skeleton only. Expect most sections to change.
+**Status:** Draft v0.13 (1 Dec 2026). Skeleton only. Expect most sections to change.
 
 This folder is the single source of truth for what MycoTycoon *is*. It is written for two readers:
 
@@ -57,3 +57,6 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.8 (1 Dec 2026):** Foraging ID decided: finds start Unconfirmed, an expert confirms early on, and the field guide unlocks a self-ID puzzle. Glossary terms added. Q-16 partly answered.
 - **v0.9 (1 Dec 2026):** Story premise decided: burnt-out worker inherits a cabin near Port Bellows. Time passes by sleeping. First visit on foot, then fast travel.
 - **v0.10 (1 Dec 2026):** Project goals and constraints added to the vision: learning project for friends, 5 to 8 hours a week, Andrew directs and Claude builds, start free.
+- **v0.11 (1 Dec 2026):** Time changed after playtesting: a clock ticks during the day, and sleeping ends it. Activities between care tasks are being brainstormed.
+- **v0.12 (1 Dec 2026):** Five activities between care tasks decided (forage, visit town, prep batch, compost, odd jobs); all should exist as options.
+- **v0.13 (1 Dec 2026):** First version of contamination built for playtesting (🟡): shelf cleanliness, a Clean button, mold risk shown in words, green mold and bacterial blotch, always a one-day warning before a kit is lost. New question Q-25 (temperature).

@@ -3,9 +3,11 @@
 import speciesData from '../data/species.json';
 import timeData from '../data/time.json';
 import activityData from '../data/activities.json';
-import type { GameState, Grade, Grow, SpeciesConfig } from './types';
+import contaminationData from '../data/contamination.json';
+import type { ContaminantConfig, ContaminationConfig, GameState, Grade, Grow, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
+export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number };
 const DAY_START = TIME.dayStartHour * 60;
@@ -42,8 +44,11 @@ export function canHarvest(g: Grow | null): boolean {
 export function startKit(s: GameState, speciesId = 'pearl_oyster'): string {
   if (s.grow) return 'The shelf is already in use.';
   const sp = species(speciesId);
-  s.grow = { speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0 };
-  const msg = `You start the ${sp.kitName}. The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Nothing to do but wait.`;
+  s.grow = {
+    speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
+    dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
+  };
+  const msg = `You start the ${sp.kitName}. The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
 }
@@ -54,7 +59,7 @@ export function mist(s: GameState): string {
   if (!needsCare(g)) {
     return g.stage === 'colonizing' || g.stage === 'resting'
       ? 'No need yet. The bag is sealed and stays moist inside.'
-      : 'This kit is spent. Misting won\'t help.';
+      : g.stage === 'lost' ? 'The kit is ruined. Throw it out.' : 'This kit is spent. Misting won\'t help.';
   }
   g.humidity = clamp(g.humidity + species(g.speciesId).humidity.mistAmount);
   return g.humidity >= species(g.speciesId).humidity.tooWet
@@ -68,7 +73,7 @@ export function fan(s: GameState): string {
   if (!needsCare(g)) {
     return g.stage === 'colonizing' || g.stage === 'resting'
       ? 'No need yet. Mycelium likes still, stale air while it grows.'
-      : 'This kit is spent. Fanning won\'t help.';
+      : g.stage === 'lost' ? 'The kit is ruined. Throw it out.' : 'This kit is spent. Fanning won\'t help.';
   }
   const sp = species(g.speciesId);
   g.freshAir = 100;
@@ -127,11 +132,89 @@ export function harvest(s: GameState): string {
 }
 
 export function compost(s: GameState): string {
-  if (!s.grow || s.grow.stage !== 'spent') return 'Nothing to compost.';
+  if (!s.grow || (s.grow.stage !== 'spent' && s.grow.stage !== 'lost')) return 'Nothing to compost.';
+  const lost = s.grow.stage === 'lost';
   s.grow = null;
-  const msg = 'You compost the spent kit. The shelf is free for a new one.';
+  const msg = lost
+    ? 'You bag up the ruined kit and take it far from the cabin, so the mold can\'t spread. The shelf is free, and a fresh kit is waiting.'
+    : 'You compost the spent kit. The shelf is free for a new one.';
   log(s, msg);
   return msg;
+}
+
+// ---------- Cleaning and contamination ----------
+
+export function contaminant(id: string): ContaminantConfig {
+  return CONTAM.contaminants[id];
+}
+
+/** Can mold still get in? Not once the kit is finished. */
+function canContaminate(g: Grow | null): g is Grow {
+  return !!g && g.stage !== 'spent' && g.stage !== 'lost';
+}
+
+/** Wipe down the shelf, or cut out a mold spot. Takes clock time. */
+export function clean(s: GameState): { message: string; bedtime: boolean } {
+  const g = s.grow;
+  if (!canContaminate(g)) return { message: 'Nothing on the shelf needs cleaning.', bedtime: false };
+  const mins = CONTAM.cleanMinutes;
+  let message: string;
+  if (g.contamination) {
+    const c = contaminant(g.contamination.type);
+    g.contamination = null;
+    if (needsCare(g)) g.quality = Math.max(species(g.speciesId).penalties.qualityFloor, g.quality - CONTAM.cutOutQualityCost);
+    message = `You carefully cut out the ${c.name.toLowerCase()} and scrub the shelf (${mins} min). Caught it in time! ${c.lesson}`;
+    log(s, message);
+  } else if (g.cleanliness >= 100) {
+    message = 'The shelf is already spotless.';
+    return { message, bedtime: false };
+  } else {
+    message = `You wipe down the shelf and wash your hands (${mins} min). Spotless.`;
+  }
+  g.cleanliness = 100;
+  const bedtime = advanceClock(s, mins);
+  return { message, bedtime };
+}
+
+/** Tonight's chance of a contamination spot, plus which kind is most likely and why. */
+export function contaminationRisk(s: GameState): { chance: number; level: 'Low' | 'Medium' | 'High'; likely: string; reason: string } {
+  const g = s.grow;
+  if (!canContaminate(g)) return { chance: 0, level: 'Low', likely: 'green_mold', reason: '' };
+  const c = CONTAM.chance;
+  const fromDirt = c.fromDirt * (100 - g.cleanliness) / 100;
+  const fromWet = c.perWetHour * g.wetHours;
+  const sealed = g.stage === 'colonizing' || g.stage === 'resting';
+  const chance = Math.min(c.max, (c.base + fromDirt + fromWet) * (sealed ? c.sealedBagFactor : 1));
+  const level = chance >= CONTAM.riskLevels.high ? 'High' : chance >= CONTAM.riskLevels.medium ? 'Medium' : 'Low';
+  const likely = fromWet > fromDirt ? 'bacterial_blotch' : 'green_mold';
+  const reasons: string[] = [];
+  if (g.cleanliness < 100) reasons.push(g.cleanliness <= 40 ? 'dirty shelf' : 'dusty shelf');
+  if (g.wetHours > 0) reasons.push('wet caps');
+  if (sealed) reasons.push('sealed bag helps');
+  return { chance, level, likely, reason: reasons.join(', ') };
+}
+
+/**
+ * Overnight: an untreated spot spreads and ruins the kit; otherwise mold might appear.
+ * Returns report lines, and whether the kit was lost.
+ */
+function overnightContamination(s: GameState, g: Grow): { lines: string[]; lost: boolean } {
+  if (!canContaminate(g)) return { lines: [], lost: false };
+  if (g.contamination) {
+    const c = contaminant(g.contamination.type);
+    g.stage = 'lost';
+    g.lostTo = g.contamination.type;
+    g.contamination = null;
+    g.daysInStage = 0;
+    s.kitsLost = (s.kitsLost ?? 0) + 1;
+    return { lines: [c.lostText, `Lesson: ${c.lesson}`, 'Throw it out to free the shelf. Next time, a spot caught on the day it appears can be cut out.'], lost: true };
+  }
+  const risk = contaminationRisk(s);
+  if (Math.random() < risk.chance) {
+    g.contamination = { type: risk.likely, spottedDay: s.day + 1 };
+    return { lines: [contaminant(risk.likely).spotText], lost: false };
+  }
+  return { lines: [], lost: false };
 }
 
 // ---------- The clock ----------
@@ -182,6 +265,10 @@ export function sleep(s: GameState): string[] {
   // Going to bed early doesn't pause the shelf: the rest of the day still plays out.
   advanceClock(s, BEDTIME - s.minutes);
 
+  // Mold check happens first, using today's wet hours and shelf cleanliness.
+  const contam = g ? overnightContamination(s, g) : { lines: [], lost: false };
+  report.push(...contam.lines);
+
   if (g && needsCare(g)) {
     const sp = species(g.speciesId);
     const before = g.quality;
@@ -200,7 +287,7 @@ export function sleep(s: GameState): string[] {
       report.push(`The stems grew long and leggy after ${hrs(g.stuffyHours)} of stale air. Fan them during the day.`);
     }
     g.quality = Math.max(p.qualityFloor, g.quality);
-    if (g.quality === before) report.push('The mushrooms had a good day yesterday.');
+    if (g.quality === before && !g.contamination) report.push('The mushrooms had a good day yesterday.');
 
     g.humidity = clamp(g.humidity - sp.humidity.nightlyDrop);
     g.freshAir = clamp(g.freshAir - sp.freshAir.nightlyDrop);
@@ -213,6 +300,13 @@ export function sleep(s: GameState): string[] {
     g.dryHours = 0;
     g.wetHours = 0;
     g.stuffyHours = 0;
+    if (canContaminate(g)) {
+      const overripe = g.stage === 'ready' && g.daysInStage >= 1;
+      g.cleanliness = Math.max(0, g.cleanliness - CONTAM.dirtPerDay - (overripe ? CONTAM.overripeExtraDirt : 0));
+    }
+  }
+
+  if (g && !contam.lost) {
     const sp = species(g.speciesId);
     g.daysInStage++;
     if (g.stage === 'colonizing' && g.daysInStage >= sp.colonizeDays) {
@@ -272,12 +366,15 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
       return { title: 'Resting', detail: `Recovering for the next flush. Day ${g.daysInStage + 1} of ${sp.restDays}.` };
     case 'spent':
       return { title: 'Spent', detail: 'No more flushes. Compost it.' };
+    case 'lost':
+      return { title: 'Ruined', detail: `Lost to ${contaminant(g.lostTo ?? 'green_mold').name.toLowerCase()}. Throw it out.` };
   }
 }
 
 /** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
 export function sleepLabel(s: GameState): string {
   const g = s.grow;
+  if (g?.contamination) return 'Sleep';
   if (g?.stage === 'colonizing') return 'Sleep until it\'s ready';
   if (g?.stage === 'resting') return 'Sleep until it regrows';
   return 'Sleep';
@@ -295,7 +392,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skippable(s.grow) && s.grow?.stage === startStage && nights < 30);
+  } while (skippable(s.grow) && s.grow?.stage === startStage && !s.grow?.contamination && nights < 30);
   return { nights, report };
 }
 

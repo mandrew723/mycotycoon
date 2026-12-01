@@ -1,0 +1,39 @@
+{
+  "_readme": "Mold and contamination tuning. Chances are per night (0.05 = 5%). Cleanliness runs 0-100. 'scale' is how hard contamination hits at each size of operation; only 'kit' is used for now, bigger tiers come with bigger grow spaces later.",
+  "cleanMinutes": 30,
+  "dirtPerDay": 20,
+  "overripeExtraDirt": 20,
+  "chance": {
+    "base": 0.02,
+    "fromDirt": 0.25,
+    "perWetHour": 0.04,
+    "sealedBagFactor": 0.3,
+    "max": 0.6
+  },
+  "riskLevels": {
+    "medium": 0.07,
+    "high": 0.15
+  },
+  "cutOutQualityCost": 10,
+  "scale": {
+    "kit": { "label": "One grow kit", "whatYouLose": "this kit" }
+  },
+  "contaminants": {
+    "green_mold": {
+      "name": "Green mold",
+      "cause": "dirt",
+      "color": "0x4f8f3a",
+      "spotText": "A fuzzy green patch has appeared on the bag. That's green mold, and it spreads fast. Tap Clean today to cut it out.",
+      "lostText": "The green mold spread overnight and covered the bag. The kit is lost.",
+      "lesson": "Green mold loves a dirty shelf. Cleaning every day or two keeps it away."
+    },
+    "bacterial_blotch": {
+      "name": "Bacterial blotch",
+      "cause": "wet",
+      "color": "0xb08a3a",
+      "spotText": "Sticky yellow-brown blotches have appeared where water pooled. That's bacterial blotch. Tap Clean today to cut it out.",
+      "lostText": "The blotch spread overnight and the mushrooms turned slimy. The kit is lost.",
+      "lesson": "Bacterial blotch grows where water sits too long. Mist a little less so the caps can dry between sprays."
+    }
+  }
+}
