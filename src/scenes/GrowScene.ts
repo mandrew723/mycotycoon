@@ -73,10 +73,10 @@ export class GrowScene extends Phaser.Scene {
     this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
 
     // Bottom: actions
-    this.mistBtn = new Button(this, 16, 472, 140, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
-    this.fanBtn = new Button(this, 170, 472, 140, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
-    this.mainBtn = new Button(this, 324, 472, 140, 56, '', () => this.mainAction());
-    this.sleepBtn = new Button(this, 724, 472, 220, 56, 'Sleep  \u{1F319}', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
+    this.mistBtn = new Button(this, 16, 472, 134, 56, 'Mist', () => this.act(G.mist(this.s)), 0x3f6a86, C.blue);
+    this.fanBtn = new Button(this, 173, 472, 134, 56, 'Fan', () => this.act(G.fan(this.s)), 0x3f6a86, C.blue);
+    this.mainBtn = new Button(this, 330, 472, 134, 56, '', () => this.mainAction());
+    this.sleepBtn = new Button(this, 664, 472, 280, 56, 'Sleep', () => this.doSleep(), 0x4a3b6b, 0x8a76b8);
 
     this.refresh();
   }
@@ -96,11 +96,16 @@ export class GrowScene extends Phaser.Scene {
 
   private doSleep() {
     if (this.overlay) return;
-    const report = G.sleep(this.s);
+    const before = this.s.grow ? { stage: this.s.grow.stage, quality: this.s.grow.quality } : null;
+    const { nights, report } = G.sleepUntilSomethingHappens(this.s);
     saveGame(this.s);
-    this.feedback.setText('');
+    const after = this.s.grow;
+    const nightsText = nights > 1 ? `You slept ${nights} nights.` : 'You slept one night.';
+    // Only interrupt with the morning report when something changed or went wrong.
+    const important = !!before && !!after && (after.stage !== before.stage || after.quality < before.quality);
+    this.feedback.setText(important ? '' : `${nightsText} ${report.join(' ')}`);
     this.refresh();
-    this.showMorning(report);
+    if (important) this.showMorning(nights > 1 ? [nightsText, ...report] : report);
   }
 
   private showMorning(lines: string[]) {
@@ -141,6 +146,7 @@ export class GrowScene extends Phaser.Scene {
     if (!g) this.mainBtn.setText('Start kit').setEnabled(true);
     else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
     else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
+    this.sleepBtn.setText(G.sleepLabel(s));
 
     // Notebook: newest first
     this.logText.setText(

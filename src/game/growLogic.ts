@@ -221,3 +221,27 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
       return { title: 'Spent', detail: 'No more flushes. Compost it.' };
   }
 }
+
+/** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
+export function sleepLabel(s: GameState): string {
+  const g = s.grow;
+  if (g?.stage === 'colonizing') return 'Sleep until it\'s ready';
+  if (g?.stage === 'resting') return 'Sleep until it regrows';
+  return 'Sleep';
+}
+
+/**
+ * Sleeps one night, or, while the kit is sealed (colonizing or resting) and needs no care,
+ * keeps sleeping until it changes stage. Returns the nights slept and the morning report.
+ */
+export function sleepUntilSomethingHappens(s: GameState): { nights: number; report: string[] } {
+  const skippable = (g: Grow | null) => !!g && (g.stage === 'colonizing' || g.stage === 'resting');
+  const startStage = s.grow?.stage;
+  let nights = 0;
+  let report: string[] = [];
+  do {
+    report = sleep(s);
+    nights++;
+  } while (skippable(s.grow) && s.grow?.stage === startStage && nights < 30);
+  return { nights, report };
+}

@@ -33,11 +33,13 @@ export class Button extends Phaser.GameObjects.Container {
       .setOrigin(0.5);
     this.add([this.bg, this.label]);
     this.draw(false);
-    this.setSize(w, h);
-    this.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
-    this.on('pointerdown', () => this.enabledState && this.draw(true));
-    this.on('pointerout', () => this.draw(false));
-    this.on('pointerup', () => {
+    // An invisible hit box exactly over the drawn button. (Making the container itself
+    // interactive shifted the tap area by half a button, so taps hit the neighbour.)
+    const hit = scene.add.zone(0, 0, w, h).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    this.add(hit);
+    hit.on('pointerdown', () => this.enabledState && this.draw(true));
+    hit.on('pointerout', () => this.draw(false));
+    hit.on('pointerup', () => {
       this.draw(false);
       if (this.enabledState) onPress();
     });
