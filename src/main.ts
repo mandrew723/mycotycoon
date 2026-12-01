@@ -7,7 +7,7 @@ import { GrowScene } from './scenes/GrowScene';
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#2b2118',
+  backgroundColor: '#7a5a40',
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
