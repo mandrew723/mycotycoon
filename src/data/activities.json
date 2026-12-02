@@ -1,5 +1,5 @@
 {
-  "_readme": "Things to do between care tasks. Each one uses up clock time (hours). 'status: placeholder' means only a stand-in result for now; the real activity comes later.",
+  "_readme": "Things to do between care tasks. Each one uses up clock time (hours). 'status: placeholder' means only a stand-in result for now; the real activity comes later. Visiting town and odd jobs now happen on the walkable map (job board in town).",
   "activities": [
     {
       "id": "forage",
@@ -10,17 +10,6 @@
         "You wander the woods behind the cabin. Lots of moss, a few interesting logs, no mushrooms you recognise yet.",
         "A quiet walk along the creek. You spot something orange under a fallen oak, but can't tell what it is without a guide.",
         "Birdsong, damp leaves, and a squirrel that seems to be judging you. You come home empty-handed but calmer."
-      ]
-    },
-    {
-      "id": "town",
-      "name": "Visit Port Bellows",
-      "hours": 3,
-      "status": "placeholder",
-      "results": [
-        "You stroll the harbour. The bakery owner says your uncle used to bring her mushrooms every spring.",
-        "Gulls, fishing boats, and a hand-painted sign for a Saturday farmers' market. Interesting.",
-        "An old fellow at the general store tells you oyster mushrooms 'like a good soak and a good breeze'."
       ]
     },
     {
@@ -41,16 +30,6 @@
       "results": [
         "You turn the compost heap. It's warm inside and smells earthy. Later, good compost will boost your grows.",
         "You add kitchen scraps and spent straw to the heap. The worms seem pleased."
-      ]
-    },
-    {
-      "id": "oddjobs",
-      "name": "Odd jobs in town",
-      "hours": 4,
-      "status": "placeholder",
-      "results": [
-        "You help unload a fishing boat. Sore arms, salty air. (Pocket money comes once money is in the game.)",
-        "You repaint the bait shop's sign. The owner promises to remember you. (Pocket money comes later.)"
       ]
     }
   ]

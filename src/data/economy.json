@@ -1,0 +1,69 @@
+{
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net.",
+  "startingMoney": 5,
+  "startingKits": 1,
+  "prices": {
+    "pearl_oyster": {
+      "perHundredGrams": 8
+    }
+  },
+  "gradeMultiplier": {
+    "A": 1,
+    "B": 0.75,
+    "C": 0.5
+  },
+  "market": {
+    "name": "Port Bellows farmers' market",
+    "openHour": 8,
+    "closeHour": 16,
+    "vendorLines": [
+      "Marge at the next stall leans over: 'Pearl oysters! The chowder crowd will love those.'",
+      "A fisherman buys a bag and says your uncle used to sell mushrooms here every spring.",
+      "The baker sniffs your basket: 'Fresh ones fly off the table. Bring more next time.'",
+      "A kid asks if mushrooms are vegetables. You say 'sort of'. Her mum buys two bags anyway."
+    ]
+  },
+  "store": {
+    "name": "Bellows General Store",
+    "openHour": 8,
+    "closeHour": 18
+  },
+  "shop": [
+    {
+      "id": "pearl_kit",
+      "name": "Pearl oyster grow kit",
+      "price": 10,
+      "kind": "kit",
+      "speciesId": "pearl_oyster",
+      "description": "A ready-to-grow bag. About 10 days from start to two harvests."
+    },
+    {
+      "id": "humidity_tent",
+      "name": "Humidity tent",
+      "price": 20,
+      "kind": "gear",
+      "humidityDropFactor": 0.6,
+      "description": "A clear plastic cover for the shelf. The air stays damp longer, so you mist less."
+    },
+    {
+      "id": "second_spot",
+      "name": "Second shelf spot",
+      "price": 35,
+      "kind": "slot",
+      "description": "Clear space on the shelf for a second grow kit. Grow two at once."
+    }
+  ],
+  "oddJobs": {
+    "hours": 4,
+    "payMin": 3,
+    "payMax": 5,
+    "results": [
+      "You help unload a fishing boat. Sore arms, salty air.",
+      "You repaint the bait shop's sign. The owner promises to remember you.",
+      "You sweep the church hall after the bake sale and get to keep a scone.",
+      "You stack firewood for an old couple on Gull Lane. They insist on paying."
+    ],
+    "perDay": 1
+  },
+  "fastTravelMinutes": 20
+}

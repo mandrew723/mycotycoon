@@ -14,6 +14,7 @@ Real cultivation, simplified into game steps:
 7. **Flush again.** Most batches give 2–4 harvests before they're spent. Spent substrate can become compost (nice recycling loop).
 
 **Conditions the player manages:** temperature, humidity, fresh air, light, cleanliness.
+✅ **Care taps (Andrew, 1 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). 🟡 Air now dries 3% and goes stale 4% an hour (was 4% and 6%) so two kits are less of a chore. Numbers in `src/data/species.json`.
 ❓ Q-13 How hands-on should this be? Mini-games (misting, cleaning) vs. setting dials and waiting?
 
 ## 4.2 Contamination and problems 🟡
@@ -56,14 +57,41 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - Equipment examples: spray bottle, tubs, humidifier, fan, thermometer, grow tent, shelving, still-air box, pressure cooker, flow hood, climate controller, packaging station.
 - Each upgrade makes a condition easier to control, or lets you run more batches.
 
-## 4.5 Economy and selling 🔒 (mostly LATER, Stage 3+)
+## 4.4b Weather and forecast (first version built 🟡)
+✅ **Andrew, 1 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
+🟡 How it works now (numbers in `src/data/weather.json`):
+- Each day is Sunny, Cloudy, Foggy, Rainy or Blustery, with a temperature (°F), outdoor humidity (%) and wind (calm, breezy, windy). Weather comes in spells (40% chance tomorrow repeats today).
+- ✅ **Minor but real effect (Andrew, 1 Dec).** Dry outdoor air dries the shelf a bit faster; rain and fog slow drying (between 0.75x and 1.3x). Hot days (over 75°F) dry things 10% faster. Wind dries a little.
+- Calm days make fresh air go stale 20% faster; windy days 20% slower; hot days 10% faster.
+- Tap today's weather at the top (cabin or map) to see the 7-day forecast, with a tip per day ("Mist less, fan more"). ✅ **Forecasts can be wrong (Andrew, 1 Dec):** each night the forecast is revised, and days further out change more often (10% for tomorrow up to 35% for 6 days out, per night). Far days are marked "likely" or "unsure". If today turns out different, the morning news says so.
+- The morning news says today's weather. Rain falls and fog thickens on the map to match.
+- Temperature only affects drying for now; it isn't its own meter (see Q-25).
+
+## 4.5 Economy and selling (first version built 🟡)
+✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
+
+**First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`. ✅ Andrew OK'd the first prices (1 Dec), then approved a rebalance the same day (below).
+- **Money** in whole dollars. You start with $5 and one kit.
+- **Basket:** harvests go in the basket with their grade. ✅ Harvests stay fresh forever for now (Andrew, 1 Dec).
+- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
+- **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
+- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
+- **Safety net:** a job board in town offers one 4-hour odd job a day for $3 to $5, so a player who loses everything can always earn back a kit.
+- ✅ **Balance rule (Andrew, 1 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
+- First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
-- **Costs:** supplies (substrate, grain, bags), electricity, rent for bigger spaces, staff wages.
-- **Sales channels (unlock over time):** friends and neighbors → farmers' market → restaurants → weekly subscription boxes → shops → wholesale.
-- **Prices** depend on species, freshness, quality, and demand.
-- **Products:** fresh, dried, grow kits, maybe sauces or seasonings. 🟡 Avoid medicinal/health claims for products like reishi; keep it about cooking.
-- **Orders and contracts:** "Chef Rosa wants 3 kg of lion's mane by Friday."
+- 🔒 **Later (Andrew, 1 Dec):** a proper economy balance pass once there are more species and markets.
+- **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
+
+## 4.5b The walkable map (first version built 🟡)
+- ✅ Two camera views: top-down for walking, close-up shelf for growing. ✅ First visit on foot, then fast travel.
+- 🟡 One small map (`src/data/map.json`, editable rows of letters): cabin clearing, forest path over a creek, then Port Bellows with the market, general store, job board, cottages and a dock.
+- 🟡 Grid walking like classic handheld RPGs: arrow keys/WASD, or tap where you want to go. Walking cabin to town takes about an in-game hour; the clock runs while you walk and pauses inside shop menus.
+- 🟡 Walking into Port Bellows the first time unlocks the signposts: fast travel between cabin and town costs 20 in-game minutes.
+- ✅ (Andrew, 1 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
+- ✅ (Andrew, 1 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
+- 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
 
 ## 4.6 Staff and automation 🔒 LATER (Stage 5)
 Hire helpers to handle chores so the player can focus on bigger decisions.

@@ -1,24 +1,46 @@
 // Auto-save to the browser, so the game picks up where you left off
 // (on the same device and browser).
-import type { GameState } from './types';
+import { ECON } from './growLogic';
+import type { GameState, Grow } from './types';
+import { updateForecast } from './weather';
 
 const KEY = 'mycotycoon-save-v1';
+
+type OldSave = GameState & { grow?: Grow | null; basketGrams?: number };
 
 export function loadGame(): GameState | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
-    const s = JSON.parse(raw) as GameState;
+    const s = JSON.parse(raw) as OldSave;
     if (s.version !== 1) return null;
     // Saves from before the clock existed
     if (typeof s.minutes !== 'number') s.minutes = 6 * 60;
-    if (s.grow) {
-      s.grow.dryHours ??= 0;
-      s.grow.wetHours ??= 0;
-      s.grow.stuffyHours ??= 0;
+    // Saves from before money and shelf spots existed
+    if (!Array.isArray(s.grows)) {
+      s.grows = [s.grow ?? null];
+      s.kits = s.grow ? 0 : 1; // the old game always had a fresh kit waiting
+      s.grow = undefined;
+    }
+    s.selected = Math.min(s.selected ?? 0, s.grows.length - 1);
+    s.money ??= ECON.startingMoney;
+    s.kits ??= 0;
+    s.owned ??= [];
+    s.visited ??= ['cabin'];
+    s.totalEarned ??= 0;
+    updateForecast(s); // saves from before weather existed get a fresh forecast
+    if (!Array.isArray(s.basket)) {
+      s.basket = s.basketGrams ? [{ day: s.day, speciesId: 'pearl_oyster', grams: s.basketGrams, grade: 'B' }] : [];
+      s.basketGrams = undefined;
+    }
+    for (const g of s.grows) {
+      if (!g) continue;
+      g.dryHours ??= 0;
+      g.wetHours ??= 0;
+      g.stuffyHours ??= 0;
       // Saves from before contamination existed
-      s.grow.cleanliness ??= 100;
-      s.grow.contamination ??= null;
+      g.cleanliness ??= 100;
+      g.contamination ??= null;
     }
     return s;
   } catch {

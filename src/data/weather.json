@@ -1,0 +1,123 @@
+{
+  "_readme": "Daily weather on the foggy coast. Each day picks a weather type (weight = how common), then a temperature (F), outdoor humidity (%) and wind from that type's ranges. 'repeatChance' is how likely tomorrow keeps today's type (weather comes in spells). Effects: humidity on the shelf drops faster when the outside air is dry, hot or windy; fresh air goes stale faster when it's calm or hot. 'normalHumidity' is the outdoor humidity that counts as an ordinary day (drying speed x1). Weather is a minor effect on purpose (Andrew, 1 Dec). 'revisionChance': each night, the chance that each forecast day changes, from today (first) to 6 days out (last); days further out change more often, so they're less reliable.",
+  "repeatChance": 0.4,
+  "normalHumidity": 70,
+  "humidityDropMin": 0.75,
+  "humidityDropMax": 1.3,
+  "hotAboveF": 75,
+  "hotHumidityDrop": 1.1,
+  "hotAirDrop": 1.1,
+  "wind": {
+    "calm": {
+      "label": "calm",
+      "airDrop": 1.2,
+      "humidityDrop": 1.0
+    },
+    "breezy": {
+      "label": "breezy",
+      "airDrop": 1.0,
+      "humidityDrop": 1.03
+    },
+    "windy": {
+      "label": "windy",
+      "airDrop": 0.8,
+      "humidityDrop": 1.1
+    }
+  },
+  "types": {
+    "sunny": {
+      "label": "Sunny",
+      "icon": "☀",
+      "weight": 2,
+      "temp": [
+        58,
+        80
+      ],
+      "humidity": [
+        45,
+        60
+      ],
+      "winds": [
+        "calm",
+        "breezy"
+      ]
+    },
+    "cloudy": {
+      "label": "Cloudy",
+      "icon": "☁",
+      "weight": 3,
+      "temp": [
+        52,
+        68
+      ],
+      "humidity": [
+        62,
+        78
+      ],
+      "winds": [
+        "calm",
+        "breezy",
+        "windy"
+      ]
+    },
+    "foggy": {
+      "label": "Foggy",
+      "icon": "≈",
+      "weight": 3,
+      "temp": [
+        48,
+        60
+      ],
+      "humidity": [
+        85,
+        98
+      ],
+      "winds": [
+        "calm"
+      ]
+    },
+    "rainy": {
+      "label": "Rainy",
+      "icon": "☂",
+      "weight": 2,
+      "temp": [
+        46,
+        60
+      ],
+      "humidity": [
+        88,
+        100
+      ],
+      "winds": [
+        "calm",
+        "breezy",
+        "windy"
+      ]
+    },
+    "windy": {
+      "label": "Blustery",
+      "icon": "↝",
+      "weight": 1,
+      "temp": [
+        50,
+        66
+      ],
+      "humidity": [
+        50,
+        68
+      ],
+      "winds": [
+        "windy"
+      ]
+    }
+  },
+  "revisionChance": [
+    0.1,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35
+  ]
+}

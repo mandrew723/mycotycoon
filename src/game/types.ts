@@ -14,7 +14,7 @@ export interface SpeciesConfig {
   baseYieldGrams: number;
   flushYield: number[];
   humidity: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; mistAmount: number; goodMin: number; tooWet: number };
-  freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number };
+  freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number; fanAmount: number };
   penalties: { dry: number; wet: number; stuffy: number; qualityFloor: number; hoursBeforeDamage: number; hoursBeforeWetDamage: number };
   harvest: { earlyFactor: number; gettingOldFactor: number; overripeFactor: number; gradeA: number; gradeB: number };
 }
@@ -70,12 +70,58 @@ export interface LogEntry {
   text: string;
 }
 
+export interface BasketLot {
+  day: number; // day it was picked
+  speciesId: string;
+  grams: number;
+  grade: Grade;
+}
+
+export interface ShopItem {
+  id: string;
+  name: string;
+  price: number;
+  kind: 'kit' | 'gear' | 'slot';
+  speciesId?: string;
+  humidityDropFactor?: number;
+  description: string;
+}
+
+export interface EconomyConfig {
+  startingMoney: number;
+  startingKits: number;
+  prices: Record<string, { perHundredGrams: number }>;
+  gradeMultiplier: Record<Grade, number>;
+  market: { name: string; openHour: number; closeHour: number; vendorLines: string[] };
+  store: { name: string; openHour: number; closeHour: number };
+  shop: ShopItem[];
+  oddJobs: { hours: number; payMin: number; payMax: number; perDay: number; results: string[] };
+  fastTravelMinutes: number;
+}
+
+export interface DayWeather {
+  day: number;
+  type: string; // sunny, cloudy, foggy, rainy, windy (see src/data/weather.json)
+  tempF: number;
+  humidity: number; // outdoor humidity, %
+  wind: string; // calm, breezy, windy
+}
+
 export interface GameState {
   version: 1;
   day: number;
   minutes: number; // time of day, minutes since midnight
-  grow: Grow | null;
-  basketGrams: number;
+  grows: (Grow | null)[]; // one entry per shelf spot; null = empty spot
+  selected: number; // which shelf spot the care buttons act on
+  kits: number; // unopened grow kits waiting in the cupboard
+  money: number;
+  basket: BasketLot[]; // harvested mushrooms waiting to be sold
+  owned: string[]; // shop upgrades bought (gear and shelf spots)
+  visited: string[]; // places reached on foot at least once (unlocks fast travel)
+  totalEarned: number;
+  oddJobDay?: number; // the day of the last odd job
+  oddJobsToday?: number;
+  forecast: DayWeather[]; // today first, then the next 6 days
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;

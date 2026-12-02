@@ -32,6 +32,7 @@ export class Button extends Phaser.GameObjects.Container {
       .text(w / 2, h / 2, text, { fontFamily: SANS, fontSize: '20px', color: hex(C.cream), fontStyle: 'bold' })
       .setOrigin(0.5);
     this.add([this.bg, this.label]);
+    this.fit();
     this.draw(false);
     // An invisible hit box exactly over the drawn button. (Making the container itself
     // interactive shifted the tap area by half a button, so taps hit the neighbour.)
@@ -55,8 +56,17 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   setText(text: string) {
+    if (this.label.text === text) return this;
     this.label.setText(text);
+    this.fit();
     return this;
+  }
+
+  /** Shrink the label until it fits inside the button. */
+  private fit() {
+    let size = 20;
+    this.label.setFontSize(size);
+    while (this.label.width > this.bw - 14 && size > 12) this.label.setFontSize(--size);
   }
 
   setEnabled(on: boolean) {

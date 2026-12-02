@@ -22,6 +22,7 @@ A "core loop" is the set of actions the player repeats over and over. If the cor
 
 ## Time
 ✅ **DECIDED (updated after playtesting, 1 Dec):** a **clock ticks during the day**, and **sleeping ends the day** and moves to the next morning.
+✅ **Waking up (Andrew, 1 Dec):** sleeping plays a short night animation (about 5 seconds, tap to skip) and you wake up on your own, with no button to press. The morning news shows on the shelf card and in the notebook.
 ✅ Between care tasks the player can forage, visit Port Bellows, prep the next batch, tend the compost, or do odd jobs in town. Each uses clock time. See `04-systems.md` section 4.9.
 🟡 **GUESS:** One mushroom batch takes several in-game days, so there's always something growing while you work on something else.
 

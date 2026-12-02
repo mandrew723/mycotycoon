@@ -20,10 +20,13 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-14 · Unlocks.** Progress by money, by knowledge/experience, or both?
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
 
+
+- **Q-30 · Seasons.** Should the weather follow seasons (wet winters, dry summers)? (Built for now: no seasons. Forecast accuracy is decided: further-out days are more likely to be wrong.)
+
 ## Style
 
 - **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *First version to react to (game v0.4): mold always gives one day of warning, and you only lose the kit if you ignore it.*
-- **Q-25 · Temperature.** Should temperature be a third condition to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
+- **Q-25 · Temperature (partly answered).** Temperature now comes from the daily weather and speeds up drying on hot days. Still open: should it become its own meter to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
 
 ## Answered (1 Dec 2026)
 - Q-12: Real **and** fantastical, funny-named mushrooms, with rarity tiers.
@@ -45,6 +48,9 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-05: A clock ticks during the day; sleeping ends the day (changed after playtesting).
 - Goals: learning project for friends to play; selling it is a long-term dream. 5 to 8 hours a week. Andrew directs, Claude builds. Start free. Mushrooms only grown in the game.
 - World: first visit to a place is on foot, then fast travel unlocks.
+- Q-27: The farmers' market is open every day (8 AM to 4 PM).
+- Q-28: Harvests stay fresh forever for now.
+- Q-29: First prices OK, then rebalanced the same day so mushrooms beat odd jobs: $8 per 100 g pearl oyster, $10 kit, $20 tent, $35 second spot, one odd job a day for $3 to $5.
 
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
