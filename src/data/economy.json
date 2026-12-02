@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' / 'autoFreshAir' keep that meter at least 'aboveGoodMin' points above the species' good line, every hour, on every kit that's fruiting. Picking and cleaning always stay by hand.",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -69,9 +69,11 @@
       "price": 30,
       "kind": "gear",
       "autoFreshAir": {
-        "aboveGoodMin": 15
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 2
       },
-      "description": "Blows fresh air over the shelf every hour. No more fanning. (Fanning dries the air a little.)"
+      "description": "Clicks on whenever the air gets stuffy, a few times a day. No more fanning. (Each run dries the air a little.)"
     },
     {
       "id": "shelf_rack",

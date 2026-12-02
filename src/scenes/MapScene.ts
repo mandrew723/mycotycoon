@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import * as G from '../game/growLogic';
 import * as E from '../game/economy';
 import { ClockTicker } from '../game/clockTicker';
+import * as F from '../game/forage';
 import * as Wx from '../game/weather';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
@@ -22,7 +23,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert';
   label: string;
 }
 interface MapData {
@@ -78,6 +79,7 @@ export class MapScene extends Phaser.Scene {
   private rain?: Phaser.GameObjects.Graphics;
   private drops: { x: number; y: number }[] = [];
   private marker!: Phaser.GameObjects.Graphics;
+  private sparkles = new Map<string, Phaser.GameObjects.Container>();
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
   private lastShownClock = '';
@@ -142,6 +144,11 @@ export class MapScene extends Phaser.Scene {
 
     // Tap target marker
     this.marker = this.add.graphics().setDepth(4);
+
+    // Forage spots: fresh ones each morning, shown as twinkling sparkles in the woods
+    F.refreshSpots(this.s, this.forageTiles());
+    this.sparkles = new Map();
+    for (const [x, y] of F.forageState(this.s).spots) this.addSparkle(x, y);
 
     // The player
     const start = MAP.start[this.at] ?? MAP.start.cabin;
@@ -365,6 +372,7 @@ export class MapScene extends Phaser.Scene {
         this.moving = false;
         if (!this.heldDir() && this.path.length === 0) this.player.setFrame(DIR_ROW[dir] * 3);
         this.checkTown();
+        if (this.tryPick()) return;
         this.nextStep();
       },
     });
@@ -479,7 +487,80 @@ export class MapScene extends Phaser.Scene {
         return this.openJobs();
       case 'travel':
         return this.openTravel();
+      case 'expert':
+        return this.openExpert();
     }
+  }
+
+  // ---------- Foraging ----------
+
+  /** Woods tiles where mushrooms can pop up: walkable, off the path, and reachable from the cabin. */
+  private forageTiles(): [number, number][] {
+    const doors = new Set(MAP.objects.filter((o) => o.door).map((o) => `${o.door![0]},${o.door![1]}`));
+    for (const t of Object.values(MAP.start)) doors.add(`${t[0]},${t[1]}`);
+    const [sx, sy] = MAP.start.cabin;
+    const seen = new Set([`${sx},${sy}`]);
+    const queue: [number, number][] = [[sx, sy]];
+    const out: [number, number][] = [];
+    while (queue.length) {
+      const [x, y] = queue.shift()!;
+      const ch = MAP.rows[y][x];
+      if (x < MAP.townFromX && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
+      for (const [dx, dy] of Object.values(DIRS)) {
+        const nx = x + dx, ny = y + dy;
+        if (!this.isFree(nx, ny) || seen.has(`${nx},${ny}`)) continue;
+        seen.add(`${nx},${ny}`);
+        queue.push([nx, ny]);
+      }
+    }
+    return out;
+  }
+
+  private addSparkle(x: number, y: number) {
+    const c = this.add.container(x * TS + TS / 2, y * TS + TS / 2).setDepth(4);
+    const g = this.add.graphics();
+    // A little four-point star and two smaller glints (placeholder until pixel art)
+    g.fillStyle(0xfff3c4, 1).fillTriangle(0, -14, 4, 0, -4, 0).fillTriangle(0, 14, 4, 0, -4, 0)
+      .fillTriangle(-14, 0, 0, 4, 0, -4).fillTriangle(14, 0, 0, 4, 0, -4);
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 3).fillCircle(10, -10, 2).fillCircle(-9, 9, 1.5);
+    c.add(g);
+    this.tweens.add({ targets: c, alpha: { from: 1, to: 0.35 }, scale: { from: 1, to: 0.75 }, duration: 700, yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 600) });
+    this.sparkles.set(`${x},${y}`, c);
+  }
+
+  /** Standing on a forage spot picks it. Returns true if bedtime was reached. */
+  private tryPick(): boolean {
+    const r = F.pick(this.s, this.tx, this.ty);
+    if (!r) return false;
+    const key = `${this.tx},${this.ty}`;
+    const c = this.sparkles.get(key);
+    if (c) {
+      this.tweens.killTweensOf(c);
+      this.tweens.add({ targets: c, y: c.y - 30, alpha: 0, scale: 1.6, duration: 400, onComplete: () => c.destroy() });
+      this.sparkles.delete(key);
+    }
+    saveGame(this.s);
+    this.refreshHud();
+    this.say(r.message);
+    if (r.bedtime) {
+      this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
+      return true;
+    }
+    return false;
+  }
+
+  private openExpert() {
+    const f = F.FORAGE.expert;
+    const waiting = F.forageState(this.s) && (this.s.finds?.length ?? 0);
+    const { c, close, top } = this.modal(`${f.name}'s cottage`, `${f.name}, ${f.title}, identifies your wild finds for free.`, 500);
+    const r = F.confirmFinds(this.s);
+    saveGame(this.s);
+    this.text(c, 180, top + 86, r.lines.join('\n'), waiting ? 15 : 17, C.tan, 600);
+    this.button(c, 350, top + 430, 260, 52, r.bedtime ? 'Head home to bed' : `Thanks, ${f.name}`, () => {
+      close();
+      if (r.bedtime) this.goToBed(`Midnight. You walk home from ${f.name}'s and fall into bed.`);
+    });
+    this.refreshHud();
   }
 
   private goToBed(reason: string) {
@@ -536,7 +617,7 @@ export class MapScene extends Phaser.Scene {
     const per100 = G.ECON.prices.pearl_oyster.perHundredGrams;
     this.text(c, 190, top + 90, 'In your basket', 19, C.cream);
     const body = this.text(c, 190, top + 120, lines.join('\n'), 17, C.tan);
-    this.text(c, 190, top + 130 + body.height, `Pearl oysters sell for $${per100} per 100 g at grade A. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%.`, 15, C.dim);
+    this.text(c, 190, top + 130 + body.height, `Pearl oysters sell for $${per100} per 100 g at grade A. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once Wren has checked them, sell at their own prices.`, 15, C.dim);
     const result = this.text(c, 190, top + 250, '', 16, C.amber);
     const total = E.basketValue(this.s);
     const sell = this.button(c, 190, top + 344, 300, 56, rows.length ? `Sell all for $${total}` : 'Nothing to sell', () => {

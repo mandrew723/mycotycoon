@@ -1,17 +1,6 @@
 {
-  "_readme": "Things to do between care tasks. Each one uses up clock time (hours). 'status: placeholder' means only a stand-in result for now; the real activity comes later. Visiting town and odd jobs now happen on the walkable map (job board in town).",
+  "_readme": "Things to do between care tasks. Each one uses up clock time (hours). 'status: placeholder' means only a stand-in result for now; the real activity comes later. Foraging, visiting town and odd jobs now happen on the walkable map (job board in town).",
   "activities": [
-    {
-      "id": "forage",
-      "name": "Forage walk",
-      "hours": 2,
-      "status": "placeholder",
-      "results": [
-        "You wander the woods behind the cabin. Lots of moss, a few interesting logs, no mushrooms you recognise yet.",
-        "A quiet walk along the creek. You spot something orange under a fallen oak, but can't tell what it is without a guide.",
-        "Birdsong, damp leaves, and a squirrel that seems to be judging you. You come home empty-handed but calmer."
-      ]
-    },
     {
       "id": "prep",
       "name": "Prep the next batch",
