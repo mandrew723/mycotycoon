@@ -15,6 +15,7 @@ interface WeatherConfig {
   hotAirDrop: number;
   wind: Record<string, { label: string; airDrop: number; humidityDrop: number }>;
   types: Record<string, WeatherType>;
+  revisionChance: number[];
 }
 
 const W = weatherData as unknown as WeatherConfig;
@@ -36,6 +37,24 @@ function rollDay(day: number, yesterday?: DayWeather): DayWeather {
   }
   const t = W.types[type];
   return { day, type, tempF: between(t.temp), humidity: between(t.humidity), wind: t.winds[Math.floor(Math.random() * t.winds.length)] };
+}
+
+/**
+ * Each night the forecast gets revised, like a real one: days further out are more likely to change.
+ * Returns a line for the morning news when today's weather turned out different from the forecast.
+ */
+export function reviseForecast(s: GameState): string | null {
+  updateForecast(s);
+  let surprise: string | null = null;
+  s.forecast.forEach((d, i) => {
+    if (Math.random() >= (W.revisionChance[i] ?? 0.35)) return;
+    const fresh = rollDay(d.day, i > 0 ? s.forecast[i - 1] : undefined);
+    if (i === 0 && fresh.type !== d.type) {
+      surprise = `The forecast said ${label(d).name.toLowerCase()}, but it's ${label(fresh).name.toLowerCase()} today.`;
+    }
+    s.forecast[i] = fresh;
+  });
+  return surprise;
 }
 
 /** Makes sure there are 7 days of forecast starting today (fills in new days, drops past ones). */
@@ -73,8 +92,8 @@ export function label(d: DayWeather): { icon: string; name: string } {
 /** A short tip for the day, e.g. "Mist less, fan more." */
 export function tip(d: DayWeather): string {
   const h = humidityDropFactor(d), a = airDropFactor(d);
-  const mist = h <= 0.75 ? 'Mist less' : h >= 1.25 ? 'Mist more' : 'Mist as usual';
-  const fan = a <= 0.75 ? 'fan less' : a >= 1.25 ? 'fan more' : 'fan as usual';
+  const mist = h <= 0.9 ? 'Mist a bit less' : h >= 1.1 ? 'Mist a bit more' : 'Mist as usual';
+  const fan = a <= 0.9 ? 'fan a bit less' : a >= 1.1 ? 'fan a bit more' : 'fan as usual';
   return `${mist}, ${fan}.`;
 }
 
@@ -87,6 +106,6 @@ export function describe(d: DayWeather): string {
 export function forecastText(s: GameState): string {
   updateForecast(s);
   return s.forecast
-    .map((d, i) => `${i === 0 ? 'Today' : `Day ${d.day}`}:  ${label(d).icon} ${describe(d)}. ${tip(d)}`)
+    .map((d, i) => `${i === 0 ? 'Today' : `Day ${d.day}${i >= 4 ? ' (unsure)' : i >= 2 ? ' (likely)' : ''}`}:  ${label(d).icon} ${describe(d)}. ${tip(d)}`)
     .join('\n');
 }

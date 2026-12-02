@@ -299,7 +299,7 @@ export function sleep(s: GameState): string[] {
 
   s.day++;
   s.minutes = DAY_START;
-  Wx.updateForecast(s);
+  const surprise = Wx.reviseForecast(s);
 
   const report: string[] = [];
   s.grows.forEach((g, i) => {
@@ -310,7 +310,7 @@ export function sleep(s: GameState): string[] {
 
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
   const wx = Wx.today(s);
-  report.push(`Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);
+  report.push(`${surprise ? surprise + ' ' : ''}Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);
   // The notebook shows newest first, so add lines in reverse to keep them in reading order.
   for (const line of [...report].reverse()) log(s, line);
   return report;

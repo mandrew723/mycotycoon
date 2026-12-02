@@ -21,7 +21,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
 
 
-- **Q-30 · Seasons and forecast accuracy.** Should the weather follow seasons (wet winters, dry summers)? And should the far end of the 7-day forecast sometimes be wrong, like a real forecast? (Built for now: no seasons, and the forecast is always right.)
+- **Q-30 · Seasons.** Should the weather follow seasons (wet winters, dry summers)? (Built for now: no seasons. Forecast accuracy is decided: further-out days are more likely to be wrong.)
 
 ## Style
 
