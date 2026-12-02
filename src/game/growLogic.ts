@@ -47,6 +47,40 @@ function humidityDropFactor(s: GameState): number {
   return f;
 }
 
+/** Gear you own that does a care job by itself (humidifier, timer fan). */
+export function ownedGear(s: GameState) {
+  return ECON.shop.filter((i) => s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
+}
+
+/** Which care jobs owned gear is doing, for the shelf screen. */
+export function gearRunning(s: GameState): { humidity: boolean; air: boolean } {
+  const gear = ownedGear(s);
+  return { humidity: gear.some((i) => i.autoHumidity), air: gear.some((i) => i.autoFreshAir) };
+}
+
+/**
+ * Owned gear does the routine care: tops fresh air and humidity back up for every kit that's fruiting.
+ * Picking and cleaning always stay by hand.
+ */
+function runGear(s: GameState, g: Grow) {
+  if (!needsCare(g)) return;
+  const sp = species(g.speciesId);
+  const gear = ownedGear(s);
+  for (const i of gear) {
+    if (!i.autoFreshAir) continue;
+    const target = Math.min(100, sp.freshAir.goodMin + i.autoFreshAir.aboveGoodMin);
+    if (g.freshAir < target) {
+      g.freshAir = target;
+      g.humidity = clamp(g.humidity - sp.freshAir.fanHumidityCost); // fanning dries the air a little
+    }
+  }
+  for (const i of gear) {
+    if (!i.autoHumidity) continue;
+    const target = Math.min(sp.humidity.tooWet - 1, sp.humidity.goodMin + i.autoHumidity.aboveGoodMin);
+    if (g.humidity < target) g.humidity = target;
+  }
+}
+
 export function log(s: GameState, text: string) {
   s.log.unshift({ day: s.day, text });
   if (s.log.length > LOG_LIMIT) s.log.length = LOG_LIMIT;
@@ -270,6 +304,7 @@ function passHour(s: GameState) {
     if (g.freshAir < sp.freshAir.goodMin) g.stuffyHours++;
     g.humidity = clamp(g.humidity - Math.round(sp.humidity.hourlyDrop * dry));
     g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.hourlyDrop * stale));
+    runGear(s, g);
   }
 }
 
@@ -392,6 +427,7 @@ function morningForGrow(s: GameState, g: Grow, lost: boolean): string[] {
     const pct = Math.round((g.daysInStage / sp.colonizeDays) * 100);
     report.push(`The mycelium has spread through about ${pct}% of the bag.`);
   }
+  runGear(s, g); // gear keeps running overnight, so the morning starts in range
   return report;
 }
 

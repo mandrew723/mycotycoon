@@ -17,7 +17,11 @@ const PIXEL_SPRITES = [
   'oyster-pins', 'oyster-babies', 'oyster-young', 'oyster-ready', 'mold-spot', 'mold-lost',
 ];
 /** Where each shelf spot's kit stands, depending on how many spots you own. */
-const SLOT_X: Record<number, number[]> = { 1: [240], 2: [160, 340] };
+const SLOT_X: Record<number, number[]> = { 1: [240], 2: [160, 340], 3: [100, 240, 380], 4: [82, 186, 292, 398] };
+/** The most shelf spots the screen has room for. */
+const MAX_SLOTS = 4;
+/** Kits are drawn smaller (2x instead of 3x) once three or more share the shelf. */
+const slotScale = (spots: number) => (spots >= 3 ? 2 : PX);
 
 interface SlotArt {
   bag: Phaser.GameObjects.Image;
@@ -97,7 +101,7 @@ export class GrowScene extends Phaser.Scene {
     panel(16, 56, 448, 400);
     // The shelf's corner of the cabin, in pixel art (sprites live in public/assets/pixel/)
     this.add.image(18, 58, 'cabin-corner').setOrigin(0).setScale(PX);
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < MAX_SLOTS; i++) {
       const bag = this.add.image(240, SHELF_Y, 'bag-0').setOrigin(0.5, 1).setScale(PX);
       const shroom = this.add.image(240, SHELF_Y - 60, 'oyster-ready').setScale(PX).setVisible(false);
       const mold = this.add.image(0, 0, 'mold-spot').setScale(PX).setVisible(false);
@@ -408,8 +412,9 @@ export class GrowScene extends Phaser.Scene {
     };
     const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
     const aOk = g.freshAir >= sp.freshAir.goodMin;
-    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}`);
-    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}`);
+    const gear = G.gearRunning(this.s);
+    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? '  ·  humidifier on' : ''}`);
+    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? '  ·  timer fan on' : ''}`);
     bar(296, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
     bar(336, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
   }
@@ -451,12 +456,13 @@ export class GrowScene extends Phaser.Scene {
   private drawArt() {
     const a = this.art;
     a.clear();
-    const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[1];
+    const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[MAX_SLOTS];
     const multi = this.s.grows.length > 1;
+    const sc = slotScale(this.s.grows.length);
     this.slots.forEach((slot, i) => {
       const owned = i < this.s.grows.length;
       const x = xs[i] ?? 240;
-      slot.hit.setPosition(x, SHELF_Y - 70);
+      slot.hit.setPosition(x, SHELF_Y - 70).setSize(sc === PX ? 170 : 100, 150);
       if (owned) slot.hit.setInteractive({ useHandCursor: multi });
       else slot.hit.disableInteractive();
       const g = owned ? this.s.grows[i] : null;
@@ -467,21 +473,23 @@ export class GrowScene extends Phaser.Scene {
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
-      this.drawSlot(slot, owned ? g : undefined, x);
+      this.drawSlot(slot, owned ? g : undefined, x, sc);
       if (owned && multi && i === this.s.selected) {
         // A soft frame around the selected kit
-        a.lineStyle(2, C.cream, 0.7).strokeRoundedRect(x - 78, SHELF_Y - 142, 156, 146, 10);
+        const w = sc === PX ? 156 : 100, h = sc === PX ? 146 : 104;
+        a.lineStyle(2, C.cream, 0.7).strokeRoundedRect(x - w / 2, SHELF_Y - h + 4, w, h, 10);
       }
     });
   }
 
   /** g === undefined means this spot isn't owned yet; null means owned but empty. */
-  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number) {
+  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, sc: number) {
     const a = this.art;
     const { bag, shroom, mold } = slot;
-    shroom.setVisible(false);
-    mold.setVisible(false);
-    bag.clearTint().setX(x);
+    const k = sc / PX; // shrinks the offsets below when kits are drawn smaller
+    shroom.setVisible(false).setScale(sc);
+    mold.setVisible(false).setScale(sc);
+    bag.clearTint().setX(x).setScale(sc);
     if (g === undefined) {
       bag.setVisible(false);
       return;
@@ -489,7 +497,7 @@ export class GrowScene extends Phaser.Scene {
     if (!g) {
       // An empty spot waiting for a kit
       bag.setVisible(false);
-      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(x - 54, SHELF_Y - 120, 108, 120, 10);
+      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(x - 54 * k, SHELF_Y - 120 * k, 108 * k, 120 * k, 10);
       return;
     }
     bag.setVisible(true);
@@ -506,16 +514,17 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'lost') {
       // Ruined: mold all over the bag, in that mold's colour
       const c = G.contaminant(g.lostTo ?? 'green_mold');
-      mold.setTexture('mold-lost').setPosition(x, top + 66).setTint(Number(c.color)).setVisible(true);
+      mold.setTexture('mold-lost').setPosition(x, top + 66 * k).setTint(Number(c.color)).setVisible(true);
       return;
     }
     if (g.contamination) {
       // A spot of mold, with a warning marker so it doesn't rely on colour alone
       const c = G.contaminant(g.contamination.type);
-      mold.setTexture('mold-spot').setPosition(x - 28, top + 84).setTint(Number(c.color)).setVisible(true);
+      mold.setTexture('mold-spot').setPosition(x - 28 * k, top + 84 * k).setTint(Number(c.color)).setVisible(true);
       const bx = x - bag.displayWidth / 2;
-      a.fillStyle(C.red, 1).fillTriangle(bx - 22, top + 28, bx - 6, top, bx + 10, top + 28);
-      a.fillStyle(C.cream, 1).fillRect(bx - 7, top + 9, 2, 10).fillRect(bx - 7, top + 21, 2, 3);
+      const wx = bx;
+      a.fillStyle(C.red, 1).fillTriangle(wx - 22, top + 28, wx - 6, top, wx + 10, top + 28);
+      a.fillStyle(C.cream, 1).fillRect(wx - 7, top + 9, 2, 10).fillRect(wx - 7, top + 21, 2, 3);
     }
 
     // Mushrooms growing out of the cut in the bag
@@ -525,10 +534,10 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'ready') key = 'oyster-ready';
     if (!key) return;
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
-    shroom.setTexture(key).setPosition(x, top + 78).setVisible(true);
+    shroom.setTexture(key).setPosition(x, top + 78 * k).setVisible(true);
     if (overripe) shroom.setTint(0xc8c2b4); // greying, past their best
     else if (g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
-    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 70, SHELF_Y - 4, 140, 4); // spore dust
+    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 70 * k, SHELF_Y - 4, 140 * k, 4); // spore dust
   }
 }

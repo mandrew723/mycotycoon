@@ -84,6 +84,11 @@ export interface ShopItem {
   kind: 'kit' | 'gear' | 'slot';
   speciesId?: string;
   humidityDropFactor?: number;
+  addsSpots?: number; // shelf spots a 'slot' item adds
+  requires?: string; // id of an item you must own before you can buy this one
+  // Gear that does a care job by itself: keeps the meter this far above the species' good line.
+  autoHumidity?: { aboveGoodMin: number };
+  autoFreshAir?: { aboveGoodMin: number };
   description: string;
 }
 

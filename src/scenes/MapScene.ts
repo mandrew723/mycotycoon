@@ -550,9 +550,13 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 510, top + 344, 260, 56, 'Leave', close);
   }
 
-  private openStore() {
+  private openStore(page = 0) {
     const open = E.isOpen('store', this.s.minutes);
     const { c, close, top } = this.modal(G.ECON.store.name, open ? `"Morning! What can I get you?"  ·  You have $${this.s.money}.` : `Closed right now. Open ${E.hoursText('store')}.`, 480);
+    // Four items fit on a page; more pages appear as the shop grows.
+    const perPage = 4;
+    const pages = Math.ceil(G.ECON.shop.length / perPage);
+    page = Math.min(page, pages - 1);
     const result = this.text(c, 190, top + 372, '', 15, C.amber);
     const money = this.text(c, 770, top + 86, '', 17, C.cream).setOrigin(1, 0);
     const buttons: { item: (typeof G.ECON.shop)[number]; b: Button }[] = [];
@@ -560,14 +564,16 @@ export class MapScene extends Phaser.Scene {
       money.setText(`$${this.s.money}  ·  ${this.s.kits} kit${this.s.kits === 1 ? '' : 's'} at home`);
       for (const { item, b } of buttons) {
         const owned = E.alreadyOwned(this.s, item);
-        b.setText(owned ? 'Owned' : `Buy $${item.price}`).setEnabled(open && !owned && this.s.money >= item.price);
+        const need = E.missingRequirement(this.s, item);
+        b.setText(owned ? 'Owned' : need ? 'Locked' : `Buy $${item.price}`).setEnabled(open && !owned && !need && this.s.money >= item.price);
       }
     };
-    G.ECON.shop.forEach((item, i) => {
-      const y = top + 120 + i * 82;
-      this.text(c, 190, y, item.name, 18, C.cream);
-      this.text(c, 190, y + 26, item.description, 15, C.tan, 400);
-      const b = this.button(c, 620, y + 4, 150, 52, '', () => {
+    G.ECON.shop.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
+      const y = top + 120 + i * 62;
+      const need = E.missingRequirement(this.s, item);
+      this.text(c, 190, y, `${item.name}${need ? `  (needs the ${need.name.toLowerCase()})` : ''}  ·  $${item.price}`, 17, need ? C.dim : C.cream);
+      this.text(c, 190, y + 23, item.description, 14, C.tan, 410);
+      const b = this.button(c, 620, y, 150, 50, '', () => {
         result.setText(E.buy(this.s, item.id));
         saveGame(this.s);
         refresh();
@@ -575,7 +581,14 @@ export class MapScene extends Phaser.Scene {
       }, C.button, C.buttonEdge);
       buttons.push({ item, b });
     });
-    this.button(c, 350, top + 410, 260, 52, 'Leave', close);
+    if (pages > 1) {
+      this.button(c, 190, top + 410, 150, 52, page + 1 < pages ? 'More ▶' : '◀ Back', () => {
+        close();
+        this.openStore((page + 1) % pages);
+      });
+      this.text(c, 350, top + 426, `Page ${page + 1} of ${pages}`, 15, C.dim);
+    }
+    this.button(c, pages > 1 ? 520 : 350, top + 410, 250, 52, 'Leave', close);
     refresh();
   }
 
