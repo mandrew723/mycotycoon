@@ -61,8 +61,8 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 
 **🟡 First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`.
 - **Money** in whole dollars. You start with $5 and one kit.
-- **Basket:** harvests go in the basket with their grade. Nothing spoils yet (❓ Q-28).
-- **Selling:** at the Port Bellows farmers' market, open every day 8 AM to 4 PM for now (❓ Q-27). Pearl oysters $5 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $24.
+- **Basket:** harvests go in the basket with their grade. ✅ Harvests stay fresh forever for now (Andrew, 1 Dec).
+- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $5 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $24.
 - **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
 - **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
 - **Safety net:** a job board in town offers 4-hour odd jobs for $4 to $6, so a player who loses everything can always earn back a kit.
