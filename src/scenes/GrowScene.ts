@@ -255,7 +255,10 @@ export class GrowScene extends Phaser.Scene {
     moon.setPosition(120, 330);
     c.add(moon);
     this.tweens.add({ targets: moon, x: 840, duration: total * 0.8, ease: 'Linear' });
-    this.tweens.addCounter({ from: 0, to: 1, duration: total * 0.8, onUpdate: (tw) => moon.setY(330 - Math.sin(tw.getValue()! * Math.PI) * 220) });
+    // Counters aren't tied to an object, so they're kept here and stopped when the night is skipped
+    // (otherwise they keep writing to text that's already gone, which froze the game).
+    const counters: Phaser.Tweens.Tween[] = [];
+    counters.push(this.tweens.addCounter({ from: 0, to: 1, duration: total * 0.8, onUpdate: (tw) => moon.setY(330 - Math.sin(tw.getValue()! * Math.PI) * 220) }));
     // A sleeping cabin silhouette with a lit window that goes out
     const cabin = this.add.graphics();
     cabin.fillStyle(0x1b1418, 1).fillRect(0, 430, 960, 110);
@@ -279,7 +282,7 @@ export class GrowScene extends Phaser.Scene {
     // Each night the clock runs from midnight to morning; several nights in a row spin through faster.
     const morning = G.TIME.dayStartHour * 60;
     const totalNights = Math.max(1, nights);
-    this.tweens.addCounter({
+    counters.push(this.tweens.addCounter({
       from: 0, to: totalNights, duration: total * 0.7, delay: total * 0.1,
       onUpdate: (tw) => {
         const v = Math.min(tw.getValue()!, totalNights - 0.0001);
@@ -291,12 +294,13 @@ export class GrowScene extends Phaser.Scene {
         clockText.setText(G.clockText(morning));
         dayText.setText(`Morning of day ${this.s.day}`);
       },
-    });
+    }));
     // Dawn: fade to fog-white, then reveal the cabin
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
+      for (const t of counters) t.remove();
       this.tweens.killTweensOf(c.list);
       this.tweens.add({ targets: c, alpha: 0, duration: 450, onComplete: () => { c.destroy(); this.overlay = undefined; } });
     };
