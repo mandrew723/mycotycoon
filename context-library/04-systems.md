@@ -14,7 +14,7 @@ Real cultivation, simplified into game steps:
 7. **Flush again.** Most batches give 2–4 harvests before they're spent. Spent substrate can become compost (nice recycling loop).
 
 **Conditions the player manages:** temperature, humidity, fresh air, light, cleanliness.
-✅ **Care taps (Andrew, 1 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). Numbers in `src/data/species.json`.
+✅ **Care taps (Andrew, 1 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). 🟡 Air now dries 3% and goes stale 4% an hour (was 4% and 6%) so two kits are less of a chore. Numbers in `src/data/species.json`.
 ❓ Q-13 How hands-on should this be? Mini-games (misting, cleaning) vs. setting dials and waiting?
 
 ## 4.2 Contamination and problems 🟡
@@ -70,13 +70,14 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 ## 4.5 Economy and selling (first version built 🟡)
 ✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
 
-**First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`. ✅ Andrew is happy with these prices for now (1 Dec).
+**First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`. ✅ Andrew OK'd the first prices (1 Dec), then approved a rebalance the same day (below).
 - **Money** in whole dollars. You start with $5 and one kit.
 - **Basket:** harvests go in the basket with their grade. ✅ Harvests stay fresh forever for now (Andrew, 1 Dec).
-- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $5 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $24.
+- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
 - **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
 - **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
-- **Safety net:** a job board in town offers 4-hour odd jobs for $4 to $6, so a player who loses everything can always earn back a kit.
+- **Safety net:** a job board in town offers one 4-hour odd job a day for $3 to $5, so a player who loses everything can always earn back a kit.
+- ✅ **Balance rule (Andrew, 1 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
 - First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?

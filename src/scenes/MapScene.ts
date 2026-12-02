@@ -582,10 +582,11 @@ export class MapScene extends Phaser.Scene {
   private openJobs() {
     const j = G.ECON.oddJobs;
     const { c, close, top } = this.modal('Job board', 'Notes pinned up by townsfolk who need a hand.', 360);
-    this.text(c, 190, top + 96, `Odd jobs take ${j.hours} hours and pay $${j.payMin} to $${j.payMax}. Handy when you're short on cash, but your mushrooms keep growing (and drying out) while you work.`, 17, C.tan);
+    this.text(c, 190, top + 96, `One job a day: ${j.hours} hours for $${j.payMin} to $${j.payMax}. A handy safety net when you're short on cash, but mushrooms pay much better, and they keep drying out while you work.`, 17, C.tan);
     const result = this.text(c, 190, top + 190, '', 16, C.amber);
-    const ok = E.oddJobHoursOk(this.s);
-    const take = this.button(c, 190, top + 280, 300, 56, ok ? `Take a job (${j.hours} h)` : 'Too late today', () => {
+    const left = E.oddJobsLeftToday(this.s) > 0;
+    const ok = left && E.oddJobHoursOk(this.s);
+    const take = this.button(c, 190, top + 280, 300, 56, !left ? 'No jobs left today' : ok ? `Take a job (${j.hours} h)` : 'Too late today', () => {
       const r = E.oddJob(this.s);
       saveGame(this.s);
       if (r.bedtime) {
@@ -594,7 +595,7 @@ export class MapScene extends Phaser.Scene {
         return;
       }
       result.setText(r.message);
-      take.setText('Done for now').setEnabled(false);
+      take.setText('Come back tomorrow').setEnabled(false);
       this.refreshHud();
     }, C.activity, C.activityEdge);
     take.setEnabled(ok);

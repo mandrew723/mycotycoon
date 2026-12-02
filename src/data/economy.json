@@ -1,11 +1,17 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM).",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
-    "pearl_oyster": { "perHundredGrams": 5 }
+    "pearl_oyster": {
+      "perHundredGrams": 8
+    }
   },
-  "gradeMultiplier": { "A": 1, "B": 0.75, "C": 0.5 },
+  "gradeMultiplier": {
+    "A": 1,
+    "B": 0.75,
+    "C": 0.5
+  },
   "market": {
     "name": "Port Bellows farmers' market",
     "openHour": 8,
@@ -49,14 +55,15 @@
   ],
   "oddJobs": {
     "hours": 4,
-    "payMin": 4,
-    "payMax": 6,
+    "payMin": 3,
+    "payMax": 5,
     "results": [
       "You help unload a fishing boat. Sore arms, salty air.",
       "You repaint the bait shop's sign. The owner promises to remember you.",
       "You sweep the church hall after the bake sale and get to keep a scone.",
       "You stack firewood for an old couple on Gull Lane. They insist on paying."
-    ]
+    ],
+    "perDay": 1
   },
   "fastTravelMinutes": 20
 }

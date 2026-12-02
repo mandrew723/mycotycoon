@@ -20,7 +20,7 @@
       "mistAmount": 10,
       "goodMin": 60,
       "tooWet": 100,
-      "hourlyDrop": 4
+      "hourlyDrop": 3
     },
     "freshAir": {
       "afterOpening": 70,
@@ -28,7 +28,7 @@
       "goodMin": 50,
       "fanHumidityCost": 4,
       "fanAmount": 15,
-      "hourlyDrop": 6
+      "hourlyDrop": 4
     },
     "penalties": {
       "dry": 20,

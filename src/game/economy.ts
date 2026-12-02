@@ -95,10 +95,19 @@ export function oddJobHoursOk(s: GameState): boolean {
   return s.minutes + ECON.oddJobs.hours * 60 <= 24 * 60;
 }
 
+/** Odd jobs are a safety net, not a career: only a few a day (one, for now). */
+export function oddJobsLeftToday(s: GameState): number {
+  const done = s.oddJobDay === s.day ? (s.oddJobsToday ?? 0) : 0;
+  return Math.max(0, ECON.oddJobs.perDay - done);
+}
+
 /** A few hours of work in town for a little money: the safety net if you're ever broke. */
 export function oddJob(s: GameState): { message: string; bedtime: boolean } {
   const j = ECON.oddJobs;
+  if (oddJobsLeftToday(s) <= 0) return { message: 'No more jobs on the board today. Check back tomorrow.', bedtime: false };
   if (!oddJobHoursOk(s)) return { message: `It's too late in the day for a ${j.hours}-hour job.`, bedtime: false };
+  s.oddJobsToday = s.oddJobDay === s.day ? (s.oddJobsToday ?? 0) + 1 : 1;
+  s.oddJobDay = s.day;
   const pay = j.payMin + Math.floor(Math.random() * (j.payMax - j.payMin + 1));
   const bedtime = advanceClock(s, j.hours * 60);
   s.money += pay;

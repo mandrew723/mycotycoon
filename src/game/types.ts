@@ -95,7 +95,7 @@ export interface EconomyConfig {
   market: { name: string; openHour: number; closeHour: number; vendorLines: string[] };
   store: { name: string; openHour: number; closeHour: number };
   shop: ShopItem[];
-  oddJobs: { hours: number; payMin: number; payMax: number; results: string[] };
+  oddJobs: { hours: number; payMin: number; payMax: number; perDay: number; results: string[] };
   fastTravelMinutes: number;
 }
 
@@ -119,6 +119,8 @@ export interface GameState {
   owned: string[]; // shop upgrades bought (gear and shelf spots)
   visited: string[]; // places reached on foot at least once (unlocks fast travel)
   totalEarned: number;
+  oddJobDay?: number; // the day of the last odd job
+  oddJobsToday?: number;
   forecast: DayWeather[]; // today first, then the next 6 days
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;

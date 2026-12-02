@@ -50,7 +50,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - World: first visit to a place is on foot, then fast travel unlocks.
 - Q-27: The farmers' market is open every day (8 AM to 4 PM).
 - Q-28: Harvests stay fresh forever for now.
-- Q-29: First prices are fine for now ($5 per 100 g pearl oyster, $10 kit, $20 tent, $35 second spot, odd jobs $4 to $6).
+- Q-29: First prices OK, then rebalanced the same day so mushrooms beat odd jobs: $8 per 100 g pearl oyster, $10 kit, $20 tent, $35 second spot, one odd job a day for $3 to $5.
 
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
