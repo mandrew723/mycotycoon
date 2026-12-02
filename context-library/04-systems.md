@@ -57,6 +57,16 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - Equipment examples: spray bottle, tubs, humidifier, fan, thermometer, grow tent, shelving, still-air box, pressure cooker, flow hood, climate controller, packaging station.
 - Each upgrade makes a condition easier to control, or lets you run more batches.
 
+## 4.4b Weather and forecast (first version built 🟡)
+✅ **Andrew, 1 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
+🟡 How it works now (numbers in `src/data/weather.json`):
+- Each day is Sunny, Cloudy, Foggy, Rainy or Blustery, with a temperature (°F), outdoor humidity (%) and wind (calm, breezy, windy). Weather comes in spells (40% chance tomorrow repeats today).
+- Dry outdoor air dries the shelf faster; rain and fog slow drying down (between 0.4x and 1.6x). Hot days (over 75°F) dry things 25% faster. Wind dries a little.
+- Calm days make fresh air go stale 40% faster; windy days 40% slower; hot days 20% faster.
+- Tap today's weather at the top (cabin or map) to see the 7-day forecast, with a tip per day ("Mist less, fan more"). The forecast is always right for now.
+- The morning news says today's weather. Rain falls and fog thickens on the map to match.
+- Temperature only affects drying for now; it isn't its own meter (see Q-25).
+
 ## 4.5 Economy and selling (first version built 🟡)
 ✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
 

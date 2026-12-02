@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import * as G from '../game/growLogic';
 import * as E from '../game/economy';
 import { ClockTicker } from '../game/clockTicker';
+import * as Wx from '../game/weather';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import mapData from '../data/map.json';
@@ -74,6 +75,8 @@ export class MapScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Text;
   private night!: Phaser.GameObjects.Rectangle;
   private fog: Phaser.GameObjects.Ellipse[] = [];
+  private rain?: Phaser.GameObjects.Graphics;
+  private drops: { x: number; y: number }[] = [];
   private marker!: Phaser.GameObjects.Graphics;
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
@@ -154,10 +157,20 @@ export class MapScene extends Phaser.Scene {
     cam.setRoundPixels(true);
 
     // Drifting sea fog (day look A), and a plum evening tint that deepens after 6 PM (night look B)
-    for (let i = 0; i < 5; i++) {
-      const f = this.add.ellipse(Phaser.Math.Between(0, 960), Phaser.Math.Between(60, 520), Phaser.Math.Between(260, 420), Phaser.Math.Between(60, 110), C.fog, 0.13)
+    // Today's weather sets how much fog drifts by, and whether it rains
+    const wx = Wx.today(this.s);
+    const fogCount = wx.type === 'foggy' ? 10 : wx.type === 'sunny' ? 2 : 5;
+    const fogAlpha = wx.type === 'foggy' ? 0.2 : 0.13;
+    for (let i = 0; i < fogCount; i++) {
+      const f = this.add.ellipse(Phaser.Math.Between(0, 960), Phaser.Math.Between(60, 520), Phaser.Math.Between(260, 420), Phaser.Math.Between(60, 110), C.fog, fogAlpha)
         .setScrollFactor(0).setDepth(6);
       this.fog.push(f);
+    }
+    this.rain = undefined;
+    this.drops = [];
+    if (wx.type === 'rainy') {
+      this.rain = this.add.graphics().setScrollFactor(0).setDepth(6);
+      for (let i = 0; i < 90; i++) this.drops.push({ x: Math.random() * 960, y: Math.random() * 540 });
     }
     this.night = this.add.rectangle(0, 0, 960, 540, 0x291b20, 1).setOrigin(0).setScrollFactor(0).setDepth(7).setAlpha(0);
 
@@ -243,6 +256,17 @@ export class MapScene extends Phaser.Scene {
   // ---------- Every frame ----------
 
   update(_time: number, delta: number) {
+    if (this.rain) {
+      const g = this.rain.clear().lineStyle(2, 0xc9dadd, 0.45);
+      const windy = Wx.today(this.s).wind === 'windy' ? 6 : 2;
+      for (const d of this.drops) {
+        d.y += delta * 0.7;
+        d.x += delta * 0.01 * windy;
+        if (d.y > 540) { d.y = -10; d.x = Math.random() * 960; }
+        if (d.x > 960) d.x -= 960;
+        g.lineBetween(d.x, d.y, d.x + windy, d.y + 12);
+      }
+    }
     for (const f of this.fog) {
       f.x += delta * 0.012;
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;

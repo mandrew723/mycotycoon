@@ -99,6 +99,14 @@ export interface EconomyConfig {
   fastTravelMinutes: number;
 }
 
+export interface DayWeather {
+  day: number;
+  type: string; // sunny, cloudy, foggy, rainy, windy (see src/data/weather.json)
+  tempF: number;
+  humidity: number; // outdoor humidity, %
+  wind: string; // calm, breezy, windy
+}
+
 export interface GameState {
   version: 1;
   day: number;
@@ -111,6 +119,7 @@ export interface GameState {
   owned: string[]; // shop upgrades bought (gear and shelf spots)
   visited: string[]; // places reached on foot at least once (unlocks fast travel)
   totalEarned: number;
+  forecast: DayWeather[]; // today first, then the next 6 days
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;

@@ -2,6 +2,7 @@
 // (on the same device and browser).
 import { ECON } from './growLogic';
 import type { GameState, Grow } from './types';
+import { updateForecast } from './weather';
 
 const KEY = 'mycotycoon-save-v1';
 
@@ -27,6 +28,7 @@ export function loadGame(): GameState | null {
     s.owned ??= [];
     s.visited ??= ['cabin'];
     s.totalEarned ??= 0;
+    updateForecast(s); // saves from before weather existed get a fresh forecast
     if (!Array.isArray(s.basket)) {
       s.basket = s.basketGrams ? [{ day: s.day, speciesId: 'pearl_oyster', grams: s.basketGrams, grade: 'B' }] : [];
       s.basketGrams = undefined;

@@ -5,6 +5,7 @@ import timeData from '../data/time.json';
 import activityData from '../data/activities.json';
 import contaminationData from '../data/contamination.json';
 import economyData from '../data/economy.json';
+import * as Wx from './weather';
 import type { ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
@@ -22,8 +23,9 @@ export function species(id: string): SpeciesConfig {
 export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: [null], selected: 0, kits: ECON.startingKits,
-    money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, harvests: [], journal: {}, log: [],
+    money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
   };
+  Wx.updateForecast(s);
   log(s, 'You arrive at the cabin near Port Bellows. A pearl oyster grow kit sits on the shelf.');
   return s;
 }
@@ -257,7 +259,9 @@ export function clockText(minutes: number): string {
 
 /** One in-game hour passes: conditions drift, and bad hours are counted. */
 function passHour(s: GameState) {
-  const dry = humidityDropFactor(s);
+  const wx = Wx.today(s);
+  const dry = humidityDropFactor(s) * Wx.humidityDropFactor(wx);
+  const stale = Wx.airDropFactor(wx);
   for (const g of allGrows(s)) {
     if (!needsCare(g)) continue;
     const sp = species(g.speciesId);
@@ -265,7 +269,7 @@ function passHour(s: GameState) {
     else if (g.humidity >= sp.humidity.tooWet) g.wetHours++;
     if (g.freshAir < sp.freshAir.goodMin) g.stuffyHours++;
     g.humidity = clamp(g.humidity - Math.round(sp.humidity.hourlyDrop * dry));
-    g.freshAir = clamp(g.freshAir - sp.freshAir.hourlyDrop);
+    g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.hourlyDrop * stale));
   }
 }
 
@@ -295,6 +299,7 @@ export function sleep(s: GameState): string[] {
 
   s.day++;
   s.minutes = DAY_START;
+  Wx.updateForecast(s);
 
   const report: string[] = [];
   s.grows.forEach((g, i) => {
@@ -304,6 +309,8 @@ export function sleep(s: GameState): string[] {
   });
 
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
+  const wx = Wx.today(s);
+  report.push(`Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);
   // The notebook shows newest first, so add lines in reverse to keep them in reading order.
   for (const line of [...report].reverse()) log(s, line);
   return report;
@@ -336,8 +343,9 @@ function nightForGrow(s: GameState, g: Grow): { before: string[]; after: string[
     g.quality = Math.max(p.qualityFloor, g.quality);
     if (g.quality === before && !g.contamination) report.push('The mushrooms had a good day yesterday.');
 
-    g.humidity = clamp(g.humidity - Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s)));
-    g.freshAir = clamp(g.freshAir - sp.freshAir.nightlyDrop);
+    const wx = Wx.today(s);
+    g.humidity = clamp(g.humidity - Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s) * Wx.humidityDropFactor(wx)));
+    g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.nightlyDrop * Wx.airDropFactor(wx)));
   }
   return { before: report, after: [], lost: contam.lost };
 }

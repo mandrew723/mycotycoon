@@ -3,6 +3,7 @@ import { basketGrams, basketSummary, hoursText } from '../game/economy';
 import { ECON, species, stageLabel } from '../game/growLogic';
 import type { GameState } from '../game/types';
 import { showPopup } from '../scenes/PopupScene';
+import * as Wx from '../game/weather';
 import { C, SANS, hex } from './theme';
 
 // Money, basket and kits in the top-right corner. Basket and kits are tappable chips
@@ -11,6 +12,7 @@ export class StatusBar {
   private money: Phaser.GameObjects.Text;
   private basket: Phaser.GameObjects.Text;
   private kits: Phaser.GameObjects.Text;
+  private weather: Phaser.GameObjects.Text;
 
   constructor(private scene: Phaser.Scene, private s: GameState) {
     const chip = (onTap?: () => void) => {
@@ -24,6 +26,7 @@ export class StatusBar {
     this.kits = chip(() => this.showKits());
     this.basket = chip(() => this.showBasket());
     this.money = chip();
+    this.weather = chip(() => this.showForecast());
     this.refresh();
   }
 
@@ -32,11 +35,18 @@ export class StatusBar {
     this.kits.setText(`Kits: ${s.kits} ▾`);
     this.basket.setText(`Basket: ${basketGrams(s)} g ▾`);
     this.money.setText(`$${s.money}`);
+    const wx = Wx.today(s);
+    this.weather.setText(`${Wx.label(wx).icon} ${wx.tempF}\u00b0F \u25BE`);
     let x = 944;
-    for (const t of [this.kits, this.basket, this.money]) {
+    for (const t of [this.kits, this.basket, this.money, this.weather]) {
       t.setX(x);
       x -= t.width + 8;
     }
+  }
+
+  private showForecast() {
+    showPopup(this.scene, '7-day forecast', Wx.forecastText(this.s)
+      + '\n\nDry, hot or windy air dries your kits faster (mist more). Calm or hot days make the air go stale faster (fan more). Rain and fog keep things damp.', 15);
   }
 
   private showBasket() {

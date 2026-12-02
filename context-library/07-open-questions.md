@@ -21,10 +21,12 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
 
 
+- **Q-30 · Seasons and forecast accuracy.** Should the weather follow seasons (wet winters, dry summers)? And should the far end of the 7-day forecast sometimes be wrong, like a real forecast? (Built for now: no seasons, and the forecast is always right.)
+
 ## Style
 
 - **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *First version to react to (game v0.4): mold always gives one day of warning, and you only lose the kit if you ignore it.*
-- **Q-25 · Temperature.** Should temperature be a third condition to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
+- **Q-25 · Temperature (partly answered).** Temperature now comes from the daily weather and speeds up drying on hot days. Still open: should it become its own meter to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
 
 ## Answered (1 Dec 2026)
 - Q-12: Real **and** fantastical, funny-named mushrooms, with rarity tiers.
