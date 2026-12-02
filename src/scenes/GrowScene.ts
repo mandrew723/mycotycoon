@@ -199,20 +199,104 @@ export class GrowScene extends Phaser.Scene {
   private doSleep(reason?: string) {
     if (this.overlay) return;
     this.clock.reset();
-    const snap = (g: Grow | null) => (g ? { stage: g.stage, quality: g.quality, spot: !!g.contamination } : null);
-    const before = this.s.grows.map(snap);
+    const dayBefore = this.s.day;
     const { nights, report } = G.sleepUntilSomethingHappens(this.s);
     saveGame(this.s);
-    const nightsText = nights > 1 ? `You slept ${nights} nights.` : 'You slept one night.';
-    // Only interrupt with the morning report when something changed or went wrong.
-    const changed = this.s.grows.some((g, i) => {
-      const b = before[i];
-      return !!b && !!g && (g.stage !== b.stage || g.quality < b.quality || (!!g.contamination && !b.spot));
-    });
-    const important = !!reason || changed;
-    this.feedback.setText(important ? '' : `${nightsText} ${report.join(' ')}`);
     this.refresh();
-    if (important) this.showMorning([...(reason ? [reason] : []), ...(nights > 1 ? [nightsText] : []), ...report]);
+    // The morning news goes on the shelf card (and in the notebook), so nothing needs a tap to dismiss.
+    this.showMorningNews(nights, report);
+    this.playNight(dayBefore, nights, reason);
+  }
+
+  /** Puts the overnight report in the feedback area, trimmed to fit; the full text is in the notebook. */
+  private showMorningNews(nights: number, report: string[]) {
+    const head = nights > 1 ? `You slept ${nights} nights. ` : 'Good morning! ';
+    const full = head + report.join(' ');
+    this.feedback.setText(full);
+    const maxBottom = 452;
+    if (this.feedback.y + this.feedback.height <= maxBottom) return;
+    const words = full.split(' ');
+    while (words.length > 4) {
+      words.pop();
+      this.feedback.setText(words.join(' ') + '… (more in the notebook)');
+      if (this.feedback.y + this.feedback.height <= maxBottom) return;
+    }
+  }
+
+  /**
+   * A short night-time animation: the screen goes dark, the moon rises, the clock runs to morning,
+   * then it fades back to the cabin by itself. Tap to skip.
+   */
+  private playNight(dayBefore: number, nights: number, reason?: string) {
+    const total = Math.max(1, G.TIME.sleepAnimationSeconds) * 1000;
+    const c = this.add.container(0, 0).setDepth(10);
+    const sky = this.add.rectangle(0, 0, 960, 540, 0x291b20, 1).setOrigin(0).setInteractive();
+    const dawn = this.add.rectangle(0, 0, 960, 540, C.fog, 1).setOrigin(0).setAlpha(0);
+    c.add([sky]);
+    // Stars twinkling
+    for (let i = 0; i < 40; i++) {
+      const star = this.add.rectangle(Phaser.Math.Between(20, 940), Phaser.Math.Between(20, 360), 3, 3, 0xfbe9d0, 1).setAlpha(0);
+      c.add(star);
+      this.tweens.add({ targets: star, alpha: { from: 0, to: Phaser.Math.FloatBetween(0.4, 1) }, duration: 600, delay: Phaser.Math.Between(0, 1200), yoyo: true, repeat: -1, repeatDelay: Phaser.Math.Between(200, 1400) });
+    }
+    // The moon arcs across the sky
+    const moon = this.add.graphics();
+    moon.fillStyle(0xffe2a0, 1).fillCircle(0, 0, 34);
+    moon.fillStyle(0x291b20, 1).fillCircle(14, -8, 30);
+    moon.setPosition(120, 330);
+    c.add(moon);
+    this.tweens.add({ targets: moon, x: 840, duration: total * 0.8, ease: 'Linear' });
+    this.tweens.addCounter({ from: 0, to: 1, duration: total * 0.8, onUpdate: (tw) => moon.setY(330 - Math.sin(tw.getValue()! * Math.PI) * 220) });
+    // A sleeping cabin silhouette with a lit window that goes out
+    const cabin = this.add.graphics();
+    cabin.fillStyle(0x1b1418, 1).fillRect(0, 430, 960, 110);
+    cabin.fillTriangle(380, 430, 480, 350, 580, 430).fillRect(400, 430, 160, 70);
+    for (let x = 0; x < 960; x += 46) cabin.fillTriangle(x, 440, x + 23, 380 - ((x * 7) % 40), x + 46, 440);
+    const lamp = this.add.rectangle(480, 455, 26, 22, 0xffb54d, 1);
+    c.add([cabin, lamp]);
+    this.tweens.add({ targets: lamp, alpha: 0, duration: 500, delay: 400 });
+    // Floating Zzz
+    for (let i = 0; i < 3; i++) {
+      const z = this.add.text(500, 400, 'z', { fontFamily: SERIF, fontSize: `${22 + i * 8}px`, color: hex(0xfbe9d0) }).setAlpha(0);
+      c.add(z);
+      this.tweens.add({ targets: z, x: 540 + i * 18, y: 300 - i * 30, alpha: { from: 0.9, to: 0 }, duration: 1600, delay: 300 + i * 450, repeat: -1, repeatDelay: 300 });
+    }
+    // Clock running from bedtime to morning
+    const caption = this.add.text(480, 60, reason ?? 'Goodnight.', { fontFamily: SANS, fontSize: '18px', color: hex(0xfbe9d0), align: 'center', wordWrap: { width: 760 } }).setOrigin(0.5, 0);
+    const clockText = this.add.text(480, 130, '', { fontFamily: SERIF, fontSize: '44px', color: hex(0xfbe9d0) }).setOrigin(0.5, 0);
+    const dayText = this.add.text(480, 190, `Day ${dayBefore}`, { fontFamily: SERIF, fontSize: '22px', color: hex(0xb7a6a0) }).setOrigin(0.5, 0);
+    const skip = this.add.text(940, 520, 'Tap to skip', { fontFamily: SANS, fontSize: '14px', color: hex(0xb7a6a0) }).setOrigin(1, 1);
+    c.add([caption, clockText, dayText, skip, dawn]);
+    // Each night the clock runs from midnight to morning; several nights in a row spin through faster.
+    const morning = G.TIME.dayStartHour * 60;
+    const totalNights = Math.max(1, nights);
+    this.tweens.addCounter({
+      from: 0, to: totalNights, duration: total * 0.7, delay: total * 0.1,
+      onUpdate: (tw) => {
+        const v = Math.min(tw.getValue()!, totalNights - 0.0001);
+        const n = Math.floor(v);
+        clockText.setText(G.clockText((v - n) * morning));
+        dayText.setText(`Night of day ${dayBefore + n}`);
+      },
+      onComplete: () => {
+        clockText.setText(G.clockText(morning));
+        dayText.setText(`Morning of day ${this.s.day}`);
+      },
+    });
+    // Dawn: fade to fog-white, then reveal the cabin
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      this.tweens.killTweensOf(c.list);
+      this.tweens.add({ targets: c, alpha: 0, duration: 450, onComplete: () => { c.destroy(); this.overlay = undefined; } });
+    };
+    this.tweens.add({ targets: dawn, alpha: 0.85, duration: total * 0.15, delay: total * 0.8, onComplete: finish });
+    let canSkip = false;
+    this.time.delayedCall(400, () => (canSkip = true));
+    sky.on('pointerup', () => canSkip && finish());
+    this.input.keyboard?.once('keydown-SPACE', () => canSkip && finish());
+    this.overlay = c;
   }
 
   private showActivities() {
@@ -249,30 +333,6 @@ export class GrowScene extends Phaser.Scene {
       c.add(b);
     });
     c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
-    this.overlay = c;
-  }
-
-  private showMorning(lines: string[]) {
-    const c = this.add.container(0, 0).setDepth(10);
-    const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
-    const box = this.add.graphics();
-    box.fillStyle(C.panel, 1).fillRoundedRect(150, 40, 660, 460, 14);
-    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, 40, 660, 460, 14);
-    const title = this.add.text(480, 62, `Morning of day ${this.s.day}`, { fontFamily: SERIF, fontSize: '28px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    const body = this.add.text(180, 112, '', {
-      fontFamily: SANS, fontSize: '18px', color: hex(C.tan), wordWrap: { width: 600 }, lineSpacing: 2,
-    });
-    // Shrink the text if a two-kit morning has a lot to say
-    for (const [size, gap] of [[18, '\n\n'], [16, '\n\n'], [15, '\n']] as const) {
-      body.setFontSize(size).setText(lines.map((l) => '• ' + l).join(gap));
-      if (body.height <= 300) break;
-    }
-    c.add([dim, box, title, body]);
-    const btn = new Button(this, 370, 428, 220, 56, 'Start the day', () => {
-      c.destroy();
-      this.overlay = undefined;
-    });
-    c.add(btn);
     this.overlay = c;
   }
 

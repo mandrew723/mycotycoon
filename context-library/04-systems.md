@@ -59,7 +59,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 ## 4.5 Economy and selling (first version built 🟡)
 ✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
 
-**🟡 First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`.
+**First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`. ✅ Andrew is happy with these prices for now (1 Dec).
 - **Money** in whole dollars. You start with $5 and one kit.
 - **Basket:** harvests go in the basket with their grade. ✅ Harvests stay fresh forever for now (Andrew, 1 Dec).
 - **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $5 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $24.
@@ -69,6 +69,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
+- 🔒 **Later (Andrew, 1 Dec):** a proper economy balance pass once there are more species and markets.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
 ## 4.5b The walkable map (first version built 🟡)

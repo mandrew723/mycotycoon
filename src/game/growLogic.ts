@@ -11,7 +11,7 @@ const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
 export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
-export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number };
+export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
 
