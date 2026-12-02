@@ -6,6 +6,8 @@ import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
+import { StatusBar } from '../ui/StatusBar';
+import { popupOpen, showPopup } from './PopupScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
@@ -65,7 +67,9 @@ export class MapScene extends Phaser.Scene {
 
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private dayText!: Phaser.GameObjects.Text;
-  private moneyText!: Phaser.GameObjects.Text;
+  private status!: StatusBar;
+  private alertChip!: Phaser.GameObjects.Text;
+  private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private night!: Phaser.GameObjects.Rectangle;
@@ -165,7 +169,7 @@ export class MapScene extends Phaser.Scene {
     kb.on('keydown-SPACE', () => this.interactAhead());
     kb.on('keydown-ENTER', () => this.interactAhead());
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (this.overlay || over.length > 0 || p.y < 50) return;
+      if (this.overlay || popupOpen(this) || over.length > 0 || p.y < 50) return;
       this.tapAt(p.worldX, p.worldY);
     });
 
@@ -182,11 +186,17 @@ export class MapScene extends Phaser.Scene {
     const fixed = (t: Phaser.GameObjects.Text) => t.setScrollFactor(0).setDepth(9);
     this.dayText = fixed(this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }));
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
-    this.moneyText = fixed(this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '18px', color: hex(C.cream) }).setOrigin(1, 0));
+    this.status = new StatusBar(this, this.s);
+    // A warning chip that shows whenever a kit back home needs you; tap it for details
+    this.alertChip = fixed(this.add.text(16, 58, '', {
+      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.danger), padding: { x: 10, y: 6 },
+    })).setInteractive({ useHandCursor: true }).setVisible(false);
+    this.alertChip.on('pointerup', () => this.showAlerts());
+    this.knownAlerts = new Set(G.attentionList(this.s).map((a) => `${a.slot}:${a.key}`));
     fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
       fontFamily: SANS, fontSize: '14px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
-    this.toast = fixed(this.add.text(480, 64, '', {
+    this.toast = fixed(this.add.text(480, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
       wordWrap: { width: 760 }, align: 'center',
     }).setOrigin(0.5, 0).setVisible(false));
@@ -196,10 +206,32 @@ export class MapScene extends Phaser.Scene {
     this.lastShownClock = G.clockText(this.s.minutes);
     this.dayText.setText(`Day ${this.s.day}  ·  ${this.lastShownClock}`);
     this.placeText.setText(this.inTown() ? 'Port Bellows' : 'The woods by your cabin');
-    this.moneyText.setText(`$${this.s.money}  ·  Basket ${E.basketGrams(this.s)} g  ·  ${this.s.kits} kit${this.s.kits === 1 ? '' : 's'}`);
+    this.status.refresh();
+    this.refreshAlerts();
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
     this.night.setAlpha(Phaser.Math.Clamp((m - 18 * 60) / 180, 0, 1) * 0.45);
+  }
+
+  /** Shows the warning chip, and pops a notice when something new needs attention. */
+  private refreshAlerts() {
+    const list = G.attentionList(this.s);
+    const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
+    const label = list.length === 1 ? list[0].short : `${list.length} things need you at home`;
+    this.alertChip.setVisible(list.length > 0)
+      .setText(`${urgent ? '\u26A0' : '\u2605'} ${label}  (tap)`)
+      .setBackgroundColor(hex(urgent ? C.danger : C.button));
+    const keys = new Set(list.map((a) => `${a.slot}:${a.key}`));
+    const fresh = list.filter((a) => !this.knownAlerts.has(`${a.slot}:${a.key}`));
+    this.knownAlerts = keys;
+    if (fresh.length) this.say(fresh.map((a) => a.text).join(' '));
+  }
+
+  private showAlerts() {
+    const list = G.attentionList(this.s);
+    if (!list.length) return;
+    const home = this.s.visited.includes('town') ? 'Walk back to the cabin, or use a signpost to fast travel home.' : 'Walk back to the cabin to take care of it.';
+    showPopup(this, 'Your mushrooms need you', list.map((a) => '\u2022 ' + a.text).join('\n') + '\n\n' + home);
   }
 
   private say(text: string) {
@@ -215,13 +247,16 @@ export class MapScene extends Phaser.Scene {
       f.x += delta * 0.012;
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
-    if (this.overlay) return; // the clock pauses while a shop or menu is open
+    if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
       return;
     }
-    if (t.hourChanged) saveGame(this.s);
+    if (t.hourChanged) {
+      saveGame(this.s);
+      this.refreshAlerts();
+    }
     if (t.moved && G.clockText(this.s.minutes) !== this.lastShownClock) this.refreshHud();
     if (!this.moving) this.nextStep();
   }

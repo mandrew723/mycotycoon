@@ -77,6 +77,8 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 One small map (`src/data/map.json`, editable rows of letters): cabin clearing, forest path over a creek, then Port Bellows with the market, general store, job board, cottages and a dock.
 - 🟡 Grid walking like classic handheld RPGs: arrow keys/WASD, or tap where you want to go. Walking cabin to town takes about an in-game hour; the clock runs while you walk and pauses inside shop menus.
 - 🟡 Walking into Port Bellows the first time unlocks the signposts: fast travel between cabin and town costs 20 in-game minutes.
+- ✅ (Andrew, 1 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
+- ✅ (Andrew, 1 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
 - 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
 
 ## 4.6 Staff and automation 🔒 LATER (Stage 5)

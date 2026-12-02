@@ -476,3 +476,33 @@ export function doActivity(s: GameState, id: string): { message: string; bedtime
   log(s, message);
   return { message, bedtime };
 }
+
+
+// ---------- What needs the player's attention ----------
+
+export interface Attention {
+  slot: number;
+  key: 'spot' | 'dry' | 'stuffy' | 'ready' | 'spent' | 'lost';
+  text: string;
+  short: string; // a few words, for the warning chip
+}
+
+/** Every kit problem the player should know about right now, most urgent first. */
+export function attentionList(s: GameState): Attention[] {
+  const out: Attention[] = [];
+  const multi = s.grows.length > 1;
+  s.grows.forEach((g, i) => {
+    if (!g) return;
+    const who = multi ? `Kit ${i + 1}` : 'Your kit';
+    if (g.contamination) out.push({ slot: i, key: 'spot', text: `${who} has a mold spot! Cut it out today or it spreads.`, short: `${who} has a mold spot` });
+    if (g.stage === 'lost') out.push({ slot: i, key: 'lost', text: `${who} is ruined. Throw it out to free the spot.`, short: `${who} is ruined` });
+    if (g.stage === 'spent') out.push({ slot: i, key: 'spent', text: `${who} is spent. Compost it to free the spot.`, short: `${who} is spent` });
+    if (g.stage === 'ready') out.push({ slot: i, key: 'ready', text: `${who} is ready to harvest!`, short: `${who} is ready to pick` });
+    if (needsCare(g)) {
+      const sp = species(g.speciesId);
+      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head home and mist it.`, short: `${who} needs misting` });
+      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head home and fan it.`, short: `${who} needs fresh air` });
+    }
+  });
+  return out;
+}

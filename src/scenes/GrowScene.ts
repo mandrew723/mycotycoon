@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import * as G from '../game/growLogic';
-import { basketGrams } from '../game/economy';
 import { ClockTicker } from '../game/clockTicker';
 import { saveGame } from '../game/save';
 import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
+import { StatusBar } from '../ui/StatusBar';
+import { popupOpen } from './PopupScene';
 import { C, SANS, SERIF, drawCabinWall, hex } from '../ui/theme';
 
 /** Pixel sprites are drawn 3x their real size. */
@@ -33,7 +34,7 @@ export class GrowScene extends Phaser.Scene {
   private startData: { sleepReason?: string; message?: string } = {};
 
   private dayText!: Phaser.GameObjects.Text;
-  private basketText!: Phaser.GameObjects.Text;
+  private status!: StatusBar;
   private art!: Phaser.GameObjects.Graphics;
   private slots: SlotArt[] = [];
   private stageTitle!: Phaser.GameObjects.Text;
@@ -89,8 +90,8 @@ export class GrowScene extends Phaser.Scene {
     top.fillStyle(C.panel, 1).fillRect(0, 0, 960, 48);
     top.fillStyle(C.panelEdge, 1).fillRect(0, 48, 960, 2);
     this.dayText = this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
-    this.add.text(400, 18, 'Your cabin', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
-    this.basketText = this.add.text(940, 16, '', { fontFamily: SANS, fontSize: '18px', color: hex(C.cream) }).setOrigin(1, 0);
+    this.add.text(360, 18, 'Your cabin', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.status = new StatusBar(this, this.s);
 
     // Left: the shelf card
     panel(16, 56, 448, 400);
@@ -143,7 +144,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.overlay) return; // the clock stops while a report is open
+    if (this.overlay || popupOpen(this)) return; // the clock stops while a report or panel is open
     const t = this.clock.tick(this.s, delta);
     if (!t.moved) return;
     if (t.bedtime) {
@@ -340,7 +341,7 @@ export class GrowScene extends Phaser.Scene {
     const s = this.s;
     const g = G.cur(s);
     this.refreshClock();
-    this.basketText.setText(`$${s.money}  ·  Basket ${basketGrams(s)} g  ·  ${s.kits} kit${s.kits === 1 ? '' : 's'}`);
+    this.status.refresh();
 
     const multi = s.grows.length > 1;
     const label = G.stageLabel(g);
