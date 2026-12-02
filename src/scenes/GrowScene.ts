@@ -418,8 +418,8 @@ export class GrowScene extends Phaser.Scene {
     const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
     const aOk = g.freshAir >= sp.freshAir.goodMin;
     const gear = G.gearRunning(this.s);
-    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? '  ·  humidifier on' : ''}`);
-    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? '  ·  timer fan on' : ''}`);
+    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? `  ·  ${gear.humidity}` : ''}`);
+    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? `  ·  ${gear.air}` : ''}`);
     bar(296, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
     bar(336, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
   }
@@ -464,6 +464,12 @@ export class GrowScene extends Phaser.Scene {
     const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[MAX_SLOTS];
     const multi = this.s.grows.length > 1;
     const sc = slotScale(this.s.grows.length);
+    if (G.gearRunning(this.s).tent) {
+      // The humidity tent: a clear plastic cover over the whole shelf (placeholder until pixel art)
+      a.fillStyle(0xeaf4f4, 0.1).fillRoundedRect(28, SHELF_Y - 128, 424, 128, { tl: 26, tr: 26, bl: 0, br: 0 });
+      a.lineStyle(2, 0xeaf4f4, 0.45).strokeRoundedRect(28, SHELF_Y - 128, 424, 128, { tl: 26, tr: 26, bl: 0, br: 0 });
+      a.lineStyle(2, 0xffffff, 0.25).lineBetween(48, SHELF_Y - 110, 48, SHELF_Y - 40);
+    }
     this.slots.forEach((slot, i) => {
       const owned = i < this.s.grows.length;
       const x = xs[i] ?? 240;
