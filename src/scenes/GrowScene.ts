@@ -355,9 +355,8 @@ export class GrowScene extends Phaser.Scene {
     this.drawMeters();
 
     // Buttons
-    const care = G.needsCare(g);
-    this.mistBtn.setEnabled(care);
-    this.fanBtn.setEnabled(care);
+    this.mistBtn.setEnabled(true); // always tappable; the game explains when it isn't needed
+    this.fanBtn.setEnabled(true);
     const live = s.grows.filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const anySpot = live.some((k) => k.contamination);
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));

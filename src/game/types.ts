@@ -14,7 +14,7 @@ export interface SpeciesConfig {
   baseYieldGrams: number;
   flushYield: number[];
   humidity: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; mistAmount: number; goodMin: number; tooWet: number };
-  freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number };
+  freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number; fanAmount: number };
   penalties: { dry: number; wet: number; stuffy: number; qualityFloor: number; hoursBeforeDamage: number; hoursBeforeWetDamage: number };
   harvest: { earlyFactor: number; gettingOldFactor: number; overripeFactor: number; gradeA: number; gradeB: number };
 }

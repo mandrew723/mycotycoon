@@ -17,7 +17,7 @@
     "humidity": {
       "afterOpening": 70,
       "nightlyDrop": 35,
-      "mistAmount": 30,
+      "mistAmount": 10,
       "goodMin": 60,
       "tooWet": 100,
       "hourlyDrop": 4
@@ -26,7 +26,8 @@
       "afterOpening": 70,
       "nightlyDrop": 40,
       "goodMin": 50,
-      "fanHumidityCost": 15,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
       "hourlyDrop": 6
     },
     "penalties": {

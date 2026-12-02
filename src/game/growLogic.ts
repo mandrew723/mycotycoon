@@ -88,7 +88,7 @@ export function mist(s: GameState): string {
   g.humidity = clamp(g.humidity + species(g.speciesId).humidity.mistAmount);
   return g.humidity >= species(g.speciesId).humidity.tooWet
     ? 'Dripping wet! Too much water can cause rot overnight.'
-    : 'Psst psst. The air feels damp.';
+    : `Psst psst. Humidity now ${g.humidity}%.`;
 }
 
 export function fan(s: GameState): string {
@@ -100,9 +100,9 @@ export function fan(s: GameState): string {
       : g.stage === 'lost' ? 'The kit is ruined. Throw it out.' : 'This kit is spent. Fanning won\'t help.';
   }
   const sp = species(g.speciesId);
-  g.freshAir = 100;
+  g.freshAir = clamp(g.freshAir + sp.freshAir.fanAmount);
   g.humidity = clamp(g.humidity - sp.freshAir.fanHumidityCost);
-  return 'Fresh air in. It dries the air a little, too.';
+  return g.freshAir >= 100 ? `Plenty of fresh air (100%). Humidity dips to ${g.humidity}%.` : `Fresh air now ${g.freshAir}%. Humidity dips to ${g.humidity}%.`;
 }
 
 export function harvest(s: GameState): string {

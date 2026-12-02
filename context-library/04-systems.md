@@ -14,6 +14,7 @@ Real cultivation, simplified into game steps:
 7. **Flush again.** Most batches give 2–4 harvests before they're spent. Spent substrate can become compost (nice recycling loop).
 
 **Conditions the player manages:** temperature, humidity, fresh air, light, cleanliness.
+✅ **Care taps (Andrew, 1 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). Numbers in `src/data/species.json`.
 ❓ Q-13 How hands-on should this be? Mini-games (misting, cleaning) vs. setting dials and waiting?
 
 ## 4.2 Contamination and problems 🟡
