@@ -1,0 +1,74 @@
+{
+  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. 'finderBonus' is the money the expert pays the first time you bring in each species. Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec).",
+  "spotsPerDay": 4,
+  "extraSpotsWhen": { "rainy": 2, "foggy": 1 },
+  "pickMinutes": 10,
+  "uncommonEvery": 6,
+  "rareEvery": 25,
+  "rarityWeights": { "common": 70, "uncommon": 24, "rare": 5, "special": 1.5 },
+  "finderBonus": { "common": 2, "uncommon": 5, "rare": 15, "special": 25 },
+  "expert": {
+    "name": "Wren",
+    "title": "retired forager",
+    "minutes": 20,
+    "hello": "Wren peers over her glasses. \"Let's see what the woods gave you.\"",
+    "nothing": "Wren smiles. \"Nothing for me today? The woods by your cabin are full of surprises. Look for the sparkles.\""
+  },
+  "safetyNote": "Game IDs are simplified for fun. In real life, never eat a wild mushroom unless an expert has identified it in person.",
+  "finds": [
+    {
+      "id": "shaggy_mane", "name": "Shaggy mane", "rarity": "common", "kind": "edible",
+      "grams": [60, 150], "perHundredGrams": 5,
+      "found": "A tall, shaggy white mushroom on the edge of the path.",
+      "expertLine": "Shaggy mane. Tasty, but it melts into black ink within a day, so sell it fast."
+    },
+    {
+      "id": "pearl_oyster", "name": "Pearl oyster", "rarity": "common", "kind": "edible",
+      "grams": [80, 200], "perHundredGrams": 8,
+      "found": "A shelf of pale oyster mushrooms on a fallen alder.",
+      "expertLine": "Wild pearl oysters! The same mushroom as your kits, grown by the forest instead."
+    },
+    {
+      "id": "turkey_tail", "name": "Turkey tail", "rarity": "common", "kind": "curiosity",
+      "grams": [20, 40],
+      "found": "Striped little fans, like a turkey's tail, all over a stump.",
+      "expertLine": "Turkey tail. Too tough to eat, but lovely. Keep it for your collection."
+    },
+    {
+      "id": "hedgehog", "name": "Hedgehog mushroom", "rarity": "uncommon", "kind": "edible",
+      "grams": [50, 120], "perHundredGrams": 12,
+      "found": "A peach-coloured cap with tiny soft spikes underneath instead of gills.",
+      "expertLine": "A hedgehog! Those little teeth underneath make it easy to tell apart. Chefs like these."
+    },
+    {
+      "id": "chicken_of_the_woods", "name": "Chicken of the woods", "rarity": "uncommon", "kind": "edible",
+      "grams": [200, 500], "perHundredGrams": 7,
+      "found": "Bright orange and yellow shelves bursting out of an old oak.",
+      "expertLine": "Chicken of the woods. Big, bright and it really does cook up like chicken."
+    },
+    {
+      "id": "jack_o_lantern", "name": "Jack-o'-lantern", "rarity": "uncommon", "kind": "curiosity",
+      "grams": [80, 160],
+      "found": "A cluster of glowing orange mushrooms. Could these be chanterelles?",
+      "expertLine": "Good thing you brought this to me. Jack-o'-lantern: poisonous! It looks like a chanterelle, but it has sharp true gills and grows in clusters on wood. It even glows faintly in the dark. Collection only."
+    },
+    {
+      "id": "chanterelle", "name": "Chanterelle", "rarity": "rare", "kind": "edible",
+      "grams": [60, 150], "perHundredGrams": 20,
+      "found": "Golden, trumpet-shaped mushrooms in the moss. They smell faintly of apricots.",
+      "expertLine": "Chanterelles! Blunt ridges instead of gills, and that apricot smell. These fetch a great price."
+    },
+    {
+      "id": "lions_mane", "name": "Lion's mane", "rarity": "rare", "kind": "edible",
+      "grams": [100, 300], "perHundredGrams": 15,
+      "found": "A white pom-pom of dangling icicles high on a hardwood log.",
+      "expertLine": "Lion's mane, wild! Nothing else looks like it. Tastes a bit like crab."
+    },
+    {
+      "id": "doorbell_doug", "name": "Doorbell Doug", "rarity": "special", "kind": "fantastical",
+      "grams": [40, 60],
+      "found": "A small round mushroom. When you tap its cap, something taps back. Knock knock.",
+      "expertLine": "Well I never. A Doorbell Doug! A cousin of the enoki that knocks back. I've only read about these. Keep a piece alive: one day you might grow your own."
+    }
+  ]
+}

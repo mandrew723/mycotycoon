@@ -5,7 +5,8 @@ import { saveGame } from '../game/save';
 import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
-import { popupOpen } from './PopupScene';
+import { popupOpen, showPopup } from './PopupScene';
+import * as F from '../game/forage';
 import { C, SANS, SERIF, drawCabinWall, hex } from '../ui/theme';
 
 /** Pixel sprites are drawn 3x their real size. */
@@ -132,6 +133,9 @@ export class GrowScene extends Phaser.Scene {
     });
     panel(480, 388, 464, 68);
     this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
+    // The whole journal panel opens the collection journal
+    this.add.zone(480, 388, 464, 68).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => !this.overlay && showPopup(this, 'Mushroom journal', F.journalText(this.s), 15));
 
     // Bottom: actions
     this.mistBtn = new Button(this, 16, 472, 100, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge);
@@ -316,7 +320,7 @@ export class GrowScene extends Phaser.Scene {
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
       fontFamily: SANS, fontSize: '15px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
-    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To visit Port Bellows, sell, shop or find odd jobs, tap Go outside and walk to town.', {
+    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
       fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: 540 }, align: 'center',
     }).setOrigin(0.5, 0);
     c.add([dim, box, title, sub, townNote]);
@@ -379,11 +383,12 @@ export class GrowScene extends Phaser.Scene {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
 
-    const entries = Object.entries(s.journal);
+    F.forageState(s);
+    const grown = Object.keys(s.journal).length;
+    const wild = F.FORAGE.finds.filter((f) => s.found![f.id]).length;
+    const waiting = s.finds!.length;
     this.journalText.setText(
-      entries.length === 0
-        ? 'Journal: no mushrooms grown yet. Harvest one to add its page.'
-        : 'Journal: ' + entries.map(([id, j]) => `${G.species(id).name}, harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`).join('; '),
+      `📖 Journal: ${grown} grown, ${wild} of ${F.FORAGE.finds.length} wild finds${waiting ? `, ${waiting} waiting for ${F.FORAGE.expert.name}` : ''}.  Tap to open.`,
     );
   }
 

@@ -1,5 +1,5 @@
 {
- "_readme": "The walkable map. Each row is one line of 16x16 tiles (drawn 3x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. Tiles from townFromX eastward count as Port Bellows.",
+ "_readme": "The walkable map. Each row is one line of 16x16 tiles (drawn 3x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. Tiles from townFromX eastward count as Port Bellows. Forage spots appear on walkable woods tiles west of townFromX (not on paths or the bridge).",
  "tileSize": 16,
  "stepMs": 150,
  "townFromX": 28,
@@ -107,7 +107,12 @@
    "y": 4,
    "w": 2,
    "h": 2,
-   "label": "A cottage"
+   "label": "Wren's cottage",
+   "door": [
+    43,
+    6
+   ],
+   "action": "expert"
   },
   {
    "id": "house2",
