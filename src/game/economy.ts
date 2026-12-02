@@ -68,11 +68,19 @@ export function alreadyOwned(s: GameState, item: ShopItem): boolean {
   return item.kind !== 'kit' && s.owned.includes(item.id);
 }
 
+/** The item you still need to own before you can buy this one (e.g. the second spot before the rack). */
+export function missingRequirement(s: GameState, item: ShopItem): ShopItem | undefined {
+  if (!item.requires || s.owned.includes(item.requires)) return undefined;
+  return shopItem(item.requires);
+}
+
 export function buy(s: GameState, id: string): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
   if (!isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
+  const need = missingRequirement(s, item);
+  if (need) return `You need the ${need.name.toLowerCase()} first.`;
   if (s.money < item.price) return `You need $${item.price - s.money} more for the ${item.name.toLowerCase()}.`;
   s.money -= item.price;
   let msg: string;
@@ -81,8 +89,8 @@ export function buy(s: GameState, id: string): string {
     msg = `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
   } else if (item.kind === 'slot') {
     s.owned.push(item.id);
-    s.grows.push(null);
-    msg = `You buy a ${item.name.toLowerCase()} for $${item.price}. Now you can grow two kits at once!`;
+    for (let i = 0; i < (item.addsSpots ?? 1); i++) s.grows.push(null);
+    msg = `You buy a ${item.name.toLowerCase()} for $${item.price}. Now you can grow ${s.grows.length} kits at once!`;
   } else {
     s.owned.push(item.id);
     msg = `You buy the ${item.name.toLowerCase()} for $${item.price}. ${item.description}`;
