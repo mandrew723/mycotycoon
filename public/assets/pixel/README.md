@@ -1,0 +1,21 @@
+# Pixel art
+
+Made by ChatGPT from the art brief (`art-direction/chatgpt-art-brief.md` in Andrew's MycoTycoon folder).
+Every picture is shown at exactly 2x. To replace one, keep the same file name, size and frame order.
+
+| File | Size | Frames (left to right) | Used? |
+|---|---|---|---|
+| shelf-room-day.png / shelf-room-night.png | 480x270 | one scene (the game shows the shelf part) | grow screen (night after 7 PM) |
+| grow-bags.png | 6 x 54x60 | started, 1/3 white, 2/3 white, fully white, cut open, spent | grow screen |
+| pearl-oyster-stages.png | 4 x 60x60 | pins, babies, ready, too late | grow screen |
+| mold.png | 2 x 36x36 | small spot, bag lost to mold | grow screen |
+| gear-humidifier.png | 36x48 | | grow screen, once owned |
+| gear-fan.png | 36x36 | | grow screen, once owned |
+| map-tiles.png | 14 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log | map |
+| map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
+| map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
+| map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
+| mush-*.png | 48x48 | one mushroom each | not yet (journal) |
+| ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
+| ui-icons.png | 12 x 16x16 | mist, fan, clean, harvest, coins, basket, sleep, notebook, drop, thermometer, map, padlock | buttons |
+| title-bg.png 480x270, title-logo.png 240x72 | | | title screen |

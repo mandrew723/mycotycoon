@@ -15,7 +15,7 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 ## How the code is organised
 - Built with **Phaser 3** (game toolkit) + **TypeScript**, bundled by **Vite**.
 - `src/main.ts` starts the game; each screen is a "scene" in `src/scenes/`.
-- Pixel sprites are PNGs in `public/assets/pixel/`, drawn 3x size in game. The current ones are placeholders made by `node tools/make-pixel-art.mjs`; replacement art must keep the same file names and sizes. Colours are in `src/ui/theme.ts`.
+- Pixel art is PNGs in `public/assets/pixel/`, drawn exactly 2x size in game (see `public/assets/pixel/README.md` for sizes and frame orders). ChatGPT makes the art from `art-direction/chatgpt-art-brief.md` in Andrew's MycoTycoon folder; new art arrives in `art-direction/inbox/`, and "pick up the new art" means copy it in here (drop the `__WxH` part of the name). Replacement art must keep the same file names, sizes and frame orders. Colours are in `src/ui/theme.ts`; the pixel font is Pixelify Sans (free, bundled).
 - The game is laid out on a 960x540 landscape canvas and scaled to fit any screen.
 - Commands: `npm install` once, `npm run dev` to play locally, `npm run build` to check and package it into `dist/`.
 - Before saying a change is done, run `npm run build` and play the change in a browser (desktop size and a phone held sideways).

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
+import { framePanel } from '../ui/pixel';
 
 // A small info panel shown on top of whichever screen is open (basket, kits, alerts).
 // It runs as its own scene so it lines up correctly even when the map camera has scrolled.
@@ -19,14 +20,13 @@ export class PopupScene extends Phaser.Scene {
   create() {
     const { title, body, size = 18 } = this.info;
     this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
-    const box = this.add.graphics();
     const text = this.add.text(180, 0, body, {
       fontFamily: SANS, fontSize: `${size}px`, color: hex(C.tan), wordWrap: { width: 600 }, lineSpacing: size < 18 ? 4 : 6,
     });
     const h = Math.min(530, text.height + 160);
     const top = (540 - h) / 2;
-    box.fillStyle(C.panel, 1).fillRoundedRect(150, top, 660, h, 14);
-    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, top, 660, h, 14);
+    framePanel(this, 150, top, 660, h);
+    text.setDepth(1);
     this.add.text(480, top + 18, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     text.setY(top + 66);
     const close = () => this.scene.stop();
