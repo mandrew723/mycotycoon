@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
 import * as F from '../game/forage';
+import * as O from '../game/orders';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
@@ -25,7 +26,17 @@ const BAG = { colonizing: [0, 1, 2, 3], open: 4, spent: 5 };
 const OYSTER = { pins: 0, babies: 1, ready: 2, tooLate: 3 };
 /** Frames in mold.png (36x36 each). */
 const MOLD = { spot: 0, lost: 1 };
-const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan'];
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'mush-lions-mane'];
+/**
+ * How each species is drawn while it grows. Pearl oyster has its own 4-frame sheet.
+ * Placeholders until ChatGPT draws their stage sheets: blue oyster reuses the pearl frames tinted blue,
+ * lion's mane grows its 48x48 close-up picture from small to full size.
+ */
+const SPECIES_ART: Record<string, { sheet?: string; tint?: number; image?: string; sizes?: number[]; oldTint?: number }> = {
+  pearl_oyster: { sheet: 'pearl-oyster-stages' },
+  blue_oyster: { sheet: 'pearl-oyster-stages', tint: 0x8fb4d8 },
+  lions_mane: { image: 'mush-lions-mane', sizes: [0.4, 0.65, 1, 1], oldTint: 0xe9d9a2 },
+};
 const PIXEL_SHEETS: [string, number, number][] = [['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['mold', 36, 36]];
 /** Where each shelf spot's kit stands, depending on how many spots you own. */
 const SLOT_X: Record<number, number[]> = { 1: [248], 2: [168, 328], 3: [110, 248, 386], 4: [80, 190, 300, 410] };
@@ -67,6 +78,7 @@ export class GrowScene extends Phaser.Scene {
   private feedback!: Phaser.GameObjects.Text;
   private logText!: Phaser.GameObjects.Text;
   private journalText!: Phaser.GameObjects.Text;
+  private orderText!: Phaser.GameObjects.Text;
 
   private mistBtn!: Button;
   private fanBtn!: Button;
@@ -151,7 +163,8 @@ export class GrowScene extends Phaser.Scene {
     this.logText = this.add.text(tx, 356, '', {
       fontFamily: SANS, fontSize: '14px', color: '#4a3524', wordWrap: { width: tw }, lineSpacing: 2,
     });
-    this.journalText = this.add.text(tx, 424, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
+    this.orderText = this.add.text(tx, 404, '', { fontFamily: SANS, fontSize: '13px', color: '#6a3f1f', wordWrap: { width: tw }, maxLines: 1 });
+    this.journalText = this.add.text(tx, 426, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
     // The journal line opens the collection journal
     this.add.zone(RX, 414, RW, 40).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => !this.overlay && showPopup(this, 'Mushroom journal', F.journalText(this.s), 15));
@@ -188,7 +201,7 @@ export class GrowScene extends Phaser.Scene {
 
   private refreshClock() {
     this.lastShownClock = G.clockText(this.s.minutes);
-    this.dayText.setText(`Day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
   }
 
   private act(message: string) {
@@ -219,7 +232,11 @@ export class GrowScene extends Phaser.Scene {
 
   private mainAction() {
     const g = G.cur(this.s);
-    if (!g) this.act(G.startKit(this.s));
+    if (!g) {
+      const ids = G.kitsInStock(this.s);
+      if (ids.length > 1) this.chooseKit(ids);
+      else this.act(G.startKit(this.s));
+    }
     else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
@@ -229,6 +246,7 @@ export class GrowScene extends Phaser.Scene {
     this.clock.reset();
     const dayBefore = this.s.day;
     const { nights, report } = G.sleepUntilSomethingHappens(this.s);
+    report.push(...O.morningOrderCheck(this.s));
     saveGame(this.s);
     this.refresh();
     // The morning news goes on the shelf card (and in the notebook), so nothing needs a tap to dismiss.
@@ -334,6 +352,33 @@ export class GrowScene extends Phaser.Scene {
     this.overlay = c;
   }
 
+  /** When there's more than one kind of kit in the cupboard, pick which one to start. */
+  private chooseKit(ids: string[]) {
+    if (this.overlay) return;
+    const c = this.add.container(0, 0).setDepth(10);
+    const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
+    const h = 150 + ids.length * 92;
+    const top = (540 - h) / 2;
+    const box = framePanel(this, 170, top, 620, h);
+    const title = this.add.text(480, top + 16, 'Which kit will you start?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    c.add([dim, box, title]);
+    const close = () => {
+      c.destroy();
+      this.overlay = undefined;
+    };
+    ids.forEach((id, i) => {
+      const sp = G.species(id);
+      const y = top + 62 + i * 92;
+      c.add(new Button(this, 200, y, 560, 48, `${sp.name}  ·  ${this.s.kitStock[id]} in the cupboard`, () => {
+        close();
+        this.act(G.startKit(this.s, id));
+      }, C.button, C.buttonEdge));
+      c.add(this.add.text(204, y + 52, sp.needs ?? sp.flavor, { fontFamily: SANS, fontSize: '13px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
+    });
+    c.add(new Button(this, 380, top + h - 70, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    this.overlay = c;
+  }
+
   private showActivities() {
     if (this.overlay) return;
     const c = this.add.container(0, 0).setDepth(10);
@@ -378,11 +423,12 @@ export class GrowScene extends Phaser.Scene {
     const multi = s.grows.length > 1;
     const label = G.stageLabel(g);
     this.stageTitle.setText(multi ? `Kit ${s.selected + 1}  ·  ${label.title}` : label.title);
+    const kits = G.kitsTotal(s);
     if (!g) {
-      this.stageDetail.setText(s.kits > 0
-        ? `Tap Start kit to begin. You have ${s.kits} kit${s.kits > 1 ? 's' : ''} in the cupboard.`
+      this.stageDetail.setText(kits > 0
+        ? `Tap Start kit to begin. In the cupboard: ${G.kitsText(s)}.`
         : 'No kits left. Buy one at the general store in Port Bellows (tap Go outside).');
-    } else this.stageDetail.setText(label.detail);
+    } else this.stageDetail.setText(`${G.species(g.speciesId).name}. ${label.detail}`);
     this.drawArt();
     this.drawMeters();
 
@@ -392,7 +438,7 @@ export class GrowScene extends Phaser.Scene {
     const live = s.grows.filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const anySpot = live.some((k) => k.contamination);
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
-    if (!g) this.mainBtn.setText('Start kit').setEnabled(s.kits > 0);
+    if (!g) this.mainBtn.setText('Start kit').setEnabled(kits > 0);
     else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
     else if (g.stage === 'lost') this.mainBtn.setText('Throw out').setEnabled(true);
     else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
@@ -403,7 +449,9 @@ export class GrowScene extends Phaser.Scene {
       s.log.slice(0, 6).map((e) => `Day ${e.day}: ${e.text}`).join('\n'),
     );
     // Trim if it overflows the panel
-    while (this.logText.height > 68 && this.logText.text.includes('\n')) {
+    const order = O.orderShort(s);
+    this.orderText.setText(order);
+    while (this.logText.height > (order ? 46 : 68) && this.logText.text.includes('\n')) {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
 
@@ -426,7 +474,7 @@ export class GrowScene extends Phaser.Scene {
       hum.setText('');
       air.setText('');
       this.meterHint.setText(
-        !g || g.stage === 'spent' || g.stage === 'lost' ? '' : 'Humidity and fresh air will matter once the mushrooms start to fruit.',
+        !g || g.stage === 'spent' || g.stage === 'lost' ? '' : G.species(g.speciesId).needs ?? 'Humidity and fresh air will matter once the mushrooms start to fruit.',
       );
       return;
     }
@@ -582,8 +630,18 @@ export class GrowScene extends Phaser.Scene {
     if (frame < 0) return;
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
     if (overripe) frame = OYSTER.tooLate; // curled and drying, past their best
-    shroom.setFrame(frame).setPosition(x, top + 50).setVisible(true);
-    if (!overripe && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
+    const look = SPECIES_ART[g.speciesId] ?? SPECIES_ART.pearl_oyster;
+    if (look.image) {
+      // One picture, drawn smaller while it's young (placeholder until a stage sheet exists)
+      const size = look.sizes?.[frame] ?? 1;
+      shroom.setTexture(look.image).setScale(sc * size).setOrigin(0.5, 1).setPosition(x, top + 74).setVisible(true);
+    } else {
+      shroom.setTexture(look.sheet ?? 'pearl-oyster-stages', frame).setOrigin(0.5).setPosition(x, top + 50).setVisible(true);
+    }
+    const dull = !overripe && g.quality < 65;
+    if (overripe && look.oldTint) shroom.setTint(look.oldTint);
+    else if (look.tint) shroom.setTint(dull ? 0xb8c4cc : look.tint);
+    else if (dull) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
     if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, SHELF_Y - 4, 120, 4); // spore dust
   }
