@@ -130,6 +130,9 @@ export class GrowScene extends Phaser.Scene {
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
     crisp(this, [...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    // Coming in from outside: make sure the picked spot is one in the place you're looking at
+    const here = G.spotsIn(this.s, G.currentRoom(this.s));
+    if (!here.includes(this.s.selected)) this.s.selected = here[0] ?? 0;
     this.meterLabels = [];
     this.slots = [];
     this.overlay = undefined;
@@ -673,7 +676,7 @@ export class GrowScene extends Phaser.Scene {
     if (!shed) return;
     t.fillStyle(0xeef2e6, 0.9).fillRoundedRect(x0 + w - 54, y0 + 12, 36, 30, 4);
     this.rackLetter ??= this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' }).setOrigin(0.5).setDepth(1);
-    this.rackLetter.setText(roomId === 'shed2' ? 'B' : 'A').setPosition(x0 + w - 36, y0 + 27).setVisible(true);
+    this.rackLetter.setText(roomId === 'shed2' ? '2' : '1').setPosition(x0 + w - 36, y0 + 27).setVisible(true);
     if (this.s.owned.includes('shed_cleanroom')) {
       // The air filter: a pale vent box (drawn, no pixel art yet)
       // on the floor under the bottom shelf

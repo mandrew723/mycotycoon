@@ -146,6 +146,9 @@ Numbers in `src/data/forage.json`.
 - **First-find bonus:** $2 / $5 / $15 / $25 by rarity.
 - ✅ **Catalog** (the journal, Andrew 14 Dec): one picture card per species. Undiscovered ones are dark shadows of their art (name "???", only rarity and where it comes from). Discovered ones show their art, name, usual price range per 100 g (grade C to grade A), and how often you've grown or found them; tap a card to read it. Plus the real-world safety note. Pages and pictures are listed in `src/data/catalog.json`.
 - ✅ **Recognition (Andrew, 14 Dec):** a species already in your catalog is recognized when you pick it, so only new species go to Wren.
+- ✅ **Gear belongs to one place (Andrew, 14 Dec):** cabin gear (humidifier, timer fan, humidity tent) only works in the cabin. The shed sells its own at the shed: humidifier $60, timer fan $45 (🟡 prices), or the climate system that does both.
+- ✅ **Place buttons (Andrew, 14 Dec):** the switcher on the grow screen says Cabin, Tent, Shed (and Shed 2 once the second rack is built). Walking into the cabin, or sleeping, always shows the cabin.
+- ✅ **Store tabs (Andrew, 14 Dec):** the general store groups items into Grow kits, Guides, Gear and More space; the shed into Repairs and Shed gear. Four items a page, with Back and More buttons when a tab has more.
 - ✅ **Basket view (Andrew, 14 Dec):** tapping the basket shows a card per mushroom with its art, how many grams you have, the grades, and roughly what it's worth. Mushrooms kept back for an order say so. Finds still waiting for Wren show with a ? and no name.
 - Not built yet: the field guide ID puzzle, and growing Doorbell Doug.
 The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mushroom in the wild must feel richly rewarding (money, journal entry, possibly a new culture to grow from). 🟡 Rarer finds need better locations, seasons, weather, or forager skill.

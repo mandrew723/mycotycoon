@@ -81,5 +81,6 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.32 (13 Dec 2026):** Q-09 answered: the game never ends. Late game, the player is a business owner who sometimes explores (`02-player-journey.md`, Stage 5).
 - **v0.33 (13 Dec 2026):** Late-game growth: mainly outward to new towns, with your own brand second. Capacity grows forever; how is new question Q-33.
 - **v0.35 (14 Dec 2026):** Built for playtesting (🟡, PRs #10 to #12): blue oyster and lion's mane unlocked with growing guides, Marge's orders, the grow tent with spreading mold, and the old shed in stages (`04-systems.md` 4.2, 4.4, 4.5). New questions Q-34 to Q-36.
+- **v0.37 (14 Dec 2026):** Gear works only in its own place (the shed sells its own), place buttons say Cabin/Shed, store grouped into tabs (`04-systems.md`).
 - **v0.36 (14 Dec 2026):** Catalog and basket as picture cards; species already in your catalog are recognized on sight, so only new ones go to Wren (`03` section 5, `04-systems.md`). New question Q-37.
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.

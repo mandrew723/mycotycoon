@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely).",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses).",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -84,7 +84,7 @@
       "price": 20,
       "kind": "gear",
       "humidityDropFactor": 0.6,
-      "description": "A clear plastic cover for the shelf. The air stays damp longer, so you mist less.",
+      "description": "A clear plastic cover for the cabin shelf. The air stays damp longer, so you mist less.",
       "room": "shelf"
     },
     {
@@ -98,18 +98,18 @@
     },
     {
       "id": "humidifier",
-      "name": "Small humidifier",
+      "name": "Small humidifier (cabin)",
       "price": 40,
       "kind": "gear",
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "Hums in the corner and keeps the shelf air damp. No more misting by hand.",
+      "description": "Hums in the cabin corner and keeps the shelf air damp. No more misting by hand. Works in the cabin only.",
       "room": "shelf"
     },
     {
       "id": "timer_fan",
-      "name": "Clip fan on a timer",
+      "name": "Clip fan on a timer (cabin)",
       "price": 30,
       "kind": "gear",
       "autoFreshAir": {
@@ -117,7 +117,7 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "Clicks on whenever the air gets stuffy, a few times a day. No more fanning. (Each run dries the air a little.)",
+      "description": "Clicks on whenever the cabin shelf air gets stuffy. No more fanning there. Works in the cabin only.",
       "room": "shelf"
     },
     {
@@ -168,6 +168,42 @@
       "description": "Your uncle's old shed, made weather-tight enough to use. One rack of 8 bags. Still drafty: bags dry out faster in here."
     },
     {
+      "id": "shed_humidifier",
+      "name": "Humidifier for the shed",
+      "price": 60,
+      "kind": "gear",
+      "soldAt": "shed",
+      "room": "shed",
+      "rooms": [
+        "shed",
+        "shed2"
+      ],
+      "requires": "shed_roof",
+      "autoHumidity": {
+        "aboveGoodMin": 10
+      },
+      "description": "A bigger humidifier that keeps every rack in the shed damp. Your cabin humidifier stays in the cabin."
+    },
+    {
+      "id": "shed_fan",
+      "name": "Timer fan for the shed",
+      "price": 45,
+      "kind": "gear",
+      "soldAt": "shed",
+      "room": "shed",
+      "rooms": [
+        "shed",
+        "shed2"
+      ],
+      "requires": "shed_roof",
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 2
+      },
+      "description": "Clicks on whenever the shed air gets stuffy. Your cabin fan stays in the cabin."
+    },
+    {
       "id": "shed_climate",
       "name": "Shed climate system",
       "price": 150,
@@ -187,7 +223,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "A big humidifier and an extractor fan on a controller. Looks after every rack in the shed."
+      "description": "Humidifier and extractor fan on one controller, for every rack in the shed. Does both jobs at once."
     },
     {
       "id": "shed_walls",
