@@ -9,6 +9,10 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-bags.png | 6 x 54x60 | started, 1/3 white, 2/3 white, fully white, cut open, spent | grow screen |
 | pearl-oyster-stages.png | 4 x 60x60 | pins, babies, ready, too late | grow screen |
 | mold.png | 2 x 36x36 | small spot, bag lost to mold | grow screen |
+| blue-oyster-stages.png / lions-mane-stages.png | 4 x 60x60 | pins, babies, ready, too late | grow screen |
+| grow-tent-day.png / shed-rack.png | 480x270 | one scene (the game shows its left edge, a middle stretch of shelf and its right edge, side by side) | tent and shed racks (dimmed at night) |
+| gear-climate.png | 36x36 | | tent and shed, once a climate controller is owned |
+| map-shed.png / map-shed-fixed.png | 48x48 | | map (fixed once the roof is patched) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
 | map-tiles.png | 14 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log | map |

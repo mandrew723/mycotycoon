@@ -78,7 +78,7 @@
   },
   {
    "id": "shed",
-   "sprite": "map-house",
+   "sprite": "map-shed",
    "x": 10,
    "y": 4,
    "w": 2,

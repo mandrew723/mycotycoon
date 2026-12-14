@@ -48,7 +48,7 @@ const TILE_FRAME: Record<string, number> = {
   '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0,
 };
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's']);
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed'];
 type Dir = 'down' | 'left' | 'right' | 'up';
 const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
@@ -136,9 +136,9 @@ export class MapScene extends Phaser.Scene {
 
     // Buildings and signs
     for (const o of MAP.objects) {
-      const img = this.add.image(o.x * TS, o.y * TS, o.sprite).setOrigin(0).setScale(PX);
-      // The old shed: a cottage picture tinted grey-brown until ChatGPT draws map-shed.png; it brightens once fixed up
-      if (o.action === 'shed') img.setTint(this.s.owned.includes('shed_roof') ? 0xd8c8b0 : 0x8a7d70);
+      // The old shed looks run-down until its roof and door are fixed
+      const sprite = o.action === 'shed' && this.s.owned.includes('shed_roof') ? 'map-shed-fixed' : o.sprite;
+      this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;

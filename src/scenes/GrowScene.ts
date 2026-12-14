@@ -26,23 +26,31 @@ const BAG = { colonizing: [0, 1, 2, 3], open: 4, spent: 5 };
 const OYSTER = { pins: 0, babies: 1, ready: 2, tooLate: 3 };
 /** Frames in mold.png (36x36 each). */
 const MOLD = { spot: 0, lost: 1 };
-const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'mush-lions-mane'];
-/**
- * How each species is drawn while it grows. Pearl oyster has its own 4-frame sheet.
- * Placeholders until ChatGPT draws their stage sheets: blue oyster reuses the pearl frames tinted blue,
- * lion's mane grows its 48x48 close-up picture from small to full size.
- */
-const SPECIES_ART: Record<string, { sheet?: string; tint?: number; image?: string; sizes?: number[]; oldTint?: number }> = {
-  pearl_oyster: { sheet: 'pearl-oyster-stages' },
-  blue_oyster: { sheet: 'pearl-oyster-stages', tint: 0x8fb4d8 },
-  lions_mane: { image: 'mush-lions-mane', sizes: [0.4, 0.65, 1, 1], oldTint: 0xe9d9a2 },
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack'];
+/** Which growth-stage sheet (4 frames of 60x60: pins, babies, ready, too late) each species uses. */
+const SPECIES_SHEET: Record<string, string> = {
+  pearl_oyster: 'pearl-oyster-stages',
+  blue_oyster: 'blue-oyster-stages',
+  lions_mane: 'lions-mane-stages',
 };
-const PIXEL_SHEETS: [string, number, number][] = [['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['mold', 36, 36]];
+const PIXEL_SHEETS: [string, number, number][] = [
+  ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
+];
 /** Where each shelf spot's kit stands, depending on how many spots you own. */
 const SLOT_X: Record<number, number[]> = { 1: [248], 2: [168, 328], 3: [110, 248, 386], 4: [80, 190, 300, 410] };
-/** The grow tent: two wire shelves of four bags. Row baselines (where bags stand) on screen. */
-const TENT_X = [74, 190, 306, 422];
-const TENT_ROWS = [ROOM_Y + 196, ROOM_Y + 388];
+/**
+ * The tent and shed pictures (480x270) are wider than the space on screen, so each is shown as three
+ * strips side by side: its left edge, a middle stretch of shelf, and its right edge (art x and width),
+ * starting at art row 'top'. 'shelves' are the art rows the bags stand on.
+ */
+const SPACE_ART: Record<string, { key: string; top: number; strips: [number, number][]; shelves: number[] }> = {
+  tent: { key: 'grow-tent-day', top: 35, strips: [[30, 42], [166, 148], [408, 42]], shelves: [133, 200] },
+  shed: { key: 'shed-rack', top: 42, strips: [[96, 32], [200, 168], [446, 32]], shelves: [140, 222] },
+};
+/** Bag x positions in the tent and shed (two rows of four). */
+const TENT_X = [62, 176, 290, 404];
+/** Where the bags stand on screen in the tent or shed, row by row. */
+const rowsFor = (art: { top: number; shelves: number[] }) => art.shelves.map((y) => ROOM_Y + (y - art.top) * PX);
 /** The most shelf spots the screen has room for. */
 const MAX_SLOTS = 4;
 /** The most bags any one grow space shows at once (the tent's 8). */
@@ -72,6 +80,8 @@ export class GrowScene extends Phaser.Scene {
   private art!: Phaser.GameObjects.Graphics;
   private tentArt!: Phaser.GameObjects.Graphics;
   private rackLetter?: Phaser.GameObjects.Text;
+  private spaceArt: Record<string, Phaser.GameObjects.Image[]> = {};
+  private climateArt!: Phaser.GameObjects.Image;
   private roomTabs: Phaser.GameObjects.Text[] = [];
   private placeText!: Phaser.GameObjects.Text;
   private room!: Phaser.GameObjects.Image;
@@ -136,8 +146,20 @@ export class GrowScene extends Phaser.Scene {
       .setOrigin(0).setScale(PX).setCrop(ROOM_CROP.x, ROOM_CROP.y, ROOM_CROP.w, ROOM_CROP.h);
     // A thin dark frame around the room picture
     this.add.graphics().lineStyle(4, 0x1d1411, 1).strokeRect(ROOM_X - 2, ROOM_Y - 2, ROOM_CROP.w * PX + 4, ROOM_CROP.h * PX + 4);
-    // The grow tent (drawn shapes, a placeholder until pixel art), shown instead of the shelf when it's picked
+    // The grow tent and the shed racks (pixel art by ChatGPT), shown instead of the shelf when picked
+    this.spaceArt = {};
+    for (const [id, art] of Object.entries(SPACE_ART)) {
+      let sx = ROOM_X;
+      this.spaceArt[id] = art.strips.map(([x, w]) => {
+        const img = this.add.image(sx - x * PX, ROOM_Y - art.top * PX, art.key).setOrigin(0).setScale(PX)
+          .setCrop(x, art.top, w, ROOM_CROP.h).setVisible(false);
+        sx += w * PX;
+        return img;
+      });
+    }
+    // Small extras drawn on top (the shed's air filter)
     this.tentArt = this.add.graphics();
+    this.climateArt = this.add.image(0, 0, 'gear-climate').setOrigin(0).setScale(PX).setVisible(false);
     this.rackLetter = undefined;
     // Tabs to switch between grow spaces, once you have more than one
     this.roomTabs = [];
@@ -158,7 +180,7 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics();
     Object.keys(G.ROOMS).forEach((id, k) => {
       const tab = this.add.text(ROOM_X + 8 + k * 96, ROOM_Y + 8, G.room(id).short, {
-        fontFamily: SERIF, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 10, y: 4 },
+        fontFamily: SERIF, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 8, y: 4 },
       }).setDepth(3).setInteractive({ useHandCursor: true }).setVisible(false);
       tab.on('pointerup', () => this.switchRoom(id));
       tab.setData('room', id);
@@ -594,8 +616,8 @@ export class GrowScene extends Phaser.Scene {
     // The lantern-lit room after 7 PM, the daylight room before
     const night = s.minutes >= 19 * 60;
     this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day').setVisible(!inTent);
-    if (inShed) this.drawShed(night, roomId);
-    else this.drawTent(inTent, night);
+    this.drawSpace(roomId, night);
+    const rows = rowsFor(SPACE_ART[inShed ? 'shed' : 'tent']);
     // Gear you own stands on the floor
     const gear = G.gearRunning(s, roomId);
     const humidifier = !inTent && !!gear.humidity && gear.humidity !== 'tent on';
@@ -615,7 +637,7 @@ export class GrowScene extends Phaser.Scene {
       const has = i !== undefined;
       const cols = G.room(roomId).cols;
       const x = ROOM_X + (inTent ? TENT_X[k % cols] : xs[k] ?? 248);
-      const baseY = inTent ? TENT_ROWS[Math.floor(k / cols)] ?? TENT_ROWS[1] : SHELF_Y;
+      const baseY = inTent ? rows[Math.floor(k / cols)] ?? rows[1] : SHELF_Y;
       slot.hit.setPosition(x, baseY - 64).setSize(110, inTent ? 150 : 170);
       if (has) slot.hit.setInteractive({ useHandCursor: multi });
       else slot.hit.disableInteractive();
@@ -635,84 +657,34 @@ export class GrowScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * A rack in the old shed, drawn with shapes until ChatGPT's pixel art arrives:
-   * weathered plank walls, a little window, and a wooden rack with two shelves.
-   */
-  private drawShed(night: boolean, roomId: string) {
+  /** Shows the tent or shed picture (or neither, on the shelf), the rack letter, and gear you own there. */
+  private drawSpace(roomId: string, night: boolean) {
     const t = this.tentArt;
     t.clear();
-    const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX, h = ROOM_CROP.h * PX;
-    const sealed = this.s.owned.includes('shed_walls');
-    // Plank walls (paler once sealed and insulated), with gaps of daylight while it's drafty
-    t.fillStyle(night ? 0x3b2c26 : sealed ? 0x8a6d50 : 0x6e5a48, 1).fillRect(x0, y0, w, h);
-    for (let px = x0; px < x0 + w; px += 38) {
-      t.fillStyle(0x000000, 0.18).fillRect(px, y0, 3, h);
-      if (!sealed) t.fillStyle(night ? 0x5a6470 : 0xdfe8e4, 0.5).fillRect(px + 1, y0 + 20 + ((px * 13) % 90), 2, 26);
+    const shed = roomId === 'shed' || roomId === 'shed2';
+    const which = shed ? 'shed' : roomId === 'tent' ? 'tent' : '';
+    for (const [id, imgs] of Object.entries(this.spaceArt)) {
+      // No night picture yet, so evenings just dim the daytime one
+      for (const img of imgs) img.setVisible(id === which).setTint(night ? 0x9088a8 : 0xffffff);
     }
-    t.fillStyle(night ? 0x2a1e1a : 0x4a3b30, 1).fillRect(x0, y0 + h - 18, w, 18);
-    // A small cobwebbed window
-    const wx = x0 + w / 2 - 36;
-    t.fillStyle(0x2c1f1a, 1).fillRect(wx - 5, y0 + 37, 82, 36);
-    t.fillStyle(night ? 0x2f3b4a : 0xb8ccd0, 1).fillRect(wx, y0 + 42, 72, 26);
-    t.lineStyle(3, 0x2c1f1a, 1).lineBetween(wx + 36, y0 + 42, wx + 36, y0 + 68).lineBetween(wx, y0 + 55, wx + 72, y0 + 55);
-    // The rack: two plank shelves on posts
-    t.fillStyle(0x5a4030, 1).fillRect(x0 + 12, y0 + 66, 10, h - 80).fillRect(x0 + w - 22, y0 + 66, 10, h - 80);
-    for (const ry of TENT_ROWS) t.fillStyle(0x9a7550, 1).fillRect(x0 + 12, ry + 2, w - 24, 10).fillStyle(0x6e5238, 1).fillRect(x0 + 12, ry + 10, w - 24, 3);
-    // Rack letter, and the clean-room filter and climate box once owned
-    t.fillStyle(0xeef2e6, 0.9).fillRoundedRect(x0 + w - 54, y0 + 40, 36, 30, 4);
-    const label = roomId === 'shed2' ? 'B' : 'A';
-    this.rackLetter ??= this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' }).setOrigin(0.5).setDepth(1);
-    this.rackLetter.setText(label).setPosition(x0 + w - 36, y0 + 55).setVisible(true);
-    if (this.s.owned.includes('shed_climate')) {
-      const cx = wx - 70, cy = y0 + 42;
-      t.fillStyle(0xe8e4d8, 1).fillRoundedRect(cx, cy, 40, 28, 4);
-      t.fillStyle(0x3b4341, 1).fillCircle(cx + 13, cy + 14, 7);
-      t.fillStyle(0x84b08f, 1).fillCircle(cx + 31, cy + 14, 3);
-    }
-    if (this.s.owned.includes('shed_cleanroom')) {
-      const fx = wx + 102, fy = y0 + 42;
-      t.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 28, 28);
-      t.lineStyle(1, 0x6b7471, 1);
-      for (let k = 0; k < 5; k++) t.lineBetween(fx + 2, fy + 3 + k * 5, fx + 26, fy + 3 + k * 5);
-    }
-  }
-
-  /**
-   * The grow tent in the spare room, drawn with shapes until ChatGPT's pixel art arrives:
-   * a dark zip-up tent with a silver lining, two wire shelves, and the climate controller once owned.
-   */
-  private drawTent(show: boolean, night: boolean) {
-    const t = this.tentArt;
-    t.clear();
     this.rackLetter?.setVisible(false);
-    if (!show) return;
-    const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX, h = ROOM_CROP.h * PX;
-    // Spare-room wall and floor
-    t.fillStyle(night ? 0x3a2a30 : 0x6b5a4a, 1).fillRect(x0, y0, w, h);
-    t.fillStyle(night ? 0x2a1e22 : 0x4a3b30, 1).fillRect(x0, y0 + h - 18, w, 18);
-    // The tent: black fabric frame, silver lining inside, poles at the corners
-    t.fillStyle(0x1f2422, 1).fillRect(x0 + 6, y0 + 40, w - 12, h - 52);
-    t.fillStyle(night ? 0x6f7a7c : 0xaab4b4, 1).fillRect(x0 + 16, y0 + 50, w - 32, h - 72);
-    for (let sx = x0 + 24; sx < x0 + w - 20; sx += 22) t.fillStyle(0xffffff, night ? 0.04 : 0.1).fillRect(sx, y0 + 50, 8, h - 72);
-    // Rolled-up door flap along the top, with a zip
-    t.fillStyle(0x2c3330, 1).fillRoundedRect(x0 + 10, y0 + 30, w - 20, 22, 8);
-    t.lineStyle(2, 0x8a9391, 1).lineBetween(x0 + 20, y0 + 41, x0 + w - 20, y0 + 41);
-    // A grow light glowing at the top
-    t.fillStyle(0xfff3c4, night ? 0.9 : 0.7).fillRect(x0 + 120, y0 + 56, w - 240, 6);
-    t.fillStyle(0xfff3c4, 0.08).fillTriangle(x0 + 120, y0 + 62, x0 + w - 120, y0 + 62, x0 + w / 2, y0 + 200);
-    // Two wire shelves
-    for (const ry of TENT_ROWS) {
-      t.fillStyle(0x5d6664, 1).fillRect(x0 + 18, ry + 2, w - 36, 6);
-      t.lineStyle(2, 0x3b4341, 1);
-      for (let sx = x0 + 22; sx < x0 + w - 18; sx += 14) t.lineBetween(sx, ry + 2, sx, ry + 8);
-    }
-    // The climate controller: a small box with a dial and a green light, hanging on a pole
-    if (G.gearRunning(this.s, 'tent').controller) {
-      const cx = x0 + w - 64, cy = y0 + 26;
-      t.fillStyle(0xe8e4d8, 1).fillRoundedRect(cx, cy, 40, 28, 4);
-      t.fillStyle(0x3b4341, 1).fillCircle(cx + 13, cy + 14, 7);
-      t.fillStyle(0x84b08f, 1).fillCircle(cx + 31, cy + 14, 3);
+    this.climateArt.setVisible(false);
+    if (!which) return;
+    const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX;
+    const climate = shed ? this.s.owned.includes('shed_climate') : G.gearRunning(this.s, 'tent').controller;
+    // The climate box hangs top right (left of the rack letter in the shed)
+    if (climate) this.climateArt.setPosition(shed ? x0 + w - 132 : x0 + w - 84, shed ? y0 - 2 : y0 + 4).setVisible(true);
+    if (!shed) return;
+    t.fillStyle(0xeef2e6, 0.9).fillRoundedRect(x0 + w - 54, y0 + 12, 36, 30, 4);
+    this.rackLetter ??= this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' }).setOrigin(0.5).setDepth(1);
+    this.rackLetter.setText(roomId === 'shed2' ? 'B' : 'A').setPosition(x0 + w - 36, y0 + 27).setVisible(true);
+    if (this.s.owned.includes('shed_cleanroom')) {
+      // The air filter: a pale vent box (drawn, no pixel art yet)
+      // on the floor under the bottom shelf
+      const fx = x0 + 102, fy = y0 + 368;
+      t.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 36, 28);
+      t.lineStyle(2, 0x6b7471, 1);
+      for (let k = 0; k < 5; k++) t.lineBetween(fx + 3, fy + 4 + k * 5, fx + 33, fy + 4 + k * 5);
     }
   }
 
@@ -774,18 +746,8 @@ export class GrowScene extends Phaser.Scene {
     if (frame < 0) return;
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
     if (overripe) frame = OYSTER.tooLate; // curled and drying, past their best
-    const look = SPECIES_ART[g.speciesId] ?? SPECIES_ART.pearl_oyster;
-    if (look.image) {
-      // One picture, drawn smaller while it's young (placeholder until a stage sheet exists)
-      const size = look.sizes?.[frame] ?? 1;
-      shroom.setTexture(look.image).setScale(sc * size).setOrigin(0.5, 1).setPosition(x, top + 74).setVisible(true);
-    } else {
-      shroom.setTexture(look.sheet ?? 'pearl-oyster-stages', frame).setOrigin(0.5).setPosition(x, top + 50).setVisible(true);
-    }
-    const dull = !overripe && g.quality < 65;
-    if (overripe && look.oldTint) shroom.setTint(look.oldTint);
-    else if (look.tint) shroom.setTint(dull ? 0xb8c4cc : look.tint);
-    else if (dull) shroom.setTint(0xe6dfd0); // a little dull
+    shroom.setTexture(SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages', frame).setPosition(x, top + 50).setVisible(true);
+    if (!overripe && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
     if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
   }
