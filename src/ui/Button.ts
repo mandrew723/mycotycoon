@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
-import { C, SANS, hex } from './theme';
+import { C, PIXEL } from './theme';
+import { ART_SCALE, UI, framePanel } from './pixel';
 
-// A big, touch-friendly button that works with mouse, finger and keyboard focus-free taps.
+// A big, touch-friendly button that works with mouse and finger.
+// Drawn with the wooden button frames from ui-kit.png, with an optional icon from ui-icons.png.
 export class Button extends Phaser.GameObjects.Container {
-  private bg: Phaser.GameObjects.Graphics;
+  private bg: Phaser.GameObjects.NineSlice;
   private label: Phaser.GameObjects.Text;
+  private icon?: Phaser.GameObjects.Image;
   private enabledState = true;
   private bw: number;
   private bh: number;
-  private color: number;
-  private edge: number;
+  private tint?: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -19,19 +21,26 @@ export class Button extends Phaser.GameObjects.Container {
     h: number,
     text: string,
     onPress: () => void,
-    color = C.button,
-    edge = C.buttonEdge,
+    color: number = C.button,
+    _edge: number = C.buttonEdge,
+    iconFrame?: number,
   ) {
     super(scene, x, y);
     this.bw = w;
     this.bh = h;
-    this.color = color;
-    this.edge = edge;
-    this.bg = scene.add.graphics();
+    // Warning buttons (like erasing a save) get a red-brown tint so they stand apart.
+    if (color === C.danger) this.tint = 0xff8a7a;
+    this.bg = framePanel(scene, 0, 0, w, h, UI.button);
     this.label = scene.add
-      .text(w / 2, h / 2, text, { fontFamily: SANS, fontSize: '20px', color: hex(C.cream), fontStyle: 'bold' })
+      .text(w / 2, h / 2 - 1, text, {
+        fontFamily: PIXEL, fontSize: '20px', color: '#fff6e2', fontStyle: '600', stroke: '#4a2814', strokeThickness: 4,
+      })
       .setOrigin(0.5);
     this.add([this.bg, this.label]);
+    if (iconFrame !== undefined) {
+      this.icon = scene.add.image(0, h / 2, 'ui-icons', iconFrame).setScale(ART_SCALE).setOrigin(0, 0.5);
+      this.add(this.icon);
+    }
     this.fit();
     this.draw(false);
     // An invisible hit box exactly over the drawn button. (Making the container itself
@@ -48,11 +57,13 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   private draw(pressed: boolean) {
-    this.bg.clear();
-    this.bg.fillStyle(pressed ? this.edge : this.color, 1);
-    this.bg.fillRoundedRect(0, 0, this.bw, this.bh, 10);
-    this.bg.lineStyle(2, this.edge, 1);
-    this.bg.strokeRoundedRect(0, 0, this.bw, this.bh, 10);
+    this.bg.setFrame(!this.enabledState ? UI.buttonOff : pressed ? UI.buttonDown : UI.button);
+    if (this.tint && this.enabledState) this.bg.setTint(this.tint);
+    else this.bg.clearTint();
+    // The pressed frame is drawn lower, so the label sinks with it.
+    const sink = pressed ? 2 : 0;
+    this.label.setY(this.bh / 2 - 1 + sink);
+    this.icon?.setY(this.bh / 2 + sink);
   }
 
   setText(text: string) {
@@ -62,16 +73,23 @@ export class Button extends Phaser.GameObjects.Container {
     return this;
   }
 
-  /** Shrink the label until it fits inside the button. */
+  /** Shrink the label until it fits inside the button, next to its icon if it has one. */
   private fit() {
+    const iconW = this.icon ? this.icon.displayWidth + 4 : 0;
     let size = 20;
     this.label.setFontSize(size);
-    while (this.label.width > this.bw - 14 && size > 12) this.label.setFontSize(--size);
+    while (this.label.width + iconW > this.bw - 18 && size > 12) this.label.setFontSize(--size);
+    const total = this.label.width + iconW;
+    const left = (this.bw - total) / 2;
+    if (this.icon) this.icon.setX(left);
+    this.label.setX(left + iconW + this.label.width / 2);
   }
 
   setEnabled(on: boolean) {
     this.enabledState = on;
-    this.setAlpha(on ? 1 : 0.35);
+    this.label.setAlpha(on ? 1 : 0.6);
+    this.icon?.setAlpha(on ? 1 : 0.5);
+    this.draw(false);
     return this;
   }
 }

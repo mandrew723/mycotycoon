@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
+import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -37,8 +38,8 @@ interface MapData {
 }
 
 const MAP = mapData as unknown as MapData;
-const PX = 3;
-const TS = MAP.tileSize * PX; // one tile on screen (48 px)
+const PX = ART_SCALE;
+const TS = MAP.tileSize * PX; // one tile on screen (24 px art, drawn 2x = 48 px)
 const COLS = MAP.rows[0].length;
 const ROWS = MAP.rows.length;
 /** Which picture in map-tiles.png each map letter uses. */
@@ -94,13 +95,14 @@ export class MapScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: 16, frameHeight: 16 });
-    this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 16, frameHeight: 16 });
+    loadSharedArt(this);
+    this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
+    this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
   }
 
   create() {
-    for (const key of ['map-tiles', 'map-player', ...SPRITES]) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', ...SPRITES]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -126,6 +128,9 @@ export class MapScene extends Phaser.Scene {
     }
     const map = this.make.tilemap({ data: frames, tileWidth: MAP.tileSize, tileHeight: MAP.tileSize });
     const tileset = map.addTilesetImage('map-tiles')!;
+    // Grass under everything first: trees, rocks, bushes, logs and fences are drawn with see-through edges.
+    const grass = this.make.tilemap({ data: frames.map((r) => r.map(() => 0)), tileWidth: MAP.tileSize, tileHeight: MAP.tileSize });
+    grass.createLayer(0, grass.addTilesetImage('map-tiles')!, 0, 0)!.setScale(PX);
     map.createLayer(0, tileset, 0, 0)!.setScale(PX);
 
     // Buildings and signs
@@ -154,7 +159,8 @@ export class MapScene extends Phaser.Scene {
     const start = MAP.start[this.at] ?? MAP.start.cabin;
     [this.tx, this.ty] = start;
     this.facing = 'down';
-    this.player = this.add.sprite(0, 0, 'map-player', 0).setScale(PX).setDepth(5);
+    // The player is 24x32: feet on the tile, head poking up into the tile above
+    this.player = this.add.sprite(0, 0, 'map-player', 0).setScale(PX).setOrigin(0.5, 1).setDepth(5);
     this.placePlayer();
 
     // Camera follows the player, inside the map edges
@@ -200,9 +206,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- HUD ----------
 
   private buildHud() {
-    const top = this.add.graphics().setScrollFactor(0).setDepth(8);
-    top.fillStyle(C.panel, 0.94).fillRect(0, 0, 960, 48);
-    top.fillStyle(C.panelEdge, 1).fillRect(0, 48, 960, 2);
+    framePanel(this, -8, -8, 976, 62).setScrollFactor(0).setDepth(8);
     const fixed = (t: Phaser.GameObjects.Text) => t.setScrollFactor(0).setDepth(9);
     this.dayText = fixed(this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }));
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
@@ -352,7 +356,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private placePlayer() {
-    this.player.setPosition(this.tx * TS + TS / 2, this.ty * TS + TS / 2);
+    this.player.setPosition(this.tx * TS + TS / 2, this.ty * TS + TS - 2);
     this.player.setFrame(DIR_ROW[this.facing] * 3);
   }
 
@@ -364,7 +368,7 @@ export class MapScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.player,
       x: nx * TS + TS / 2,
-      y: ny * TS + TS / 2,
+      y: ny * TS + TS - 2,
       duration: MAP.stepMs,
       onComplete: () => {
         this.tx = nx;
@@ -579,9 +583,7 @@ export class MapScene extends Phaser.Scene {
     const c = this.add.container(Math.round(cam.scrollX), Math.round(cam.scrollY)).setDepth(20);
     const top = (540 - h) / 2;
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
-    const box = this.add.graphics();
-    box.fillStyle(C.panel, 1).fillRoundedRect(150, top, 660, h, 14);
-    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(150, top, 660, h, 14);
+    const box = framePanel(this, 150, top, 660, h);
     const t = this.add.text(480, top + 16, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     const sub = this.add.text(480, top + 52, subtitle, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
     c.add([dim, box, t, sub]);

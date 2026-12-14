@@ -3,10 +3,20 @@ import { TitleScene } from './scenes/TitleScene';
 import { GrowScene } from './scenes/GrowScene';
 import { MapScene } from './scenes/MapScene';
 import { PopupScene } from './scenes/PopupScene';
+// Pixelify Sans: a free pixel font (SIL Open Font License), bundled with the game.
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/600.css';
 
 // The game is laid out on a 960x540 landscape canvas and scaled to fit
 // any screen, so it works on a PC window and a phone held sideways.
-new Phaser.Game({
+// Wait for the pixel font before drawing any text, so labels don't flash in a fallback font.
+const fontsReady = Promise.all([
+  document.fonts.load('20px "Pixelify Sans"'),
+  document.fonts.load('600 20px "Pixelify Sans"'),
+]).catch(() => undefined);
+const timeout = new Promise((r) => setTimeout(r, 2000));
+
+Promise.race([fontsReady, timeout]).then(() => new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#7a5a40',
@@ -17,4 +27,4 @@ new Phaser.Game({
     height: 540,
   },
   scene: [TitleScene, GrowScene, MapScene, PopupScene],
-});
+}));
