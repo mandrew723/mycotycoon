@@ -9,24 +9,25 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 
 ## Player journey and story
 - **Q-06 · First choice.** At the start, how many mushrooms can the player choose from, and does the choice matter later?
-- **Q-09 · Ending.** Is there a final goal or ending, or is it endless?
 
 ## Content
 - **Q-16 · Foraging safety (partly answered).** The ID approach is decided (expert first, then the field guide puzzle). Still open: should the game show a real-world safety reminder, such as "never eat wild mushrooms without an expert"?
 
 
 ## Systems
-- **Q-13 · Hands-on care.** Small mini-games (misting, cleaning) or set-and-wait dials?
-- **Q-14 · Unlocks.** Progress by money, by knowledge/experience, or both?
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
-
-
 - **Q-30 · Seasons.** Should the weather follow seasons (wet winters, dry summers)? (Built for now: no seasons. Forecast accuracy is decided: further-out days are more likely to be wrong.)
 
 ## Style
 
-- **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *First version to react to (game v0.4): mold always gives one day of warning, and you only lose the kit if you ignore it.*
+- **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *(Game v0.4 has a first version of contamination to react to: always a one-day warning, and only one kit at risk. See `04-systems.md` 4.2.)*
 - **Q-25 · Temperature (partly answered).** Temperature now comes from the daily weather and speeds up drying on hot days. Still open: should it become its own meter to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
+
+- **Q-32 · Player character.** One fixed character (gender-neutral forager), or let players pick a look at the start?
+- **Q-37 · Field guide after recognition.** Now that known species are recognized on sight, the field-guide puzzle is only for new species. Is that enough reason to want the book (no trip to Wren, and species Wren doesn't know), or should it do more, like reveal where and when a species grows?
+- **Q-34 · Missed orders.** Right now missing Marge's order costs nothing. Should it cost something small later (like reputation, see Q-15), or stay penalty-free because the game is cozy?
+- **Q-35 · After the shed.** The shed is a growing space for now. What should make it feel like a business next: a first restaurant buyer, a farm sign and name for your stall, making your own grow bags instead of buying kits, or something else?
+- **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 
 ## Answered (1 Dec 2026)
 - Q-12: Real **and** fantastical, funny-named mushrooms, with rarity tiers.
@@ -47,10 +48,18 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-24: Burnt-out worker inherits a cabin on land near the quaint town of Port Bellows.
 - Q-05: A clock ticks during the day; sleeping ends the day (changed after playtesting).
 - Goals: learning project for friends to play; selling it is a long-term dream. 5 to 8 hours a week. Andrew directs, Claude builds. Start free. Mushrooms only grown in the game.
-- World: first visit to a place is on foot, then fast travel unlocks.
-- Q-27: The farmers' market is open every day (8 AM to 4 PM).
-- Q-28: Harvests stay fresh forever for now.
+- Q-26: 32-pixel detail is right for close-ups; faces go on fantastical mushrooms only.
+- Q-13: Daily care taps (Mist and Fan each day). Dials or mini-games could come later as upgrades.
+- Q-27: The farmers' market is open every day.
+- Q-28: Harvests stay fresh forever (no spoilage).
 - Q-29: First prices OK, then rebalanced the same day so mushrooms beat odd jobs: $8 per 100 g pearl oyster, $10 kit, $20 tent, $35 second spot, one odd job a day for $3 to $5.
+- Weather: minor but real effect on drying and fresh air; further-out forecast days are more likely to be wrong, revised nightly.
+- Q-14: Money unlocks things (gear and spaces). A few things still need experience first, like growing a wild-only species.
+- Progression: tiers counter → shelf → grow tent → old shed → business approved; gear automation early, staff late; picking and clean-up by hand until staff; foraging always available.
+- World: first visit to a place is on foot, then fast travel unlocks.
+- Q-33 (13 Dec): Capacity grows forever both ways: endless upgrade levels per building, and new grow houses come with new towns and climates. Demand stays the real limit.
+- Q-09 (13 Dec): No ending; the game goes on forever. Late game, the player is a business owner who sometimes explores.
 
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
+- Q-31 (13 Dec): Sprites 1.5x bigger for enhanced pixel art: 24 px map, 48 px close-up, shown at 2x.

@@ -6,6 +6,8 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { showCards } from './CardsScene';
+import { catalogSummary } from '../game/catalog';
 import * as F from '../game/forage';
 import * as O from '../game/orders';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -211,7 +213,7 @@ export class GrowScene extends Phaser.Scene {
     this.journalText = this.add.text(tx, 426, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
     // The journal line opens the collection journal
     this.add.zone(RX, 414, RW, 40).setOrigin(0).setInteractive({ useHandCursor: true })
-      .on('pointerup', () => !this.overlay && showPopup(this, 'Mushroom journal', F.journalText(this.s), 15));
+      .on('pointerup', () => !this.overlay && showCards(this, 'catalog', this.s));
 
     // Bottom: actions
     this.mistBtn = new Button(this, 16, 472, 104, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge, ICON.mist);
@@ -509,13 +511,7 @@ export class GrowScene extends Phaser.Scene {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
 
-    F.forageState(s);
-    const grown = Object.keys(s.journal).length;
-    const wild = F.FORAGE.finds.filter((f) => s.found![f.id]).length;
-    const waiting = s.finds!.length;
-    this.journalText.setText(
-      `📖 Journal: ${grown} grown, ${wild} of ${F.FORAGE.finds.length} wild finds${waiting ? `, ${waiting} waiting for ${F.FORAGE.expert.name}` : ''}.  Tap to open.`,
-    );
+    this.journalText.setText(catalogSummary(s));
   }
 
   private drawMeters() {

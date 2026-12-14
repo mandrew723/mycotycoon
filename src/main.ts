@@ -3,6 +3,7 @@ import { TitleScene } from './scenes/TitleScene';
 import { GrowScene } from './scenes/GrowScene';
 import { MapScene } from './scenes/MapScene';
 import { PopupScene } from './scenes/PopupScene';
+import { CardsScene } from './scenes/CardsScene';
 // Pixelify Sans: a free pixel font (SIL Open Font License), bundled with the game.
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
@@ -26,5 +27,5 @@ Promise.race([fontsReady, timeout]).then(() => new Phaser.Game({
     width: 960,
     height: 540,
   },
-  scene: [TitleScene, GrowScene, MapScene, PopupScene],
+  scene: [TitleScene, GrowScene, MapScene, CardsScene, PopupScene],
 }));

@@ -14,8 +14,8 @@ Real cultivation, simplified into game steps:
 7. **Flush again.** Most batches give 2–4 harvests before they're spent. Spent substrate can become compost (nice recycling loop).
 
 **Conditions the player manages:** temperature, humidity, fresh air, light, cleanliness.
-✅ **Care taps (Andrew, 1 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). 🟡 Air now dries 3% and goes stale 4% an hour (was 4% and 6%) so two kits are less of a chore. Numbers in `src/data/species.json`.
-❓ Q-13 How hands-on should this be? Mini-games (misting, cleaning) vs. setting dials and waiting?
+✅ **Care style (Q-13):** daily care taps, Mist and Fan each day. Dials or mini-games could come later as upgrades.
+✅ **Care taps (Andrew, 2 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). 🟡 Air now dries 3% and goes stale 4% an hour (was 4% and 6%) so two kits are less of a chore. Numbers in `src/data/species.json`.
 
 ## 4.2 Contamination and problems 🟡
 - Mold (green, black), bacteria, pests (fungus gnats), drying out, too little fresh air (long leggy mushrooms).
@@ -32,6 +32,16 @@ Real cultivation, simplified into game steps:
 - Every loss explains the lesson ("Green mold loves a dirty shelf...").
 - Rough odds: cleaning every day or two, a spot shows up about once every 3 to 7 kits. Never cleaning, about one spot per kit.
 - Only the "one kit" level of risk exists now. Bigger levels (whole room, orders, reputation) come with bigger grow spaces.
+- 🟡 **Bigger spaces, bigger risk (built 14 Dec, PRs #10 to #12, waiting for Andrew's playtest).** Numbers in `src/data/rooms.json`.
+  - **Grow tent: shared air.** A spot not cut out the day it appears can give each bag next to it (left, right, above, below) a spot overnight (50%). A ruined bag left in the tent spreads at 25% a night. Sealed bags catch it half as often.
+  - **Old shed: rack outbreak.** A spot not cut out can spread to any bag on the same rack (30% each). The clean-room door and air filter halve that, and halve the base mold chance.
+  - **Always fair:** spreading only ever gives a spot (the usual one-day warning), never ruins a bag outright. The morning news and the neighbours' cards warn that a spread is possible. Clean works on the space you're in (shelf 30 min, tent 45, shed rack 60).
+
+### Risk by tier ✅ (approved in the progression plan, 2 Dec; details 🟡)
+- Counter and shelf: lose one kit at most.
+- Grow tent: shared air, so ignored mold can jump to a neighbour bag. The tent warns you when a neighbour is at risk.
+- Old shed: a whole-room outbreak is possible, and a missed restaurant order costs reputation. The clean-room door and air filter manage it.
+- 🟡 **Fairness guard:** every new risk arrives with the gear that manages it. No risk is ever invisible.
 
 ## 4.2b Barriers and costs ✅ (details 🟡)
 Andrew's direction: everything comes at a cost. Barriers should be high both to **cultivating** rare mushrooms and to **reaching the markets** that buy them.
@@ -56,47 +66,88 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - Spaces: counter → closet → spare room → shed → container → warehouse.
 - Equipment examples: spray bottle, tubs, humidifier, fan, thermometer, grow tent, shelving, still-air box, pressure cooker, flow hood, climate controller, packaging station.
 - Each upgrade makes a condition easier to control, or lets you run more batches.
+- ✅ **Expansion is next on Andrew's mind (2 Dec):** more shelves, an outbuilding, and automation, because keeping two bags alive by hand is a chore.
+- ✅ **Hand care is the lesson, not the job (progression plan, 2 Dec).** You learn misting and fanning by hand, then each tier sells **gear automation** that does the routine for you: 🟡 **humidifier** (keeps humidity in range, no misting), **timer fan** (fresh air on its own), then a **climate controller** (both in one, handles weather swings). Gear automation starts early; staff come later.
+- ✅ **Picking and clean-up stay by hand** until staff are hired (picking is the reward moment). Spotting and cutting out mold and choosing what to grow also stay with the player.
+- ✅ **Money unlocks things:** gear and new spaces are bought with money. 🟡 A few things still need experience first (e.g. growing a species you've only found in the wild), but the store isn't gated by milestones. Locked items show what they need.
+- 🟡 **First gear, built for playtesting (game v0.8.0, live: merged 2 Dec).** Prices in `src/data/economy.json` (🟡 guesses):
+  - **Humidifier, $40:** keeps humidity at least 10 points above the bottom of the good range, so no misting needed.
+  - **Timer fan, $30:** keeps fresh air at least 15 points above the bottom of the good range; each run dries the air 4%.
+  - **Shelving rack, $60:** +2 spots (4 in total). Needs the second shelf spot first.
+- 🟡 **Build order:** shelf rack + humidifier + timer fan first, then foraging walk and journal, then locked species cards + blue oyster + Marge's order, then the grow tent tier, then the old shed.
+- 🟡 **Built 14 Dec for playtesting (PRs #10, #11, #12; merge in that order).** All prices are guesses, in `src/data/economy.json` and `src/data/rooms.json`.
+  - **New species unlock with money:** a one-time **growing guide** at the store teaches each new mushroom and makes its kits available. Blue oyster guide $15 (kits $12). Lion's mane guide $30, after the humidifier (kits $25). Locked kits show a 🔒 and what they need; the journal lists every growable species with its lock.
+  - **Blue oyster:** likes it wetter and airier than pearl. Picked on a cool day (60°F or less), caps come out extra blue and sell for 25% more.
+  - **Lion's mane:** wants very damp air but bruises when misted by hand (each mist costs 4 quality), so the humidifier does the work. Needs little fresh air. Slow (about 18 days, two flushes), $16 per 100 g.
+  - **Grow tent (tier 3), $150 after the shelving rack:** 8 more bags in the spare room, dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
+  - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
+  - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
 ## 4.4b Weather and forecast (first version built 🟡)
-✅ **Andrew, 1 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
+✅ **Andrew, 2 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
 🟡 How it works now (numbers in `src/data/weather.json`):
 - Each day is Sunny, Cloudy, Foggy, Rainy or Blustery, with a temperature (°F), outdoor humidity (%) and wind (calm, breezy, windy). Weather comes in spells (40% chance tomorrow repeats today).
-- ✅ **Minor but real effect (Andrew, 1 Dec).** Dry outdoor air dries the shelf a bit faster; rain and fog slow drying (between 0.75x and 1.3x). Hot days (over 75°F) dry things 10% faster. Wind dries a little.
+- ✅ **Minor but real effect (Andrew, 2 Dec).** Dry outdoor air dries the shelf a bit faster; rain and fog slow drying (between 0.75x and 1.3x). Hot days (over 75°F) dry things 10% faster. Wind dries a little.
 - Calm days make fresh air go stale 20% faster; windy days 20% slower; hot days 10% faster.
-- Tap today's weather at the top (cabin or map) to see the 7-day forecast, with a tip per day ("Mist less, fan more"). ✅ **Forecasts can be wrong (Andrew, 1 Dec):** each night the forecast is revised, and days further out change more often (10% for tomorrow up to 35% for 6 days out, per night). Far days are marked "likely" or "unsure". If today turns out different, the morning news says so.
+- Tap today's weather at the top (cabin or map) to see the 7-day forecast, with a tip per day ("Mist less, fan more"). ✅ **Forecasts can be wrong (Andrew, 2 Dec):** each night the forecast is revised, and days further out change more often (10% for tomorrow up to 35% for 6 days out, per night). Far days are marked "likely" or "unsure". If today turns out different, the morning news says so.
 - The morning news says today's weather. Rain falls and fog thickens on the map to match.
 - Temperature only affects drying for now; it isn't its own meter (see Q-25).
 
 ## 4.5 Economy and selling (first version built 🟡)
 ✅ Andrew approved selling as the next gameplay element (1 Dec), to make the first loop: grow, sell, buy a second kit or gear, grow more.
 
-**First version, built for playtesting (game v0.7).** Numbers live in `src/data/economy.json`. ✅ Andrew OK'd the first prices (1 Dec), then approved a rebalance the same day (below).
+**🟡 First version, built for playtesting (game v0.7). Pending playtest: not merged into the game yet.** Numbers live in `src/data/economy.json`. ✅ Andrew OK'd the first prices (2 Dec), then approved a rebalance the same day (below).
 - **Money** in whole dollars. You start with $5 and one kit.
-- **Basket:** harvests go in the basket with their grade. ✅ Harvests stay fresh forever for now (Andrew, 1 Dec).
-- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 1 Dec), 8 AM to 4 PM (🟡 hours). Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
+- **Basket:** harvests go in the basket with their grade. ✅ Harvests never spoil (Andrew, 2 Dec).
+- **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 2 Dec), 8 AM to 4 PM. Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
 - **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
+- **Shop (live, game v0.8.0):** the general store now also sells the humidifier, timer fan and shelving rack (see 4.4), shown on store pages.
 - **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
 - **Safety net:** a job board in town offers one 4-hour odd job a day for $3 to $5, so a player who loses everything can always earn back a kit.
-- ✅ **Balance rule (Andrew, 1 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
+- ✅ **Balance rule (Andrew, 2 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
 - First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
-- 🔒 **Later (Andrew, 1 Dec):** a proper economy balance pass once there are more species and markets.
+- **Economy balance pass 🔒 LATER:** Andrew wants a proper economic analysis at some point; current numbers are good for now (2 Dec).
+- 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. Deliver at the market; Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
-## 4.5b The walkable map (first version built 🟡)
+## 4.5b The walkable map (first version built 🟡, pending playtest)
 - ✅ Two camera views: top-down for walking, close-up shelf for growing. ✅ First visit on foot, then fast travel.
 - 🟡 One small map (`src/data/map.json`, editable rows of letters): cabin clearing, forest path over a creek, then Port Bellows with the market, general store, job board, cottages and a dock.
 - 🟡 Grid walking like classic handheld RPGs: arrow keys/WASD, or tap where you want to go. Walking cabin to town takes about an in-game hour; the clock runs while you walk and pauses inside shop menus.
 - 🟡 Walking into Port Bellows the first time unlocks the signposts: fast travel between cabin and town costs 20 in-game minutes.
-- ✅ (Andrew, 1 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
-- ✅ (Andrew, 1 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
+- ✅ (Andrew, 2 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
+- ✅ (Andrew, 2 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
+- 🔒 **LATER: more map areas** with different terrain and climates that suit other mushrooms (Andrew, 2 Dec: "down the road").
 - 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
 
-## 4.6 Staff and automation 🔒 LATER (Stage 5)
+## 4.6 Staff 🔒 LATER (Stage 5)
+✅ Gear automation starts at tier 2 (the shelf; see 4.4). People stay late: staff arrive at tier 5.
+✅ Picking, cleaning and cutting out mold stay by hand until staff are hired.
 Hire helpers to handle chores so the player can focus on bigger decisions.
 
 ## 4.7 Foraging 🟡
+✅ **Always available** at every tier (Andrew, 2 Dec). 🟡 First-version plan from the progression plan:
+- A short woods walk on the map. Forage spots show as small sparkles; tap to pick. Spots refresh each morning, with **more after rain**.
+- Each find is rolled by rarity: mostly common, sometimes uncommon, rarely rare (chanterelle), very rarely something special (Doorbell Doug).
+- The **journal** shows every species as a grey silhouette until found. A first find pays a bonus and fills the page.
+- **Bad-luck protection:** after a few trips with nothing uncommon, the next one is guaranteed, so short play sessions stay fair.
+- 🟡 **Species unlocks:** pearl oyster at start; blue oyster after selling 1 kg of pearl, then buy its culture ($15); lion's mane after owning the grow tent and confirming 5 wild finds (hates direct misting); Doorbell Doug by finding it; chanterelle forage-only.
+- 🟡 **Orders:** first one is "Marge wants 300 g of grade A pearl oyster by Saturday and pays double." Later orders open tiers (a restaurant order is the doorway to the shed).
+
+### First version, built for playtesting (PR #8, pending playtest) 🟡
+Numbers in `src/data/forage.json`.
+- **Spots:** 4 forage spots appear each morning in the cabin woods (+2 on rainy days, +1 on foggy days). Picking one takes 10 minutes.
+- **Rarity weights:** common 70, uncommon 24, rare 5, special 1.5.
+- **Bad-luck protection:** an uncommon find is guaranteed within 6 picks, a rare within 25.
+- **9 finds:** shaggy mane, wild pearl oyster, turkey tail, hedgehog, chicken of the woods, jack-o'-lantern, chanterelle, wild lion's mane, Doorbell Doug.
+- **The expert:** ✅ **Wren** (name approved by Andrew, 2 Dec: "earthy"), a retired forager in Port Bellows, confirms finds for free (fees may come later). Edible finds go to the basket at grade A; curiosities go to the journal only.
+- **First-find bonus:** $2 / $5 / $15 / $25 by rarity.
+- ✅ **Catalog** (the journal, Andrew 14 Dec): one picture card per species. Undiscovered ones are dark shadows of their art (name "???", only rarity and where it comes from). Discovered ones show their art, name, usual price range per 100 g (grade C to grade A), and how often you've grown or found them; tap a card to read it. Plus the real-world safety note. Pages and pictures are listed in `src/data/catalog.json`.
+- ✅ **Recognition (Andrew, 14 Dec):** a species already in your catalog is recognized when you pick it, so only new species go to Wren.
+- ✅ **Basket view (Andrew, 14 Dec):** tapping the basket shows a card per mushroom with its art, how many grams you have, the grades, and roughly what it's worth. Mushrooms kept back for an order say so. Finds still waiting for Wren show with a ? and no name.
+- Not built yet: the field guide ID puzzle, and growing Doorbell Doug.
 The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mushroom in the wild must feel richly rewarding (money, journal entry, possibly a new culture to grow from). 🟡 Rarer finds need better locations, seasons, weather, or forager skill.
 ✅ **Find before you grow (fantastical):** a fantastical mushroom can't be grown until the player finds it in the wild at least once. The first find gives the culture to grow it from. In the journal, each fantastical species sits next to its real parent.
 ⚠️ **Safety note (important):** Real wild mushrooms can be deadly and have toxic look-alikes. The game should not teach real-world identification as if it were reliable. 🟡 **GUESS:** Use clearly gamified foraging, plus an in-game reminder never to eat wild mushrooms without an expert. ❓ Q-16 (reminder part still open)
@@ -114,4 +165,5 @@ Auto-save. Pause anytime. Colorblind-friendly signals for mold (don't rely only 
   3. **Prep the next batch:** get substrate and spawn ready ahead of time.
   4. **Tend the compost:** turn spent substrate into compost (the recycling loop).
   5. **Odd jobs in town:** small tasks for pocket money, useful early before mushrooms sell.
-- 🟡 To decide: how long an in-game day lasts in real minutes, and whether shops and markets have opening hours.
+- ✅ The day runs from 6 AM to midnight and lasts about 3 real minutes (Andrew confirmed this feels good for now).
+- 🟡 To decide: whether shops and markets have opening hours.

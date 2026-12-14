@@ -27,10 +27,10 @@ Shared words so Andrew and Claude Code mean the same thing.
 | **Batch** | One grow in progress (a bag, tub, or log). |
 | **Grow space** | A room or area with its own conditions. |
 | **Stage** | One chapter of the player journey (0–5). See `02-player-journey.md`. |
-| **Journal** | The in-game encyclopedia that fills as you learn. |
-| **Cleanliness score** | How likely a batch is to stay clean. In the prototype: "Shelf % clean", raised by the Clean button. |
-| **Spot** | The first visible sign of contamination. Cut it out the same day or it spreads and ruins the batch. |
-| **Green mold / bacterial blotch** | The two contaminants in the first version. Green mold comes from dirt; blotch comes from too much water. |
+| **Journal / Catalog** | The in-game encyclopedia that fills as you learn: one picture card per mushroom, shadowed until discovered. |
+| **Cleanliness score** | How likely a batch is to stay clean. In game v0.4 it's per shelf, drops each night, and the Clean action restores it. |
+| **Spot** | The one-day warning sign of contamination. Cut it out that day to save the kit. |
+| **Green mold / bacterial blotch** | The two contaminants in game v0.4. Green mold comes from dirt; bacterial blotch comes from wet caps. |
 | **Order** | A customer request with an amount and a deadline. |
 | **Unconfirmed** | A wild find that hasn't been identified yet. It can't be sold until an expert or the field guide confirms it. |
 | **Confirmed** | A find that has been correctly identified and can be sold. |
