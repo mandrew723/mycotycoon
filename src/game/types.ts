@@ -114,7 +114,18 @@ export interface ShopItem {
   // Gear that does a care job by itself: keeps the meter this far above the species' good line.
   autoHumidity?: { aboveGoodMin: number };
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
+  room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   description: string;
+}
+
+export interface RoomConfig {
+  name: string;
+  short: string;
+  baseSpots: number;
+  cols: number;
+  dryFactor: number;
+  cleanMinutes: number;
+  spread?: { neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
 }
 
 export interface EconomyConfig {
@@ -141,7 +152,9 @@ export interface GameState {
   version: 1;
   day: number;
   minutes: number; // time of day, minutes since midnight
-  grows: (Grow | null)[]; // one entry per shelf spot; null = empty spot
+  grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
+  spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
+  room?: string; // the grow space on screen
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;

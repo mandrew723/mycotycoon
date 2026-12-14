@@ -5,13 +5,15 @@ import timeData from '../data/time.json';
 import activityData from '../data/activities.json';
 import contaminationData from '../data/contamination.json';
 import economyData from '../data/economy.json';
+import roomData from '../data/rooms.json';
 import * as Wx from './weather';
-import type { ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, SpeciesConfig } from './types';
+import type { ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
 export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
+export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig> }).rooms;
 export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
@@ -55,7 +57,7 @@ export function kitsText(s: GameState): string {
 
 export function newGame(): GameState {
   const s: GameState = {
-    version: 1, day: 1, minutes: DAY_START, grows: [null], selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
+    version: 1, day: 1, minutes: DAY_START, grows: [null], spotRooms: ['shelf'], room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
   };
   Wx.updateForecast(s);
@@ -68,32 +70,103 @@ export function cur(s: GameState): Grow | null {
   return s.grows[s.selected] ?? null;
 }
 
+// ---------- Grow spaces (shelf, tent) ----------
+
+export function roomOf(s: GameState, i: number): string {
+  return s.spotRooms?.[i] ?? 'shelf';
+}
+
+export function room(id: string): RoomConfig {
+  return ROOMS[id] ?? ROOMS.shelf;
+}
+
+/** The spot numbers (indexes into s.grows) in a grow space, in order. */
+export function spotsIn(s: GameState, roomId: string): number[] {
+  return s.grows.map((_, i) => i).filter((i) => roomOf(s, i) === roomId);
+}
+
+/** The grow spaces you have, in the order they're listed in rooms.json. */
+export function roomsOwned(s: GameState): string[] {
+  return Object.keys(ROOMS).filter((r) => spotsIn(s, r).length > 0);
+}
+
+/** The grow space on screen right now. */
+export function currentRoom(s: GameState): string {
+  return s.room && spotsIn(s, s.room).length ? s.room : 'shelf';
+}
+
+/** Adds empty spots to a grow space, keeping each space's spots together. */
+export function addSpots(s: GameState, roomId: string, n: number) {
+  s.spotRooms ??= s.grows.map(() => 'shelf');
+  const mine = spotsIn(s, roomId);
+  let at = mine.length ? mine[mine.length - 1] + 1 : s.grows.length;
+  for (let k = 0; k < n; k++, at++) {
+    s.grows.splice(at, 0, null);
+    s.spotRooms.splice(at, 0, roomId);
+    if (s.selected >= at) s.selected++;
+  }
+}
+
+/** "Kit 2" on the shelf alone, "Tent 3" once you have more than one space, "Your kit" with one spot. */
+export function spotName(s: GameState, i: number): string {
+  const r = roomOf(s, i);
+  const n = spotsIn(s, r).indexOf(i) + 1;
+  if (roomsOwned(s).length > 1) return `${room(r).short} ${n}`;
+  return s.grows.length > 1 ? `Kit ${n}` : 'Your kit';
+}
+
+/** Spots next to this one in its grow space (left, right, above, below), for spreading mold. */
+function neighbours(s: GameState, i: number): number[] {
+  const r = roomOf(s, i);
+  const spots = spotsIn(s, r);
+  const k = spots.indexOf(i);
+  const cols = room(r).cols;
+  const out: number[] = [];
+  if (k % cols > 0) out.push(spots[k - 1]);
+  if (k % cols < cols - 1 && k + 1 < spots.length) out.push(spots[k + 1]);
+  if (k - cols >= 0) out.push(spots[k - cols]);
+  if (k + cols < spots.length) out.push(spots[k + cols]);
+  return out;
+}
+
+/** Is any bag next to this one carrying mold that could spread tonight? */
+export function moldyNeighbour(s: GameState, i: number): string | undefined {
+  if (!room(roomOf(s, i)).spread) return undefined;
+  const n = neighbours(s, i).find((j) => s.grows[j]?.contamination || s.grows[j]?.stage === 'lost');
+  return n === undefined ? undefined : spotName(s, n);
+}
+
 /** The grows that exist, skipping empty spots. */
 function allGrows(s: GameState): Grow[] {
   return s.grows.filter((g): g is Grow => !!g);
 }
 
-/** The humidity tent (and any later gear) slows how fast the air dries out. */
-function humidityDropFactor(s: GameState): number {
-  let f = 1;
-  for (const item of ECON.shop) if (s.owned.includes(item.id) && item.humidityDropFactor) f *= item.humidityDropFactor;
+const inRoom = (roomId: string) => (i: { room?: string }) => (i.room ?? 'shelf') === roomId;
+
+/** The humidity tent (and the grow tent itself) slow how fast the air dries out in their space. */
+function humidityDropFactor(s: GameState, roomId: string): number {
+  let f = room(roomId).dryFactor;
+  for (const item of ECON.shop.filter(inRoom(roomId))) if (s.owned.includes(item.id) && item.humidityDropFactor) f *= item.humidityDropFactor;
   return f;
 }
 
-/** Gear you own that does a care job by itself (humidifier, timer fan). */
-export function ownedGear(s: GameState) {
-  return ECON.shop.filter((i) => s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
+/** Gear you own in a grow space that does a care job by itself (humidifier, timer fan, climate controller). */
+export function ownedGear(s: GameState, roomId: string) {
+  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
 }
 
-/** Which gear is helping, for the shelf screen: e.g. { humidity: 'humidity tent', air: 'timer fan on' }. */
-export function gearRunning(s: GameState): { humidity?: string; air?: string; tent: boolean } {
-  const gear = ownedGear(s);
-  const tent = ECON.shop.some((i) => s.owned.includes(i.id) && i.humidityDropFactor);
+/** Which gear is helping in a grow space, for the screen: e.g. { humidity: 'humidifier on', air: 'timer fan on' }. */
+export function gearRunning(s: GameState, roomId = 'shelf'): { humidity?: string; air?: string; tent: boolean; controller: boolean } {
+  const gear = ownedGear(s, roomId);
+  const tent = ECON.shop.some((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && i.humidityDropFactor);
+  const controller = gear.some((i) => i.autoHumidity && i.autoFreshAir);
+  if (controller) return { humidity: 'controller on', air: 'controller on', tent, controller };
   const humid = gear.some((i) => i.autoHumidity);
   return {
     humidity: humid && tent ? 'tent + humidifier' : humid ? 'humidifier on' : tent ? 'tent on' : undefined,
     air: gear.some((i) => i.autoFreshAir) ? 'timer fan on' : undefined,
     tent,
+    controller,
   };
 }
 
@@ -101,10 +174,10 @@ export function gearRunning(s: GameState): { humidity?: string; air?: string; te
  * Owned gear does the routine care: tops fresh air and humidity back up for every kit that's fruiting.
  * Picking and cleaning always stay by hand.
  */
-function runGear(s: GameState, g: Grow) {
+function runGear(s: GameState, g: Grow, roomId: string) {
   if (!needsCare(g)) return;
   const sp = species(g.speciesId);
-  const gear = ownedGear(s);
+  const gear = ownedGear(s, roomId);
   for (const i of gear) {
     if (!i.autoFreshAir) continue;
     // Like a real timer fan: it runs now and then (when the air is nearly stuffy), not every hour.
@@ -266,11 +339,13 @@ function canContaminate(g: Grow | null): g is Grow {
 
 /** Wipe down the whole shelf, cutting out any mold spots. Takes clock time. */
 export function clean(s: GameState): { message: string; bedtime: boolean } {
-  const kits = allGrows(s).filter(canContaminate);
-  if (kits.length === 0) return { message: 'Nothing on the shelf needs cleaning.', bedtime: false };
+  const r = currentRoom(s);
+  const where = r === 'shelf' ? 'shelf' : room(r).name.toLowerCase();
+  const kits = spotsIn(s, r).map((i) => s.grows[i]).filter(canContaminate);
+  if (kits.length === 0) return { message: `Nothing in the ${where} needs cleaning.`, bedtime: false };
   const spotted = kits.filter((g) => g.contamination);
-  if (spotted.length === 0 && kits.every((g) => g.cleanliness >= 100)) return { message: 'The shelf is already spotless.', bedtime: false };
-  const mins = CONTAM.cleanMinutes;
+  if (spotted.length === 0 && kits.every((g) => g.cleanliness >= 100)) return { message: `The ${where} is already spotless.`, bedtime: false };
+  const mins = room(r).cleanMinutes ?? CONTAM.cleanMinutes;
   let message: string;
   if (spotted.length) {
     const c = contaminant(spotted[0].contamination!.type);
@@ -278,10 +353,11 @@ export function clean(s: GameState): { message: string; bedtime: boolean } {
       g.contamination = null;
       if (needsCare(g)) g.quality = Math.max(species(g.speciesId).penalties.qualityFloor, g.quality - CONTAM.cutOutQualityCost);
     }
-    message = `You carefully cut out the ${c.name.toLowerCase()} and scrub the shelf (${mins} min). Caught it in time! ${c.lesson}`;
+    const n = spotted.length > 1 ? ` on ${spotted.length} bags` : '';
+    message = `You carefully cut out the ${c.name.toLowerCase()}${n} and scrub the ${where} (${mins} min). Caught it in time! ${c.lesson}`;
     log(s, message);
   } else {
-    message = `You wipe down the shelf and wash your hands (${mins} min). Spotless.`;
+    message = `You wipe down the ${where} and wash your hands (${mins} min). Spotless.`;
   }
   for (const g of kits) g.cleanliness = 100;
   const bedtime = advanceClock(s, mins);
@@ -343,17 +419,18 @@ export function clockText(minutes: number): string {
 /** One in-game hour passes: conditions drift, and bad hours are counted. */
 function passHour(s: GameState) {
   const wx = Wx.today(s);
-  const dry = humidityDropFactor(s) * Wx.humidityDropFactor(wx);
   const stale = Wx.airDropFactor(wx);
-  for (const g of allGrows(s)) {
-    if (!needsCare(g)) continue;
+  for (const [i, g] of s.grows.entries()) {
+    if (!g || !needsCare(g)) continue;
+    const r = roomOf(s, i);
+    const dry = humidityDropFactor(s, r) * Wx.humidityDropFactor(wx);
     const sp = species(g.speciesId);
     if (g.humidity < sp.humidity.goodMin) g.dryHours++;
     else if (g.humidity >= sp.humidity.tooWet) g.wetHours++;
     if (g.freshAir < sp.freshAir.goodMin) g.stuffyHours++;
     g.humidity = clamp(g.humidity - Math.round(sp.humidity.hourlyDrop * dry));
     g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.hourlyDrop * stale));
-    runGear(s, g);
+    runGear(s, g, r);
   }
 }
 
@@ -379,7 +456,10 @@ export function sleep(s: GameState): string[] {
   advanceClock(s, BEDTIME - s.minutes);
 
   const multi = s.grows.length > 1;
-  const nights = s.grows.map((g) => (g ? nightForGrow(s, g) : { before: [] as string[], after: [] as string[], lost: false }));
+  // Which bags could spread mold tonight (in a space that shares its air), before the night changes them
+  const sources = s.grows.map((g, i) => (g && room(roomOf(s, i)).spread && (g.contamination ? 'spot' : g.stage === 'lost' ? 'ruined' : '')) || '');
+  const nights = s.grows.map((g, i) => (g ? nightForGrow(s, g, i) : { before: [] as string[], after: [] as string[], lost: false }));
+  const spreadLines = spreadMold(s, sources);
 
   s.day++;
   s.minutes = DAY_START;
@@ -388,8 +468,8 @@ export function sleep(s: GameState): string[] {
   const report: string[] = [];
   s.grows.forEach((g, i) => {
     if (!g) return;
-    const lines = [...nights[i].before, ...morningForGrow(s, g, nights[i].lost)];
-    for (const l of lines) report.push(multi ? `Kit ${i + 1}: ${l}` : l);
+    const lines = [...nights[i].before, ...(spreadLines[i] ?? []), ...morningForGrow(s, g, nights[i].lost, roomOf(s, i))];
+    for (const l of lines) report.push(multi ? `${spotName(s, i)}: ${l}` : l);
   });
 
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
@@ -401,11 +481,13 @@ export function sleep(s: GameState): string[] {
 }
 
 /** The night's checks for one kit: mold, then how yesterday's care went. */
-function nightForGrow(s: GameState, g: Grow): { before: string[]; after: string[]; lost: boolean } {
+function nightForGrow(s: GameState, g: Grow, i: number): { before: string[]; after: string[]; lost: boolean } {
   const report: string[] = [];
   // Mold check happens first, using today's wet hours and shelf cleanliness.
   const contam = overnightContamination(s, g);
   report.push(...contam.lines);
+  const spread = room(roomOf(s, i)).spread;
+  if (spread && g.contamination && !contam.lost) report.push(spread.warning);
 
   if (needsCare(g)) {
     const sp = species(g.speciesId);
@@ -428,14 +510,40 @@ function nightForGrow(s: GameState, g: Grow): { before: string[]; after: string[
     if (g.quality === before && !g.contamination) report.push('The mushrooms had a good day yesterday.');
 
     const wx = Wx.today(s);
-    g.humidity = clamp(g.humidity - Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s) * Wx.humidityDropFactor(wx)));
+    g.humidity = clamp(g.humidity - Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * Wx.humidityDropFactor(wx)));
     g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.nightlyDrop * Wx.airDropFactor(wx)));
   }
   return { before: report, after: [], lost: contam.lost };
 }
 
+/**
+ * In a space that shares its air (the tent), mold that wasn't cut out can drift to the bags next to it.
+ * It only ever gives them a spot (a warning they can cut out the next day), never ruins them outright.
+ * Returns report lines per spot.
+ */
+function spreadMold(s: GameState, sources: string[]): string[][] {
+  const lines: string[][] = s.grows.map(() => []);
+  sources.forEach((kind, i) => {
+    if (!kind) return;
+    const spread = room(roomOf(s, i)).spread!;
+    const from = s.grows[i]!;
+    const type = from.lostTo ?? 'green_mold';
+    for (const j of neighbours(s, i)) {
+      const g = s.grows[j];
+      if (!canContaminate(g) || g.contamination) continue;
+      const sealed = g.stage === 'colonizing' || g.stage === 'resting';
+      const chance = (kind === 'spot' ? spread.neighbourChance : spread.fromRuinedChance) * (sealed ? spread.sealedFactor : 1);
+      if (Math.random() >= chance) continue;
+      g.contamination = { type, spottedDay: s.day + 1 };
+      const why = kind === 'spot' ? 'the moldy bag next to it' : 'the ruined bag next to it';
+      lines[j].push(`Spores drifted over from ${spotName(s, i)} (${why}): a ${contaminant(type).name.toLowerCase()} spot. Cut it out today.`);
+    }
+  });
+  return lines;
+}
+
 /** The next morning for one kit: reset the day's counters and grow to the next stage. */
-function morningForGrow(s: GameState, g: Grow, lost: boolean): string[] {
+function morningForGrow(s: GameState, g: Grow, lost: boolean, roomId: string): string[] {
   const report: string[] = [];
   g.dryHours = 0;
   g.wetHours = 0;
@@ -476,7 +584,7 @@ function morningForGrow(s: GameState, g: Grow, lost: boolean): string[] {
     const pct = Math.round((g.daysInStage / sp.colonizeDays) * 100);
     report.push(`The mycelium has spread through about ${pct}% of the bag.`);
   }
-  runGear(s, g); // gear keeps running overnight, so the morning starts in range
+  runGear(s, g, roomId); // gear keeps running overnight, so the morning starts in range
   return report;
 }
 
@@ -583,10 +691,9 @@ export interface Attention {
 /** Every kit problem the player should know about right now, most urgent first. */
 export function attentionList(s: GameState): Attention[] {
   const out: Attention[] = [];
-  const multi = s.grows.length > 1;
   s.grows.forEach((g, i) => {
     if (!g) return;
-    const who = multi ? `Kit ${i + 1}` : 'Your kit';
+    const who = spotName(s, i);
     if (g.contamination) out.push({ slot: i, key: 'spot', text: `${who} has a mold spot! Cut it out today or it spreads.`, short: `${who} has a mold spot` });
     if (g.stage === 'lost') out.push({ slot: i, key: 'lost', text: `${who} is ruined. Throw it out to free the spot.`, short: `${who} is ruined` });
     if (g.stage === 'spent') out.push({ slot: i, key: 'spent', text: `${who} is spent. Compost it to free the spot.`, short: `${who} is spent` });

@@ -1,5 +1,5 @@
 {
-  "_readme": "Mold and contamination tuning. Chances are per night (0.05 = 5%). Cleanliness runs 0-100. 'scale' is how hard contamination hits at each size of operation; only 'kit' is used for now, bigger tiers come with bigger grow spaces later.",
+  "_readme": "Mold and contamination tuning. Chances are per night (0.05 = 5%). Cleanliness runs 0-100. 'scale' is how hard contamination hits at each size of operation; 'kit' is the cabin shelf; 'tent' is where mold can spread between bags (spread rules are in src/data/rooms.json).",
   "cleanMinutes": 30,
   "dirtPerDay": 20,
   "overripeExtraDirt": 20,
@@ -16,7 +16,14 @@
   },
   "cutOutQualityCost": 10,
   "scale": {
-    "kit": { "label": "One grow kit", "whatYouLose": "this kit" }
+    "kit": {
+      "label": "One grow kit",
+      "whatYouLose": "this kit"
+    },
+    "tent": {
+      "label": "The grow tent",
+      "whatYouLose": "this bag, and maybe its neighbours"
+    }
   },
   "contaminants": {
     "green_mold": {
