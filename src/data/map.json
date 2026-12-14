@@ -11,6 +11,10 @@
   "town": [
    31,
    12
+  ],
+  "shed": [
+   10,
+   6
   ]
  },
  "places": {
@@ -34,8 +38,8 @@
   "T.,TT.TTTT..TT,u.TTT~~.TTTT.TTT.TTT,TTTTT.,,TTTT",
   "TT...........,.TTT,T~~T.TTT....................T",
   "T,.*.....,.m.TT.T,TT~~T,T,,T.u................uT",
-  "Tu...###.....T,T,TT.~~TTTuT..*.####........##..T",
-  "TT...###....*TTTTTu,~~,TTuTT...####...###..##..T",
+  "Tu...###..##.T,T,TT.~~TTTuT..*.####........##..T",
+  "TT...###..##*TTTTTu,~~,TTuTT...####...###..##..T",
   "TT.,.###.....TT,,,TT~~T.T,TT...####...###......T",
   "T.*...=......TTTTTTT~~T.T,T......c.....c.......T",
   "T.....=.#..,.,..,TTT~~TT..TT.*...c.....c....fffT",
@@ -71,6 +75,20 @@
    ],
    "action": "cabin",
    "label": "Your cabin"
+  },
+  {
+   "id": "shed",
+   "sprite": "map-shed",
+   "x": 10,
+   "y": 4,
+   "w": 2,
+   "h": 2,
+   "door": [
+    10,
+    6
+   ],
+   "action": "shed",
+   "label": "The old shed"
   },
   {
    "id": "store",

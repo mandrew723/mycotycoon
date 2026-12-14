@@ -1,5 +1,5 @@
 {
-  "_readme": "Grow spaces. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec).",
+  "_readme": "Grow spaces. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed A' and 'Shed B', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first.",
   "rooms": {
     "shelf": {
       "name": "Cabin shelf",
@@ -20,7 +20,38 @@
         "neighbourChance": 0.5,
         "fromRuinedChance": 0.25,
         "sealedFactor": 0.5,
-        "warning": "The tent shares its air: if this isn't cut out today, the bags next to it may catch it tonight."
+        "warning": "The tent shares its air: if this isn't cut out today, the bags next to it may catch it tonight.",
+        "mode": "neighbours"
+      }
+    },
+    "shed": {
+      "name": "The old shed, rack A",
+      "short": "Shed A",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.3,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.3,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The shed shares its air: if this isn't cut out today, any bag on this rack may catch it tonight."
+      }
+    },
+    "shed2": {
+      "name": "The old shed, rack B",
+      "short": "Shed B",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.3,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.3,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The shed shares its air: if this isn't cut out today, any bag on this rack may catch it tonight."
       }
     }
   }
