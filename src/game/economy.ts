@@ -2,11 +2,12 @@
 // All numbers live in src/data/economy.json.
 import { ECON, advanceClock, clockText, log } from './growLogic';
 import { findConfig, speciesName } from './forage';
+import { activeOrder } from './orders';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
   const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
-  return Math.round((lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade]);
+  return Math.round((lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade] * (lot.priceFactor ?? 1));
 }
 
 export function basketGrams(s: GameState): number {
@@ -21,8 +22,10 @@ export function basketValue(s: GameState): number {
 export function basketSummary(s: GameState): { name: string; grade: Grade; grams: number; value: number }[] {
   const groups = new Map<string, { name: string; grade: Grade; grams: number; value: number }>();
   for (const lot of s.basket) {
-    const key = `${lot.speciesId}:${lot.grade}`;
-    const g = groups.get(key) ?? { name: speciesName(lot.speciesId), grade: lot.grade, grams: 0, value: 0 };
+    const extra = (lot.priceFactor ?? 1) > 1;
+    const key = `${lot.speciesId}:${lot.grade}:${extra}`;
+    const name = speciesName(lot.speciesId) + (extra ? ' (extra blue)' : '');
+    const g = groups.get(key) ?? { name, grade: lot.grade, grams: 0, value: 0 };
     g.grams += lot.grams;
     g.value += lotValue(lot);
     groups.set(key, g);
@@ -42,20 +45,52 @@ export function hoursText(place: Place): string {
   return `${clockText(h.openHour * 60)} to ${clockText(h.closeHour * 60)}`;
 }
 
-/** Sell everything in the basket. */
+/**
+ * Splits the basket into what's kept back for an open order (best grades first, up to the order's size)
+ * and what's free to sell.
+ */
+export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLot[] } {
+  const a = activeOrder(s);
+  if (!a) return { keep: [], sell: [...s.basket] };
+  const { cfg } = a;
+  let need = cfg.grams;
+  const keep: BasketLot[] = [];
+  const sell: BasketLot[] = [];
+  const ordered = [...s.basket].sort((x, y) => x.grade.localeCompare(y.grade));
+  for (const lot of ordered) {
+    const counts = lot.speciesId === cfg.speciesId && lot.grade <= cfg.minGrade;
+    if (!counts || need <= 0) { sell.push(lot); continue; }
+    const take = Math.min(lot.grams, need);
+    need -= take;
+    keep.push({ ...lot, grams: take });
+    if (lot.grams > take) sell.push({ ...lot, grams: lot.grams - take });
+  }
+  return { keep, sell };
+}
+
+/** What 'Sell all' would earn right now (leaving any order's mushrooms in the basket). */
+export function sellableValue(s: GameState): number {
+  return splitForOrder(s).sell.reduce((n, l) => n + lotValue(l), 0);
+}
+
+/** Sell everything in the basket, except mushrooms kept back for an open order. */
 export function sellAll(s: GameState): string {
   if (s.basket.length === 0) return 'Your basket is empty. Harvest some mushrooms first.';
   if (!isOpen('market', s.minutes)) return `The market is closed. It's open ${hoursText('market')}.`;
-  const grams = basketGrams(s);
-  const value = basketValue(s);
+  const { keep, sell } = splitForOrder(s);
+  if (sell.length === 0) return 'Everything in your basket is kept back for the order. Deliver it instead.';
+  const grams = sell.reduce((n, l) => n + l.grams, 0);
+  const value = sell.reduce((n, l) => n + lotValue(l), 0);
+  const kept = keep.reduce((n, l) => n + l.grams, 0);
   const first = s.totalEarned === 0;
   s.money += value;
   s.totalEarned += value;
-  s.basket = [];
+  s.basket = keep;
   const chat = ECON.market.vendorLines[Math.floor(Math.random() * ECON.market.vendorLines.length)];
+  const held = kept ? ` (You keep ${kept} g back for the order.)` : '';
   const msg = first
-    ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money. ${chat}`
-    : `You sell ${grams} g of mushrooms for $${value}. ${chat}`;
+    ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${held} ${chat}`
+    : `You sell ${grams} g of mushrooms for $${value}.${held} ${chat}`;
   log(s, msg);
   return msg;
 }
@@ -64,7 +99,7 @@ export function shopItem(id: string): ShopItem | undefined {
   return ECON.shop.find((i) => i.id === id);
 }
 
-/** Gear and shelf spots can only be bought once; kits as many times as you like. */
+/** Gear, guides and shelf spots can only be bought once; kits as many times as you like. */
 export function alreadyOwned(s: GameState, item: ShopItem): boolean {
   return item.kind !== 'kit' && s.owned.includes(item.id);
 }
@@ -86,8 +121,13 @@ export function buy(s: GameState, id: string): string {
   s.money -= item.price;
   let msg: string;
   if (item.kind === 'kit') {
-    s.kits++;
+    const id = item.speciesId ?? 'pearl_oyster';
+    s.kitStock[id] = (s.kitStock[id] ?? 0) + 1;
     msg = `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
+  } else if (item.kind === 'guide') {
+    s.owned.push(item.id);
+    const kit = ECON.shop.find((i) => i.kind === 'kit' && i.requires === item.id);
+    msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` The store now stocks ${kit.name.toLowerCase()}s ($${kit.price}).` : ''}`;
   } else if (item.kind === 'slot') {
     s.owned.push(item.id);
     for (let i = 0; i < (item.addsSpots ?? 1); i++) s.grows.push(null);

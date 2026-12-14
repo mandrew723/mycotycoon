@@ -1,5 +1,5 @@
 {
-  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100.",
+  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100. Optional extras: 'mistBruise' = quality lost each time you mist by hand (lion's mane bruises where water drips on it); 'coolBonus' = harvests picked on a day at or below 'maxTempF' sell for 'priceFactor' times the price (blue oysters turn bluer in the cold); 'needs' is the one-line tip shown on the kit card; 'stageText' are the morning-report lines when it grows. Blue oyster and lion's mane numbers are first guesses (14 Dec).",
   "pearl_oyster": {
     "name": "Pearl oyster",
     "flavor": "The friendliest mushroom in the forest.",
@@ -44,6 +44,119 @@
       "overripeFactor": 0.5,
       "gradeA": 85,
       "gradeB": 65
+    },
+    "needs": "Easy-going. Mist and fan a few times a day.",
+    "stageText": {
+      "babies": "The pins have become baby oyster clusters. You could pick them now, but they'd be small.",
+      "ready": "The clusters are full-sized with flat caps: ready to harvest! Pick today for the best yield."
+    }
+  },
+  "blue_oyster": {
+    "name": "Blue oyster",
+    "flavor": "Blue when it's young. Aren't we all.",
+    "kitName": "Blue oyster grow kit",
+    "needs": "Likes it wetter and airier than pearl. Picked on a cool day (60°F or less), the caps come out extra blue and sell for more.",
+    "colonizeDays": 3,
+    "pinDays": 1,
+    "fruitDays": 2,
+    "restDays": 2,
+    "flushes": 2,
+    "baseYieldGrams": 280,
+    "flushYield": [
+      1,
+      0.6
+    ],
+    "humidity": {
+      "afterOpening": 78,
+      "nightlyDrop": 35,
+      "mistAmount": 10,
+      "goodMin": 70,
+      "tooWet": 100,
+      "hourlyDrop": 3
+    },
+    "freshAir": {
+      "afterOpening": 75,
+      "nightlyDrop": 40,
+      "goodMin": 55,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
+      "hourlyDrop": 5
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 15,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    },
+    "coolBonus": {
+      "maxTempF": 60,
+      "priceFactor": 1.25,
+      "text": "The cool air turned the caps a deep steel blue: they'll fetch extra at the market."
+    },
+    "stageText": {
+      "babies": "The pins have become little steel-blue clusters. You could pick them now, but they'd be small.",
+      "ready": "The blue clusters are full-sized: ready to harvest! Pick on a cool day for extra-blue caps."
+    }
+  },
+  "lions_mane": {
+    "name": "Lion's mane",
+    "flavor": "Seafood, without the sea.",
+    "kitName": "Lion's mane grow kit",
+    "needs": "Wants very damp air but hates being misted: water drips bruise it brown. Let the humidifier do the work. Needs little fresh air. Slow, but pays well.",
+    "colonizeDays": 5,
+    "pinDays": 2,
+    "fruitDays": 3,
+    "restDays": 3,
+    "flushes": 2,
+    "baseYieldGrams": 350,
+    "flushYield": [
+      1,
+      0.5
+    ],
+    "mistBruise": 4,
+    "humidity": {
+      "afterOpening": 88,
+      "nightlyDrop": 35,
+      "mistAmount": 10,
+      "goodMin": 80,
+      "tooWet": 100,
+      "hourlyDrop": 3
+    },
+    "freshAir": {
+      "afterOpening": 70,
+      "nightlyDrop": 30,
+      "goodMin": 35,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
+      "hourlyDrop": 3
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 10,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    },
+    "stageText": {
+      "babies": "A small white knob is pushing out of the bag, growing soft little spines.",
+      "ready": "A full white pom-pom with long dangling spines: ready to harvest! Pick before it yellows."
     }
   }
 }

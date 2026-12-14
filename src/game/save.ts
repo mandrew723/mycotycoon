@@ -6,7 +6,7 @@ import { updateForecast } from './weather';
 
 const KEY = 'mycotycoon-save-v1';
 
-type OldSave = GameState & { grow?: Grow | null; basketGrams?: number };
+type OldSave = GameState & { grow?: Grow | null; basketGrams?: number; kits?: number };
 
 export function loadGame(): GameState | null {
   try {
@@ -24,7 +24,9 @@ export function loadGame(): GameState | null {
     }
     s.selected = Math.min(s.selected ?? 0, s.grows.length - 1);
     s.money ??= ECON.startingMoney;
-    s.kits ??= 0;
+    // Saves from before there was more than one kind of kit
+    if (!s.kitStock) s.kitStock = { pearl_oyster: s.kits ?? 0 };
+    delete s.kits;
     s.owned ??= [];
     s.visited ??= ['cabin'];
     s.totalEarned ??= 0;

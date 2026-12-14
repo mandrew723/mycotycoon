@@ -1,7 +1,7 @@
 // Foraging rules: forage spots in the woods, rare finds, the expert, and the collection journal.
 // All numbers live in src/data/forage.json. Nothing about drawing here.
 import forageData from '../data/forage.json';
-import { advanceClock, log, species } from './growLogic';
+import { advanceClock, growableSpecies, log, species, speciesLock } from './growLogic';
 import * as Wx from './weather';
 import type { GameState } from './types';
 
@@ -156,22 +156,28 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
 export function journalText(s: GameState): string {
   forageState(s);
   const lines: string[] = [];
-  const grown = Object.entries(s.journal);
-  lines.push('GROWN ON YOUR SHELF');
-  if (grown.length === 0) lines.push('  Nothing harvested yet.');
-  for (const [id, j] of grown) lines.push(`  ✓ ${speciesName(id)}: harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`);
+  lines.push('GROWN BY YOU');
+  for (const id of growableSpecies()) {
+    const j = s.journal[id];
+    const lock = speciesLock(s, id);
+    if (j) lines.push(`  ✓ ${speciesName(id)}: harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`);
+    else if (lock) lines.push(`  🔒 ${speciesName(id)}: ${lock}`);
+    else lines.push(`  · ${speciesName(id)}: not harvested yet`);
+  }
   const total = FORAGE.finds.length;
   const have = FORAGE.finds.filter((f) => s.found![f.id]).length;
   lines.push('', `FOUND IN THE WOODS  (${have} of ${total})`);
+  const missing = new Map<string, number>();
   for (const f of FORAGE.finds) {
     const n = s.found![f.id];
     const tag = RARITY_LABEL[f.rarity];
-    if (!n) lines.push(`  ? ???  (${tag})`);
+    if (!n) missing.set(tag, (missing.get(tag) ?? 0) + 1);
     else {
       const what = f.kind === 'edible' ? '' : f.kind === 'curiosity' ? ', collection only' : ', a piece kept alive for growing one day';
       lines.push(`  ✓ ${f.name}  (${tag}): found ${n}×${what}`);
     }
   }
+  if (missing.size) lines.push(`  ? Still to find: ${[...missing].map(([tag, n]) => `${n} ${tag.toLowerCase()}`).join(', ')}`);
   const waiting = s.finds!.length;
   if (waiting) lines.push('', `${waiting} unconfirmed find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.`);
   lines.push('', FORAGE.safetyNote);

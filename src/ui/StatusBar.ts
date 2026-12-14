@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { basketGrams, basketSummary, hoursText } from '../game/economy';
-import { ECON, species, stageLabel } from '../game/growLogic';
+import { kitsInStock, kitsTotal, species, stageLabel } from '../game/growLogic';
 import type { GameState } from '../game/types';
 import { showPopup } from '../scenes/PopupScene';
 import * as Wx from '../game/weather';
@@ -33,7 +33,7 @@ export class StatusBar {
 
   refresh() {
     const s = this.s;
-    this.kits.setText(`Kits: ${s.kits} ▾`);
+    this.kits.setText(`Kits: ${kitsTotal(s)} ▾`);
     this.basket.setText(`Basket: ${basketGrams(s)} g ▾`);
     this.money.setText(`$${s.money}`);
     const wx = Wx.today(s);
@@ -66,9 +66,9 @@ export class StatusBar {
 
   private showKits() {
     const s = this.s;
-    const kitName = ECON.shop.find((i) => i.kind === 'kit')?.name ?? 'Grow kit';
-    const stock = s.kits > 0
-      ? `In the cupboard:\n${kitName} × ${s.kits}`
+    const ids = kitsInStock(s);
+    const stock = ids.length
+      ? `In the cupboard:\n${ids.map((id) => `${species(id).kitName} × ${s.kitStock[id]}`).join('\n')}`
       : 'In the cupboard: none. Buy kits at the general store in Port Bellows.';
     const shelf = s.grows.map((g, i) => {
       const where = s.grows.length > 1 ? `Spot ${i + 1}` : 'Shelf';

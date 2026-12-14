@@ -3,6 +3,7 @@ import * as G from '../game/growLogic';
 import * as E from '../game/economy';
 import { ClockTicker } from '../game/clockTicker';
 import * as F from '../game/forage';
+import * as O from '../game/orders';
 import * as Wx from '../game/weather';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
@@ -228,7 +229,7 @@ export class MapScene extends Phaser.Scene {
 
   private refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
-    this.dayText.setText(`Day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
     this.placeText.setText(this.inTown() ? 'Port Bellows' : 'The woods by your cabin');
     this.status.refresh();
     this.refreshAlerts();
@@ -611,26 +612,63 @@ export class MapScene extends Phaser.Scene {
 
   private openMarket() {
     const open = E.isOpen('market', this.s.minutes);
-    const { c, close, top } = this.modal(G.ECON.market.name, open ? `Open today until ${G.clockText(G.ECON.market.closeHour * 60)}.` : `Closed right now. Open ${E.hoursText('market')}.`);
-    const rows = E.basketSummary(this.s);
-    const lines = rows.length === 0
-      ? ['Your basket is empty. Grow and harvest some mushrooms, then bring them here.']
-      : rows.map((r) => `${r.name}, grade ${r.grade}:  ${r.grams} g  →  $${r.value}`);
-    const per100 = G.ECON.prices.pearl_oyster.perHundredGrams;
-    this.text(c, 190, top + 90, 'In your basket', 19, C.cream);
-    const body = this.text(c, 190, top + 120, lines.join('\n'), 17, C.tan);
-    this.text(c, 190, top + 130 + body.height, `Pearl oysters sell for $${per100} per 100 g at grade A. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once Wren has checked them, sell at their own prices.`, 15, C.dim);
-    const result = this.text(c, 190, top + 250, '', 16, C.amber);
-    const total = E.basketValue(this.s);
-    const sell = this.button(c, 190, top + 344, 300, 56, rows.length ? `Sell all for $${total}` : 'Nothing to sell', () => {
+    // Marge may have a new order for you (after your first sale).
+    const ask = open ? O.maybeOfferOrder(this.s) : undefined;
+    if (ask) saveGame(this.s);
+    const { c, close, top } = this.modal(G.ECON.market.name, open ? `Open today until ${G.clockText(G.ECON.market.closeHour * 60)}.` : `Closed right now. Open ${E.hoursText('market')}.`, 500);
+    const basketLines = () => {
+      const rows = E.basketSummary(this.s);
+      return rows.length === 0
+        ? 'Your basket is empty. Grow and harvest some mushrooms, then bring them here.'
+        : rows.map((r) => `${r.name}, grade ${r.grade}:  ${r.grams} g  →  $${r.value}`).join('\n');
+    };
+    this.text(c, 190, top + 82, 'In your basket', 19, C.cream);
+    const body = this.text(c, 190, top + 110, basketLines(), 16, C.tan);
+    const prices = G.growableSpecies().map((id) => `${G.species(id).name.toLowerCase()} $${G.ECON.prices[id]?.perHundredGrams}`).join(', ');
+    const note = this.text(c, 190, 0, `Grade A per 100 g: ${prices}. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once ${F.FORAGE.expert.name} has checked them, sell at their own prices.`, 14, C.dim);
+    // The order from Marge, if there is one
+    const orderBox = this.text(c, 190, 0, '', 15, C.cream);
+    const result = this.text(c, 190, 0, '', 15, C.amber);
+    const layout = () => {
+      note.setY(body.y + body.height + 8);
+      orderBox.setY(note.y + note.height + 12);
+      result.setY(orderBox.y + orderBox.height + 8);
+    };
+    let deliver: Button | undefined;
+    const refreshOrder = () => {
+      const a = O.activeOrder(this.s);
+      if (!a) {
+        orderBox.setText(this.s.totalEarned > 0 ? '' : 'Marge, at the next stall, says she sometimes needs mushrooms for special occasions. Make your first sale and she might ask.');
+      } else {
+        const have = O.gramsReady(this.s, a.cfg);
+        orderBox.setText(`📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts. Sell all keeps the order's share back.`);
+      }
+      deliver?.setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
+      layout();
+    };
+    if (ask) result.setText(ask);
+    const total = E.sellableValue(this.s);
+    const bottom = top + 500 - 76;
+    const canSell = () => E.splitForOrder(this.s).sell.length > 0;
+    const sell = this.button(c, 176, bottom, 236, 56, canSell() ? `Sell all for $${total}` : 'Nothing to sell', () => {
       result.setText(E.sellAll(this.s));
       saveGame(this.s);
       sell.setText('Sold!').setEnabled(false);
-      body.setText('Your basket is empty.');
+      body.setText(basketLines());
+      refreshOrder();
       this.refreshHud();
     }, C.button, C.buttonEdge);
-    sell.setEnabled(open && rows.length > 0);
-    this.button(c, 510, top + 344, 260, 56, 'Leave', close);
+    sell.setEnabled(open && canSell());
+    deliver = this.button(c, 420, bottom, 200, 56, 'Deliver order', () => {
+      result.setText(O.deliverOrder(this.s));
+      saveGame(this.s);
+      body.setText(basketLines());
+      sell.setText(canSell() ? `Sell all for $${E.sellableValue(this.s)}` : 'Nothing to sell').setEnabled(open && canSell());
+      refreshOrder();
+      this.refreshHud();
+    }, C.activity, C.activityEdge);
+    this.button(c, 628, bottom, 156, 56, 'Leave', close);
+    refreshOrder();
   }
 
   private openStore(page = 0) {
@@ -644,7 +682,8 @@ export class MapScene extends Phaser.Scene {
     const money = this.text(c, 770, top + 86, '', 17, C.cream).setOrigin(1, 0);
     const buttons: { item: (typeof G.ECON.shop)[number]; b: Button }[] = [];
     const refresh = () => {
-      money.setText(`$${this.s.money}  ·  ${this.s.kits} kit${this.s.kits === 1 ? '' : 's'} at home`);
+      const n = G.kitsTotal(this.s);
+      money.setText(`$${this.s.money}  ·  ${n} kit${n === 1 ? '' : 's'} at home`);
       for (const { item, b } of buttons) {
         const owned = E.alreadyOwned(this.s, item);
         const need = E.missingRequirement(this.s, item);
@@ -654,8 +693,8 @@ export class MapScene extends Phaser.Scene {
     G.ECON.shop.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 120 + i * 62;
       const need = E.missingRequirement(this.s, item);
-      this.text(c, 190, y, `${item.name}${need ? `  (needs the ${need.name.toLowerCase()})` : ''}  ·  $${item.price}`, 17, need ? C.dim : C.cream);
-      this.text(c, 190, y + 23, item.description, 14, C.tan, 410);
+      this.text(c, 190, y, `${need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream);
+      this.text(c, 190, y + 23, need ? `Locked: needs the ${need.name.toLowerCase()} ($${need.price}) first. ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
       const b = this.button(c, 620, y, 150, 50, '', () => {
         result.setText(E.buy(this.s, item.id));
         saveGame(this.s);

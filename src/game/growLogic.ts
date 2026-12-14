@@ -20,9 +20,42 @@ export function species(id: string): SpeciesConfig {
   return SPECIES[id];
 }
 
+/** Every mushroom you can grow on a shelf, in the order the data file lists them. */
+export function growableSpecies(): string[] {
+  return Object.keys(SPECIES).filter((k) => !k.startsWith('_'));
+}
+
+/** How many unopened kits are in the cupboard (all species). */
+export function kitsTotal(s: GameState): number {
+  return Object.values(s.kitStock).reduce((n, k) => n + k, 0);
+}
+
+/** The species you have kits for, e.g. ['pearl_oyster', 'blue_oyster']. */
+export function kitsInStock(s: GameState): string[] {
+  return growableSpecies().filter((id) => (s.kitStock[id] ?? 0) > 0);
+}
+
+/**
+ * Why a species can't be grown yet, in words (undefined when it can).
+ * Money unlocks species (Andrew, 2 Dec): buy its growing guide at the store.
+ */
+export function speciesLock(s: GameState, id: string): string | undefined {
+  const kit = ECON.shop.find((i) => i.kind === 'kit' && i.speciesId === id);
+  if (!kit?.requires || s.owned.includes(kit.requires)) return undefined;
+  const guide = ECON.shop.find((i) => i.id === kit.requires);
+  if (!guide) return undefined;
+  const before = guide.requires && !s.owned.includes(guide.requires) ? ECON.shop.find((i) => i.id === guide.requires) : undefined;
+  return `Buy the ${guide.name.toLowerCase()} at the general store ($${guide.price})${before ? `, after the ${before.name.toLowerCase()} ($${before.price})` : ''}.`;
+}
+
+/** "2 pearl oyster, 1 blue oyster" */
+export function kitsText(s: GameState): string {
+  return kitsInStock(s).map((id) => `${s.kitStock[id]} ${species(id).name.toLowerCase()}`).join(', ');
+}
+
 export function newGame(): GameState {
   const s: GameState = {
-    version: 1, day: 1, minutes: DAY_START, grows: [null], selected: 0, kits: ECON.startingKits,
+    version: 1, day: 1, minutes: DAY_START, grows: [null], selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
   };
   Wx.updateForecast(s);
@@ -106,10 +139,10 @@ export function canHarvest(g: Grow | null): boolean {
 
 // ---------- Player actions. Each returns a short message for the screen. ----------
 
-export function startKit(s: GameState, speciesId = 'pearl_oyster'): string {
+export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   if (cur(s)) return 'That shelf spot is already in use.';
-  if (s.kits <= 0) return 'No grow kits left. Buy one at the general store in Port Bellows.';
-  s.kits--;
+  if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy one at the general store in Port Bellows.';
+  s.kitStock[speciesId]--;
   const sp = species(speciesId);
   s.grows[s.selected] = {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
@@ -128,10 +161,16 @@ export function mist(s: GameState): string {
       ? 'No need yet. The bag is sealed and stays moist inside.'
       : g.stage === 'lost' ? 'The kit is ruined. Throw it out.' : 'This kit is spent. Misting won\'t help.';
   }
-  g.humidity = clamp(g.humidity + species(g.speciesId).humidity.mistAmount);
-  return g.humidity >= species(g.speciesId).humidity.tooWet
-    ? 'Dripping wet! Too much water can cause rot overnight.'
-    : `Psst psst. Humidity now ${g.humidity}%.`;
+  const sp = species(g.speciesId);
+  g.humidity = clamp(g.humidity + sp.humidity.mistAmount);
+  let bruise = '';
+  if (sp.mistBruise) {
+    g.quality = Math.max(sp.penalties.qualityFloor, g.quality - sp.mistBruise);
+    bruise = ` The drips leave little brown bruises on the ${sp.name.toLowerCase()} (quality ${g.quality}%). A humidifier keeps it damp without touching it.`;
+  }
+  return g.humidity >= sp.humidity.tooWet
+    ? `Dripping wet! Too much water can cause rot overnight.${bruise}`
+    : `Psst psst. Humidity now ${g.humidity}%.${bruise}`;
 }
 
 export function fan(s: GameState): string {
@@ -171,7 +210,9 @@ export function harvest(s: GameState): string {
   const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
 
-  s.basket.push({ day: s.day, speciesId: g.speciesId, grams, grade });
+  // Blue oysters picked on a cool day come out extra blue and sell for more.
+  const cool = sp.coolBonus && Wx.today(s).tempF <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
+  s.basket.push({ day: s.day, speciesId: g.speciesId, grams, grade, ...(cool ? { priceFactor: cool.priceFactor } : {}) });
   s.harvests.push({ day: s.day, speciesId: g.speciesId, grams, grade });
   const j = s.journal[g.speciesId];
   if (!j) s.journal[g.speciesId] = { timesHarvested: 1, bestGrade: grade };
@@ -193,7 +234,7 @@ export function harvest(s: GameState): string {
   g.daysInStage = 0;
   g.quality = 100; // each flush starts fresh
 
-  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}. Into the basket to sell in town.${first ? ' New journal entry!' : ''} ${next}`;
+  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}. Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
   log(s, msg);
   return msg;
 }
@@ -203,7 +244,8 @@ export function compost(s: GameState): string {
   if (!g || (g.stage !== 'spent' && g.stage !== 'lost')) return 'Nothing to compost.';
   const lost = g.stage === 'lost';
   s.grows[s.selected] = null;
-  const next = s.kits > 0 ? `You have ${s.kits} kit${s.kits > 1 ? 's' : ''} ready to start.` : 'You\'re out of kits: the general store in Port Bellows sells them.';
+  const n = kitsTotal(s);
+  const next = n > 0 ? `You have ${n} kit${n > 1 ? 's' : ''} ready to start (${kitsText(s)}).` : 'You\'re out of kits: the general store in Port Bellows sells them.';
   const msg = lost
     ? `You bag up the ruined kit and take it far from the cabin, so the mold can't spread. The spot is free. ${next}`
     : `You compost the spent kit. The spot is free. ${next}`;
@@ -415,11 +457,11 @@ function morningForGrow(s: GameState, g: Grow, lost: boolean): string[] {
   } else if (g.stage === 'pinning' && g.daysInStage >= sp.pinDays) {
     g.stage = 'fruiting';
     g.daysInStage = 0;
-    report.push('The pins have become baby oyster clusters. You could pick them now, but they\'d be small.');
+    report.push(sp.stageText?.babies ?? 'The pins are growing into baby mushrooms. You could pick them now, but they\'d be small.');
   } else if (g.stage === 'fruiting' && g.daysInStage >= sp.fruitDays) {
     g.stage = 'ready';
     g.daysInStage = 0;
-    report.push('The clusters are full-sized with flat caps: ready to harvest! Pick today for the best yield.');
+    report.push(sp.stageText?.ready ?? 'The mushrooms are full-sized: ready to harvest! Pick today for the best yield.');
   } else if (g.stage === 'ready') {
     report.push(g.daysInStage === 1
       ? 'The cap edges are starting to curl up. Harvest soon.'
@@ -471,7 +513,7 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
 function canSleepThrough(s: GameState): boolean {
   const grows = allGrows(s);
   if (grows.length === 0) return false;
-  if (grows.length < s.grows.length && s.kits > 0) return false; // a kit could be started
+  if (grows.length < s.grows.length && kitsTotal(s) > 0) return false; // a kit could be started
   return grows.every((g) => (g.stage === 'colonizing' || g.stage === 'resting') && !g.contamination);
 }
 

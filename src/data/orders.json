@@ -1,0 +1,33 @@
+{
+  "_readme": "Orders from townsfolk: deliver a set amount of one mushroom at a set grade by a deadline, for extra pay. Change numbers here to rebalance; no coding needed. Orders are handed in at the farmers' market (Marge's stall) while it's open. The first order appears after your first sale; a new one comes 'gapDays' days after the last one was delivered or missed. 'minGrade' A means only grade A counts; B means A or B. 'payFactor' multiplies the normal grade-A price. 'dueWeekday' is the day it's due (the first one at least 'minDays' away). Orders with 'requires' only appear once you own that item (e.g. a growing guide). Orders go in list order, then repeat the 'repeat' ones at random. Missing an order costs nothing for now: Marge just shrugs. Days of the week: day 1 of a new game is a Monday. All numbers are guesses (14 Dec).",
+  "firstDay": "Monday",
+  "gapDays": 2,
+  "orders": [
+    {
+      "id": "marge_chowder", "from": "Marge", "speciesId": "pearl_oyster", "grams": 300, "minGrade": "A",
+      "dueWeekday": "Saturday", "minDays": 3, "payFactor": 2,
+      "ask": "Marge leans over from the next stall: \"I'm making chowder for the church supper. Could you bring me 300 g of grade A pearl oysters by Saturday? I'll pay double.\"",
+      "thanks": "Marge beams. \"Perfect! The chowder crowd won't know what hit them.\""
+    },
+    {
+      "id": "marge_blue", "from": "Marge", "speciesId": "blue_oyster", "grams": 400, "minGrade": "B", "requires": "guide_blue_oyster",
+      "dueWeekday": "Sunday", "minDays": 5, "payFactor": 1.75,
+      "ask": "Marge waves you over. \"My sister's opening a café up the coast. She'd love 400 g of blue oysters, grade B or better, by Sunday.\"",
+      "thanks": "\"Look at that colour!\" Marge says. \"She'll put them right in the window.\""
+    },
+    {
+      "id": "marge_lions", "from": "Marge", "speciesId": "lions_mane", "grams": 300, "minGrade": "A", "requires": "guide_lions_mane",
+      "dueWeekday": "Saturday", "minDays": 7, "payFactor": 2,
+      "ask": "Marge lowers her voice. \"A chef from the city is visiting. She asked if anyone round here grows lion's mane. 300 g, grade A, by Saturday?\"",
+      "thanks": "Marge whistles. \"That's the real thing. The chef wants your name.\""
+    }
+  ],
+  "repeat": [
+    { "id": "pearl_weekly", "from": "Marge", "speciesId": "pearl_oyster", "grams": 400, "minGrade": "B", "dueWeekday": "Saturday", "minDays": 4, "payFactor": 1.5,
+      "ask": "Marge: \"The chowder was such a hit. 400 g of pearl oysters, grade B or better, by Saturday?\"", "thanks": "\"Bless you,\" Marge says, and counts out the money." },
+    { "id": "blue_weekly", "from": "Marge", "speciesId": "blue_oyster", "grams": 300, "minGrade": "A", "requires": "guide_blue_oyster", "dueWeekday": "Friday", "minDays": 4, "payFactor": 1.75,
+      "ask": "Marge: \"The café wants more blues. 300 g, grade A this time, by Friday?\"", "thanks": "\"Same again next month, she says!\"" },
+    { "id": "lions_repeat", "from": "Marge", "speciesId": "lions_mane", "grams": 250, "minGrade": "B", "requires": "guide_lions_mane", "dueWeekday": "Sunday", "minDays": 7, "payFactor": 1.75,
+      "ask": "Marge: \"That chef's back. 250 g of lion's mane, grade B or better, by Sunday?\"", "thanks": "\"She says it's the best she's had outside the city.\"" }
+  ]
+}

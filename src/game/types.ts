@@ -17,6 +17,10 @@ export interface SpeciesConfig {
   freshAir: { afterOpening: number; nightlyDrop: number; hourlyDrop: number; goodMin: number; fanHumidityCost: number; fanAmount: number };
   penalties: { dry: number; wet: number; stuffy: number; qualityFloor: number; hoursBeforeDamage: number; hoursBeforeWetDamage: number };
   harvest: { earlyFactor: number; gettingOldFactor: number; overripeFactor: number; gradeA: number; gradeB: number };
+  needs?: string; // one-line care tip for the kit card
+  mistBruise?: number; // quality lost each time it's misted by hand
+  coolBonus?: { maxTempF: number; priceFactor: number; text: string };
+  stageText?: { babies?: string; ready?: string };
 }
 
 export interface Grow {
@@ -75,13 +79,34 @@ export interface BasketLot {
   speciesId: string;
   grams: number;
   grade: Grade;
+  priceFactor?: number; // e.g. 1.25 for extra-blue oysters picked on a cool day
+}
+
+export interface OrderConfig {
+  id: string;
+  from: string;
+  speciesId: string;
+  grams: number;
+  minGrade: Grade;
+  dueWeekday: string;
+  minDays: number;
+  payFactor: number;
+  requires?: string;
+  ask: string;
+  thanks: string;
+}
+
+/** An order a townsperson has placed and is waiting for. */
+export interface ActiveOrder {
+  id: string;
+  dueDay: number;
 }
 
 export interface ShopItem {
   id: string;
   name: string;
   price: number;
-  kind: 'kit' | 'gear' | 'slot';
+  kind: 'kit' | 'gear' | 'slot' | 'guide';
   speciesId?: string;
   humidityDropFactor?: number;
   addsSpots?: number; // shelf spots a 'slot' item adds
@@ -118,7 +143,7 @@ export interface GameState {
   minutes: number; // time of day, minutes since midnight
   grows: (Grow | null)[]; // one entry per shelf spot; null = empty spot
   selected: number; // which shelf spot the care buttons act on
-  kits: number; // unopened grow kits waiting in the cupboard
+  kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;
   basket: BasketLot[]; // harvested mushrooms waiting to be sold
   owned: string[]; // shop upgrades bought (gear and shelf spots)
@@ -134,5 +159,9 @@ export interface GameState {
   forage?: { day: number; spots: [number, number][]; sinceUncommon: number; sinceRare: number };
   finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
+  // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
+  order?: ActiveOrder | null;
+  ordersDone?: string[]; // ids of orders delivered or missed, in order
+  nextOrderDay?: number; // no new order before this day
   log: LogEntry[]; // newest first
 }
