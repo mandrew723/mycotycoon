@@ -95,6 +95,11 @@ export function sellAll(s: GameState): string {
   return msg;
 }
 
+/** What the general store sells (shed repairs are done at the shed). */
+export function storeItems(): ShopItem[] {
+  return ECON.shop.filter((i) => !i.soldAt);
+}
+
 export function shopItem(id: string): ShopItem | undefined {
   return ECON.shop.find((i) => i.id === id);
 }
@@ -113,7 +118,7 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
 export function buy(s: GameState, id: string): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
-  if (!isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
+  if (!item.soldAt && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
   if (need) return `You need the ${need.name.toLowerCase()} first.`;
@@ -132,12 +137,16 @@ export function buy(s: GameState, id: string): string {
     s.owned.push(item.id);
     const r = item.room ?? 'shelf';
     addSpots(s, r, item.addsSpots ?? 1);
-    msg = r === 'shelf'
+    msg = item.soldAt === 'shed'
+      ? `${item.name} ($${item.price}): done! ${item.description}`
+      : r === 'shelf'
       ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Now you can grow ${s.grows.length} kits at once!`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. ${item.description} Now you can grow ${s.grows.length} kits at once!`;
   } else {
     s.owned.push(item.id);
-    msg = `You buy the ${item.name.toLowerCase()} for $${item.price}. ${item.description}`;
+    msg = item.soldAt === 'shed'
+      ? `${item.name} ($${item.price}): done! ${item.description}`
+      : `You buy the ${item.name.toLowerCase()} for $${item.price}. ${item.description}`;
   }
   log(s, msg);
   return msg;

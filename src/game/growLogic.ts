@@ -120,6 +120,7 @@ function neighbours(s: GameState, i: number): number[] {
   const r = roomOf(s, i);
   const spots = spotsIn(s, r);
   const k = spots.indexOf(i);
+  if (room(r).spread?.mode === 'room') return spots.filter((j) => j !== i);
   const cols = room(r).cols;
   const out: number[] = [];
   if (k % cols > 0) out.push(spots[k - 1]);
@@ -141,7 +142,14 @@ function allGrows(s: GameState): Grow[] {
   return s.grows.filter((g): g is Grow => !!g);
 }
 
-const inRoom = (roomId: string) => (i: { room?: string }) => (i.room ?? 'shelf') === roomId;
+const inRoom = (roomId: string) => (i: { room?: string; rooms?: string[] }) => (i.rooms ?? [i.room ?? 'shelf']).includes(roomId);
+
+/** Gear like the shed's air filter makes mold less likely in its spaces. */
+export function roomMoldFactor(s: GameState, roomId: string): number {
+  let f = 1;
+  for (const item of ECON.shop.filter(inRoom(roomId))) if (s.owned.includes(item.id) && item.moldFactor) f *= item.moldFactor;
+  return f;
+}
 
 /** The humidity tent (and the grow tent itself) slow how fast the air dries out in their space. */
 function humidityDropFactor(s: GameState, roomId: string): number {
@@ -365,19 +373,20 @@ export function clean(s: GameState): { message: string; bedtime: boolean } {
 }
 
 /** Tonight's chance of a contamination spot, plus which kind is most likely and why. */
-export function contaminationRisk(g: Grow | null): { chance: number; level: 'Low' | 'Medium' | 'High'; likely: string; reason: string } {
+export function contaminationRisk(g: Grow | null, factor = 1): { chance: number; level: 'Low' | 'Medium' | 'High'; likely: string; reason: string } {
   if (!canContaminate(g)) return { chance: 0, level: 'Low', likely: 'green_mold', reason: '' };
   const c = CONTAM.chance;
   const fromDirt = c.fromDirt * (100 - g.cleanliness) / 100;
   const fromWet = c.perWetHour * g.wetHours;
   const sealed = g.stage === 'colonizing' || g.stage === 'resting';
-  const chance = Math.min(c.max, (c.base + fromDirt + fromWet) * (sealed ? c.sealedBagFactor : 1));
+  const chance = Math.min(c.max, (c.base + fromDirt + fromWet) * (sealed ? c.sealedBagFactor : 1) * factor);
   const level = chance >= CONTAM.riskLevels.high ? 'High' : chance >= CONTAM.riskLevels.medium ? 'Medium' : 'Low';
   const likely = fromWet > fromDirt ? 'bacterial_blotch' : 'green_mold';
   const reasons: string[] = [];
   if (g.cleanliness < 100) reasons.push(g.cleanliness <= 40 ? 'dirty shelf' : 'dusty shelf');
   if (g.wetHours > 0) reasons.push('wet caps');
   if (sealed) reasons.push('sealed bag helps');
+  if (factor < 1) reasons.push('air filter helps');
   return { chance, level, likely, reason: reasons.join(', ') };
 }
 
@@ -385,7 +394,7 @@ export function contaminationRisk(g: Grow | null): { chance: number; level: 'Low
  * Overnight: an untreated spot spreads and ruins the kit; otherwise mold might appear.
  * Returns report lines, and whether the kit was lost.
  */
-function overnightContamination(s: GameState, g: Grow): { lines: string[]; lost: boolean } {
+function overnightContamination(s: GameState, g: Grow, roomId: string): { lines: string[]; lost: boolean } {
   if (!canContaminate(g)) return { lines: [], lost: false };
   if (g.contamination) {
     const c = contaminant(g.contamination.type);
@@ -396,7 +405,7 @@ function overnightContamination(s: GameState, g: Grow): { lines: string[]; lost:
     s.kitsLost = (s.kitsLost ?? 0) + 1;
     return { lines: [c.lostText, `Lesson: ${c.lesson}`, 'Throw it out to free the shelf. Next time, a spot caught on the day it appears can be cut out.'], lost: true };
   }
-  const risk = contaminationRisk(g);
+  const risk = contaminationRisk(g, roomMoldFactor(s, roomId));
   if (Math.random() < risk.chance) {
     g.contamination = { type: risk.likely, spottedDay: s.day + 1 };
     return { lines: [contaminant(risk.likely).spotText], lost: false };
@@ -484,7 +493,7 @@ export function sleep(s: GameState): string[] {
 function nightForGrow(s: GameState, g: Grow, i: number): { before: string[]; after: string[]; lost: boolean } {
   const report: string[] = [];
   // Mold check happens first, using today's wet hours and shelf cleanliness.
-  const contam = overnightContamination(s, g);
+  const contam = overnightContamination(s, g, roomOf(s, i));
   report.push(...contam.lines);
   const spread = room(roomOf(s, i)).spread;
   if (spread && g.contamination && !contam.lost) report.push(spread.warning);
@@ -532,10 +541,11 @@ function spreadMold(s: GameState, sources: string[]): string[][] {
       const g = s.grows[j];
       if (!canContaminate(g) || g.contamination) continue;
       const sealed = g.stage === 'colonizing' || g.stage === 'resting';
-      const chance = (kind === 'spot' ? spread.neighbourChance : spread.fromRuinedChance) * (sealed ? spread.sealedFactor : 1);
+      const chance = (kind === 'spot' ? spread.neighbourChance : spread.fromRuinedChance) * (sealed ? spread.sealedFactor : 1) * roomMoldFactor(s, roomOf(s, j));
       if (Math.random() >= chance) continue;
       g.contamination = { type, spottedDay: s.day + 1 };
-      const why = kind === 'spot' ? 'the moldy bag next to it' : 'the ruined bag next to it';
+      const near = spread.mode === 'room' ? 'on the same rack' : 'next to it';
+      const why = kind === 'spot' ? `the moldy bag ${near}` : `the ruined bag ${near}`;
       lines[j].push(`Spores drifted over from ${spotName(s, i)} (${why}): a ${contaminant(type).name.toLowerCase()} spot. Cut it out today.`);
     }
   });

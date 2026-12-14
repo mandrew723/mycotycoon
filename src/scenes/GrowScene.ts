@@ -71,6 +71,7 @@ export class GrowScene extends Phaser.Scene {
   private status!: StatusBar;
   private art!: Phaser.GameObjects.Graphics;
   private tentArt!: Phaser.GameObjects.Graphics;
+  private rackLetter?: Phaser.GameObjects.Text;
   private roomTabs: Phaser.GameObjects.Text[] = [];
   private placeText!: Phaser.GameObjects.Text;
   private room!: Phaser.GameObjects.Image;
@@ -137,6 +138,7 @@ export class GrowScene extends Phaser.Scene {
     this.add.graphics().lineStyle(4, 0x1d1411, 1).strokeRect(ROOM_X - 2, ROOM_Y - 2, ROOM_CROP.w * PX + 4, ROOM_CROP.h * PX + 4);
     // The grow tent (drawn shapes, a placeholder until pixel art), shown instead of the shelf when it's picked
     this.tentArt = this.add.graphics();
+    this.rackLetter = undefined;
     // Tabs to switch between grow spaces, once you have more than one
     this.roomTabs = [];
     // Gear stands on the floor once you own it
@@ -250,7 +252,8 @@ export class GrowScene extends Phaser.Scene {
   private goOutside() {
     if (this.overlay) return;
     saveGame(this.s);
-    this.scene.start('Map', { state: this.s, at: 'cabin' });
+    const r = G.currentRoom(this.s);
+    this.scene.start('Map', { state: this.s, at: r === 'shed' || r === 'shed2' ? 'shed' : 'cabin' });
   }
 
   private doClean() {
@@ -547,7 +550,7 @@ export class GrowScene extends Phaser.Scene {
       this.riskText.setColor(hex(C.red)).setText(`⚠ ${near} next to this bag has mold. Cut it out or throw it out today, or it may spread here tonight.`);
       return;
     }
-    const r = G.contaminationRisk(g);
+    const r = G.contaminationRisk(g, G.roomMoldFactor(this.s, G.currentRoom(this.s)));
     const icon = r.level === 'Low' ? '✓' : r.level === 'Medium' ? '!' : '⚠';
     this.riskText
       .setColor(hex(r.level === 'Low' ? C.cream : r.level === 'Medium' ? C.amber : C.red))
@@ -572,8 +575,9 @@ export class GrowScene extends Phaser.Scene {
     if (!s.spotRooms?.length) s.spotRooms = s.grows.map(() => 'shelf');
     const spots = G.spotsIn(s, roomId);
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
-    const inTent = roomId === 'tent';
-    this.placeText.setText(inTent ? 'Grow tent' : 'Your cabin');
+    const inShed = roomId === 'shed' || roomId === 'shed2';
+    const inTent = roomId === 'tent' || inShed; // the tent and the shed racks both hold two rows of four
+    this.placeText.setText(inShed ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
     // Tabs, once there's more than one grow space
     const owned = G.roomsOwned(s);
     for (const tab of this.roomTabs) {
@@ -590,7 +594,8 @@ export class GrowScene extends Phaser.Scene {
     // The lantern-lit room after 7 PM, the daylight room before
     const night = s.minutes >= 19 * 60;
     this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day').setVisible(!inTent);
-    this.drawTent(inTent, night);
+    if (inShed) this.drawShed(night, roomId);
+    else this.drawTent(inTent, night);
     // Gear you own stands on the floor
     const gear = G.gearRunning(s, roomId);
     const humidifier = !inTent && !!gear.humidity && gear.humidity !== 'tent on';
@@ -631,12 +636,56 @@ export class GrowScene extends Phaser.Scene {
   }
 
   /**
+   * A rack in the old shed, drawn with shapes until ChatGPT's pixel art arrives:
+   * weathered plank walls, a little window, and a wooden rack with two shelves.
+   */
+  private drawShed(night: boolean, roomId: string) {
+    const t = this.tentArt;
+    t.clear();
+    const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX, h = ROOM_CROP.h * PX;
+    const sealed = this.s.owned.includes('shed_walls');
+    // Plank walls (paler once sealed and insulated), with gaps of daylight while it's drafty
+    t.fillStyle(night ? 0x3b2c26 : sealed ? 0x8a6d50 : 0x6e5a48, 1).fillRect(x0, y0, w, h);
+    for (let px = x0; px < x0 + w; px += 38) {
+      t.fillStyle(0x000000, 0.18).fillRect(px, y0, 3, h);
+      if (!sealed) t.fillStyle(night ? 0x5a6470 : 0xdfe8e4, 0.5).fillRect(px + 1, y0 + 20 + ((px * 13) % 90), 2, 26);
+    }
+    t.fillStyle(night ? 0x2a1e1a : 0x4a3b30, 1).fillRect(x0, y0 + h - 18, w, 18);
+    // A small cobwebbed window
+    const wx = x0 + w / 2 - 36;
+    t.fillStyle(0x2c1f1a, 1).fillRect(wx - 5, y0 + 37, 82, 36);
+    t.fillStyle(night ? 0x2f3b4a : 0xb8ccd0, 1).fillRect(wx, y0 + 42, 72, 26);
+    t.lineStyle(3, 0x2c1f1a, 1).lineBetween(wx + 36, y0 + 42, wx + 36, y0 + 68).lineBetween(wx, y0 + 55, wx + 72, y0 + 55);
+    // The rack: two plank shelves on posts
+    t.fillStyle(0x5a4030, 1).fillRect(x0 + 12, y0 + 66, 10, h - 80).fillRect(x0 + w - 22, y0 + 66, 10, h - 80);
+    for (const ry of TENT_ROWS) t.fillStyle(0x9a7550, 1).fillRect(x0 + 12, ry + 2, w - 24, 10).fillStyle(0x6e5238, 1).fillRect(x0 + 12, ry + 10, w - 24, 3);
+    // Rack letter, and the clean-room filter and climate box once owned
+    t.fillStyle(0xeef2e6, 0.9).fillRoundedRect(x0 + w - 54, y0 + 40, 36, 30, 4);
+    const label = roomId === 'shed2' ? 'B' : 'A';
+    this.rackLetter ??= this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' }).setOrigin(0.5).setDepth(1);
+    this.rackLetter.setText(label).setPosition(x0 + w - 36, y0 + 55).setVisible(true);
+    if (this.s.owned.includes('shed_climate')) {
+      const cx = wx - 70, cy = y0 + 42;
+      t.fillStyle(0xe8e4d8, 1).fillRoundedRect(cx, cy, 40, 28, 4);
+      t.fillStyle(0x3b4341, 1).fillCircle(cx + 13, cy + 14, 7);
+      t.fillStyle(0x84b08f, 1).fillCircle(cx + 31, cy + 14, 3);
+    }
+    if (this.s.owned.includes('shed_cleanroom')) {
+      const fx = wx + 102, fy = y0 + 42;
+      t.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 28, 28);
+      t.lineStyle(1, 0x6b7471, 1);
+      for (let k = 0; k < 5; k++) t.lineBetween(fx + 2, fy + 3 + k * 5, fx + 26, fy + 3 + k * 5);
+    }
+  }
+
+  /**
    * The grow tent in the spare room, drawn with shapes until ChatGPT's pixel art arrives:
    * a dark zip-up tent with a silver lining, two wire shelves, and the climate controller once owned.
    */
   private drawTent(show: boolean, night: boolean) {
     const t = this.tentArt;
     t.clear();
+    this.rackLetter?.setVisible(false);
     if (!show) return;
     const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX, h = ROOM_CROP.h * PX;
     // Spare-room wall and floor

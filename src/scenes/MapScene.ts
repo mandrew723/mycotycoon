@@ -25,7 +25,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed';
   label: string;
 }
 interface MapData {
@@ -136,7 +136,9 @@ export class MapScene extends Phaser.Scene {
 
     // Buildings and signs
     for (const o of MAP.objects) {
-      this.add.image(o.x * TS, o.y * TS, o.sprite).setOrigin(0).setScale(PX);
+      const img = this.add.image(o.x * TS, o.y * TS, o.sprite).setOrigin(0).setScale(PX);
+      // The old shed: a cottage picture tinted grey-brown until ChatGPT draws map-shed.png; it brightens once fixed up
+      if (o.action === 'shed') img.setTint(this.s.owned.includes('shed_roof') ? 0xd8c8b0 : 0x8a7d70);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;
@@ -494,6 +496,8 @@ export class MapScene extends Phaser.Scene {
         return this.openTravel();
       case 'expert':
         return this.openExpert();
+      case 'shed':
+        return this.openShed();
     }
   }
 
@@ -676,11 +680,12 @@ export class MapScene extends Phaser.Scene {
     const { c, close, top } = this.modal(G.ECON.store.name, open ? `"Morning! What can I get you?"  ·  You have $${this.s.money}.` : `Closed right now. Open ${E.hoursText('store')}.`, 480);
     // Four items fit on a page; more pages appear as the shop grows.
     const perPage = 4;
-    const pages = Math.ceil(G.ECON.shop.length / perPage);
+    const stock = E.storeItems();
+    const pages = Math.ceil(stock.length / perPage);
     page = Math.min(page, pages - 1);
     const result = this.text(c, 190, top + 372, '', 15, C.amber);
     const money = this.text(c, 770, top + 86, '', 17, C.cream).setOrigin(1, 0);
-    const buttons: { item: (typeof G.ECON.shop)[number]; b: Button }[] = [];
+    const buttons: { item: (typeof stock)[number]; b: Button }[] = [];
     const refresh = () => {
       const n = G.kitsTotal(this.s);
       money.setText(`$${this.s.money}  ·  ${n} kit${n === 1 ? '' : 's'} at home`);
@@ -690,7 +695,7 @@ export class MapScene extends Phaser.Scene {
         b.setText(owned ? 'Owned' : need ? 'Locked' : `Buy $${item.price}`).setEnabled(open && !owned && !need && this.s.money >= item.price);
       }
     };
-    G.ECON.shop.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
+    stock.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 120 + i * 62;
       const need = E.missingRequirement(this.s, item);
       this.text(c, 190, y, `${need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream);
@@ -711,6 +716,49 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 350, top + 426, `Page ${page + 1} of ${pages}`, 15, C.dim);
     }
     this.button(c, pages > 1 ? 520 : 350, top + 410, 250, 52, 'Leave', close);
+    refresh();
+  }
+
+  /** The old shed on your land: fix it up in stages, then go inside to grow. */
+  private openShed(message?: string) {
+    const s = this.s;
+    const fixed = s.owned.includes('shed_roof');
+    const { c, close, top } = this.modal('The old shed', fixed
+      ? 'Your uncle\'s shed, fixed up and growing. What next?'
+      : 'Your uncle\'s old shed. The roof sags and the door hangs off one hinge, but the bones are good. Fix it up in stages.', 500);
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
+    const result = this.text(c, 190, top + 360, '', 15, C.amber);
+    const buttons: { item: (typeof items)[number]; b: Button }[] = [];
+    const refresh = () => {
+      for (const { item, b } of buttons) {
+        const owned = E.alreadyOwned(s, item);
+        const need = E.missingRequirement(s, item);
+        b.setText(owned ? 'Done' : need ? 'Later' : `Fix $${item.price}`).setEnabled(!owned && !need && s.money >= item.price);
+      }
+      inside.setEnabled(s.owned.includes('shed_roof'));
+    };
+    items.forEach((item, i) => {
+      const y = top + 96 + i * 66;
+      const need = E.missingRequirement(s, item);
+      this.text(c, 190, y, `${E.alreadyOwned(s, item) ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 16, need ? C.dim : C.cream, 420);
+      this.text(c, 190, y + 22, need ? `After: ${need.name.toLowerCase()}. ${item.description}` : item.description, 13, need ? C.dim : C.tan, 420).setMaxLines(2);
+      const b = this.button(c, 630, y, 150, 50, '', () => {
+        const msg = E.buy(s, item.id);
+        saveGame(s);
+        // Reopen so the next stage unlocks on screen
+        close();
+        this.openShed(msg);
+      }, C.button, C.buttonEdge);
+      buttons.push({ item, b });
+    });
+    result.setText(message ?? '');
+    const inside = this.button(c, 190, top + 420, 300, 56, 'Go inside', () => {
+      close();
+      saveGame(s);
+      s.room = 'shed';
+      this.scene.start('Grow', { state: s });
+    }, C.activity, C.activityEdge);
+    this.button(c, 510, top + 420, 260, 56, 'Leave', close);
     refresh();
   }
 

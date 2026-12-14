@@ -115,6 +115,9 @@ export interface ShopItem {
   autoHumidity?: { aboveGoodMin: number };
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
+  rooms?: string[]; // every space its effect works in, when that's more than its own room
+  soldAt?: string; // 'shed': fixed up at the shed on the map instead of bought at the store
+  moldFactor?: number; // multiplies the chance of mold in its spaces
   description: string;
 }
 
@@ -125,7 +128,7 @@ export interface RoomConfig {
   cols: number;
   dryFactor: number;
   cleanMinutes: number;
-  spread?: { neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
+  spread?: { mode: 'neighbours' | 'room'; neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
 }
 
 export interface EconomyConfig {
