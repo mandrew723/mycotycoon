@@ -23,6 +23,9 @@ export function loadGame(): GameState | null {
       s.grow = undefined;
     }
     s.selected = Math.min(s.selected ?? 0, s.grows.length - 1);
+    // Saves from before grow spaces (shelf, tent) existed
+    if (!Array.isArray(s.spotRooms) || s.spotRooms.length !== s.grows.length) s.spotRooms = s.grows.map((_, i) => s.spotRooms?.[i] ?? 'shelf');
+    s.room ??= 'shelf';
     s.money ??= ECON.startingMoney;
     // Saves from before there was more than one kind of kit
     if (!s.kitStock) s.kitStock = { pearl_oyster: s.kits ?? 0 };

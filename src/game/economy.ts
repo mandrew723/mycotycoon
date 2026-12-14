@@ -1,6 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
-import { ECON, advanceClock, clockText, log } from './growLogic';
+import { ECON, addSpots, advanceClock, clockText, log } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { activeOrder } from './orders';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
@@ -130,8 +130,11 @@ export function buy(s: GameState, id: string): string {
     msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` The store now stocks ${kit.name.toLowerCase()}s ($${kit.price}).` : ''}`;
   } else if (item.kind === 'slot') {
     s.owned.push(item.id);
-    for (let i = 0; i < (item.addsSpots ?? 1); i++) s.grows.push(null);
-    msg = `You buy a ${item.name.toLowerCase()} for $${item.price}. Now you can grow ${s.grows.length} kits at once!`;
+    const r = item.room ?? 'shelf';
+    addSpots(s, r, item.addsSpots ?? 1);
+    msg = r === 'shelf'
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Now you can grow ${s.grows.length} kits at once!`
+      : `You buy a ${item.name.toLowerCase()} for $${item.price}. ${item.description} Now you can grow ${s.grows.length} kits at once!`;
   } else {
     s.owned.push(item.id);
     msg = `You buy the ${item.name.toLowerCase()} for $${item.price}. ${item.description}`;

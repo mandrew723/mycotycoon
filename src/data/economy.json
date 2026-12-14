@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses.",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -84,7 +84,8 @@
       "price": 20,
       "kind": "gear",
       "humidityDropFactor": 0.6,
-      "description": "A clear plastic cover for the shelf. The air stays damp longer, so you mist less."
+      "description": "A clear plastic cover for the shelf. The air stays damp longer, so you mist less.",
+      "room": "shelf"
     },
     {
       "id": "second_spot",
@@ -92,7 +93,8 @@
       "price": 35,
       "kind": "slot",
       "description": "Clear space on the shelf for a second grow kit. Grow two at once.",
-      "addsSpots": 1
+      "addsSpots": 1,
+      "room": "shelf"
     },
     {
       "id": "humidifier",
@@ -102,7 +104,8 @@
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "Hums in the corner and keeps the shelf air damp. No more misting by hand."
+      "description": "Hums in the corner and keeps the shelf air damp. No more misting by hand.",
+      "room": "shelf"
     },
     {
       "id": "timer_fan",
@@ -114,7 +117,8 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "Clicks on whenever the air gets stuffy, a few times a day. No more fanning. (Each run dries the air a little.)"
+      "description": "Clicks on whenever the air gets stuffy, a few times a day. No more fanning. (Each run dries the air a little.)",
+      "room": "shelf"
     },
     {
       "id": "shelf_rack",
@@ -123,7 +127,35 @@
       "kind": "slot",
       "addsSpots": 2,
       "requires": "second_spot",
-      "description": "A sturdy rack for the cabin corner: room for 4 kits in all."
+      "description": "A sturdy rack for the cabin corner: room for 4 kits in all.",
+      "room": "shelf"
+    },
+    {
+      "id": "grow_tent",
+      "name": "Grow tent",
+      "price": 150,
+      "kind": "slot",
+      "room": "tent",
+      "addsSpots": 8,
+      "requires": "shelf_rack",
+      "description": "A zip-up tent for the spare room with two wire shelves: room for 8 more bags. It keeps the air damp, but all 8 bags share it."
+    },
+    {
+      "id": "climate_controller",
+      "name": "Climate controller",
+      "price": 120,
+      "kind": "gear",
+      "room": "tent",
+      "requires": "grow_tent",
+      "autoHumidity": {
+        "aboveGoodMin": 10
+      },
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 1
+      },
+      "description": "Humidifier and fan in one box for the tent. Keeps all 8 bags damp and airy on its own. Picking and mold are still up to you."
     }
   ],
   "oddJobs": {

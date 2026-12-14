@@ -40,8 +40,13 @@ const SPECIES_ART: Record<string, { sheet?: string; tint?: number; image?: strin
 const PIXEL_SHEETS: [string, number, number][] = [['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['mold', 36, 36]];
 /** Where each shelf spot's kit stands, depending on how many spots you own. */
 const SLOT_X: Record<number, number[]> = { 1: [248], 2: [168, 328], 3: [110, 248, 386], 4: [80, 190, 300, 410] };
+/** The grow tent: two wire shelves of four bags. Row baselines (where bags stand) on screen. */
+const TENT_X = [74, 190, 306, 422];
+const TENT_ROWS = [ROOM_Y + 196, ROOM_Y + 388];
 /** The most shelf spots the screen has room for. */
 const MAX_SLOTS = 4;
+/** The most bags any one grow space shows at once (the tent's 8). */
+const MAX_SPRITES = 8;
 /** Every kit is drawn at the same size now (the art is 2x everywhere). */
 const slotScale = (_spots: number) => PX;
 /** Right-hand column (kit details, notebook). */
@@ -65,6 +70,9 @@ export class GrowScene extends Phaser.Scene {
   private dayText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
   private art!: Phaser.GameObjects.Graphics;
+  private tentArt!: Phaser.GameObjects.Graphics;
+  private roomTabs: Phaser.GameObjects.Text[] = [];
+  private placeText!: Phaser.GameObjects.Text;
   private room!: Phaser.GameObjects.Image;
   private humidifier!: Phaser.GameObjects.Image;
   private fanArt!: Phaser.GameObjects.Image;
@@ -119,7 +127,7 @@ export class GrowScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#2f201c');
     panel(-8, -8, 976, 62);
     this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
-    this.add.text(360, 15, 'Your cabin', { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.placeText = this.add.text(360, 15, 'Your cabin', { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0);
     this.status = new StatusBar(this, this.s);
 
     // Left: the shelf in the cabin room (pixel art by ChatGPT, in public/assets/pixel/)
@@ -127,10 +135,14 @@ export class GrowScene extends Phaser.Scene {
       .setOrigin(0).setScale(PX).setCrop(ROOM_CROP.x, ROOM_CROP.y, ROOM_CROP.w, ROOM_CROP.h);
     // A thin dark frame around the room picture
     this.add.graphics().lineStyle(4, 0x1d1411, 1).strokeRect(ROOM_X - 2, ROOM_Y - 2, ROOM_CROP.w * PX + 4, ROOM_CROP.h * PX + 4);
+    // The grow tent (drawn shapes, a placeholder until pixel art), shown instead of the shelf when it's picked
+    this.tentArt = this.add.graphics();
+    // Tabs to switch between grow spaces, once you have more than one
+    this.roomTabs = [];
     // Gear stands on the floor once you own it
     this.humidifier = this.add.image(ROOM_X + 60, FLOOR_Y, 'gear-humidifier').setOrigin(0.5, 1).setScale(PX).setVisible(false);
     this.fanArt = this.add.image(ROOM_X + 140, FLOOR_Y, 'gear-fan').setOrigin(0.5, 1).setScale(PX).setVisible(false);
-    for (let i = 0; i < MAX_SLOTS; i++) {
+    for (let i = 0; i < MAX_SPRITES; i++) {
       const bag = this.add.image(240, SHELF_Y + PX, 'grow-bags', 0).setOrigin(0.5, 1).setScale(PX);
       const shroom = this.add.image(240, SHELF_Y - 60, 'pearl-oyster-stages', OYSTER.ready).setScale(PX).setVisible(false);
       const mold = this.add.image(0, 0, 'mold', MOLD.spot).setScale(PX).setVisible(false);
@@ -138,10 +150,18 @@ export class GrowScene extends Phaser.Scene {
         fontFamily: SERIF, fontSize: '16px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
       }).setOrigin(0.5, 0).setDepth(2);
       const hit = this.add.zone(240, SHELF_Y - 70, 110, 170).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => this.selectSlot(i));
+      hit.on('pointerup', () => this.selectSlot(G.spotsIn(this.s, G.currentRoom(this.s))[i]));
       this.slots.push({ bag, shroom, mold, label, hit });
     }
     this.art = this.add.graphics();
+    Object.keys(G.ROOMS).forEach((id, k) => {
+      const tab = this.add.text(ROOM_X + 8 + k * 96, ROOM_Y + 8, G.room(id).short, {
+        fontFamily: SERIF, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 10, y: 4 },
+      }).setDepth(3).setInteractive({ useHandCursor: true }).setVisible(false);
+      tab.on('pointerup', () => this.switchRoom(id));
+      tab.setData('room', id);
+      this.roomTabs.push(tab);
+    });
     // Right, top: the selected kit (wooden panel)
     panel(RX, 56, RW, 252);
     const tx = RX + 22, tw = RW - 44;
@@ -210,8 +230,17 @@ export class GrowScene extends Phaser.Scene {
     this.refresh();
   }
 
-  private selectSlot(i: number) {
-    if (this.overlay || i >= this.s.grows.length || i === this.s.selected) return;
+  private switchRoom(id: string) {
+    if (this.overlay || id === G.currentRoom(this.s)) return;
+    this.s.room = id;
+    this.s.selected = G.spotsIn(this.s, id)[0] ?? 0;
+    this.feedback.setText('');
+    saveGame(this.s);
+    this.refresh();
+  }
+
+  private selectSlot(i: number | undefined) {
+    if (this.overlay || i === undefined || i >= this.s.grows.length || i === this.s.selected) return;
     this.s.selected = i;
     this.feedback.setText('');
     saveGame(this.s);
@@ -422,7 +451,7 @@ export class GrowScene extends Phaser.Scene {
 
     const multi = s.grows.length > 1;
     const label = G.stageLabel(g);
-    this.stageTitle.setText(multi ? `Kit ${s.selected + 1}  ·  ${label.title}` : label.title);
+    this.stageTitle.setText(multi ? `${G.spotName(s, s.selected)}  ·  ${label.title}` : label.title);
     const kits = G.kitsTotal(s);
     if (!g) {
       this.stageDetail.setText(kits > 0
@@ -435,7 +464,7 @@ export class GrowScene extends Phaser.Scene {
     // Buttons
     this.mistBtn.setEnabled(true); // always tappable; the game explains when it isn't needed
     this.fanBtn.setEnabled(true);
-    const live = s.grows.filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
+    const live = G.spotsIn(s, G.currentRoom(s)).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const anySpot = live.some((k) => k.contamination);
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
     if (!g) this.mainBtn.setText('Start kit').setEnabled(kits > 0);
@@ -489,7 +518,7 @@ export class GrowScene extends Phaser.Scene {
     };
     const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
     const aOk = g.freshAir >= sp.freshAir.goodMin;
-    const gear = G.gearRunning(this.s);
+    const gear = G.gearRunning(this.s, G.currentRoom(this.s));
     hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? `  ·  ${gear.humidity}` : ''}`);
     air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? `  ·  ${gear.air}` : ''}`);
     bar(162, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
@@ -513,11 +542,16 @@ export class GrowScene extends Phaser.Scene {
       this.riskText.setColor(hex(C.red)).setText(`⚠ ${c.name} spot! Cut it out today or it spreads.`);
       return;
     }
+    const near = G.moldyNeighbour(this.s, this.s.selected);
+    if (near) {
+      this.riskText.setColor(hex(C.red)).setText(`⚠ ${near} next to this bag has mold. Cut it out or throw it out today, or it may spread here tonight.`);
+      return;
+    }
     const r = G.contaminationRisk(g);
     const icon = r.level === 'Low' ? '✓' : r.level === 'Medium' ? '!' : '⚠';
     this.riskText
       .setColor(hex(r.level === 'Low' ? C.cream : r.level === 'Medium' ? C.amber : C.red))
-      .setText(`Shelf ${g.cleanliness}% clean  ·  Mold risk: ${icon} ${r.level}${r.reason ? ` (${r.reason})` : ''}`);
+      .setText(`${G.room(G.currentRoom(this.s)).short} ${g.cleanliness}% clean  ·  Mold risk: ${icon} ${r.level}${r.reason ? ` (${r.reason})` : ''}`);
   }
 
   /** Does this kit need something from the player right now? (Shown as ⚠ on its label.) */
@@ -529,56 +563,117 @@ export class GrowScene extends Phaser.Scene {
     return g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
   }
 
-  /** The grow kits on the shelf, using the pixel sprites. Which picture shows depends on the stage. */
+  /** The grow kits in the grow space on screen, using the pixel sprites. Which picture shows depends on the stage. */
   private drawArt() {
     const a = this.art;
     a.clear();
+    const s = this.s;
+    const roomId = G.currentRoom(s);
+    if (!s.spotRooms?.length) s.spotRooms = s.grows.map(() => 'shelf');
+    const spots = G.spotsIn(s, roomId);
+    if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
+    const inTent = roomId === 'tent';
+    this.placeText.setText(inTent ? 'Grow tent' : 'Your cabin');
+    // Tabs, once there's more than one grow space
+    const owned = G.roomsOwned(s);
+    for (const tab of this.roomTabs) {
+      const id = tab.getData('room') as string;
+      const have = owned.length > 1 && owned.includes(id);
+      const warn = G.spotsIn(s, id).some((i) => this.needsAttention(s.grows[i]));
+      const on = id === roomId;
+      tab.setVisible(have).setText(`${on ? '▶ ' : ''}${G.room(id).short}${warn ? ' ⚠' : ''}`)
+        .setColor(hex(on ? C.cream : C.tan)).setBackgroundColor(hex(on ? C.button : C.panel));
+    }
+    let tx = ROOM_X + 8;
+    for (const tab of this.roomTabs) if (tab.visible) { tab.setX(tx); tx += tab.width + 8; }
+
     // The lantern-lit room after 7 PM, the daylight room before
-    const night = this.s.minutes >= 19 * 60;
-    this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day');
+    const night = s.minutes >= 19 * 60;
+    this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day').setVisible(!inTent);
+    this.drawTent(inTent, night);
     // Gear you own stands on the floor
-    const gear = G.gearRunning(this.s);
-    const humidifier = !!gear.humidity && gear.humidity !== 'tent on';
+    const gear = G.gearRunning(s, roomId);
+    const humidifier = !inTent && !!gear.humidity && gear.humidity !== 'tent on';
     this.humidifier.setVisible(humidifier);
-    this.fanArt.setVisible(!!gear.air).setX(ROOM_X + (humidifier ? 140 : 60));
-    const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[MAX_SLOTS];
-    const multi = this.s.grows.length > 1;
-    const sc = slotScale(this.s.grows.length);
-    if (G.gearRunning(this.s).tent) {
+    this.fanArt.setVisible(!inTent && !!gear.air).setX(ROOM_X + (humidifier ? 140 : 60));
+    const multi = s.grows.length > 1;
+    const sc = slotScale(spots.length);
+    const xs = SLOT_X[spots.length] ?? SLOT_X[MAX_SLOTS];
+    if (!inTent && gear.tent) {
       // The humidity tent: a clear plastic cover over the whole shelf (placeholder until pixel art)
       a.fillStyle(0xeaf4f4, 0.1).fillRoundedRect(ROOM_X + 8, SHELF_Y - 176, 448, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
       a.lineStyle(2, 0xeaf4f4, 0.45).strokeRoundedRect(ROOM_X + 8, SHELF_Y - 176, 448, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
       a.lineStyle(2, 0xffffff, 0.25).lineBetween(ROOM_X + 28, SHELF_Y - 156, ROOM_X + 28, SHELF_Y - 60);
     }
-    this.slots.forEach((slot, i) => {
-      const owned = i < this.s.grows.length;
-      const x = ROOM_X + (xs[i] ?? 248);
-      slot.hit.setPosition(x, SHELF_Y - 70);
-      if (owned) slot.hit.setInteractive({ useHandCursor: multi });
+    this.slots.forEach((slot, k) => {
+      const i = spots[k];
+      const has = i !== undefined;
+      const cols = G.room(roomId).cols;
+      const x = ROOM_X + (inTent ? TENT_X[k % cols] : xs[k] ?? 248);
+      const baseY = inTent ? TENT_ROWS[Math.floor(k / cols)] ?? TENT_ROWS[1] : SHELF_Y;
+      slot.hit.setPosition(x, baseY - 64).setSize(110, inTent ? 150 : 170);
+      if (has) slot.hit.setInteractive({ useHandCursor: multi });
       else slot.hit.disableInteractive();
-      const g = owned ? this.s.grows[i] : null;
-      slot.label.setVisible(owned && multi).setX(x);
-      if (owned && multi) {
-        const sel = i === this.s.selected;
-        slot.label.setText(`${sel ? '▶ ' : ''}Kit ${i + 1}${this.needsAttention(g) ? ' ⚠' : ''}`)
+      const g = has ? s.grows[i] : null;
+      slot.label.setVisible(has && multi).setPosition(x, inTent ? baseY + 4 : baseY + 44);
+      if (has && multi) {
+        const sel = i === s.selected;
+        slot.label.setText(`${sel ? '▶ ' : ''}${inTent ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
-      this.drawSlot(slot, owned ? g : undefined, x, sc);
-      if (owned && multi && i === this.s.selected) {
+      this.drawSlot(slot, has ? g : undefined, x, sc, baseY);
+      if (has && multi && i === s.selected) {
         // A soft frame around the selected kit
-        a.lineStyle(3, 0xfff1c8, 0.85).strokeRoundedRect(x - 54, SHELF_Y - 160, 108, 164, 8);
+        a.lineStyle(3, 0xfff1c8, 0.85).strokeRoundedRect(x - 54, baseY - (inTent ? 150 : 160), 108, inTent ? 154 : 164, 8);
       }
     });
   }
 
+  /**
+   * The grow tent in the spare room, drawn with shapes until ChatGPT's pixel art arrives:
+   * a dark zip-up tent with a silver lining, two wire shelves, and the climate controller once owned.
+   */
+  private drawTent(show: boolean, night: boolean) {
+    const t = this.tentArt;
+    t.clear();
+    if (!show) return;
+    const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX, h = ROOM_CROP.h * PX;
+    // Spare-room wall and floor
+    t.fillStyle(night ? 0x3a2a30 : 0x6b5a4a, 1).fillRect(x0, y0, w, h);
+    t.fillStyle(night ? 0x2a1e22 : 0x4a3b30, 1).fillRect(x0, y0 + h - 18, w, 18);
+    // The tent: black fabric frame, silver lining inside, poles at the corners
+    t.fillStyle(0x1f2422, 1).fillRect(x0 + 6, y0 + 40, w - 12, h - 52);
+    t.fillStyle(night ? 0x6f7a7c : 0xaab4b4, 1).fillRect(x0 + 16, y0 + 50, w - 32, h - 72);
+    for (let sx = x0 + 24; sx < x0 + w - 20; sx += 22) t.fillStyle(0xffffff, night ? 0.04 : 0.1).fillRect(sx, y0 + 50, 8, h - 72);
+    // Rolled-up door flap along the top, with a zip
+    t.fillStyle(0x2c3330, 1).fillRoundedRect(x0 + 10, y0 + 30, w - 20, 22, 8);
+    t.lineStyle(2, 0x8a9391, 1).lineBetween(x0 + 20, y0 + 41, x0 + w - 20, y0 + 41);
+    // A grow light glowing at the top
+    t.fillStyle(0xfff3c4, night ? 0.9 : 0.7).fillRect(x0 + 120, y0 + 56, w - 240, 6);
+    t.fillStyle(0xfff3c4, 0.08).fillTriangle(x0 + 120, y0 + 62, x0 + w - 120, y0 + 62, x0 + w / 2, y0 + 200);
+    // Two wire shelves
+    for (const ry of TENT_ROWS) {
+      t.fillStyle(0x5d6664, 1).fillRect(x0 + 18, ry + 2, w - 36, 6);
+      t.lineStyle(2, 0x3b4341, 1);
+      for (let sx = x0 + 22; sx < x0 + w - 18; sx += 14) t.lineBetween(sx, ry + 2, sx, ry + 8);
+    }
+    // The climate controller: a small box with a dial and a green light, hanging on a pole
+    if (G.gearRunning(this.s, 'tent').controller) {
+      const cx = x0 + w - 64, cy = y0 + 26;
+      t.fillStyle(0xe8e4d8, 1).fillRoundedRect(cx, cy, 40, 28, 4);
+      t.fillStyle(0x3b4341, 1).fillCircle(cx + 13, cy + 14, 7);
+      t.fillStyle(0x84b08f, 1).fillCircle(cx + 31, cy + 14, 3);
+    }
+  }
+
   /** g === undefined means this spot isn't owned yet; null means owned but empty. */
-  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, sc: number) {
+  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, sc: number, baseY: number) {
     const a = this.art;
     const { bag, shroom, mold } = slot;
     shroom.setVisible(false).setScale(sc);
     mold.setVisible(false).setScale(sc);
-    bag.clearTint().setX(x).setScale(sc);
+    bag.clearTint().setPosition(x, baseY + PX).setScale(sc);
     if (g === undefined) {
       bag.setVisible(false);
       return;
@@ -587,15 +682,15 @@ export class GrowScene extends Phaser.Scene {
       // An empty spot waiting for a kit: a dashed outline on the wall
       bag.setVisible(false);
       a.lineStyle(3, 0x2a1a12, 0.7);
-      for (let y = SHELF_Y - 116; y < SHELF_Y - 4; y += 14) {
+      for (let y = baseY - 116; y < baseY - 4; y += 14) {
         a.lineBetween(x - 46, y, x - 46, y + 7).lineBetween(x + 46, y, x + 46, y + 7);
       }
-      for (let xx = x - 46; xx < x + 46; xx += 14) a.lineBetween(xx, SHELF_Y - 116, xx + 7, SHELF_Y - 116);
+      for (let xx = x - 46; xx < x + 46; xx += 14) a.lineBetween(xx, baseY - 116, xx + 7, baseY - 116);
       return;
     }
     bag.setVisible(true);
     const sp = G.species(g.speciesId);
-    const top = SHELF_Y + PX - bag.displayHeight;
+    const top = baseY + PX - bag.displayHeight;
 
     if (g.stage === 'colonizing') {
       const frac = (g.daysInStage + 1) / (sp.colonizeDays + 1);
@@ -643,6 +738,6 @@ export class GrowScene extends Phaser.Scene {
     else if (look.tint) shroom.setTint(dull ? 0xb8c4cc : look.tint);
     else if (dull) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
-    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, SHELF_Y - 4, 120, 4); // spore dust
+    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
   }
 }
