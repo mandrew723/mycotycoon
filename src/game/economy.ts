@@ -1,10 +1,11 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
-import { ECON, advanceClock, clockText, log, species } from './growLogic';
+import { ECON, advanceClock, clockText, log } from './growLogic';
+import { findConfig, speciesName } from './forage';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
-  const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? 0;
+  const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
   return Math.round((lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade]);
 }
 
@@ -21,7 +22,7 @@ export function basketSummary(s: GameState): { name: string; grade: Grade; grams
   const groups = new Map<string, { name: string; grade: Grade; grams: number; value: number }>();
   for (const lot of s.basket) {
     const key = `${lot.speciesId}:${lot.grade}`;
-    const g = groups.get(key) ?? { name: species(lot.speciesId).name, grade: lot.grade, grams: 0, value: 0 };
+    const g = groups.get(key) ?? { name: speciesName(lot.speciesId), grade: lot.grade, grams: 0, value: 0 };
     g.grams += lot.grams;
     g.value += lotValue(lot);
     groups.set(key, g);

@@ -5,7 +5,8 @@ import { saveGame } from '../game/save';
 import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
-import { popupOpen } from './PopupScene';
+import { popupOpen, showPopup } from './PopupScene';
+import * as F from '../game/forage';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
@@ -151,6 +152,9 @@ export class GrowScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '14px', color: '#4a3524', wordWrap: { width: tw }, lineSpacing: 2,
     });
     this.journalText = this.add.text(tx, 424, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
+    // The journal line opens the collection journal
+    this.add.zone(RX, 414, RW, 40).setOrigin(0).setInteractive({ useHandCursor: true })
+      .on('pointerup', () => !this.overlay && showPopup(this, 'Mushroom journal', F.journalText(this.s), 15));
 
     // Bottom: actions
     this.mistBtn = new Button(this, 16, 472, 104, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge, ICON.mist);
@@ -273,7 +277,10 @@ export class GrowScene extends Phaser.Scene {
     moon.setPosition(120, 330);
     c.add(moon);
     this.tweens.add({ targets: moon, x: 840, duration: total * 0.8, ease: 'Linear' });
-    this.tweens.addCounter({ from: 0, to: 1, duration: total * 0.8, onUpdate: (tw) => moon.setY(330 - Math.sin(tw.getValue()! * Math.PI) * 220) });
+    // Counters aren't tied to an object, so they're kept here and stopped when the night is skipped
+    // (otherwise they keep writing to text that's already gone, which froze the game).
+    const counters: Phaser.Tweens.Tween[] = [];
+    counters.push(this.tweens.addCounter({ from: 0, to: 1, duration: total * 0.8, onUpdate: (tw) => moon.setY(330 - Math.sin(tw.getValue()! * Math.PI) * 220) }));
     // A sleeping cabin silhouette with a lit window that goes out
     const cabin = this.add.graphics();
     cabin.fillStyle(0x1b1418, 1).fillRect(0, 430, 960, 110);
@@ -297,7 +304,7 @@ export class GrowScene extends Phaser.Scene {
     // Each night the clock runs from midnight to morning; several nights in a row spin through faster.
     const morning = G.TIME.dayStartHour * 60;
     const totalNights = Math.max(1, nights);
-    this.tweens.addCounter({
+    counters.push(this.tweens.addCounter({
       from: 0, to: totalNights, duration: total * 0.7, delay: total * 0.1,
       onUpdate: (tw) => {
         const v = Math.min(tw.getValue()!, totalNights - 0.0001);
@@ -309,12 +316,13 @@ export class GrowScene extends Phaser.Scene {
         clockText.setText(G.clockText(morning));
         dayText.setText(`Morning of day ${this.s.day}`);
       },
-    });
+    }));
     // Dawn: fade to fog-white, then reveal the cabin
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
+      for (const t of counters) t.remove();
       this.tweens.killTweensOf(c.list);
       this.tweens.add({ targets: c, alpha: 0, duration: 450, onComplete: () => { c.destroy(); this.overlay = undefined; } });
     };
@@ -336,7 +344,7 @@ export class GrowScene extends Phaser.Scene {
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
       fontFamily: SANS, fontSize: '15px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
-    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To visit Port Bellows, sell, shop or find odd jobs, tap Go outside and walk to town.', {
+    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
       fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: 540 }, align: 'center',
     }).setOrigin(0.5, 0);
     c.add([dim, box, title, sub, townNote]);
@@ -399,11 +407,12 @@ export class GrowScene extends Phaser.Scene {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
 
-    const entries = Object.entries(s.journal);
+    F.forageState(s);
+    const grown = Object.keys(s.journal).length;
+    const wild = F.FORAGE.finds.filter((f) => s.found![f.id]).length;
+    const waiting = s.finds!.length;
     this.journalText.setText(
-      entries.length === 0
-        ? 'Journal: no mushrooms grown yet. Harvest one to add its page.'
-        : 'Journal: ' + entries.map(([id, j]) => `${G.species(id).name}, harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`).join('; '),
+      `📖 Journal: ${grown} grown, ${wild} of ${F.FORAGE.finds.length} wild finds${waiting ? `, ${waiting} waiting for ${F.FORAGE.expert.name}` : ''}.  Tap to open.`,
     );
   }
 
@@ -433,8 +442,8 @@ export class GrowScene extends Phaser.Scene {
     const hOk = g.humidity >= sp.humidity.goodMin && g.humidity < sp.humidity.tooWet;
     const aOk = g.freshAir >= sp.freshAir.goodMin;
     const gear = G.gearRunning(this.s);
-    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? '  ·  humidifier on' : ''}`);
-    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? '  ·  timer fan on' : ''}`);
+    hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? `  ·  ${gear.humidity}` : ''}`);
+    air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? `  ·  ${gear.air}` : ''}`);
     bar(162, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
     bar(202, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
   }
@@ -481,11 +490,18 @@ export class GrowScene extends Phaser.Scene {
     this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day');
     // Gear you own stands on the floor
     const gear = G.gearRunning(this.s);
-    this.humidifier.setVisible(gear.humidity);
-    this.fanArt.setVisible(gear.air).setX(ROOM_X + (gear.humidity ? 140 : 60));
+    const humidifier = !!gear.humidity && gear.humidity !== 'tent on';
+    this.humidifier.setVisible(humidifier);
+    this.fanArt.setVisible(!!gear.air).setX(ROOM_X + (humidifier ? 140 : 60));
     const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[MAX_SLOTS];
     const multi = this.s.grows.length > 1;
     const sc = slotScale(this.s.grows.length);
+    if (G.gearRunning(this.s).tent) {
+      // The humidity tent: a clear plastic cover over the whole shelf (placeholder until pixel art)
+      a.fillStyle(0xeaf4f4, 0.1).fillRoundedRect(ROOM_X + 8, SHELF_Y - 176, 448, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
+      a.lineStyle(2, 0xeaf4f4, 0.45).strokeRoundedRect(ROOM_X + 8, SHELF_Y - 176, 448, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
+      a.lineStyle(2, 0xffffff, 0.25).lineBetween(ROOM_X + 28, SHELF_Y - 156, ROOM_X + 28, SHELF_Y - 60);
+    }
     this.slots.forEach((slot, i) => {
       const owned = i < this.s.grows.length;
       const x = ROOM_X + (xs[i] ?? 248);

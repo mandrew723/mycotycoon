@@ -4,6 +4,7 @@ import { ECON, species, stageLabel } from '../game/growLogic';
 import type { GameState } from '../game/types';
 import { showPopup } from '../scenes/PopupScene';
 import * as Wx from '../game/weather';
+import { FORAGE } from '../game/forage';
 import { C, SANS, hex } from './theme';
 
 // Money, basket and kits in the top-right corner. Basket and kits are tappable chips
@@ -56,7 +57,11 @@ export class StatusBar {
       ? 'Your basket is empty. Harvest mushrooms on the shelf and they go in here, ready to sell at the farmers\' market in Port Bellows.'
       : rows.map((r) => `${r.name}, grade ${r.grade}:  ${r.grams} g  (about $${r.value})`).join('\n')
         + `\n\nTotal ${basketGrams(this.s)} g, worth about $${total}. Sell it at the farmers' market in Port Bellows, open every day ${hoursText('market')}.`;
-    showPopup(this.scene, 'Your basket', body);
+    const finds = this.s.finds ?? [];
+    const unconfirmed = finds.length
+      ? `\n\nAlso ${finds.length} unconfirmed wild find${finds.length > 1 ? 's' : ''} (${finds.reduce((n, f) => n + f.grams, 0)} g). Take them to ${FORAGE.expert.name}'s cottage in Port Bellows to identify them before selling.`
+      : '';
+    showPopup(this.scene, 'Your basket', body + unconfirmed);
   }
 
   private showKits() {

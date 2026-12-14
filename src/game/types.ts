@@ -88,7 +88,7 @@ export interface ShopItem {
   requires?: string; // id of an item you must own before you can buy this one
   // Gear that does a care job by itself: keeps the meter this far above the species' good line.
   autoHumidity?: { aboveGoodMin: number };
-  autoFreshAir?: { aboveGoodMin: number };
+  autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
   description: string;
 }
 
@@ -130,5 +130,9 @@ export interface GameState {
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
+  // Foraging (see src/game/forage.ts). Optional so older saves still load.
+  forage?: { day: number; spots: [number, number][]; sinceUncommon: number; sinceRare: number };
+  finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
+  found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
   log: LogEntry[]; // newest first
 }

@@ -52,10 +52,16 @@ export function ownedGear(s: GameState) {
   return ECON.shop.filter((i) => s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
 }
 
-/** Which care jobs owned gear is doing, for the shelf screen. */
-export function gearRunning(s: GameState): { humidity: boolean; air: boolean } {
+/** Which gear is helping, for the shelf screen: e.g. { humidity: 'humidity tent', air: 'timer fan on' }. */
+export function gearRunning(s: GameState): { humidity?: string; air?: string; tent: boolean } {
   const gear = ownedGear(s);
-  return { humidity: gear.some((i) => i.autoHumidity), air: gear.some((i) => i.autoFreshAir) };
+  const tent = ECON.shop.some((i) => s.owned.includes(i.id) && i.humidityDropFactor);
+  const humid = gear.some((i) => i.autoHumidity);
+  return {
+    humidity: humid && tent ? 'tent + humidifier' : humid ? 'humidifier on' : tent ? 'tent on' : undefined,
+    air: gear.some((i) => i.autoFreshAir) ? 'timer fan on' : undefined,
+    tent,
+  };
 }
 
 /**
@@ -68,10 +74,11 @@ function runGear(s: GameState, g: Grow) {
   const gear = ownedGear(s);
   for (const i of gear) {
     if (!i.autoFreshAir) continue;
-    const target = Math.min(100, sp.freshAir.goodMin + i.autoFreshAir.aboveGoodMin);
-    if (g.freshAir < target) {
-      g.freshAir = target;
-      g.humidity = clamp(g.humidity - sp.freshAir.fanHumidityCost); // fanning dries the air a little
+    // Like a real timer fan: it runs now and then (when the air is nearly stuffy), not every hour.
+    const fan = i.autoFreshAir;
+    if (g.freshAir < sp.freshAir.goodMin + fan.turnOnBelow) {
+      g.freshAir = Math.min(100, sp.freshAir.goodMin + fan.fillTo);
+      g.humidity = clamp(g.humidity - fan.humidityCost); // fanning dries the air a little
     }
   }
   for (const i of gear) {
