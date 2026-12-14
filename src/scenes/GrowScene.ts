@@ -6,22 +6,35 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen } from './PopupScene';
-import { C, SANS, SERIF, drawCabinWall, hex } from '../ui/theme';
+import { C, SANS, SERIF, hex } from '../ui/theme';
+import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
-/** Pixel sprites are drawn 3x their real size. */
-const PX = 3;
-/** Top of the shelf board in the cabin-corner picture (row 44 of 50). */
-const SHELF_Y = 58 + 44 * PX;
-const PIXEL_SPRITES = [
-  'cabin-corner', 'bag-0', 'bag-1', 'bag-2', 'bag-3', 'bag-open', 'bag-spent',
-  'oyster-pins', 'oyster-babies', 'oyster-young', 'oyster-ready', 'mold-spot', 'mold-lost',
-];
+// The room picture (shelf-room-day/night.png, 480x270) is shown cropped to the part with the shelf.
+const ROOM_CROP = { x: 234, y: 70, w: 232, h: 200 };
+/** Where the room picture sits on screen (top-left of the crop). */
+const ROOM_X = 16;
+const ROOM_Y = 56;
+/** Top of the shelf board: row 172 of the room picture. */
+const SHELF_Y = ROOM_Y + (172 - ROOM_CROP.y) * PX;
+/** Floor line in the room picture, where gear stands (row 262). */
+const FLOOR_Y = ROOM_Y + (262 - ROOM_CROP.y) * PX;
+/** Frames in grow-bags.png (54x60 each). */
+const BAG = { colonizing: [0, 1, 2, 3], open: 4, spent: 5 };
+/** Frames in pearl-oyster-stages.png (60x60 each). */
+const OYSTER = { pins: 0, babies: 1, ready: 2, tooLate: 3 };
+/** Frames in mold.png (36x36 each). */
+const MOLD = { spot: 0, lost: 1 };
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan'];
+const PIXEL_SHEETS: [string, number, number][] = [['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['mold', 36, 36]];
 /** Where each shelf spot's kit stands, depending on how many spots you own. */
-const SLOT_X: Record<number, number[]> = { 1: [240], 2: [160, 340], 3: [100, 240, 380], 4: [82, 186, 292, 398] };
+const SLOT_X: Record<number, number[]> = { 1: [248], 2: [168, 328], 3: [110, 248, 386], 4: [80, 190, 300, 410] };
 /** The most shelf spots the screen has room for. */
 const MAX_SLOTS = 4;
-/** Kits are drawn smaller (2x instead of 3x) once three or more share the shelf. */
-const slotScale = (spots: number) => (spots >= 3 ? 2 : PX);
+/** Every kit is drawn at the same size now (the art is 2x everywhere). */
+const slotScale = (_spots: number) => PX;
+/** Right-hand column (kit details, notebook). */
+const RX = 496;
+const RW = 448;
 
 interface SlotArt {
   bag: Phaser.GameObjects.Image;
@@ -40,6 +53,9 @@ export class GrowScene extends Phaser.Scene {
   private dayText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
   private art!: Phaser.GameObjects.Graphics;
+  private room!: Phaser.GameObjects.Image;
+  private humidifier!: Phaser.GameObjects.Image;
+  private fanArt!: Phaser.GameObjects.Image;
   private slots: SlotArt[] = [];
   private stageTitle!: Phaser.GameObjects.Text;
   private stageDetail!: Phaser.GameObjects.Text;
@@ -72,78 +88,81 @@ export class GrowScene extends Phaser.Scene {
   }
 
   preload() {
+    loadSharedArt(this);
     for (const key of PIXEL_SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+    for (const [key, w, h] of PIXEL_SHEETS) this.load.spritesheet(key, `assets/pixel/${key}.png`, { frameWidth: w, frameHeight: h });
   }
 
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
-    for (const key of PIXEL_SPRITES) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    crisp(this, [...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     this.meterLabels = [];
     this.slots = [];
     this.overlay = undefined;
     this.clock.reset();
-    const panel = (x: number, y: number, w: number, h: number) => {
-      const g = this.add.graphics();
-      g.fillStyle(C.panel, 1).fillRoundedRect(x, y, w, h, 12);
-      g.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(x, y, w, h, 12);
-    };
+    const panel = (x: number, y: number, w: number, h: number, frame: number = UI.woodPanel) => framePanel(this, x, y, w, h, frame);
 
-    // Cabin wall behind everything, and a top bar
-    drawCabinWall(this, 532);
-    const top = this.add.graphics();
-    top.fillStyle(C.panel, 1).fillRect(0, 0, 960, 48);
-    top.fillStyle(C.panelEdge, 1).fillRect(0, 48, 960, 2);
-    this.dayText = this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
-    this.add.text(360, 18, 'Your cabin', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    // The cabin's dark floor behind everything, and a wooden top bar
+    this.cameras.main.setBackgroundColor('#2f201c');
+    panel(-8, -8, 976, 62);
+    this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
+    this.add.text(360, 15, 'Your cabin', { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0);
     this.status = new StatusBar(this, this.s);
 
-    // Left: the shelf card
-    panel(16, 56, 448, 400);
-    // The shelf's corner of the cabin, in pixel art (sprites live in public/assets/pixel/)
-    this.add.image(18, 58, 'cabin-corner').setOrigin(0).setScale(PX);
+    // Left: the shelf in the cabin room (pixel art by ChatGPT, in public/assets/pixel/)
+    this.room = this.add.image(ROOM_X - ROOM_CROP.x * PX, ROOM_Y - ROOM_CROP.y * PX, 'shelf-room-day')
+      .setOrigin(0).setScale(PX).setCrop(ROOM_CROP.x, ROOM_CROP.y, ROOM_CROP.w, ROOM_CROP.h);
+    // A thin dark frame around the room picture
+    this.add.graphics().lineStyle(4, 0x1d1411, 1).strokeRect(ROOM_X - 2, ROOM_Y - 2, ROOM_CROP.w * PX + 4, ROOM_CROP.h * PX + 4);
+    // Gear stands on the floor once you own it
+    this.humidifier = this.add.image(ROOM_X + 60, FLOOR_Y, 'gear-humidifier').setOrigin(0.5, 1).setScale(PX).setVisible(false);
+    this.fanArt = this.add.image(ROOM_X + 140, FLOOR_Y, 'gear-fan').setOrigin(0.5, 1).setScale(PX).setVisible(false);
     for (let i = 0; i < MAX_SLOTS; i++) {
-      const bag = this.add.image(240, SHELF_Y, 'bag-0').setOrigin(0.5, 1).setScale(PX);
-      const shroom = this.add.image(240, SHELF_Y - 60, 'oyster-ready').setScale(PX).setVisible(false);
-      const mold = this.add.image(0, 0, 'mold-spot').setScale(PX).setVisible(false);
-      const label = this.add.text(240, 62, '', {
-        fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
+      const bag = this.add.image(240, SHELF_Y + PX, 'grow-bags', 0).setOrigin(0.5, 1).setScale(PX);
+      const shroom = this.add.image(240, SHELF_Y - 60, 'pearl-oyster-stages', OYSTER.ready).setScale(PX).setVisible(false);
+      const mold = this.add.image(0, 0, 'mold', MOLD.spot).setScale(PX).setVisible(false);
+      const label = this.add.text(240, SHELF_Y + 44, '', {
+        fontFamily: SERIF, fontSize: '16px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
       }).setOrigin(0.5, 0).setDepth(2);
-      const hit = this.add.zone(240, SHELF_Y - 70, 170, 150).setInteractive({ useHandCursor: true });
+      const hit = this.add.zone(240, SHELF_Y - 70, 110, 170).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.selectSlot(i));
       this.slots.push({ bag, shroom, mold, label, hit });
     }
     this.art = this.add.graphics();
-    this.stageTitle = this.add.text(36, 212, '', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) });
-    this.stageDetail = this.add.text(36, 244, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 410 } });
+    // Right, top: the selected kit (wooden panel)
+    panel(RX, 56, RW, 252);
+    const tx = RX + 22, tw = RW - 44;
+    this.stageTitle = this.add.text(tx, 70, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
+    this.stageDetail = this.add.text(tx, 100, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: tw }, maxLines: 2 });
     this.meters = this.add.graphics();
     this.meterLabels.push(
-      this.add.text(36, 274, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
-      this.add.text(36, 314, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+      this.add.text(tx, 142, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream) }),
+      this.add.text(tx, 182, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream) }),
     );
-    this.meterHint = this.add.text(36, 284, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.dim), wordWrap: { width: 410 } });
-    this.riskText = this.add.text(36, 356, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream), wordWrap: { width: 410 } });
-    this.feedback = this.add.text(36, 384, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.amber), wordWrap: { width: 410 } });
+    this.meterHint = this.add.text(tx, 146, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: tw }, maxLines: 2 });
+    this.riskText = this.add.text(tx, 224, '', { fontFamily: SANS, fontSize: '14px', color: hex(C.cream), wordWrap: { width: tw } });
+    this.feedback = this.add.text(tx, 248, '', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), wordWrap: { width: tw }, maxLines: 2 });
 
-    // Right: notebook (log) and journal
-    panel(480, 56, 464, 320);
-    this.add.text(500, 70, 'Notebook', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) });
-    this.logText = this.add.text(500, 104, '', {
-      fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 }, lineSpacing: 4,
+    // Right, bottom: notebook (log) and journal, on field-guide paper
+    panel(RX, 316, RW, 140, UI.paperPanel);
+    this.add.image(tx, 340, 'ui-icons', ICON.notebook).setScale(PX).setOrigin(0, 0.5);
+    this.add.text(tx + 38, 328, 'Notebook', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' });
+    this.logText = this.add.text(tx, 356, '', {
+      fontFamily: SANS, fontSize: '14px', color: '#4a3524', wordWrap: { width: tw }, lineSpacing: 2,
     });
-    panel(480, 388, 464, 68);
-    this.journalText = this.add.text(500, 400, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 424 } });
+    this.journalText = this.add.text(tx, 424, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
 
     // Bottom: actions
-    this.mistBtn = new Button(this, 16, 472, 100, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge);
-    this.fanBtn = new Button(this, 128, 472, 100, 56, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge);
-    this.cleanBtn = new Button(this, 240, 472, 100, 56, 'Clean', () => this.doClean(), C.care, C.careEdge);
-    this.mainBtn = new Button(this, 352, 472, 112, 56, '', () => this.mainAction());
-    this.activitiesBtn = new Button(this, 480, 472, 140, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = new Button(this, 632, 472, 140, 56, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge);
-    this.sleepBtn = new Button(this, 784, 472, 160, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge);
+    this.mistBtn = new Button(this, 16, 472, 104, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge, ICON.mist);
+    this.fanBtn = new Button(this, 128, 472, 104, 56, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge, ICON.fan);
+    this.cleanBtn = new Button(this, 240, 472, 116, 56, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
+    this.mainBtn = new Button(this, 364, 472, 112, 56, '', () => this.mainAction());
+    this.activitiesBtn = new Button(this, 484, 472, 130, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = new Button(this, 622, 472, 146, 56, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.sleepBtn = new Button(this, 776, 472, 168, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
 
     this.refresh();
-    if (this.startData.message) this.feedback.setText(this.startData.message);
+    if (this.startData.message) this.setFeedback(this.startData.message);
     if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
   }
 
@@ -169,7 +188,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   private act(message: string) {
-    this.feedback.setText(message);
+    this.setFeedback(message);
     saveGame(this.s);
     this.refresh();
   }
@@ -216,16 +235,19 @@ export class GrowScene extends Phaser.Scene {
   /** Puts the overnight report in the feedback area, trimmed to fit; the full text is in the notebook. */
   private showMorningNews(nights: number, report: string[]) {
     const head = nights > 1 ? `You slept ${nights} nights. ` : 'Good morning! ';
-    const full = head + report.join(' ');
-    this.feedback.setText(full);
-    const maxBottom = 452;
-    if (this.feedback.y + this.feedback.height <= maxBottom) return;
-    const words = full.split(' ');
-    while (words.length > 4) {
-      words.pop();
-      this.feedback.setText(words.join(' ') + '… (more in the notebook)');
-      if (this.feedback.y + this.feedback.height <= maxBottom) return;
+    this.setFeedback(head + report.join(' '));
+  }
+
+  /** Shows a message under the kit details, trimmed to two lines; the full text is in the notebook. */
+  private setFeedback(full: string) {
+    const fits = (t: string) => this.feedback.getWrappedText(t).length <= 2;
+    if (fits(full)) {
+      this.feedback.setText(full);
+      return;
     }
+    const words = full.split(' ');
+    while (words.length > 4 && !fits(words.join(' ') + '… (see notebook)')) words.pop();
+    this.feedback.setText(words.join(' ') + '… (see notebook)');
   }
 
   /**
@@ -308,9 +330,7 @@ export class GrowScene extends Phaser.Scene {
     if (this.overlay) return;
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
-    const box = this.add.graphics();
-    box.fillStyle(C.panel, 1).fillRoundedRect(170, 24, 620, 492, 14);
-    box.lineStyle(2, C.panelEdge, 1).strokeRoundedRect(170, 24, 620, 492, 14);
+    const box = framePanel(this, 170, 24, 620, 492);
     const left = G.hoursLeftToday(this.s);
     const title = this.add.text(480, 40, 'What will you do?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
@@ -330,7 +350,7 @@ export class GrowScene extends Phaser.Scene {
         close();
         const { message, bedtime } = G.doActivity(this.s, a.id);
         saveGame(this.s);
-        this.feedback.setText(message);
+        this.setFeedback(message);
         this.refresh();
         if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
       }, C.plain, C.plainEdge);
@@ -375,7 +395,7 @@ export class GrowScene extends Phaser.Scene {
       s.log.slice(0, 6).map((e) => `Day ${e.day}: ${e.text}`).join('\n'),
     );
     // Trim if it overflows the panel
-    while (this.logText.height > 262 && this.logText.text.includes('\n')) {
+    while (this.logText.height > 68 && this.logText.text.includes('\n')) {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
 
@@ -404,7 +424,7 @@ export class GrowScene extends Phaser.Scene {
     this.meterHint.setText('');
     const sp = G.species(g.speciesId);
     const bar = (y: number, value: number, goodMin: number, goodMax: number, color: number) => {
-      const x = 36, w = 410, h = 14;
+      const x = RX + 22, w = RW - 54, h = 12;
       m.fillStyle(C.track, 1).fillRoundedRect(x, y, w, h, 7);
       m.fillStyle(C.green, 0.22).fillRect(x + (w * goodMin) / 100, y, (w * (goodMax - goodMin)) / 100, h);
       m.fillStyle(color, 1).fillRoundedRect(x, y, Math.max(8, (w * value) / 100), h, 7);
@@ -415,14 +435,14 @@ export class GrowScene extends Phaser.Scene {
     const gear = G.gearRunning(this.s);
     hum.setText(`Humidity ${g.humidity}%  ${hOk ? '✓ good' : g.humidity < sp.humidity.goodMin ? '✗ too dry, mist soon' : '✗ too wet'}${gear.humidity ? '  ·  humidifier on' : ''}`);
     air.setText(`Fresh air ${g.freshAir}%  ${aOk ? '✓ good' : '✗ stuffy, fan soon'}${gear.air ? '  ·  timer fan on' : ''}`);
-    bar(296, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
-    bar(336, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
+    bar(162, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1, hOk ? C.blue : C.amber);
+    bar(202, g.freshAir, sp.freshAir.goodMin, 100, aOk ? C.blue : C.amber);
   }
 
   /** One line about shelf cleanliness and tonight's mold risk (words and symbols, not only colour). */
   private drawRisk() {
     this.setRiskText();
-    this.feedback.setY(this.riskText.text ? this.riskText.y + this.riskText.height + 6 : 384);
+    this.feedback.setY(this.riskText.text ? this.riskText.y + this.riskText.height + 4 : 248);
   }
 
   private setRiskText() {
@@ -456,13 +476,20 @@ export class GrowScene extends Phaser.Scene {
   private drawArt() {
     const a = this.art;
     a.clear();
+    // The lantern-lit room after 7 PM, the daylight room before
+    const night = this.s.minutes >= 19 * 60;
+    this.room.setTexture(night ? 'shelf-room-night' : 'shelf-room-day');
+    // Gear you own stands on the floor
+    const gear = G.gearRunning(this.s);
+    this.humidifier.setVisible(gear.humidity);
+    this.fanArt.setVisible(gear.air).setX(ROOM_X + (gear.humidity ? 140 : 60));
     const xs = SLOT_X[this.s.grows.length] ?? SLOT_X[MAX_SLOTS];
     const multi = this.s.grows.length > 1;
     const sc = slotScale(this.s.grows.length);
     this.slots.forEach((slot, i) => {
       const owned = i < this.s.grows.length;
-      const x = xs[i] ?? 240;
-      slot.hit.setPosition(x, SHELF_Y - 70).setSize(sc === PX ? 170 : 100, 150);
+      const x = ROOM_X + (xs[i] ?? 248);
+      slot.hit.setPosition(x, SHELF_Y - 70);
       if (owned) slot.hit.setInteractive({ useHandCursor: multi });
       else slot.hit.disableInteractive();
       const g = owned ? this.s.grows[i] : null;
@@ -476,8 +503,7 @@ export class GrowScene extends Phaser.Scene {
       this.drawSlot(slot, owned ? g : undefined, x, sc);
       if (owned && multi && i === this.s.selected) {
         // A soft frame around the selected kit
-        const w = sc === PX ? 156 : 100, h = sc === PX ? 146 : 104;
-        a.lineStyle(2, C.cream, 0.7).strokeRoundedRect(x - w / 2, SHELF_Y - h + 4, w, h, 10);
+        a.lineStyle(3, 0xfff1c8, 0.85).strokeRoundedRect(x - 54, SHELF_Y - 160, 108, 164, 8);
       }
     });
   }
@@ -486,7 +512,6 @@ export class GrowScene extends Phaser.Scene {
   private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, sc: number) {
     const a = this.art;
     const { bag, shroom, mold } = slot;
-    const k = sc / PX; // shrinks the offsets below when kits are drawn smaller
     shroom.setVisible(false).setScale(sc);
     mold.setVisible(false).setScale(sc);
     bag.clearTint().setX(x).setScale(sc);
@@ -495,49 +520,55 @@ export class GrowScene extends Phaser.Scene {
       return;
     }
     if (!g) {
-      // An empty spot waiting for a kit
+      // An empty spot waiting for a kit: a dashed outline on the wall
       bag.setVisible(false);
-      a.lineStyle(3, C.wallLine, 1).strokeRoundedRect(x - 54 * k, SHELF_Y - 120 * k, 108 * k, 120 * k, 10);
+      a.lineStyle(3, 0x2a1a12, 0.7);
+      for (let y = SHELF_Y - 116; y < SHELF_Y - 4; y += 14) {
+        a.lineBetween(x - 46, y, x - 46, y + 7).lineBetween(x + 46, y, x + 46, y + 7);
+      }
+      for (let xx = x - 46; xx < x + 46; xx += 14) a.lineBetween(xx, SHELF_Y - 116, xx + 7, SHELF_Y - 116);
       return;
     }
     bag.setVisible(true);
     const sp = G.species(g.speciesId);
-    const top = SHELF_Y - bag.displayHeight;
+    const top = SHELF_Y + PX - bag.displayHeight;
 
     if (g.stage === 'colonizing') {
       const frac = (g.daysInStage + 1) / (sp.colonizeDays + 1);
-      bag.setTexture(`bag-${Math.min(3, Math.floor(frac * 3.999))}`);
-    } else if (g.stage === 'resting') bag.setTexture('bag-3');
-    else if (g.stage === 'spent') bag.setTexture('bag-spent');
-    else bag.setTexture('bag-open');
+      bag.setFrame(BAG.colonizing[Math.min(3, Math.floor(frac * 3.999))]);
+    } else if (g.stage === 'resting') bag.setFrame(BAG.colonizing[3]);
+    else if (g.stage === 'spent') bag.setFrame(BAG.spent);
+    else bag.setFrame(BAG.open);
 
     if (g.stage === 'lost') {
-      // Ruined: mold all over the bag, in that mold's colour
-      const c = G.contaminant(g.lostTo ?? 'green_mold');
-      mold.setTexture('mold-lost').setPosition(x, top + 66 * k).setTint(Number(c.color)).setVisible(true);
+      // Ruined: mold all over the bag. Green mold is drawn green already; other molds get their colour.
+      const type = g.lostTo ?? 'green_mold';
+      mold.setFrame(MOLD.lost).setPosition(x, top + 64).setVisible(true);
+      if (type === 'green_mold') mold.clearTint(); else mold.setTint(Number(G.contaminant(type).color));
       return;
     }
     if (g.contamination) {
       // A spot of mold, with a warning marker so it doesn't rely on colour alone
-      const c = G.contaminant(g.contamination.type);
-      mold.setTexture('mold-spot').setPosition(x - 28 * k, top + 84 * k).setTint(Number(c.color)).setVisible(true);
-      const bx = x - bag.displayWidth / 2;
-      const wx = bx;
-      a.fillStyle(C.red, 1).fillTriangle(wx - 22, top + 28, wx - 6, top, wx + 10, top + 28);
-      a.fillStyle(C.cream, 1).fillRect(wx - 7, top + 9, 2, 10).fillRect(wx - 7, top + 21, 2, 3);
+      const type = g.contamination.type;
+      mold.setFrame(MOLD.spot).setPosition(x - 22, top + 84).setVisible(true);
+      if (type === 'green_mold') mold.clearTint(); else mold.setTint(Number(G.contaminant(type).color));
+      const wx = x - 44;
+      a.fillStyle(0x2a1a12, 1).fillTriangle(wx - 18, top + 30, wx, top - 2, wx + 18, top + 30);
+      a.fillStyle(C.red, 1).fillTriangle(wx - 14, top + 27, wx, top + 2, wx + 14, top + 27);
+      a.fillStyle(C.cream, 1).fillRect(wx - 1, top + 10, 3, 9).fillRect(wx - 1, top + 21, 3, 3);
     }
 
     // Mushrooms growing out of the cut in the bag
-    let key = '';
-    if (g.stage === 'pinning') key = 'oyster-pins';
-    if (g.stage === 'fruiting') key = g.daysInStage === 0 ? 'oyster-babies' : 'oyster-young';
-    if (g.stage === 'ready') key = 'oyster-ready';
-    if (!key) return;
+    let frame = -1;
+    if (g.stage === 'pinning') frame = OYSTER.pins;
+    if (g.stage === 'fruiting') frame = g.daysInStage === 0 ? OYSTER.pins : OYSTER.babies;
+    if (g.stage === 'ready') frame = OYSTER.ready;
+    if (frame < 0) return;
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
-    shroom.setTexture(key).setPosition(x, top + 78 * k).setVisible(true);
-    if (overripe) shroom.setTint(0xc8c2b4); // greying, past their best
-    else if (g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
+    if (overripe) frame = OYSTER.tooLate; // curled and drying, past their best
+    shroom.setFrame(frame).setPosition(x, top + 50).setVisible(true);
+    if (!overripe && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
     else shroom.clearTint();
-    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 70 * k, SHELF_Y - 4, 140 * k, 4); // spore dust
+    if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, SHELF_Y - 4, 120, 4); // spore dust
   }
 }

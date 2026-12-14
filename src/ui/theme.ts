@@ -52,7 +52,9 @@ export const C = {
   substrate: 0xb08a5e,
 };
 export const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
-export const SERIF = 'Georgia, serif';
+/** Headings and buttons: the pixel font. (Named SERIF for history; it used to be Georgia.) */
+export const SERIF = '"Pixelify Sans", Georgia, serif';
+export const PIXEL = SERIF;
 export const SANS = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
 
 /** Cedar-board cabin wall with a floor strip, drawn behind a whole screen. */
