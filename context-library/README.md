@@ -1,6 +1,6 @@
 # MycoTycoon Context Library
 
-**Status:** Draft v0.13 (1 Dec 2026). Skeleton only. Expect most sections to change.
+**Status:** Draft v0.34 (13 Dec 2026). Skeleton only. Expect most sections to change.
 
 This folder is the single source of truth for what MycoTycoon *is*. It is written for two readers:
 
@@ -59,4 +59,28 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.10 (1 Dec 2026):** Project goals and constraints added to the vision: learning project for friends, 5 to 8 hours a week, Andrew directs and Claude builds, start free.
 - **v0.11 (1 Dec 2026):** Time changed after playtesting: a clock ticks during the day, and sleeping ends it. Activities between care tasks are being brainstormed.
 - **v0.12 (1 Dec 2026):** Five activities between care tasks decided (forage, visit town, prep batch, compost, odd jobs); all should exist as options.
-- **v0.13 (1 Dec 2026):** First version of contamination built for playtesting (🟡): shelf cleanliness, a Clean button, mold risk shown in words, green mold and bacterial blotch, always a one-day warning before a kit is lost. New question Q-25 (temperature).
+- **v0.13 (1 Dec 2026):** First playtest version of contamination recorded (game v0.4, all GUESS): shelf cleanliness, Clean action, mold risk in words, green mold and bacterial blotch, one-day warning spot. New question Q-25 (temperature). Glossary terms added.
+- **v0.14 (1 Dec 2026):** Art: "Foggy coast forest" is the day look and "Lantern evening" the night look; two camera views (top-down for walking, close-up shelf view for growing). New question Q-26 (mushroom detail and faces).
+- **v0.15 (1 Dec 2026):** Q-26 answered: 32-pixel mushroom detail for close-ups; only fantastical mushrooms have faces.
+- **v0.16 (1 Dec 2026):** Caught up with grow-loop decisions: Q-13 answered (daily Mist and Fan taps); day runs 6 AM to midnight, about 3 real minutes.
+- **v0.17 (1 Dec 2026):** First versions of selling (4.5) and the walkable map (4.5b) recorded from game v0.7, pending playtest (not merged yet). Fuller contamination detail in 4.2. New questions Q-27 to Q-29 (market days, freshness, prices).
+- **v0.18 (2 Dec 2026):** Q-27 and Q-28 answered: the market is open every day, and harvests never spoil.
+- **v0.19 (2 Dec 2026):** Q-29 answered: first-version prices approved.
+- **v0.20 (2 Dec 2026):** Sleep now plays a ~5-second night animation and wakes up automatically. Economy balance pass noted as LATER.
+- **v0.21 (2 Dec 2026):** Map alerts when kits need attention; tappable Basket and Kits views (4.5b).
+- **v0.22 (2 Dec 2026):** Mist and Fan are always tappable, with smaller steps (4.1).
+- **v0.23 (2 Dec 2026):** Weather and 7-day forecast (4.4b): misting and fanning depend on humidity, rain, wind and temperature. Q-25 partly answered; new Q-30 (seasons, forecast accuracy).
+- **v0.24 (2 Dec 2026):** Weather is a minor but real effect; forecasts can be wrong, more so for far-out days. Q-30 narrowed to seasons.
+- **v0.25 (2 Dec 2026):** Economy rebalance approved: pearl oyster $8 per 100 g, one odd job a day for $3 to $5, slower drying and staling. Balance rule: mushrooms must out-earn odd jobs. Expansion (shelves, outbuilding, automation) flagged as next.
+- **v0.26 (2 Dec 2026):** Progression plan v1 approved: grow-space tiers (counter, shelf, grow tent, old shed, business), gear automation early and staff late, per-tier risk, foraging always available with journal and bad-luck protection, money unlocks things (Q-14).
+- **v0.27 (2 Dec 2026):** First gear recorded from game v0.8.0 (pending playtest): humidifier $40, timer fan $30, shelving rack $60, sold at the general store. Gear automation at tier 2; picking, cleaning and mold cut-out by hand until staff.
+- **v0.28 (2 Dec 2026):** First gear is live (PR #7 merged). First foraging version recorded (PR #8, pending playtest): daily forage spots, rarity weights, bad-luck protection, 9 finds, Wren the expert, first-find bonuses, journal.
+- **v0.29 (2 Dec 2026):** Expert's name Wren approved. Future idea logged: more map areas with different terrain and climates (LATER).
+- **v0.30 (13 Dec 2026):** ChatGPT now makes the art from `art-direction/chatgpt-art-brief.md`; new art goes in `art-direction/inbox/` for Claude to pick up. Style is "enhanced pixel art". New questions Q-31 (sprite sizes) and Q-32 (player character).
+- **v0.31 (13 Dec 2026):** Q-31 answered: sprites 1.5x bigger (24 px map, 48 px close-up), shown at 2x.
+- **v0.32 (13 Dec 2026):** Q-09 answered: the game never ends. Late game, the player is a business owner who sometimes explores (`02-player-journey.md`, Stage 5).
+- **v0.33 (13 Dec 2026):** Late-game growth: mainly outward to new towns, with your own brand second. Capacity grows forever; how is new question Q-33.
+- **v0.35 (14 Dec 2026):** Built for playtesting (🟡, PRs #10 to #12): blue oyster and lion's mane unlocked with growing guides, Marge's orders, the grow tent with spreading mold, and the old shed in stages (`04-systems.md` 4.2, 4.4, 4.5). New questions Q-34 to Q-36.
+- **v0.37 (14 Dec 2026):** Gear works only in its own place (the shed sells its own), place buttons say Cabin/Shed, store grouped into tabs (`04-systems.md`).
+- **v0.36 (14 Dec 2026):** Catalog and basket as picture cards; species already in your catalog are recognized on sight, so only new ones go to Wren (`03` section 5, `04-systems.md`). New question Q-37.
+- **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.

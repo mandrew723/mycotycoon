@@ -1,7 +1,8 @@
 // Foraging rules: forage spots in the woods, rare finds, the expert, and the collection journal.
 // All numbers live in src/data/forage.json. Nothing about drawing here.
 import forageData from '../data/forage.json';
-import { advanceClock, growableSpecies, log, species, speciesLock } from './growLogic';
+import catalogData from '../data/catalog.json';
+import { advanceClock, log, species } from './growLogic';
 import * as Wx from './weather';
 import type { GameState } from './types';
 
@@ -92,6 +93,13 @@ function rollFind(s: GameState): FindConfig {
   return options[Math.floor(Math.random() * options.length)];
 }
 
+/** True when you'd know this mushroom on sight: Wren has confirmed one before, or you've grown it. */
+export function recognizes(s: GameState, id: string): boolean {
+  if (!catalogData.recognizeAfterConfirmed) return false;
+  forageState(s);
+  return !!s.found![id] || !!s.journal[id];
+}
+
 /** Picks the mushroom at a forage spot. Returns what to show, or undefined if there's no spot here. */
 export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean } | undefined {
   const f = forageState(s);
@@ -104,10 +112,20 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
   f.sinceRare = rank >= 2 ? 0 : f.sinceRare + 1;
   const [lo, hi] = find.grams;
   const grams = Math.round((lo + Math.random() * (hi - lo)) / 5) * 5;
+  const wow = rank >= 3 ? 'Whoa! ' : rank === 2 ? 'A rare find! ' : rank === 1 ? 'Ooh, something different. ' : '';
+  // Already in your catalog (Wren confirmed one before, or you've grown it)? You know it on sight.
+  if (recognizes(s, find.id)) {
+    s.found![find.id] = (s.found![find.id] ?? 0) + 1;
+    const edible = find.kind === 'edible';
+    if (edible) s.basket.push({ day: s.day, speciesId: find.id, grams, grade: 'A' });
+    const where = edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
+    log(s, `Foraged: ${find.name}, ${grams} g. You knew it on sight.`);
+    const bedtime = advanceClock(s, FORAGE.pickMinutes);
+    return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime };
+  }
   s.finds!.push({ id: find.id, grams, day: s.day });
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
-  const wow = rank >= 3 ? 'Whoa! ' : rank === 2 ? 'A rare find! ' : rank === 1 ? 'Ooh, something different. ' : '';
-  const message = `${wow}${find.found} (${grams} g, unconfirmed: take it to ${FORAGE.expert.name} in Port Bellows to identify it.)`;
+  const message = `${wow}${find.found} (${grams} g. Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.)`;
   log(s, `Foraged: ${find.found} Unconfirmed until ${FORAGE.expert.name} checks it.`);
   return { message, rarity: find.rarity, bedtime };
 }
@@ -150,36 +168,4 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
   log(s, `${FORAGE.expert.name} identified your finds.${bonus ? ` Finder's bonus: $${bonus}.` : ''}`);
   const bedtime = advanceClock(s, FORAGE.expert.minutes);
   return { lines, bedtime };
-}
-
-/** The collection journal: every mushroom, with unfound ones hidden as "???". */
-export function journalText(s: GameState): string {
-  forageState(s);
-  const lines: string[] = [];
-  lines.push('GROWN BY YOU');
-  for (const id of growableSpecies()) {
-    const j = s.journal[id];
-    const lock = speciesLock(s, id);
-    if (j) lines.push(`  ✓ ${speciesName(id)}: harvested ${j.timesHarvested}×, best grade ${j.bestGrade}`);
-    else if (lock) lines.push(`  🔒 ${speciesName(id)}: ${lock}`);
-    else lines.push(`  · ${speciesName(id)}: not harvested yet`);
-  }
-  const total = FORAGE.finds.length;
-  const have = FORAGE.finds.filter((f) => s.found![f.id]).length;
-  lines.push('', `FOUND IN THE WOODS  (${have} of ${total})`);
-  const missing = new Map<string, number>();
-  for (const f of FORAGE.finds) {
-    const n = s.found![f.id];
-    const tag = RARITY_LABEL[f.rarity];
-    if (!n) missing.set(tag, (missing.get(tag) ?? 0) + 1);
-    else {
-      const what = f.kind === 'edible' ? '' : f.kind === 'curiosity' ? ', collection only' : ', a piece kept alive for growing one day';
-      lines.push(`  ✓ ${f.name}  (${tag}): found ${n}×${what}`);
-    }
-  }
-  if (missing.size) lines.push(`  ? Still to find: ${[...missing].map(([tag, n]) => `${n} ${tag.toLowerCase()}`).join(', ')}`);
-  const waiting = s.finds!.length;
-  if (waiting) lines.push('', `${waiting} unconfirmed find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.`);
-  lines.push('', FORAGE.safetyNote);
-  return lines.join('\n');
 }

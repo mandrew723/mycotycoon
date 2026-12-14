@@ -6,7 +6,7 @@ import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
 import { saveGame } from '../game/save';
-import type { GameState } from '../game/types';
+import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
@@ -49,6 +49,13 @@ const TILE_FRAME: Record<string, number> = {
 };
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's']);
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed'];
+/** The general store's tabs: which kinds of item go under each. */
+const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
+  { label: 'Grow kits', kinds: ['kit'] },
+  { label: 'Guides', kinds: ['guide'] },
+  { label: 'Gear', kinds: ['gear'] },
+  { label: 'More space', kinds: ['slot'] },
+];
 type Dir = 'down' | 'left' | 'right' | 'up';
 const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
@@ -483,6 +490,8 @@ export class MapScene extends Phaser.Scene {
     if (this.overlay) return;
     switch (o.action) {
       case 'cabin':
+        // Walking into the cabin shows the cabin, even if you were last in the shed
+        if (this.s.room === 'shed' || this.s.room === 'shed2') this.s.room = 'shelf';
         saveGame(this.s);
         this.scene.start('Grow', { state: this.s });
         return;
@@ -573,6 +582,8 @@ export class MapScene extends Phaser.Scene {
   }
 
   private goToBed(reason: string) {
+    // You sleep in the cabin, so wake up looking at it
+    if (this.s.room === 'shed' || this.s.room === 'shed2') this.s.room = 'shelf';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
   }
@@ -675,91 +686,99 @@ export class MapScene extends Phaser.Scene {
     refreshOrder();
   }
 
-  private openStore(page = 0) {
+  /** The general store, with its items grouped into tabs by type. */
+  private openStore(tab = 0, page = 0, message = '') {
     const open = E.isOpen('store', this.s.minutes);
-    const { c, close, top } = this.modal(G.ECON.store.name, open ? `"Morning! What can I get you?"  ·  You have $${this.s.money}.` : `Closed right now. Open ${E.hoursText('store')}.`, 480);
-    // Four items fit on a page; more pages appear as the shop grows.
-    const perPage = 4;
     const stock = E.storeItems();
-    const pages = Math.ceil(stock.length / perPage);
-    page = Math.min(page, pages - 1);
-    const result = this.text(c, 190, top + 372, '', 15, C.amber);
-    const money = this.text(c, 770, top + 86, '', 17, C.cream).setOrigin(1, 0);
-    const buttons: { item: (typeof stock)[number]; b: Button }[] = [];
-    const refresh = () => {
-      const n = G.kitsTotal(this.s);
-      money.setText(`$${this.s.money}  ·  ${n} kit${n === 1 ? '' : 's'} at home`);
-      for (const { item, b } of buttons) {
-        const owned = E.alreadyOwned(this.s, item);
-        const need = E.missingRequirement(this.s, item);
-        b.setText(owned ? 'Owned' : need ? 'Locked' : `Buy $${item.price}`).setEnabled(open && !owned && !need && this.s.money >= item.price);
-      }
-    };
-    stock.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
-      const y = top + 120 + i * 62;
-      const need = E.missingRequirement(this.s, item);
-      this.text(c, 190, y, `${need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream);
-      this.text(c, 190, y + 23, need ? `Locked: needs the ${need.name.toLowerCase()} ($${need.price}) first. ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
-      const b = this.button(c, 620, y, 150, 50, '', () => {
-        result.setText(E.buy(this.s, item.id));
-        saveGame(this.s);
-        refresh();
-        this.refreshHud();
-      }, C.button, C.buttonEdge);
-      buttons.push({ item, b });
+    const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
+    this.shopPanel({
+      title: G.ECON.store.name,
+      subtitle: open ? '"Morning! What can I get you?"' : `Closed right now. Open ${E.hoursText('store')}.`,
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned',
+      reopen: (t, p, m) => this.openStore(t, p, m),
     });
-    if (pages > 1) {
-      this.button(c, 190, top + 410, 150, 52, page + 1 < pages ? 'More ▶' : '◀ Back', () => {
-        close();
-        this.openStore((page + 1) % pages);
-      });
-      this.text(c, 350, top + 426, `Page ${page + 1} of ${pages}`, 15, C.dim);
-    }
-    this.button(c, pages > 1 ? 520 : 350, top + 410, 250, 52, 'Leave', close);
-    refresh();
   }
 
-  /** The old shed on your land: fix it up in stages, then go inside to grow. */
-  private openShed(message?: string) {
+  /** The old shed on your land: fix it up in stages, buy gear for it, then go inside to grow. */
+  private openShed(tab = 0, page = 0, message = '') {
     const s = this.s;
     const fixed = s.owned.includes('shed_roof');
-    const { c, close, top } = this.modal('The old shed', fixed
-      ? 'Your uncle\'s shed, fixed up and growing. What next?'
-      : 'Your uncle\'s old shed. The roof sags and the door hangs off one hinge, but the bones are good. Fix it up in stages.', 500);
     const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
-    const result = this.text(c, 190, top + 360, '', 15, C.amber);
-    const buttons: { item: (typeof items)[number]; b: Button }[] = [];
-    const refresh = () => {
-      for (const { item, b } of buttons) {
-        const owned = E.alreadyOwned(s, item);
-        const need = E.missingRequirement(s, item);
-        b.setText(owned ? 'Done' : need ? 'Later' : `Fix $${item.price}`).setEnabled(!owned && !need && s.money >= item.price);
-      }
-      inside.setEnabled(s.owned.includes('shed_roof'));
-    };
-    items.forEach((item, i) => {
-      const y = top + 96 + i * 66;
+    const groups = [
+      { label: 'Repairs', items: items.filter((i) => i.kind === 'slot') },
+      { label: 'Shed gear', items: items.filter((i) => i.kind !== 'slot') },
+    ];
+    this.shopPanel({
+      title: 'The old shed',
+      subtitle: fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.',
+      groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
+      reopen: (t, p, m) => this.openShed(t, p, m),
+      extra: {
+        label: 'Go inside', enabled: fixed, onPress: () => {
+          s.room = 'shed';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
+    });
+  }
+
+  /**
+   * A shop menu: tabs along the top (one per type of thing), four items per page,
+   * Back and More to page through, and Leave. Buying reopens it so new unlocks show.
+   */
+  private shopPanel(o: {
+    title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
+    canBuy: boolean; buyWord: (item: ShopItem) => string; ownedWord: (item: ShopItem) => string; reopen: (tab: number, page: number, message?: string) => void;
+    extra?: { label: string; enabled: boolean; onPress: () => void };
+  }) {
+    const s = this.s;
+    const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
+    const perPage = 4;
+    const items = o.groups[tab]?.items ?? [];
+    const pages = Math.max(1, Math.ceil(items.length / perPage));
+    const page = Math.max(0, Math.min(o.page, pages - 1));
+    const n = G.kitsTotal(s);
+    const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520);
+    // Tabs: the open one is lit, the others are plain
+    const tabW = Math.min(140, Math.floor((580 - (o.groups.length - 1) * 8) / o.groups.length));
+    o.groups.forEach((g, k) => {
+      const on = k === tab;
+      const b = this.button(c, 190 + k * (tabW + 8), top + 80, tabW, 44, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
+        on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
+      b.setAlpha(on ? 1 : 0.7);
+    });
+    // The items on this page
+    items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
+      const y = top + 136 + i * 62;
+      const owned = E.alreadyOwned(s, item);
       const need = E.missingRequirement(s, item);
-      this.text(c, 190, y, `${E.alreadyOwned(s, item) ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 16, need ? C.dim : C.cream, 420);
-      this.text(c, 190, y + 22, need ? `After: ${need.name.toLowerCase()}. ${item.description}` : item.description, 13, need ? C.dim : C.tan, 420).setMaxLines(2);
-      const b = this.button(c, 630, y, 150, 50, '', () => {
+      this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
+      this.text(c, 190, y + 23, need ? `First you need: ${need.name.toLowerCase()} ($${need.price}). ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
+      const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id);
         saveGame(s);
-        // Reopen so the next stage unlocks on screen
+        this.refreshHud();
         close();
-        this.openShed(msg);
+        o.reopen(tab, page, msg);
       }, C.button, C.buttonEdge);
-      buttons.push({ item, b });
+      b.setEnabled(o.canBuy && !owned && !need && s.money >= item.price);
     });
-    result.setText(message ?? '');
-    const inside = this.button(c, 190, top + 420, 300, 56, 'Go inside', () => {
-      close();
-      saveGame(s);
-      s.room = 'shed';
-      this.scene.start('Grow', { state: s });
-    }, C.activity, C.activityEdge);
-    this.button(c, 510, top + 420, 260, 56, 'Leave', close);
-    refresh();
+    this.text(c, 190, top + 386, o.message, 15, C.amber, 580).setMaxLines(3);
+    // Bottom row: page buttons (when needed), an optional extra button, and Leave
+    const y = top + 452;
+    let x = 190;
+    if (pages > 1) {
+      this.button(c, x, y, 112, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
+      this.button(c, x + 120, y, 112, 52, 'More ▶', () => { close(); o.reopen(tab, page + 1); }).setEnabled(page < pages - 1);
+      this.text(c, x + 242, y + 16, `${page + 1} of ${pages}`, 15, C.dim);
+      x += 310;
+    }
+    if (o.extra) {
+      const e = o.extra;
+      this.button(c, x, y, 200, 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
+    }
+    this.button(c, 620, y, 150, 52, 'Leave', close);
   }
 
   private openJobs() {

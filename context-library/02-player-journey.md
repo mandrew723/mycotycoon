@@ -11,6 +11,20 @@ The story of how a player goes from knowing nothing to running a business. Each 
 | 4 | **Small Farm** | Converted shed or shipping container | Scaling up, scheduling, consistency | Restaurants, subscriptions |
 | 5 | **MycoTycoon** | Warehouse or barn farm | Running a business: staff, brand, products | Shops, wholesale, product lines |
 
+## Grow-space tiers ✅ (Andrew approved the [progression plan v1](https://claude.ai/artifact/8qHoM36kPpfeTnfQUL5FhS), 2 Dec; costs 🟡)
+The stages above are the story arc. These tiers are where you actually grow, and each one sells gear that takes over a hand chore.
+
+| Tier | Where | Bags | What it adds | New risk | Rough cost 🟡 |
+|---|---|---|---|---|---|
+| 1 · Kitchen counter (built) | Cabin counter | 1 to 2 | Hand care, first harvest, first sale | Lose one cheap kit | $10 kits, $20 tent, $35 2nd spot |
+| 2 · The shelf | Cabin shelving rack | up to 4 | Humidifier, timer fan, blue oyster, first town order, foraging journal | Still one bag at a time | Rack $60, humidifier $40, timer fan $30 |
+| 3 · The grow tent | Spare room | up to 8 | Climate controller, lion's mane, weekly orders | Shared air: ignored mold can jump to the next bag | Tent $150, controller $120 |
+| 4 · The old shed | Outbuilding on your inherited land | 20+ | Repair in stages, racks, clean-room door and air filter, first restaurant buyer | Whole-room outbreak; missed restaurant order costs reputation | Repairs $400 to $600 in stages |
+| 5 · MycoTycoon | Barn or warehouse | many | Staff, brand, products | Business-sized | 🔒 later |
+
+- ✅ The old shed is a start. Think bigger later (tycoon scale), but within the cozy spirit.
+- ✅ Foraging is always an option, at every tier.
+
 ## Stage details
 
 ### Stage 0 · The Walk 🟡
@@ -37,7 +51,16 @@ First customers, first prices, first profit.
 Bigger space, more batches at once. Orders with deadlines (e.g. a restaurant wants 5 kg of lion's mane every week). Equipment upgrades matter.
 
 ### Stage 5 · MycoTycoon 🟡
-Hire helpers, build a brand, sell products (dried mushrooms, grow kits of your own). ❓ Q-09 Is there an "end" or does it go on forever?
+Hire helpers, build a brand, sell products (dried mushrooms, grow kits of your own).
+
+**Late game ✅ (Andrew, 13 Dec):** by now the player is **a business owner who sometimes explores**. Running the business is the main activity; foraging trips and rare-species projects are the treats in between.
+**No ending ✅ (answers Q-09):** the game goes on forever. 🟡 It still needs long-term goals so "forever" doesn't turn into bigger numbers (being brainstormed).
+**How the business grows ✅ (Andrew, 13 Dec):** mainly **outward to new towns** (your mushrooms sell in every town on the coast), with **your own brand** as the secondary goal (dried packs, grow kits, teas on shop shelves).
+**Capacity grows forever ✅ (Andrew, 13 Dec, answers Q-33):** both ways, each with its own job.
+- **Upgrade what you own, with no cap.** Every grow house has levels (more racks, better air, clean room, automation). Each level costs more and adds a little contamination risk, and the building visibly grows.
+- **New buildings come with new towns.** Each town's climate suits different mushrooms, so a new grow house means new species, not just more of the same.
+- **Demand is the real limit.** Extra capacity only pays if towns, customers and contracts are buying, so you expand markets first and upgrade to keep up.
+🟡 **Towns as chapters (suggestion):** each new town brings a market with one gate to get in (permit, reputation or certificate), a new climate, a building to buy, and one signature rare mushroom. After the chapters, "forever" continues through rotating contracts, seasonal festivals, the journal and the white truffle hunt.
 
 ## Story and characters ✅
 ✅ There is a storyline. It sets the tone but isn't critical to gameplay: players who skip dialogue can still play fine.
@@ -51,4 +74,5 @@ The player is **burnt out from working for "the man."** Out of the blue comes a 
 A small, quaint town: the hub for shops, the market, suppliers, and recurring characters. Details (coastal? a harbor, given "Port"?) to workshop.
 
 ### Characters 🟡
+✅ **Wren**, a retired forager in Port Bellows, is the expert who confirms wild finds.
 Recurring characters introduce new mechanics naturally: a mentor (an old forager, maybe the expert who confirms finds), a neighbor, a chef, a market vendor, a rival grower.
