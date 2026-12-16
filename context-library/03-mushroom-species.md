@@ -109,7 +109,7 @@ Real foraging can kill people, and many real treasures have toxic twins (chanter
 ### ✅ Progression hooks (approved 1 Dec)
 - **Book upgrades:** a *Pocket Guide* covers common species; a *Regional Field Guide* adds rare ones; an *Expert's Monograph* covers look-alikes and Epic finds. Each is earned or bought.
 - ✅ **Recognition (Andrew, 14 Dec):** once a species is in your catalog (Wren has confirmed one, or you've grown it), every later find of it is recognized on the spot and goes straight to your basket. Wren (and later the book) is only needed for species you haven't met yet. *(Replaces the old "confirmed several times" shortcut.)*
-- 🟡 **What keeps the puzzle worth doing:** it is for *new* species, so you don't have to walk to Wren, and later for species Wren doesn't know (Epic finds, far-away towns). Suggestion: a look-alike you've never met (a jack-o'-lantern when you know chanterelles) still counts as new, so the danger lesson stays. See Q-37.
+- ✅ **The book is for new mushrooms only (Andrew, 14 Dec):** a mushroom you've already found never needs Wren or the book again. The field guide puzzle is only for species you've never met, so you don't have to walk to Wren. A look-alike you've never met (a jack-o'-lantern when you know chanterelles) still counts as new. *Not built yet.*
 - **The expert stays useful:** for species your book doesn't cover yet, or when you're unsure. Maybe they charge a fee, so learning pays off.
 - **Fantastical mushrooms** have their own odd features (Doorbell Doug knocks back when you tap the cap), which keeps the puzzle funny.
 

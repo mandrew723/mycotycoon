@@ -24,9 +24,9 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-25 · Temperature (partly answered).** Temperature now comes from the daily weather and speeds up drying on hot days. Still open: should it become its own meter to manage (for example heat waves in summer), or stay in the background until bigger grow spaces?
 
 - **Q-32 · Player character.** One fixed character (gender-neutral forager), or let players pick a look at the start?
-- **Q-37 · Field guide after recognition.** Now that known species are recognized on sight, the field-guide puzzle is only for new species. Is that enough reason to want the book (no trip to Wren, and species Wren doesn't know), or should it do more, like reveal where and when a species grows?
 - **Q-34 · Missed orders.** Right now missing Marge's order costs nothing. Should it cost something small later (like reputation, see Q-15), or stay penalty-free because the game is cozy?
-- **Q-35 · After the shed.** The shed is a growing space for now. What should make it feel like a business next: a first restaurant buyer, a farm sign and name for your stall, making your own grow bags instead of buying kits, or something else?
+- **Q-38 · Market limits feel.** Each market now pays full price for only so much of each mushroom a day, then half price. After playing: does it feel like a fair push to expand, or like a punishment? Are the amounts too tight or too loose?
+- **Q-39 · Saltmere's gate.** Is a trial order for Tess plus a $250 permit the right size of hurdle for the first new market?
 - **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 
 ## Answered (1 Dec 2026)
@@ -59,6 +59,9 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - World: first visit to a place is on foot, then fast travel unlocks.
 - Q-33 (13 Dec): Capacity grows forever both ways: endless upgrade levels per building, and new grow houses come with new towns and climates. Demand stays the real limit.
 - Q-09 (13 Dec): No ending; the game goes on forever. Late game, the player is a business owner who sometimes explores.
+
+- Q-37 (14 Dec): The field guide is only needed for mushrooms you've never found; known ones are recognized on sight.
+- Q-35 (16 Dec): After the shed comes expansion to new towns: Saltmere first (trial order + permit, daily market limits, net loft with chestnuts, shaggy manes on the headland).
 
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.

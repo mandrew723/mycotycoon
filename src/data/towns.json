@@ -1,0 +1,48 @@
+{
+  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses.",
+  "overflowFactor": 0.5,
+  "demand": {
+    "port_bellows": {
+      "pearl_oyster": { "max": 1500, "perDay": 500 },
+      "blue_oyster": { "max": 1200, "perDay": 400 },
+      "lions_mane": { "max": 900, "perDay": 300 }
+    },
+    "saltmere": {
+      "pearl_oyster": { "max": 1200, "perDay": 400 },
+      "blue_oyster": { "max": 1500, "perDay": 500 },
+      "lions_mane": { "max": 1200, "perDay": 400 }
+    }
+  },
+  "saltmere": {
+    "market": {
+      "name": "Saltmere harbour market",
+      "openHour": 9,
+      "closeHour": 17,
+      "vendorLines": [
+        "A fisherman trades you a joke for a bag of oysters. You keep the joke and charge him anyway.",
+        "Tess waves from the café door: 'Save me the pretty ones!'",
+        "A gull eyes your basket. You eye the gull. The gull backs off.",
+        "A tourist photographs your stall and then, to everyone's surprise, buys something."
+      ]
+    },
+    "permit": { "name": "Saltmere stall permit", "price": 250 },
+    "cafe": {
+      "name": "Tess's café",
+      "owner": "Tess",
+      "openHour": 7,
+      "closeHour": 19,
+      "trial": {
+        "grams": 500,
+        "minGrade": "A",
+        "payFactor": 1.5,
+        "ask": "Tess wipes her hands on her apron. \"You're Marge's mushroom grower! The market here only gives stalls to growers a local will vouch for. Bring me 500 g of grade A mushrooms, any kind you grow, and I'll put in a word.\"",
+        "thanks": "Tess tastes one raw and closes her eyes. \"Oh, that's lovely. I'll tell the harbour master you're the real thing. Go see about a permit at the market.\""
+      },
+      "after": [
+        "Tess: \"The lunch crowd keeps asking where the mushrooms came from. I point up the coast.\"",
+        "Tess: \"Have you ever grown chestnut mushrooms? Little brown caps, nutty... I'd buy them every week.\"",
+        "Tess: \"Marge says you used to work in an office. I can't picture it.\""
+      ]
+    }
+  }
+}

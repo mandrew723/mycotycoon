@@ -5,6 +5,7 @@ import { ClockTicker } from '../game/clockTicker';
 import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
+import * as T from '../game/towns';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
@@ -25,15 +26,17 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe';
   label: string;
+  note?: string; // what tapping a building with no door says
 }
 interface MapData {
   tileSize: number;
   stepMs: number;
-  townFromX: number;
+  woodsToX: number;
+  areas: { id: string; fromX: number; name: string }[];
   start: Record<string, number[]>;
-  places: Record<string, { name: string; tile: number[] }>;
+  places: Record<string, { name: string; tile: number[]; travelMinutes?: number }>;
   rows: string[];
   objects: MapObject[];
 }
@@ -150,7 +153,7 @@ export class MapScene extends Phaser.Scene {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;
       }
-      if (o.action && o.action !== 'travel' && o.action !== 'jobs') {
+      if ((o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note) {
         this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
           fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
         }).setOrigin(0.5, 1).setDepth(3);
@@ -239,7 +242,7 @@ export class MapScene extends Phaser.Scene {
   private refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
     this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
-    this.placeText.setText(this.inTown() ? 'Port Bellows' : 'The woods by your cabin');
+    this.placeText.setText(this.area().name);
     this.status.refresh();
     this.refreshAlerts();
     // Evening tint: none until 6 PM, deepest from 9 PM
@@ -417,7 +420,7 @@ export class MapScene extends Phaser.Scene {
     let useIt: MapObject | undefined;
     if (o) {
       if (!o.action || !o.door) {
-        this.say(o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label);
+        this.say(o.note ?? (o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label));
         return;
       }
       goal = [o.door[0], o.door[1]];
@@ -470,20 +473,29 @@ export class MapScene extends Phaser.Scene {
 
   // ---------- Places ----------
 
-  private inTown() {
-    return this.tx >= MAP.townFromX;
+  /** Which part of the map you're in (the woods, Port Bellows, the coast road, Saltmere). */
+  private area() {
+    let a = MAP.areas[0];
+    for (const x of MAP.areas) if (this.tx >= x.fromX) a = x;
+    return a;
   }
 
-  /** The first time you walk into Port Bellows, fast travel unlocks. */
+  /** The first time you walk into a town, fast travel to it unlocks. */
   private checkTown() {
-    const here = this.inTown() ? 'town' : 'cabin';
-    this.placeText?.setText(this.inTown() ? 'Port Bellows' : 'The woods by your cabin');
-    if (!this.s.visited.includes(here)) {
-      this.s.visited.push(here);
+    const a = this.area();
+    this.placeText?.setText(a.name);
+    if (this.s.visited.includes(a.id)) return;
+    this.s.visited.push(a.id);
+    if (a.id === 'town') {
       G.log(this.s, 'You walked into Port Bellows for the first time. Fast travel is now open at the signposts.');
-      saveGame(this.s);
       this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
+    } else if (a.id === 'coast') {
+      this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
+    } else if (a.id === 'saltmere') {
+      G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
+      this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
     }
+    saveGame(this.s);
   }
 
   private use(o: MapObject) {
@@ -496,7 +508,13 @@ export class MapScene extends Phaser.Scene {
         this.scene.start('Grow', { state: this.s });
         return;
       case 'market':
-        return this.openMarket();
+        return this.openMarket('port_bellows');
+      case 'saltmarket':
+        return T.saltmere(this.s).permit ? this.openMarket('saltmere') : this.openPermitOffice();
+      case 'cafe':
+        return this.openCafe();
+      case 'roadsign':
+        return this.openRoadSign();
       case 'store':
         return this.openStore();
       case 'jobs':
@@ -523,7 +541,7 @@ export class MapScene extends Phaser.Scene {
     while (queue.length) {
       const [x, y] = queue.shift()!;
       const ch = MAP.rows[y][x];
-      if (x < MAP.townFromX && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
+      if (x < MAP.woodsToX && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
       for (const [dx, dy] of Object.values(DIRS)) {
         const nx = x + dx, ny = y + dy;
         if (!this.isFree(nx, ny) || seen.has(`${nx},${ny}`)) continue;
@@ -625,12 +643,15 @@ export class MapScene extends Phaser.Scene {
     return t;
   }
 
-  private openMarket() {
-    const open = E.isOpen('market', this.s.minutes);
-    // Marge may have a new order for you (after your first sale).
-    const ask = open ? O.maybeOfferOrder(this.s) : undefined;
+  /** A farmers' market: sell your basket (Port Bellows also has Marge's orders). */
+  private openMarket(m: T.MarketId) {
+    const h = T.marketHours(m);
+    const home = m === 'port_bellows';
+    const open = T.isOpenAt(h, this.s.minutes);
+    // Marge may have a new order for you (after your first sale). She's only at the Port Bellows market.
+    const ask = open && home ? O.maybeOfferOrder(this.s) : undefined;
     if (ask) saveGame(this.s);
-    const { c, close, top } = this.modal(G.ECON.market.name, open ? `Open today until ${G.clockText(G.ECON.market.closeHour * 60)}.` : `Closed right now. Open ${E.hoursText('market')}.`, 500);
+    const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}.` : `Closed right now. Open ${T.hoursOf(h)}.`, 500);
     const basketLines = () => {
       const rows = E.basketSummary(this.s);
       return rows.length === 0
@@ -640,7 +661,12 @@ export class MapScene extends Phaser.Scene {
     this.text(c, 190, top + 82, 'In your basket', 19, C.cream);
     const body = this.text(c, 190, top + 110, basketLines(), 16, C.tan);
     const prices = G.growableSpecies().map((id) => `${G.species(id).name.toLowerCase()} $${G.ECON.prices[id]?.perHundredGrams}`).join(', ');
-    const note = this.text(c, 190, 0, `Grade A per 100 g: ${prices}. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once ${F.FORAGE.expert.name} has checked them, sell at their own prices.`, 14, C.dim);
+    const glutText = () => {
+      const cheap = T.priceAtMarket(this.s, m, E.splitForOrder(this.s).sell, E.lotValue).cheapGrams;
+      return cheap > 0 ? ` Today, ${T.kg(cheap)} of your basket would go for less.` : '';
+    };
+    const noteText = () => `Grade A per 100 g: ${prices}. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once ${F.FORAGE.expert.name} has checked them, sell at their own prices.\n${T.demandLine(this.s, m)}${glutText()}`;
+    const note = this.text(c, 190, 0, noteText(), 14, C.dim);
     // The order from Marge, if there is one
     const orderBox = this.text(c, 190, 0, '', 15, C.cream);
     const result = this.text(c, 190, 0, '', 15, C.amber);
@@ -652,24 +678,27 @@ export class MapScene extends Phaser.Scene {
     let deliver: Button | undefined;
     const refreshOrder = () => {
       const a = O.activeOrder(this.s);
-      if (!a) {
+      if (!home) {
+        orderBox.setText(a ? `📋 ${a.cfg.from}'s order is handed in at Port Bellows. Sell all keeps its share back.` : '');
+      } else if (!a) {
         orderBox.setText(this.s.totalEarned > 0 ? '' : 'Marge, at the next stall, says she sometimes needs mushrooms for special occasions. Make your first sale and she might ask.');
       } else {
         const have = O.gramsReady(this.s, a.cfg);
         orderBox.setText(`📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts. Sell all keeps the order's share back.`);
       }
-      deliver?.setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
+      deliver?.setEnabled(open && home && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
       layout();
     };
     if (ask) result.setText(ask);
-    const total = E.sellableValue(this.s);
+    const total = E.sellableValue(this.s, m);
     const bottom = top + 500 - 76;
     const canSell = () => E.splitForOrder(this.s).sell.length > 0;
     const sell = this.button(c, 176, bottom, 236, 56, canSell() ? `Sell all for $${total}` : 'Nothing to sell', () => {
-      result.setText(E.sellAll(this.s));
+      result.setText(E.sellAll(this.s, m));
       saveGame(this.s);
       sell.setText('Sold!').setEnabled(false);
       body.setText(basketLines());
+      note.setText(noteText());
       refreshOrder();
       this.refreshHud();
     }, C.button, C.buttonEdge);
@@ -678,10 +707,11 @@ export class MapScene extends Phaser.Scene {
       result.setText(O.deliverOrder(this.s));
       saveGame(this.s);
       body.setText(basketLines());
-      sell.setText(canSell() ? `Sell all for $${E.sellableValue(this.s)}` : 'Nothing to sell').setEnabled(open && canSell());
+      sell.setText(canSell() ? `Sell all for $${E.sellableValue(this.s, m)}` : 'Nothing to sell').setEnabled(open && canSell());
       refreshOrder();
       this.refreshHud();
     }, C.activity, C.activityEdge);
+    deliver.setVisible(home);
     this.button(c, 628, bottom, 156, 56, 'Leave', close);
     refreshOrder();
   }
@@ -805,15 +835,16 @@ export class MapScene extends Phaser.Scene {
   }
 
   private openTravel() {
-    const mins = G.ECON.fastTravelMinutes;
-    const here = this.inTown() ? 'town' : 'cabin';
-    const { c, close, top } = this.modal('Signpost', `Fast travel to places you've walked to before. Takes ${mins} minutes.`, 340);
+    const here = this.area().id;
+    const { c, close, top } = this.modal('Signpost', `Fast travel to places you've walked to before. Takes ${G.ECON.fastTravelMinutes} minutes, longer to farther towns.`, 340);
     const places = Object.entries(MAP.places);
     let y = top + 100;
     for (const [id, p] of places) {
       if (id === here) continue;
       const known = this.s.visited.includes(id);
-      const b = this.button(c, 250, y, 460, 56, known ? `Go to ${p.name}` : `${p.name} (walk there once first)`, () => {
+      // The trip takes as long as the farther end needs (Saltmere is a longer ride than cabin to town)
+      const mins = Math.max(G.ECON.fastTravelMinutes, p.travelMinutes ?? 0, MAP.places[here]?.travelMinutes ?? 0);
+      const b = this.button(c, 250, y, 460, 56, known ? `Go to ${p.name} (${mins} min)` : `${p.name} (walk there once first)`, () => {
         close();
         const bedtime = G.advanceClock(this.s, mins);
         if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
@@ -830,5 +861,87 @@ export class MapScene extends Phaser.Scene {
       y += 68;
     }
     this.button(c, 350, top + 260, 260, 56, 'Stay here', close);
+  }
+
+  // ---------- Saltmere, the next town up the coast ----------
+
+  /** The two steps to a stall in Saltmere, as a checklist. */
+  private saltmereSteps() {
+    const t = T.saltmere(this.s);
+    const tick = (done?: boolean) => (done ? '✔' : '☐');
+    const trial = T.SALT.cafe.trial;
+    return `${tick(t.trial)} 1. Fill Tess's trial order at her café: ${trial.grams} g of grade ${trial.minGrade} mushrooms you grew.\n`
+      + `${tick(t.permit)} 2. Buy a stall permit at the harbour market: $${T.SALT.permit.price}.`;
+  }
+
+  /** The signpost at the east edge of Port Bellows: what's up the coast, and what it takes. */
+  private openRoadSign() {
+    const t = T.saltmere(this.s);
+    const been = this.s.visited.includes('saltmere');
+    const { c, close, top } = this.modal('Coast Road  →  Saltmere', 'A harbour town up the coast. Marge\'s sister Tess runs a café there.', 440);
+    const why = `Every market only pays full price for so much of each mushroom a day. Once Port Bellows has plenty, a second market is how a bigger farm keeps paying.`;
+    const how = t.permit
+      ? 'You have a stall in Saltmere. Sell there when Port Bellows is full up.'
+      : `To sell in Saltmere:\n${this.saltmereSteps()}`;
+    const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the coast road. Your first trip is on foot; after that, the signposts can take you.';
+    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.button(c, 350, top + 440 - 76, 260, 56, 'Got it', close);
+  }
+
+  /** Saltmere's market before you have a stall: the harbour master's checklist. */
+  private openPermitOffice() {
+    const t = T.saltmere(this.s);
+    const p = T.SALT.permit;
+    const open = T.isOpenAt(T.SALT.market, this.s.minutes);
+    const { c, close, top } = this.modal(T.SALT.market.name, open ? 'The harbour master looks you over. "New face. Selling?"' : `Closed right now. Open ${T.hoursOf(T.SALT.market)}.`, 420);
+    this.text(c, 190, top + 96, `Stalls here go to growers a local will vouch for.\n\n${this.saltmereSteps()}`, 16, C.tan, 580);
+    const result = this.text(c, 190, top + 250, '', 15, C.amber, 580);
+    const bottom = top + 420 - 76;
+    const buy = this.button(c, 200, bottom, 300, 56, `Buy permit ($${p.price})`, () => {
+      result.setText(T.buyPermit(this.s));
+      saveGame(this.s);
+      this.refreshHud();
+      if (T.saltmere(this.s).permit) {
+        buy.setEnabled(false);
+        this.time.delayedCall(1600, () => {
+          close();
+          this.openMarket('saltmere');
+        });
+      }
+    }, C.button, C.buttonEdge);
+    buy.setEnabled(open && !!t.trial && this.s.money >= p.price);
+    if (open && t.trial && this.s.money < p.price) result.setText(`You need $${p.price - this.s.money} more for the permit.`);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
+  }
+
+  /** Tess's café: the trial order, then friendly chat (and hints of what's next). */
+  private openCafe() {
+    const cafe = T.SALT.cafe;
+    const t = T.saltmere(this.s);
+    const open = T.isOpenAt(cafe, this.s.minutes);
+    const { c, close, top } = this.modal(cafe.name, open ? 'Warm bread, sea-fog windows, a chalkboard menu.' : `Closed right now. Open ${T.hoursOf(cafe)}.`, 420);
+    const bottom = top + 420 - 76;
+    if (!open) {
+      this.text(c, 190, top + 96, 'The chairs are up on the tables. Come back when Tess is in.', 16, C.tan, 580);
+      this.button(c, 350, bottom, 260, 56, 'Leave', close);
+      return;
+    }
+    if (t.trial) {
+      const line = cafe.after[(this.s.day + Math.floor(this.s.minutes / 120)) % cafe.after.length];
+      this.text(c, 190, top + 96, t.permit ? line : `${line}\n\nTess: "Have you got your permit at the market yet? Tell the harbour master I sent you."`, 16, C.tan, 580);
+      this.button(c, 350, bottom, 260, 56, 'Leave', close);
+      return;
+    }
+    const have = T.trialGramsReady(this.s);
+    this.text(c, 190, top + 96, cafe.trial.ask, 16, C.tan, 580);
+    const status = this.text(c, 190, top + 220, `You have ${have} g that counts (grade ${cafe.trial.minGrade}, grown by you).`, 15, C.cream, 580);
+    const deliver = this.button(c, 200, bottom, 300, 56, `Hand over ${cafe.trial.grams} g`, () => {
+      status.setText(T.deliverTrial(this.s)).setColor(hex(C.amber));
+      saveGame(this.s);
+      this.refreshHud();
+      deliver.setEnabled(false);
+    }, C.activity, C.activityEdge);
+    deliver.setEnabled(have >= cafe.trial.grams);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
   }
 }
