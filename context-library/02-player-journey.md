@@ -61,6 +61,13 @@ Hire helpers, build a brand, sell products (dried mushrooms, grow kits of your o
 - **New buildings come with new towns.** Each town's climate suits different mushrooms, so a new grow house means new species, not just more of the same.
 - **Demand is the real limit.** Extra capacity only pays if towns, customers and contracts are buying, so you expand markets first and upgrade to keep up.
 🟡 **Towns as chapters (suggestion):** each new town brings a market with one gate to get in (permit, reputation or certificate), a new climate, a building to buy, and one signature rare mushroom. After the chapters, "forever" continues through rotating contracts, seasonal festivals, the journal and the white truffle hunt.
+✅ **Chapter 2: Saltmere (Andrew, 16 Dec: "build Saltmere as pitched").** Started because a fully kitted shed and cabin left nothing to work toward. Saltmere is the harbour town up the coast road, where Marge's sister **Tess** runs a café.
+1. **A goal you can see:** a Coast Road sign at the east edge of Port Bellows. The first trip is on foot; fast travel after that.
+2. **The gate:** fill Tess's trial order (vouches for you), then buy a stall permit at the harbour market.
+3. **The reason to go:** every market pays full price for only so much of each mushroom (see `04-systems.md` 4.5c), so a second market is how a bigger farm keeps paying.
+4. **New building and mushroom:** an old net loft by the harbour (cool, damp sea air) grows chestnut mushrooms, which the café buys every week. King oyster later.
+5. **Signature wild find:** shaggy manes on the headland. They melt into ink within hours, so you sell them fast.
+Build order: (1) road, town, permit, market demand: built 16 Dec, game v0.16.0; (2) net loft and chestnuts; (3) headland. Details and numbers 🟡.
 
 ## Story and characters ✅
 ✅ There is a storyline. It sets the tone but isn't critical to gameplay: players who skip dialogue can still play fine.

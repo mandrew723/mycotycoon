@@ -3,6 +3,7 @@
 import { ECON, addSpots, advanceClock, clockText, log } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { activeOrder } from './orders';
+import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket } from './towns';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -68,29 +69,31 @@ export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLo
   return { keep, sell };
 }
 
-/** What 'Sell all' would earn right now (leaving any order's mushrooms in the basket). */
-export function sellableValue(s: GameState): number {
-  return splitForOrder(s).sell.reduce((n, l) => n + lotValue(l), 0);
+/** What 'Sell all' would earn right now at this market, after its demand for today (leaving any order's mushrooms in the basket). */
+export function sellableValue(s: GameState, m: MarketId = 'port_bellows'): number {
+  return priceAtMarket(s, m, splitForOrder(s).sell, lotValue).value;
 }
 
 /** Sell everything in the basket, except mushrooms kept back for an open order. */
-export function sellAll(s: GameState): string {
+export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
+  const h = marketHours(m);
   if (s.basket.length === 0) return 'Your basket is empty. Harvest some mushrooms first.';
-  if (!isOpen('market', s.minutes)) return `The market is closed. It's open ${hoursText('market')}.`;
+  if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
   const { keep, sell } = splitForOrder(s);
   if (sell.length === 0) return 'Everything in your basket is kept back for the order. Deliver it instead.';
   const grams = sell.reduce((n, l) => n + l.grams, 0);
-  const value = sell.reduce((n, l) => n + lotValue(l), 0);
+  const { value, cheapGrams } = priceAtMarket(s, m, sell, lotValue, true);
   const kept = keep.reduce((n, l) => n + l.grams, 0);
   const first = s.totalEarned === 0;
   s.money += value;
   s.totalEarned += value;
   s.basket = keep;
-  const chat = ECON.market.vendorLines[Math.floor(Math.random() * ECON.market.vendorLines.length)];
+  const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const held = kept ? ` (You keep ${kept} g back for the order.)` : '';
+  const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
   const msg = first
-    ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${held} ${chat}`
-    : `You sell ${grams} g of mushrooms for $${value}.${held} ${chat}`;
+    ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${held}${glut} ${chat}`
+    : `You sell ${grams} g of mushrooms for $${value}.${held}${glut} ${chat}`;
   log(s, msg);
   return msg;
 }

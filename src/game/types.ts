@@ -179,5 +179,8 @@ export interface GameState {
   order?: ActiveOrder | null;
   ordersDone?: string[]; // ids of orders delivered or missed, in order
   nextOrderDay?: number; // no new order before this day
+  // Coast towns (see src/game/towns.ts). Optional so older saves still load.
+  demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean } };
   log: LogEntry[]; // newest first
 }

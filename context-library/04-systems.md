@@ -119,8 +119,16 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 Walking into Port Bellows the first time unlocks the signposts: fast travel between cabin and town costs 20 in-game minutes.
 - ✅ (Andrew, 2 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
 - ✅ (Andrew, 2 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
-- 🔒 **LATER: more map areas** with different terrain and climates that suit other mushrooms (Andrew, 2 Dec: "down the road").
+- ✅ **More map areas (unlocked by Andrew, 16 Dec):** the coast road east of Port Bellows leads to Saltmere (see 4.5c). Other areas with different climates come with later towns.
 - 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
+
+## 4.5c Coast towns and market demand (built 16 Dec, game v0.16.0 🟡)
+✅ Decided (Andrew, 16 Dec): Saltmere as the first new town, with daily market limits. Numbers are 🟡 guesses in `src/data/towns.json`.
+- **The coast road:** a Coast Road sign at the east edge of Port Bellows explains what's up the coast and what it takes. Walking from Port Bellows square to Saltmere takes about 40 in-game minutes. Walking into Saltmere the first time unlocks its signpost; fast travel to or from Saltmere takes 45 minutes.
+- **Market demand:** each market pays full price for only so much of each grown mushroom. 🟡 Port Bellows takes up to 1.5 kg pearl, 1.2 kg blue, 0.9 kg lion's mane; Saltmere up to 1.2 kg pearl, 1.5 kg blue, 1.2 kg lion's mane. About a third of that comes back each morning. Past it, mushrooms sell at half price. Wild finds and orders don't count. The market screen shows what's left and warns before you sell.
+- **Saltmere's gate:** (1) Tess's trial order at her café: 500 g of grade A mushrooms you grew, paid at 1.5x; (2) a $250 stall permit at the harbour market (open 9 AM to 5 PM). The café is open 7 AM to 7 PM.
+- Marge's orders are still handed in at Port Bellows; selling in Saltmere keeps the order's share back.
+- **Coming next:** the old net loft by the harbour (shown boarded up, "To let") with chestnut mushrooms and a weekly café order, then the headland with shaggy manes.
 
 ## 4.6 Staff 🔒 LATER (Stage 5)
 ✅ Gear automation starts at tier 2 (the shelf; see 4.4). People stay late: staff arrive at tier 5.
