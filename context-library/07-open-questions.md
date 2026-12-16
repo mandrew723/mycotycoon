@@ -26,6 +26,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-32 · Player character.** One fixed character (gender-neutral forager), or let players pick a look at the start?
 - **Q-34 · Missed orders.** Right now missing Marge's order costs nothing. Should it cost something small later (like reputation, see Q-15), or stay penalty-free because the game is cozy?
 - **Q-38 · Market limits feel.** Each market now pays full price for only so much of each mushroom a day, then half price. After playing: does it feel like a fair push to expand, or like a punishment? Are the amounts too tight or too loose?
+- **Q-40 · Tending the loft from afar.** The loft's racks can be tended from the grow screen wherever you are, like the shed. Should caring for (or picking) loft bags need you to be in Saltmere, to make travel matter more?
 - **Q-39 · Saltmere's gate.** Is a trial order for Tess plus a $250 permit the right size of hurdle for the first new market?
 - **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 

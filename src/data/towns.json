@@ -1,16 +1,42 @@
 {
-  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses.",
+  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34).",
   "overflowFactor": 0.5,
   "demand": {
     "port_bellows": {
-      "pearl_oyster": { "max": 1500, "perDay": 500 },
-      "blue_oyster": { "max": 1200, "perDay": 400 },
-      "lions_mane": { "max": 900, "perDay": 300 }
+      "pearl_oyster": {
+        "max": 1500,
+        "perDay": 500
+      },
+      "blue_oyster": {
+        "max": 1200,
+        "perDay": 400
+      },
+      "lions_mane": {
+        "max": 900,
+        "perDay": 300
+      },
+      "chestnut": {
+        "max": 600,
+        "perDay": 200
+      }
     },
     "saltmere": {
-      "pearl_oyster": { "max": 1200, "perDay": 400 },
-      "blue_oyster": { "max": 1500, "perDay": 500 },
-      "lions_mane": { "max": 1200, "perDay": 400 }
+      "pearl_oyster": {
+        "max": 1200,
+        "perDay": 400
+      },
+      "blue_oyster": {
+        "max": 1500,
+        "perDay": 500
+      },
+      "lions_mane": {
+        "max": 1200,
+        "perDay": 400
+      },
+      "chestnut": {
+        "max": 900,
+        "perDay": 300
+      }
     }
   },
   "saltmere": {
@@ -25,7 +51,10 @@
         "A tourist photographs your stall and then, to everyone's surprise, buys something."
       ]
     },
-    "permit": { "name": "Saltmere stall permit", "price": 250 },
+    "permit": {
+      "name": "Saltmere stall permit",
+      "price": 250
+    },
     "cafe": {
       "name": "Tess's café",
       "owner": "Tess",
@@ -42,7 +71,19 @@
         "Tess: \"The lunch crowd keeps asking where the mushrooms came from. I point up the coast.\"",
         "Tess: \"Have you ever grown chestnut mushrooms? Little brown caps, nutty... I'd buy them every week.\"",
         "Tess: \"Marge says you used to work in an office. I can't picture it.\""
-      ]
+      ],
+      "weekly": {
+        "speciesId": "chestnut",
+        "requires": "guide_chestnut",
+        "grams": 600,
+        "minGrade": "B",
+        "dueWeekday": "Friday",
+        "minDays": 4,
+        "payFactor": 1.75,
+        "ask": "Tess taps the chalkboard. \"Chestnut soup is on every Friday now. Could you bring me 600 g of chestnuts, grade B or better, by Friday?\"",
+        "thanks": "Tess tips the chestnuts into a bowl. \"Perfect. Same again next week?\"",
+        "missed": "Tess shrugs. \"No chestnuts this week? I made fish soup instead. Next week, then.\""
+      }
     }
   }
 }
