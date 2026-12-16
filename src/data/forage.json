@@ -1,6 +1,6 @@
 {
-  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. 'finderBonus' is the money the expert pays the first time you bring in each species. Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec).",
-  "spotsPerDay": 4,
+  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. 'finderBonus' is the money the expert pays the first time you bring in each species. Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec). Playtest rebalance (16 Dec): 3 spots a day instead of 4, smaller and cheaper chicken of the woods, smaller wild lion's mane, so foraging is a nice daily bonus and growing becomes the main income.",
+  "spotsPerDay": 3,
   "extraSpotsWhen": { "rainy": 2, "foggy": 1 },
   "pickMinutes": 10,
   "uncommonEvery": 6,
@@ -42,7 +42,7 @@
     },
     {
       "id": "chicken_of_the_woods", "name": "Chicken of the woods", "rarity": "uncommon", "kind": "edible",
-      "grams": [200, 500], "perHundredGrams": 7,
+      "grams": [150, 350], "perHundredGrams": 5,
       "found": "Bright orange and yellow shelves bursting out of an old oak.",
       "expertLine": "Chicken of the woods. Big, bright and it really does cook up like chicken."
     },
@@ -60,7 +60,7 @@
     },
     {
       "id": "lions_mane", "name": "Lion's mane", "rarity": "rare", "kind": "edible",
-      "grams": [100, 300], "perHundredGrams": 15,
+      "grams": [80, 200], "perHundredGrams": 15,
       "found": "A white pom-pom of dangling icicles high on a hardwood log.",
       "expertLine": "Lion's mane, wild! Nothing else looks like it. Tastes a bit like crab."
     },

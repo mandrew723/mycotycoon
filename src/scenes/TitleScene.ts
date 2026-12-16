@@ -35,11 +35,16 @@ export class TitleScene extends Phaser.Scene {
     const saved = loadGame();
     if (saved) {
       new Button(this, cx - 230, 456, 220, 56, `Continue (day ${saved.day})`, () => this.scene.start('Grow', { state: saved }));
-      let armed = false;
+      // Erasing a save takes two separate taps at least a second apart, so a quick
+      // double-tap can't wipe your game by accident (playtest fix, 16 Dec).
+      let armedAt = -Infinity;
       const restart = new Button(this, cx + 10, 456, 220, 56, 'New game', () => {
-        if (!armed) {
-          armed = true;
-          restart.setText('Tap again to erase');
+        const wait = this.time.now - armedAt;
+        if (wait < 1000 || wait > 6000) {
+          if (wait >= 1000) {
+            armedAt = this.time.now;
+            restart.setText('Erase save? Tap again');
+          }
           return;
         }
         clearSave();

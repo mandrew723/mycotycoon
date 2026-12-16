@@ -76,6 +76,10 @@ interface SlotArt {
 export class GrowScene extends Phaser.Scene {
   private s!: GameState;
   private startData: { sleepReason?: string; message?: string } = {};
+  /** When Pick early was first tapped (it needs a second tap to confirm). */
+  private earlyArmedAt?: number;
+  private feedbackLines = 2;
+  private feedbackFull = '';
 
   private dayText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
@@ -185,7 +189,7 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics();
     Object.keys(G.ROOMS).forEach((id, k) => {
       const tab = this.add.text(ROOM_X + 8 + k * 96, ROOM_Y + 8, G.room(id).short, {
-        fontFamily: SERIF, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 8, y: 4 },
+        fontFamily: SERIF, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 10, y: 8 },
       }).setDepth(3).setInteractive({ useHandCursor: true }).setVisible(false);
       tab.on('pointerup', () => this.switchRoom(id));
       tab.setData('room', id);
@@ -195,37 +199,37 @@ export class GrowScene extends Phaser.Scene {
     panel(RX, 56, RW, 252);
     const tx = RX + 22, tw = RW - 44;
     this.stageTitle = this.add.text(tx, 70, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) });
-    this.stageDetail = this.add.text(tx, 100, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: tw }, maxLines: 2 });
+    this.stageDetail = this.add.text(tx, 100, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: tw }, maxLines: 2 });
     this.meters = this.add.graphics();
     this.meterLabels.push(
-      this.add.text(tx, 142, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream) }),
-      this.add.text(tx, 182, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.cream) }),
+      this.add.text(tx, 142, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
+      this.add.text(tx, 182, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream) }),
     );
-    this.meterHint = this.add.text(tx, 146, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: tw }, maxLines: 2 });
-    this.riskText = this.add.text(tx, 224, '', { fontFamily: SANS, fontSize: '14px', color: hex(C.cream), wordWrap: { width: tw } });
-    this.feedback = this.add.text(tx, 248, '', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), wordWrap: { width: tw }, maxLines: 2 });
+    this.meterHint = this.add.text(tx, 146, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: tw }, maxLines: 2 });
+    this.riskText = this.add.text(tx, 224, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream), wordWrap: { width: tw } });
+    this.feedback = this.add.text(tx, 250, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.amber), wordWrap: { width: tw }, maxLines: 2 });
 
     // Right, bottom: notebook (log) and journal, on field-guide paper
     panel(RX, 316, RW, 140, UI.paperPanel);
     this.add.image(tx, 340, 'ui-icons', ICON.notebook).setScale(PX).setOrigin(0, 0.5);
     this.add.text(tx + 38, 328, 'Notebook', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' });
     this.logText = this.add.text(tx, 356, '', {
-      fontFamily: SANS, fontSize: '14px', color: '#4a3524', wordWrap: { width: tw }, lineSpacing: 2,
+      fontFamily: SANS, fontSize: '16px', color: '#4a3524', wordWrap: { width: tw }, lineSpacing: 1,
     });
-    this.orderText = this.add.text(tx, 404, '', { fontFamily: SANS, fontSize: '13px', color: '#6a3f1f', wordWrap: { width: tw }, maxLines: 1 });
-    this.journalText = this.add.text(tx, 426, '', { fontFamily: SANS, fontSize: '13px', color: '#7a5a40', wordWrap: { width: tw } });
+    this.orderText = this.add.text(tx, 404, '', { fontFamily: SANS, fontSize: '15px', color: '#6a3f1f', wordWrap: { width: tw }, maxLines: 1 });
+    this.journalText = this.add.text(tx, 425, '', { fontFamily: SANS, fontSize: '15px', color: '#7a5a40', wordWrap: { width: tw } });
     // The journal line opens the collection journal
     this.add.zone(RX, 414, RW, 40).setOrigin(0).setInteractive({ useHandCursor: true })
       .on('pointerup', () => !this.overlay && showCards(this, 'catalog', this.s));
 
     // Bottom: actions
-    this.mistBtn = new Button(this, 16, 472, 104, 56, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge, ICON.mist);
-    this.fanBtn = new Button(this, 128, 472, 104, 56, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge, ICON.fan);
-    this.cleanBtn = new Button(this, 240, 472, 116, 56, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
-    this.mainBtn = new Button(this, 364, 472, 112, 56, '', () => this.mainAction());
-    this.activitiesBtn = new Button(this, 484, 472, 130, 56, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = new Button(this, 622, 472, 146, 56, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
-    this.sleepBtn = new Button(this, 776, 472, 168, 56, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
+    this.mistBtn = new Button(this, 16, 466, 104, 66, 'Mist', () => this.act(G.mist(this.s)), C.care, C.careEdge, ICON.mist);
+    this.fanBtn = new Button(this, 128, 466, 104, 66, 'Fan', () => this.act(G.fan(this.s)), C.care, C.careEdge, ICON.fan);
+    this.cleanBtn = new Button(this, 240, 466, 116, 66, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
+    this.mainBtn = new Button(this, 364, 466, 112, 66, '', () => this.mainAction());
+    this.activitiesBtn = new Button(this, 484, 466, 130, 66, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = new Button(this, 622, 466, 146, 66, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.sleepBtn = new Button(this, 776, 466, 168, 66, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
 
     this.refresh();
     if (this.startData.message) this.setFeedback(this.startData.message);
@@ -263,7 +267,7 @@ export class GrowScene extends Phaser.Scene {
     if (this.overlay || id === G.currentRoom(this.s)) return;
     this.s.room = id;
     this.s.selected = G.spotsIn(this.s, id)[0] ?? 0;
-    this.feedback.setText('');
+    this.feedback.setText(''); this.feedbackFull = '';
     saveGame(this.s);
     this.refresh();
   }
@@ -271,7 +275,7 @@ export class GrowScene extends Phaser.Scene {
   private selectSlot(i: number | undefined) {
     if (this.overlay || i === undefined || i >= this.s.grows.length || i === this.s.selected) return;
     this.s.selected = i;
-    this.feedback.setText('');
+    this.feedback.setText(''); this.feedbackFull = '';
     saveGame(this.s);
     this.refresh();
   }
@@ -297,6 +301,17 @@ export class GrowScene extends Phaser.Scene {
       else this.act(G.startKit(this.s));
     }
     else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
+    else if (g.stage === 'fruiting') {
+      // Picking early is allowed, but ask once so nobody does it by accident (playtest fix, 16 Dec).
+      const now = this.time.now;
+      if (this.earlyArmedAt !== undefined && now - this.earlyArmedAt > 400 && now - this.earlyArmedAt < 8000) {
+        this.earlyArmedAt = undefined;
+        this.act(G.harvest(this.s));
+      } else {
+        this.earlyArmedAt = now;
+        this.setFeedback('Still growing: picked now, they\'d be half size. Wait for Ready!, or tap Pick early again.');
+      }
+    }
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
 
@@ -304,7 +319,8 @@ export class GrowScene extends Phaser.Scene {
     if (this.overlay) return;
     this.clock.reset();
     const dayBefore = this.s.day;
-    const { nights, report } = G.sleepUntilSomethingHappens(this.s);
+    // Falling asleep at midnight is just one night. Only tapping Sleep yourself can sleep through until something changes.
+    const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);
     report.push(...O.morningOrderCheck(this.s));
     saveGame(this.s);
     this.refresh();
@@ -321,7 +337,8 @@ export class GrowScene extends Phaser.Scene {
 
   /** Shows a message under the kit details, trimmed to two lines; the full text is in the notebook. */
   private setFeedback(full: string) {
-    const fits = (t: string) => this.feedback.getWrappedText(t).length <= 2;
+    this.feedbackFull = full;
+    const fits = (t: string) => this.feedback.getWrappedText(t).length <= this.feedbackLines;
     if (fits(full)) {
       this.feedback.setText(full);
       return;
@@ -376,7 +393,7 @@ export class GrowScene extends Phaser.Scene {
     const caption = this.add.text(480, 60, reason ?? 'Goodnight.', { fontFamily: SANS, fontSize: '18px', color: hex(0xfbe9d0), align: 'center', wordWrap: { width: 760 } }).setOrigin(0.5, 0);
     const clockText = this.add.text(480, 130, '', { fontFamily: SERIF, fontSize: '44px', color: hex(0xfbe9d0) }).setOrigin(0.5, 0);
     const dayText = this.add.text(480, 190, `Day ${dayBefore}`, { fontFamily: SERIF, fontSize: '22px', color: hex(0xb7a6a0) }).setOrigin(0.5, 0);
-    const skip = this.add.text(940, 520, 'Tap to skip', { fontFamily: SANS, fontSize: '14px', color: hex(0xb7a6a0) }).setOrigin(1, 1);
+    const skip = this.add.text(940, 520, 'Tap to skip', { fontFamily: SANS, fontSize: '16px', color: hex(0xb7a6a0) }).setOrigin(1, 1);
     c.add([caption, clockText, dayText, skip, dawn]);
     // Each night the clock runs from midnight to morning; several nights in a row spin through faster.
     const morning = G.TIME.dayStartHour * 60;
@@ -432,7 +449,7 @@ export class GrowScene extends Phaser.Scene {
         close();
         this.act(G.startKit(this.s, id));
       }, C.button, C.buttonEdge));
-      c.add(this.add.text(204, y + 52, sp.needs ?? sp.flavor, { fontFamily: SANS, fontSize: '13px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
+      c.add(this.add.text(204, y + 52, sp.needs ?? sp.flavor, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
     });
     c.add(new Button(this, 380, top + h - 70, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
@@ -446,10 +463,10 @@ export class GrowScene extends Phaser.Scene {
     const left = G.hoursLeftToday(this.s);
     const title = this.add.text(480, 40, 'What will you do?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
-      fontFamily: SANS, fontSize: '15px', color: hex(C.tan),
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
     const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
-      fontFamily: SANS, fontSize: '15px', color: hex(C.dim), wordWrap: { width: 540 }, align: 'center',
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 540 }, align: 'center',
     }).setOrigin(0.5, 0);
     c.add([dim, box, title, sub, townNote]);
     const close = () => {
@@ -500,7 +517,8 @@ export class GrowScene extends Phaser.Scene {
     if (!g) this.mainBtn.setText('Start kit').setEnabled(kits > 0);
     else if (g.stage === 'spent') this.mainBtn.setText('Compost').setEnabled(true);
     else if (g.stage === 'lost') this.mainBtn.setText('Throw out').setEnabled(true);
-    else this.mainBtn.setText('Harvest').setEnabled(G.canHarvest(g));
+    else if (g.stage === 'fruiting') this.mainBtn.setText('Pick early').setEnabled(true);
+    else this.mainBtn.setText(g.stage === 'ready' ? 'Harvest!' : 'Harvest').setEnabled(G.canHarvest(g));
     this.sleepBtn.setText(G.sleepLabel(s));
 
     // Notebook: newest first
@@ -510,9 +528,13 @@ export class GrowScene extends Phaser.Scene {
     // Trim if it overflows the panel
     const order = O.orderShort(s);
     this.orderText.setText(order);
-    while (this.logText.height > (order ? 46 : 68) && this.logText.text.includes('\n')) {
+    const room = order ? 46 : 68;
+    this.logText.setMaxLines(0);
+    while (this.logText.height > room && this.logText.text.includes('\n')) {
       this.logText.setText(this.logText.text.slice(0, this.logText.text.lastIndexOf('\n')));
     }
+    // One long entry can still wrap too far: cut it off so it never runs into the order line.
+    if (this.logText.height > room) this.logText.setMaxLines(order ? 2 : 3);
 
     this.journalText.setText(catalogSummary(s));
   }
@@ -553,6 +575,13 @@ export class GrowScene extends Phaser.Scene {
   private drawRisk() {
     this.setRiskText();
     this.feedback.setY(this.riskText.text ? this.riskText.y + this.riskText.height + 4 : 248);
+    // Fit the message into whatever room is left in the panel, so it never runs off the bottom.
+    const lines = Math.max(1, Math.min(2, Math.floor((300 - this.feedback.y) / 20)));
+    if (lines !== this.feedbackLines) {
+      this.feedbackLines = lines;
+      this.feedback.setMaxLines(lines);
+      if (this.feedbackFull) this.setFeedback(this.feedbackFull);
+    }
   }
 
   private setRiskText() {

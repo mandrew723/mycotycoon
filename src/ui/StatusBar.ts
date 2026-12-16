@@ -19,7 +19,7 @@ export class StatusBar {
     const chip = (onTap?: () => void) => {
       const t = scene.add.text(0, 10, '', {
         fontFamily: SANS, fontSize: '17px', color: hex(C.cream),
-        backgroundColor: onTap ? hex(C.plain) : undefined, padding: { x: 9, y: 5 },
+        backgroundColor: onTap ? hex(C.plain) : undefined, padding: { x: 10, y: 9 },
       }).setOrigin(1, 0).setScrollFactor(0).setDepth(9);
       if (onTap) t.setInteractive({ useHandCursor: true }).on('pointerup', onTap);
       return t;

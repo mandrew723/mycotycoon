@@ -62,11 +62,11 @@ export class CardsScene extends Phaser.Scene {
 
   private heading(title: string, sub: string) {
     this.add.text(480, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 
   private footer(text: string) {
-    this.add.text(LEFT, 466, text, { fontFamily: SANS, fontSize: '13px', color: hex(C.dim), wordWrap: { width: 700 }, lineSpacing: 2 });
+    this.add.text(LEFT, 466, text, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 700 }, lineSpacing: 2 });
   }
 
   /** Page buttons, when there are more cards than fit. Returns the cards on this page. */

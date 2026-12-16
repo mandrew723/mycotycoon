@@ -290,6 +290,7 @@ export function harvest(s: GameState): string {
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
   const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
+  const quality = g.quality;
 
   // Blue oysters picked on a cool day come out extra blue and sell for more.
   const cool = sp.coolBonus && Wx.today(s).tempF <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
@@ -315,7 +316,9 @@ export function harvest(s: GameState): string {
   g.daysInStage = 0;
   g.quality = 100; // each flush starts fresh
 
-  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}. Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
+  // Say why the grade isn't A, so a perfectly timed pick doesn't look like a contradiction.
+  const why = grade === 'A' ? '' : ` Grade ${grade} because of dry or stuffy spells while they grew (quality ${quality}%). Keep both bars above their lines for grade A.`;
+  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}.${why} Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
   log(s, msg);
   return msg;
 }
@@ -519,8 +522,13 @@ function nightForGrow(s: GameState, g: Grow, i: number): { before: string[]; aft
     if (g.quality === before && !g.contamination) report.push('The mushrooms had a good day yesterday.');
 
     const wx = Wx.today(s);
-    g.humidity = clamp(g.humidity - Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * Wx.humidityDropFactor(wx)));
-    g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.nightlyDrop * Wx.airDropFactor(wx)));
+    // A kit that goes to bed in good shape holds there overnight: it can drift down to its good line, never below.
+    // (Playtest fix, 16 Dec: waking up already dried out felt like a punishment for sleeping.)
+    const overnight = (v: number, drop: number, good: number) => clamp(Math.max(v - drop, v >= good ? Math.min(v, good + 5) : 0));
+    const wasLow = g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
+    g.humidity = overnight(g.humidity, Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * Wx.humidityDropFactor(wx)), sp.humidity.goodMin);
+    g.freshAir = overnight(g.freshAir, Math.round(sp.freshAir.nightlyDrop * Wx.airDropFactor(wx)), sp.freshAir.goodMin);
+    if (wasLow) report.push('Tip: mist and fan before bed. A kit that goes to bed above both lines stays there overnight.');
   }
   return { before: report, after: [], lost: contam.lost };
 }
@@ -608,7 +616,7 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
     case 'pinning':
       return { title: 'Pinning', detail: 'Tiny pins forming. Keep it damp and airy.' };
     case 'fruiting':
-      return { title: 'Fruiting', detail: `Growing. Day ${g.daysInStage + 1} of ${sp.fruitDays}.` };
+      return { title: 'Fruiting', detail: `Growing. Day ${g.daysInStage + 1} of ${sp.fruitDays}. Not full size yet: wait for Ready!` };
     case 'ready':
       return g.daysInStage === 0
         ? { title: 'Ready!', detail: 'Perfect size. Harvest today.' }
@@ -638,7 +646,7 @@ function canSleepThrough(s: GameState): boolean {
 /** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
 export function sleepLabel(s: GameState): string {
   if (!canSleepThrough(s)) return 'Sleep';
-  return allGrows(s).some((g) => g.stage === 'colonizing') ? 'Sleep until ready' : 'Sleep until it regrows';
+  return 'Skip days'; // sleeps until a kit changes stage (short, so it reads on a phone)
 }
 
 /**

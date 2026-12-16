@@ -155,7 +155,7 @@ export class MapScene extends Phaser.Scene {
       }
       if ((o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note) {
         this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
-          fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
+          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
         }).setOrigin(0.5, 1).setDepth(3);
       }
     }
@@ -231,7 +231,7 @@ export class MapScene extends Phaser.Scene {
     this.alertChip.on('pointerup', () => this.showAlerts());
     this.knownAlerts = new Set(G.attentionList(this.s).map((a) => `${a.slot}:${a.key}`));
     fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
-      fontFamily: SANS, fontSize: '14px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
+      fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
     this.toast = fixed(this.add.text(480, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
@@ -619,7 +619,7 @@ export class MapScene extends Phaser.Scene {
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
     const box = framePanel(this, 150, top, 660, h);
     const t = this.add.text(480, top + 16, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    const sub = this.add.text(480, top + 52, subtitle, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
+    const sub = this.add.text(480, top + 52, subtitle, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0);
     c.add([dim, box, t, sub]);
     this.overlay = c;
     const close = () => {
@@ -679,21 +679,23 @@ export class MapScene extends Phaser.Scene {
     const refreshOrder = () => {
       const a = O.activeOrder(this.s);
       if (!home) {
-        orderBox.setText(a ? `📋 ${a.cfg.from}'s order is handed in at Port Bellows. Sell all keeps its share back.` : '');
+        orderBox.setText(a ? `📋 ${a.cfg.from}'s order is handed in at Port Bellows. Selling here keeps its share back.` : '');
       } else if (!a) {
         orderBox.setText(this.s.totalEarned > 0 ? '' : 'Marge, at the next stall, says she sometimes needs mushrooms for special occasions. Make your first sale and she might ask.');
       } else {
         const have = O.gramsReady(this.s, a.cfg);
-        orderBox.setText(`📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts. Sell all keeps the order's share back.`);
+        orderBox.setText(`📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts, kept back for the order when you sell.`);
       }
       deliver?.setEnabled(open && home && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
       layout();
     };
     if (ask) result.setText(ask);
-    const total = E.sellableValue(this.s, m);
     const bottom = top + 500 - 76;
     const canSell = () => E.splitForOrder(this.s).sell.length > 0;
-    const sell = this.button(c, 176, bottom, 236, 56, canSell() ? `Sell all for $${total}` : 'Nothing to sell', () => {
+    // Says 'Sell the rest' when some mushrooms are kept back for an order, so the price isn't a surprise.
+    const sellLabel = () => !canSell() ? 'Nothing to sell'
+      : `${E.splitForOrder(this.s).keep.length ? 'Sell the rest' : 'Sell all'} for $${E.sellableValue(this.s, m)}`;
+    const sell = this.button(c, 176, bottom, 236, 56, sellLabel(), () => {
       result.setText(E.sellAll(this.s, m));
       saveGame(this.s);
       sell.setText('Sold!').setEnabled(false);
@@ -707,7 +709,7 @@ export class MapScene extends Phaser.Scene {
       result.setText(O.deliverOrder(this.s));
       saveGame(this.s);
       body.setText(basketLines());
-      sell.setText(canSell() ? `Sell all for $${E.sellableValue(this.s, m)}` : 'Nothing to sell').setEnabled(open && canSell());
+      sell.setText(sellLabel()).setEnabled(open && canSell());
       refreshOrder();
       this.refreshHud();
     }, C.activity, C.activityEdge);
