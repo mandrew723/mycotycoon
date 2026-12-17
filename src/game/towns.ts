@@ -3,7 +3,7 @@
 import townsData from '../data/towns.json';
 import { ECON, clockText, log, speciesLock } from './growLogic';
 import { speciesName } from './forage';
-import { dueDayFor, gramsReady, orderPay, orderText } from './orders';
+import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, wildNote } from './orders';
 import type { BasketLot, GameState, Grade, OrderConfig } from './types';
 
 export type MarketId = 'port_bellows' | 'saltmere';
@@ -142,7 +142,7 @@ export function saltmere(s: GameState) {
 /** Mushrooms you grew yourself (not wild finds) at a good enough grade for Tess's trial. */
 function trialLots(s: GameState) {
   const t = SALT.cafe.trial;
-  return s.basket.filter((l) => ECON.prices[l.speciesId] && l.grade <= t.minGrade);
+  return s.basket.filter((l) => !l.wild && ECON.prices[l.speciesId] && l.grade <= t.minGrade);
 }
 
 export function trialGramsReady(s: GameState) {
@@ -234,11 +234,11 @@ export function deliverWeekly(s: GameState): string {
   if (!w) return 'Tess has no order open right now.';
   const { cfg } = w;
   const have = gramsReady(s, cfg);
-  if (have < cfg.grams) return `You need ${cfg.grams} g. You have ${have} g that counts.`;
+  if (have < cfg.grams) return `You need ${cfg.grams} g you grew. You have ${have} g that counts.${wildNote(s, cfg.speciesId)}`;
   let need = cfg.grams;
   for (const lot of [...s.basket].sort((a, b) => a.grade.localeCompare(b.grade))) {
     if (need <= 0) break;
-    if (lot.speciesId !== cfg.speciesId || lot.grade > cfg.minGrade) continue;
+    if (!countsForOrder(lot, cfg)) continue;
     const take = Math.min(need, lot.grams);
     lot.grams -= take;
     need -= take;

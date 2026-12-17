@@ -145,7 +145,7 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
   if (recognizes(s, find.id)) {
     s.found![find.id] = (s.found![find.id] ?? 0) + 1;
     const edible = find.kind === 'edible';
-    if (edible) s.basket.push(stampPicked(s, { day: s.day, speciesId: find.id, grams, grade: 'A' }));
+    if (edible) s.basket.push(stampPicked(s, { day: s.day, speciesId: find.id, grams, grade: 'A', wild: true }));
     const melting = melts(find.id);
     const where = edible && melting ? `Into your basket. Sell it today: it melts into ink in ${melting.inkHours} hours.` : edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
     log(s, `Foraged: ${find.name}, ${grams} g. You knew it on sight.`);
@@ -176,7 +176,7 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     const first = !s.found![item.id];
     s.found![item.id] = (s.found![item.id] ?? 0) + 1;
     // A melting mushroom's clock starts once Wren hands it back
-    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A' }));
+    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A', wild: true }));
     if (seen.has(item.id)) continue; // say each species once
     seen.add(item.id);
     const count = finds.filter((x) => x.id === item.id).length;

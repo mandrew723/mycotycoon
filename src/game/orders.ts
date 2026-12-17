@@ -38,9 +38,24 @@ export function activeOrder(s: GameState): { order: ActiveOrder; cfg: OrderConfi
 
 const gradeOk = (lot: BasketLot, min: Grade) => lot.grade <= min; // 'A' < 'B' < 'C'
 
+/** Only mushrooms you grew count toward an order: the right kind, at the right grade, and not foraged (Andrew, 17 Dec). */
+export function countsForOrder(lot: BasketLot, cfg: { speciesId: string; minGrade: Grade }): boolean {
+  return !lot.wild && lot.speciesId === cfg.speciesId && gradeOk(lot, cfg.minGrade);
+}
+
+/** Grams of wild-picked mushrooms of the order's kind in the basket (they don't count). */
+function wildGrams(s: GameState, speciesId: string): number {
+  return s.basket.filter((l) => l.wild && l.speciesId === speciesId).reduce((n, l) => n + l.grams, 0);
+}
+
+/** A short note when wild mushrooms of the order's kind are in the basket, so it's clear why they don't count. */
+export function wildNote(s: GameState, speciesId: string): string {
+  return wildGrams(s, speciesId) > 0 ? ' Wild-picked ones don\'t count: orders want mushrooms you grew.' : '';
+}
+
 /** Grams in the basket that count towards the order. */
 export function gramsReady(s: GameState, cfg: OrderConfig): number {
-  return s.basket.filter((l) => l.speciesId === cfg.speciesId && gradeOk(l, cfg.minGrade)).reduce((n, l) => n + l.grams, 0);
+  return s.basket.filter((l) => countsForOrder(l, cfg)).reduce((n, l) => n + l.grams, 0);
 }
 
 /** What the order pays when delivered. */
@@ -98,11 +113,11 @@ export function deliverOrder(s: GameState): string {
   if (!a) return 'No order to deliver.';
   const { cfg } = a;
   const have = gramsReady(s, cfg);
-  if (have < cfg.grams) return `You need ${cfg.grams - have} g more ${species(cfg.speciesId).name.toLowerCase()} at the right grade.`;
+  if (have < cfg.grams) return `You need ${cfg.grams - have} g more ${species(cfg.speciesId).name.toLowerCase()} you grew, at the right grade.${wildNote(s, cfg.speciesId)}`;
   // Take the best-graded lots first, splitting the last one if needed.
   let need = cfg.grams;
   const lots = s.basket
-    .filter((l) => l.speciesId === cfg.speciesId && gradeOk(l, cfg.minGrade))
+    .filter((l) => countsForOrder(l, cfg))
     .sort((x, y) => x.grade.localeCompare(y.grade));
   for (const lot of lots) {
     if (need <= 0) break;
