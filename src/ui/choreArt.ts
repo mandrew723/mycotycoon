@@ -1,9 +1,71 @@
 import Phaser from 'phaser';
 import { C } from './theme';
 
-// Flat stand-in pictures for the chore mini-games (compost, prepping a batch, odd jobs).
-// Kept apart from the game rules, so pixel art can replace these later without touching
-// the mini-game code: each function just returns something drawn around (0, 0).
+// Pictures for the chore mini-games (compost, prepping a batch, odd jobs).
+// Pixel art from ChatGPT (art requests #34 to #37, public/assets/pixel/chore-*.png) is used when
+// it's loaded; the flat shapes further down are the fallback for anything without art.
+// Kept apart from the game rules: each function just returns a picture centred on (0, 0).
+
+import { ART_SCALE } from './pixel';
+
+/** Frame of each thing in chore-items.png (36x36 each). */
+const ITEM_FRAME: Record<string, number> = {
+  straw: 0, chopped: 1, jar: 2, jar_labeled: 3, scrap: 4, crate: 5, log: 6, lump: 7, bare: 8, painted: 9, dust: 10,
+};
+/** Frame of each drop-off place in chore-targets.png (140x115 each). */
+const TARGET_FRAME: Record<string, number> = { bucket: 0, shelf: 1, cart: 2, woodpile: 3, heap: 4 };
+/** Frame of each wiped surface in chore-surfaces.png (320x135 each). */
+const SURFACE_FRAME: Record<string, number> = { heap: 0, sign: 1, floor: 2 };
+/** Frame of the tool used on each surface in chore-tools.png (24x40 each). */
+const TOOL_FRAME: Record<string, number> = { heap: 0, sign: 1, floor: 2 };
+
+export type Pic = Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
+
+/** Load the chore art. Call from the mini-game scene's preload. */
+export function loadChoreArt(scene: Phaser.Scene) {
+  if (scene.textures.exists('chore-items')) return;
+  scene.load.spritesheet('chore-items', 'assets/pixel/chore-items.png', { frameWidth: 36, frameHeight: 36 });
+  scene.load.spritesheet('chore-targets', 'assets/pixel/chore-targets.png', { frameWidth: 140, frameHeight: 115 });
+  scene.load.spritesheet('chore-surfaces', 'assets/pixel/chore-surfaces.png', { frameWidth: 320, frameHeight: 135 });
+  scene.load.spritesheet('chore-tools', 'assets/pixel/chore-tools.png', { frameWidth: 24, frameHeight: 40 });
+}
+
+function art(scene: Phaser.Scene, key: string, frame: number | undefined): Phaser.GameObjects.Image | null {
+  if (frame === undefined || !scene.textures.exists(key)) return null;
+  return scene.add.image(0, 0, key, frame).setScale(ART_SCALE);
+}
+
+/** One thing you tap, carry or wipe away. */
+export function drawItem(scene: Phaser.Scene, kind: string): Pic {
+  return art(scene, 'chore-items', ITEM_FRAME[kind]) ?? flatItem(scene, kind);
+}
+
+/** Where things are carried to (280x230 on screen). */
+export function drawTarget(scene: Phaser.Scene, kind: string, w: number, h: number): Pic {
+  return art(scene, 'chore-targets', TARGET_FRAME[kind]) ?? flatTarget(scene, kind, w, h);
+}
+
+/** The surface that gets wiped (640x270 on screen). */
+export function drawSurface(scene: Phaser.Scene, kind: string, w: number, h: number): Pic {
+  return art(scene, 'chore-surfaces', SURFACE_FRAME[kind]) ?? flatTarget(scene, kind, w, h);
+}
+
+/** The tool that follows your finger or mouse when wiping. Its working end sits on the pointer. */
+export function drawTool(scene: Phaser.Scene, surface: string): Pic {
+  const img = art(scene, 'chore-tools', TOOL_FRAME[surface] ?? 2);
+  return img ? img.setOrigin(0.5, 1) : flatTool(scene, surface);
+}
+
+/**
+ * Where carried things get stacked on each drop-off place: rows from the bottom up, measured
+ * from the place's centre in screen pixels (y = the line things stand on, x/w = the row's
+ * middle and width). Places not listed here swallow things instead (bucket, compost heap).
+ */
+export const STACK_ROWS: Record<string, { x: number; y: number; w: number }[]> = {
+  shelf: [{ x: 0, y: 48, w: 240 }, { x: 0, y: -80, w: 240 }],
+  cart: [{ x: -25, y: -18, w: 190 }, { x: -25, y: -74, w: 190 }, { x: -25, y: -130, w: 190 }],
+  woodpile: [{ x: -20, y: 92, w: 170 }, { x: -20, y: 62, w: 170 }, { x: -20, y: 32, w: 170 }, { x: -20, y: 2, w: 170 }],
+};
 
 const INK = 0x2a1a12; // outlines
 const STRAW = 0xe2c46e;
@@ -18,6 +80,7 @@ const FADED = 0xd8d0bc;
 
 /** Size of the tap/drag box for each thing, in screen pixels. */
 export function itemSize(kind: string): { w: number; h: number } {
+  if (ITEM_FRAME[kind] !== undefined) return { w: 72, h: 72 }; // art frames are all 36x36 at 2x
   if (kind === 'log') return { w: 96, h: 48 };
   if (kind === 'crate') return { w: 74, h: 66 };
   if (kind === 'jar' || kind === 'jar_labeled') return { w: 56, h: 76 };
@@ -25,8 +88,8 @@ export function itemSize(kind: string): { w: number; h: number } {
   return { w: 72, h: 64 };
 }
 
-/** One thing you tap, carry or wipe away. */
-export function drawItem(scene: Phaser.Scene, kind: string): Phaser.GameObjects.Graphics {
+/** Flat stand-in for a thing (used when its art is missing). */
+function flatItem(scene: Phaser.Scene, kind: string): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   switch (kind) {
     case 'straw': // a tied bundle of long straw
@@ -92,8 +155,8 @@ export function drawItem(scene: Phaser.Scene, kind: string): Phaser.GameObjects.
   return g;
 }
 
-/** What things are carried to, or the surface that gets wiped. w, h = its size on screen. */
-export function drawTarget(scene: Phaser.Scene, kind: string, w: number, h: number): Phaser.GameObjects.Graphics {
+/** Flat stand-in for a drop-off place or surface. w, h = its size on screen. */
+function flatTarget(scene: Phaser.Scene, kind: string, w: number, h: number): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   const x = -w / 2, y = -h / 2;
   switch (kind) {
@@ -144,8 +207,8 @@ export function drawTarget(scene: Phaser.Scene, kind: string, w: number, h: numb
   return g;
 }
 
-/** The tool that follows your finger or mouse when wiping. */
-export function drawTool(scene: Phaser.Scene, target: string): Phaser.GameObjects.Graphics {
+/** Flat stand-in tool, drawn above the pointer. */
+function flatTool(scene: Phaser.Scene, target: string): Phaser.GameObjects.Graphics {
   const g = scene.add.graphics();
   if (target === 'heap') {
     // garden fork: tines point down at the pointer
