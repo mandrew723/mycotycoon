@@ -5,7 +5,7 @@ import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
-import type { BasketLot, GameState, Grade, ShopItem } from './types';
+import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
   const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
@@ -170,7 +170,14 @@ export function oddJobsLeftToday(s: GameState): number {
   return Math.max(0, ECON.oddJobs.perDay - done);
 }
 
-/** A few hours of work in town for a little money: the safety net if you're ever broke. */
+/** Today's job on the board. The same job all day, so checking back can't reroll a better one. */
+export function todaysJob(s: GameState): OddJob {
+  const jobs = ECON.oddJobs.jobs;
+  return jobs[(s.day * 7 + 3) % jobs.length];
+}
+
+/** A few hours of work in town for a little money: the safety net if you're ever broke.
+ *  Called after the player finishes the job's mini-game. */
 export function oddJob(s: GameState): { message: string; bedtime: boolean } {
   const j = ECON.oddJobs;
   if (oddJobsLeftToday(s) <= 0) return { message: 'No more jobs on the board today. Check back tomorrow.', bedtime: false };
@@ -180,7 +187,7 @@ export function oddJob(s: GameState): { message: string; bedtime: boolean } {
   const pay = j.payMin + Math.floor(Math.random() * (j.payMax - j.payMin + 1));
   const bedtime = advanceClock(s, j.hours * 60);
   s.money += pay;
-  const message = `Odd job (${j.hours} h): ${j.results[Math.floor(Math.random() * j.results.length)]} You earn $${pay}.`;
+  const message = `Odd job (${j.hours} h): ${todaysJob(s).result} You earn $${pay}.`;
   log(s, message);
   return { message, bedtime };
 }
