@@ -11,6 +11,7 @@ import type { BasketLot, ChoreStep, GameState, Grade } from './types';
 
 export interface Recipe {
   id: string;
+  frame: number; // picture in products.png
   name: string;
   short: string;
   kind: 'dry' | 'tea';

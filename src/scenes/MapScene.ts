@@ -61,6 +61,7 @@ const TILE_FRAME: Record<string, number> = {
 };
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's']);
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary'];
+const PORTRAITS = ['portrait-ida', 'portrait-wren'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
@@ -122,12 +123,16 @@ export class MapScene extends Phaser.Scene {
     this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
     this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+    // Cannery products, staff faces and portraits
+    this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
+    this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
+    for (const key of PORTRAITS) this.load.image(key, `assets/pixel/${key}.png`);
     // Mushroom pictures for the market's sell list
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
   }
 
   create() {
-    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', ...SPRITES, ...allArt()]);
+    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -682,6 +687,7 @@ export class MapScene extends Phaser.Scene {
     const r = F.confirmFinds(this.s);
     saveGame(this.s);
     this.text(c, 180, top + 86, r.lines.join('\n'), waiting ? 15 : 17, C.tan, 600);
+    c.add(this.add.image(230, top + 450, 'portrait-wren'));
     this.button(c, 350, top + 430, 260, 52, r.bedtime ? 'Head home to bed' : `Thanks, ${f.name}`, () => {
       close();
       if (r.bedtime) this.goToBed(`Midnight. You walk home from ${f.name}'s and fall into bed.`);
@@ -968,9 +974,10 @@ export class MapScene extends Phaser.Scene {
       const h = Staff.hiredAs(s, p.id);
       const role = Staff.STAFF.roles[p.role];
       c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
-      this.text(c, 190, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 360);
+      c.add(this.add.image(210, y + 29, 'portraits-staff', p.frame).setDisplaySize(62, 62));
+      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 300);
       const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
-      this.text(c, 190, y + 23, `${where}${p.about} ${h ? '' : role.does}`, 13, h ? C.amber : C.tan, 360).setMaxLines(2);
+      this.text(c, 250, y + 23, `${where}${p.about} ${h ? '' : role.does}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
       const reopen = (msg: string) => { saveGame(s); close(); this.openStaff(msg); };
       if (h) {
         const other = places.find((pl) => pl.id !== h.place);
@@ -1041,8 +1048,7 @@ export class MapScene extends Phaser.Scene {
       const why = Can.cantLoad(s, stationId, r);
       const grade = Can.previewGrade(s, r);
       c.add(this.add.rectangle(176, y - 4, 608, 74, 0x000000, 0.18).setOrigin(0));
-      const art = artFor(r.speciesId);
-      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 32, art).setScale(1));
+      c.add(this.add.image(206, y + 32, 'products', r.frame));
       this.text(c, 240, y, `${r.name} · $${r.price} at grade A`, 16, why ? C.dim : C.cream, 370);
       this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).setMaxLines(1);
       this.text(c, 240, y + 42, `"${r.lore}"`, 12, C.dim, 370).setMaxLines(2);
@@ -1068,6 +1074,7 @@ export class MapScene extends Phaser.Scene {
     const { c, close, top } = this.modal(A.name, open ? A.hello : `Closed right now. Open ${Can.apoHours()}.`, 520);
     const reopen = (p: number, ch: Record<string, number>, msg = '') => { close(); this.openApothecary(p, ch, msg); };
     const bottom = top + 452;
+    c.add(this.add.image(525, bottom + 18, 'portrait-ida'));
     if (!Can.owns(s) || !Can.licensed(s)) {
       const lic = E.shopItem('kitchen_licence')!;
       this.text(c, 190, top + 100, Can.owns(s) ? `${A.noLicence}\n\nA ${lic.name.toLowerCase()} costs $${lic.price}. ${lic.description}` : A.noCannery, 16, C.tan, 580);
@@ -1095,8 +1102,7 @@ export class MapScene extends Phaser.Scene {
       const pick = Math.min(p.count, chosen[key] ?? 0);
       const y = top + 88 + k * 66;
       c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
-      const art = artFor(r.speciesId);
-      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
+      c.add(this.add.image(206, y + 26, 'products', r.frame));
       this.text(c, 240, y, `${r.short} · grade ${p.grade} · $${Can.unitPrice(r.id, p.grade)}`, 16, C.cream, 300);
       this.text(c, 240, y + 24, `You have ${p.count} · full price for ${Can.fullPriceLeft(s, r.id)} more this week`, 13, C.dim, 300);
       const set = (v: number) => reopen(page, { ...chosen, [key]: Math.max(0, Math.min(p.count, v)) }, message);

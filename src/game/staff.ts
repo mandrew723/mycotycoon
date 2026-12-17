@@ -5,7 +5,7 @@ import { CONTAM, harvest, log, onMorning, roomOf, species, needsCare } from './g
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
-interface Person { id: string; name: string; role: Role; wage: number; about: string }
+interface Person { id: string; frame: number; name: string; role: Role; wage: number; about: string }
 interface StaffConfig {
   unlockedBy: string;
   mistake: { start: number; perDay: number; floor: number };
