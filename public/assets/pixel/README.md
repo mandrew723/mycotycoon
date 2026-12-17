@@ -14,6 +14,10 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | gear-climate.png | 36x36 | | tent and shed, once a climate controller is owned |
 | map-shed.png / map-shed-fixed.png | 48x48 | | map (fixed once the roof is patched) |
 | map-mill.png | 96x72 | | map: the Fernhollow river co-op (old water mill) |
+| logyard-rack.png | 480x270 | | log yard close-up background (Fernhollow) |
+| grow-logs.png | 324x60 | 6 frames of 54x60, same order as grow-bags | log yard logs |
+| shiitake-stages.png / pioppino-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on logs |
+| mush-shiitake.png / mush-pioppino.png | 48x48 | | catalog, market |
 | map-logyard.png / map-logyard-fixed.png | 48x48 | | map: Fernhollow log yard (fixed once you buy it) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
