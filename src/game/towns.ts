@@ -1,7 +1,7 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
 import townsData from '../data/towns.json';
-import { ECON, clockText, log } from './growLogic';
+import { ECON, clockText, log, speciesLock } from './growLogic';
 import { speciesName } from './forage';
 import { dueDayFor, gramsReady, orderPay, orderText } from './orders';
 import type { BasketLot, GameState, Grade, OrderConfig } from './types';
@@ -11,6 +11,7 @@ export type MarketId = 'port_bellows' | 'saltmere';
 interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
   overflowFactor: number;
+  surges?: { chancePerDay: number; priceFactor: number; species: string[]; notice: string };
   demand: Record<MarketId, Record<string, { max: number; perDay: number }>>;
   saltmere: {
     market: Hours & { name: string; vendorLines: string[] };
@@ -63,6 +64,39 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
   s.demand[m] = { day: s.day, left };
 }
 
+// ---------- Demand spikes ----------
+
+const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere' };
+
+/**
+ * Each morning, maybe one market wants one mushroom more than usual, for that day only.
+ * Returns the morning-news line, if there is one.
+ */
+export function rollSurge(s: GameState): string[] {
+  const cfg = TOWNS.surges;
+  if (!cfg || s.surge?.day === s.day) return [];
+  s.surge = undefined;
+  const markets: MarketId[] = ['port_bellows'];
+  if (saltmere(s).permit) markets.push('saltmere');
+  const kinds = cfg.species.filter((id) => ECON.prices[id] && !speciesLock(s, id));
+  if (!kinds.length || Math.random() >= cfg.chancePerDay) return [];
+  const market = markets[Math.floor(Math.random() * markets.length)];
+  const speciesId = kinds[Math.floor(Math.random() * kinds.length)];
+  s.surge = { day: s.day, market, speciesId, factor: cfg.priceFactor };
+  const line = cfg.notice
+    .replace('{mushroom}', speciesName(speciesId))
+    .replace('{town}', TOWN_NAMES[market])
+    .replace('{factor}', String(cfg.priceFactor));
+  log(s, line);
+  return [line];
+}
+
+/** Price multiplier for a mushroom at a market today (1 unless there's a demand spike). */
+export function surgeFactor(s: GameState, m: MarketId, speciesId: string): number {
+  const u = s.surge;
+  return u && u.day === s.day && u.market === m && u.speciesId === speciesId ? u.factor : 1;
+}
+
 export function kg(grams: number) {
   return grams >= 1000 ? `${(grams / 1000).toFixed(1)} kg` : `${Math.round(grams)} g`;
 }
@@ -88,7 +122,7 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? value(lot) / lot.grams : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);

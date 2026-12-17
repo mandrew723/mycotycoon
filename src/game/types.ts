@@ -81,7 +81,8 @@ export interface BasketLot {
   speciesId: string;
   grams: number;
   grade: Grade;
-  priceFactor?: number; // e.g. 1.25 for extra-blue oysters picked on a cool day
+  priceFactor?: number; // e.g. 1.25 for extra-blue oysters picked on a cool day; below 1 for a melting shaggy mane
+  pickedAt?: number; // game minute it was picked, for mushrooms that melt (see src/game/melt.ts)
 }
 
 export interface OrderConfig {
@@ -174,8 +175,9 @@ export interface GameState {
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
-  forage?: { day: number; spots: [number, number][]; sinceUncommon: number; sinceRare: number };
+  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
   finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
+  news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
@@ -183,6 +185,7 @@ export interface GameState {
   nextOrderDay?: number; // no new order before this day
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
+  surge?: { day: number; market: 'port_bellows' | 'saltmere'; speciesId: string; factor: number }; // today's demand spike, if any
   towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number } }; // weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   log: LogEntry[]; // newest first
 }

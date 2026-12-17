@@ -16,6 +16,7 @@ Real cultivation, simplified into game steps:
 **Conditions the player manages:** temperature, humidity, fresh air, light, cleanliness.
 ✅ **Care style (Q-13):** daily care taps, Mist and Fan each day. Dials or mini-games could come later as upgrades.
 ✅ **Care taps (Andrew, 2 Dec, after playtesting):** Mist and Fan are always tappable and move the meters in small steps so the player can dial them in (pearl oyster: Mist +10% humidity; Fan +15% fresh air and -4% humidity). 🟡 Air now dries 3% and goes stale 4% an hour (was 4% and 6%) so two kits are less of a chore. Numbers in `src/data/species.json`.
+✅ **Grow screen layout (Andrew, 17 Dec, after a friend's playtest; built v0.19.0):** the room picture (cabin shelf, tent, shed or loft) fills the whole screen. Each bag carries its own controls: two small bars along its bottom (humidity, fresh air), small Mist and Fan buttons in its top corners, and a Harvest button that appears only when it's ready. An empty spot shows a big "+" to start a kit (no more Start kit button). A see-through strip at the top right shows the chosen bag's details and tips; tap it for the notebook. The old "Pick early" double-tap is gone: Harvest shows only when ready.
 
 ## 4.2 Contamination and problems 🟡
 - Mold (green, black), bacteria, pests (fungus gnats), drying out, too little fresh air (long leggy mushrooms).
@@ -132,7 +133,9 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - **Chestnut mushrooms 🟡:** only grow in the loft. Growing notes $40 and kits $14 are sold at the loft. About 10 days to two harvests (280 g first flush), $14 per 100 g. Markets take up to 0.6 kg (Port Bellows) and 0.9 kg (Saltmere) at full price. Placeholder picture: a brown-tinted pearl oyster until the art arrives.
 - **Tess's weekly order 🟡:** once you own the chestnut notes, Tess orders 600 g of chestnuts, grade B or better, every Friday, paying 1.75x ($147). Hand it in at the café. Missing one costs nothing (Q-34). Sell all keeps both Marge's and Tess's shares back.
 - Like the shed, the loft's racks can be tended from the place buttons on the grow screen wherever you are (see Q-40).
-- **Coming next:** the headland with shaggy manes.
+- ✅ **Choose how much to sell (Andrew, 17 Dec; built v0.19.0):** the market shows a picture card for each mushroom you have, with how much you have and how much this market still pays full price for today. Pick an amount for each with − / + (100 g steps), All or None; the total weight and dollars update; then tap Sell. Replaces Sell all, so you can send different mushrooms to different markets.
+- ✅ **Demand spikes (Andrew, 17 Dec; built v0.19.0):** some mornings the news says, for example, "Lion's mane is in high demand in Saltmere today. Buyers will pay 1.5x normal prices." ✅ 1.5x, and it lasts that day only. The market's card for that mushroom says "in demand, 1.5x today!". 🟡 Guesses: about 2 mornings in 5; one market you can sell at (Saltmere once you have the permit) and one mushroom you know how to grow; the full-price amount stays the same. Numbers in `src/data/towns.json` (surges).
+- 🟡 **The headland (built 17 Dec, v0.19.0):** a grassy point above the sea, down a short path off the middle of the coast road. Each morning 2 shaggy mane spots appear there (+2 on rainy days, +1 foggy), with bigger clumps (150 to 300 g) than in the woods. ✅ Shaggy manes melt (approved plan, 16 Dec), the one exception to "harvests never spoil": 🟡 full price for 4 game hours after picking (✅ Andrew, 17 Dec: "the melting timer is a great add"), then the price slides to 30%, and at 8 hours they melt into ink and are gone. Any left at bedtime melt overnight. Finds waiting for Wren don't melt until she hands them back. The basket and market show "melts in N h". Shaggy mane price raised from $5 to $8 per 100 g for the rush. Numbers in `src/data/forage.json` (headland, melting). Saltmere's three steps are now all built.
 
 ## 4.6 Staff 🔒 LATER (Stage 5)
 ✅ Gear automation starts at tier 2 (the shelf; see 4.4). People stay late: staff arrive at tier 5.
@@ -180,5 +183,5 @@ Auto-save. Pause anytime. Colorblind-friendly signals for mold (don't rely only 
   3. **Prep the next batch:** get substrate and spawn ready ahead of time.
   4. **Tend the compost:** turn spent substrate into compost (the recycling loop).
   5. **Odd jobs in town:** small tasks for pocket money, useful early before mushrooms sell.
-- ✅ The day runs from 6 AM to midnight and lasts about 3 real minutes (Andrew confirmed this feels good for now).
+- ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour, so a day lasts about 3.3 real minutes.
 - 🟡 To decide: whether shops and markets have opening hours.

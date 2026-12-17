@@ -1,5 +1,5 @@
 {
- "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its signpost. Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'travelMinutes' on a place makes fast travel to or from it take that long. An object with a 'note' and no door says the note when tapped.",
+ "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its signpost. Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'travelMinutes' on a place makes fast travel to or from it take that long. An object with a 'note' and no door says the note when tapped. An area with 'toX' and 'fromY' is a box inside another (the headland), checked first. Headland forage spots appear on walkable tiles inside that box.",
  "tileSize": 24,
  "stepMs": 150,
  "start": {
@@ -18,6 +18,10 @@
   "saltmere": [
    86,
    12
+  ],
+  "loft": [
+   97,
+   18
   ]
  },
  "places": {
@@ -58,17 +62,17 @@
   "T.....=.......,,,...~~TTTTT..#.ccccccccccccc...TT,.,T,..T.u.T...To..T.*.T.,.T.......ccccccccccccccccccc......T",
   "TuTTTT========.TT.TT~~T.T,.....ccccccccccccc.*.T..........*.,.,.,...................ccccccccccccccccccc......T",
   "TTTTT,T.,.,,.=..u,T,~~TTT,====cccccccccccccc...=====================================ccccccccccccccccccc.*.,.,T",
-  "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T...*.,.,.,................*.,.,.....ccccccccccccccccccc......T",
-  "TTT,T.TT...T,=======bb=====T.##ccccccccccccc*..T......o....*.,.,.,....u......o..,...ccccccccccccccccccc,.....T",
-  "T.,TT.uTT.T..,,.,.TT~~,,..,..##ccccccccccccc...T,.,....u......o....*.,.,.,....u...*.,.,.,....cc..........*.,.T",
-  "TT,Tu,TuT.,.TTT.T.T.~~,TTTTT..*.....c...##.....T....*.,.,.,....u......o....*.,.,..........*.,cc.,.....==.....T",
-  "Tu.u,TTTT,T.TTTTT,TT~~.,.TTTu.......c...##....uT..uu....u.o...u*.,.,u,....u......,...........cc...*.,.==,....T",
-  "T.TuTT,TTTT,TTTTTT.T~~T,uT.T........c..........Tsssssssssssssssssssssssssssssssssssssssssssssddsssssssssssssss",
-  "TTTuT,TTT,TTT,TT.TTT~~.,TTssssssssssddssssssssssssss~~sssssss~~sssssss~~sssssss~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TT.,T,,.T,TT,TTu..Tu~~~~ss~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TTTuT.,.T,.,TTTT.,TT~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TT,Tu,T.TTTTTT,uuTT,~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "T,T,,TTT.TTT.T,u,TT.~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~",
+  "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T...*.,.,.,.....=..........*.,.,.....ccccccccccccccccccc......T",
+  "TTT,T.TT...T,=======bb=====T.##ccccccccccccc*..T......o....*.,.=.,....u......o..,...ccccccccccccccccccc,.....T",
+  "T.,TT.uTT.T..,,.,.TT~~,,..,..##ccccccccccccc...T,.,....u......o=...*.,.,.,....u...*.,.,.,....cc..........*.,.T",
+  "TT,Tu,TuT.,.TTT.T.T.~~,TTTTT..*.....c...##.....T....*.,.,.,....=......o....*.,.,..........*.,cc.,.....==.....T",
+  "Tu.u,TTTT,T.TTTTT,TT~~.,.TTTu.......c...##....uT..uu....u.o...u=.,.,u,....u......,...........cc...*.,.==,....T",
+  "T.TuTT,TTTT,TTTTTT.T~~T,uT.T........c..........Tssssss..,......=...*..,o,.sssssssssssssssssssddsssssssssssssss",
+  "TTTuT,TTT,TTT,TT.TTT~~.,TTssssssssssddssssssssssssss~~su.*....*=,,.....,.ssssss~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
+  "TT.,T,,.T,TT,TTu..Tu~~~~ss~~~~~~~~~~dd~~~~~~~~~~~~~~~~~s.,..,,.,.*,.u..,s~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
+  "TTTuT.,.T,.,TTTT.,TT~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~s...,,,*.,,,.s~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
+  "TT,Tu,T.TTTTTT,uuTT,~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~s*o.,.,,us~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
+  "T,T,,TTT.TTT.T,u,TT.~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~",
   "TTTTTTTTTTT.,T,uT.,T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
@@ -299,6 +303,16 @@
    ],
    "action": "travel",
    "label": "Signpost"
+  },
+  {
+   "id": "sign-headland",
+   "sprite": "map-sign",
+   "x": 62,
+   "y": 16,
+   "w": 1,
+   "h": 1,
+   "label": "The headland",
+   "note": "The headland. Shaggy manes pop up in the sea grass here, more after rain. They melt into ink within hours, so sell them the same day."
   }
  ],
  "areas": [
@@ -316,6 +330,13 @@
    "id": "coast",
    "fromX": 48,
    "name": "The coast road"
+  },
+  {
+   "id": "headland",
+   "fromX": 53,
+   "toX": 74,
+   "fromY": 18,
+   "name": "The headland"
   },
   {
    "id": "saltmere",

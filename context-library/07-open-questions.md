@@ -29,6 +29,9 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-40 · Tending the loft from afar.** The loft's racks can be tended from the grow screen wherever you are, like the shed. Should caring for (or picking) loft bags need you to be in Saltmere, to make travel matter more?
 - **Q-39 · Saltmere's gate.** Is a trial order for Tess plus a $250 permit the right size of hurdle for the first new market?
 - **Q-41 · Wild mushrooms for orders (AI playtest, 16 Dec).** Right now wild-picked mushrooms count toward Marge's orders, which lets a lucky forager fill a $96 lion's mane order before growing any. Should orders take only mushrooms you grew, or is a lucky wild find a fair shortcut? Also to check after playing: the 16 Dec rebalance (pricier grown mushrooms, 3 forage spots a day, kits that hold steady overnight, a smaller first order) is a 🟡 GUESS.
+- **Q-42 · Shaggy mane price (17 Dec).** The melting timer is a keeper. Still to check: is $8 per 100 g worth the walk to the headland?
+- **Q-43 · Demand spikes (17 Dec).** Built as you described (morning news, 1.5x, one day). After playing: about 2 mornings in 5 the right amount? Should a spike also raise how much the market takes at full price?
+- **Q-44 · Chestnut price (17 Dec).** Pearl oyster now sells at $11, blue $12, lion's mane $20, but chestnut at $14 with a $14 kit and a $500 loft. Should chestnut pay more (say $18 to $20) so the loft feels worth it?
 - **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 
 ## Answered (1 Dec 2026)

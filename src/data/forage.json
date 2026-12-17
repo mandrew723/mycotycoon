@@ -1,8 +1,10 @@
 {
-  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. 'finderBonus' is the money the expert pays the first time you bring in each species. Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec). Playtest rebalance (16 Dec): 3 spots a day instead of 4, smaller and cheaper chicken of the woods, smaller wild lion's mane, so foraging is a nice daily bonus and growing becomes the main income.",
+  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. 'finderBonus' is the money the expert pays the first time you bring in each species. Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec). Playtest rebalance (16 Dec): 3 spots a day instead of 4, smaller and cheaper chicken of the woods, smaller wild lion's mane, so foraging is a nice daily bonus and growing becomes the main income. Headland (17 Dec, all guesses): 'headland' spots appear each morning on the grassy point south of the coast road, with bigger clumps of shaggy mane. 'melting': these mushrooms melt into ink. In your basket they sell at full price for 'freshHours' after picking, then slide down to 'lowestPrice' (0.3 = 30%) and melt away at 'inkHours'; any left at bedtime melt overnight. Finds still waiting for Wren don't melt until she confirms them. Shaggy mane price raised from $5 to $8 per 100 g for the rush.",
   "spotsPerDay": 3,
   "extraSpotsWhen": { "rainy": 2, "foggy": 1 },
   "pickMinutes": 10,
+  "headland": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "shaggy_mane", "grams": [150, 300] }] },
+  "melting": { "shaggy_mane": { "freshHours": 4, "inkHours": 8, "lowestPrice": 0.3 } },
   "uncommonEvery": 6,
   "rareEvery": 25,
   "rarityWeights": { "common": 70, "uncommon": 24, "rare": 5, "special": 1.5 },
@@ -18,9 +20,9 @@
   "finds": [
     {
       "id": "shaggy_mane", "name": "Shaggy mane", "rarity": "common", "kind": "edible",
-      "grams": [60, 150], "perHundredGrams": 5,
+      "grams": [60, 150], "perHundredGrams": 8,
       "found": "A tall, shaggy white mushroom on the edge of the path.",
-      "expertLine": "Shaggy mane. Tasty, but it melts into black ink within a day, so sell it fast."
+      "expertLine": "Shaggy mane. Tasty, but it melts into black ink within hours of picking, so sell it the same day."
     },
     {
       "id": "pearl_oyster", "name": "Pearl oyster", "rarity": "common", "kind": "edible",

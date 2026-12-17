@@ -2,6 +2,7 @@
 // All numbers live in src/data/economy.json.
 import { ECON, addSpots, advanceClock, clockText, log, species } from './growLogic';
 import { findConfig, speciesName } from './forage';
+import { hoursLeft } from './melt';
 import { activeOrder } from './orders';
 import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
@@ -182,4 +183,87 @@ export function oddJob(s: GameState): { message: string; bedtime: boolean } {
   const message = `Odd job (${j.hours} h): ${j.results[Math.floor(Math.random() * j.results.length)]} You earn $${pay}.`;
   log(s, message);
   return { message, bedtime };
+}
+
+// ---------- Choosing what to sell (Andrew, 16 Dec: pick how much of each mushroom, then Sell) ----------
+
+/** One kind of mushroom you can sell: a species at one grade (extra-blue oysters count separately). */
+export interface SellGroup {
+  key: string;
+  speciesId: string;
+  grade: Grade;
+  name: string;
+  grams: number; // free to sell (orders' shares are kept back)
+  lots: BasketLot[];
+  meltsIn?: number; // hours until the oldest of these melts into ink (shaggy manes)
+}
+
+const groupKey = (l: BasketLot) => `${l.speciesId}:${l.grade}:${(l.priceFactor ?? 1) > 1}`;
+
+/** What you can sell right now, grouped by mushroom and grade. */
+export function sellGroups(s: GameState): SellGroup[] {
+  const groups = new Map<string, SellGroup>();
+  for (const lot of splitForOrder(s).sell) {
+    const key = groupKey(lot);
+    const extra = (lot.priceFactor ?? 1) > 1;
+    const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : ''), grams: 0, lots: [] };
+    g.grams += lot.grams;
+    g.lots.push(lot);
+    const left = hoursLeft(s, lot);
+    if (left !== undefined) g.meltsIn = Math.min(g.meltsIn ?? left, left);
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name) || a.grade.localeCompare(b.grade));
+}
+
+/** The basket lots that make up `grams` of a group. */
+function takeFrom(group: SellGroup, grams: number): BasketLot[] {
+  const out: BasketLot[] = [];
+  let need = Math.min(grams, group.grams);
+  for (const lot of group.lots) {
+    if (need <= 0) break;
+    const take = Math.min(need, lot.grams);
+    out.push({ ...lot, grams: take });
+    need -= take;
+  }
+  return out;
+}
+
+/** What a chosen amount of each group would fetch here today (after the market's demand). */
+export function priceChoice(s: GameState, m: MarketId, groups: SellGroup[], chosen: Record<string, number>) {
+  const lots = groups.flatMap((g) => takeFrom(g, chosen[g.key] ?? 0));
+  const grams = lots.reduce((n, l) => n + l.grams, 0);
+  return { grams, ...priceAtMarket(s, m, lots, lotValue) };
+}
+
+/** Sell the chosen grams of each group. */
+export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, number>): string {
+  const h = marketHours(m);
+  if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
+  const lots = sellGroups(s).flatMap((g) => takeFrom(g, chosen[g.key] ?? 0));
+  const grams = lots.reduce((n, l) => n + l.grams, 0);
+  if (grams <= 0) return 'Pick how much of each mushroom to sell first.';
+  const { value, cheapGrams } = priceAtMarket(s, m, lots, lotValue, true);
+  // Take the sold grams out of the basket (lots in one group are interchangeable)
+  for (const sold of lots) {
+    let left = sold.grams;
+    for (const lot of s.basket) {
+      if (left <= 0) break;
+      if (groupKey(lot) !== groupKey(sold)) continue;
+      const take = Math.min(left, lot.grams);
+      lot.grams -= take;
+      left -= take;
+    }
+  }
+  s.basket = s.basket.filter((l) => l.grams > 0);
+  const first = s.totalEarned === 0;
+  s.money += value;
+  s.totalEarned += value;
+  const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
+  const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
+  const msg = first
+    ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${glut} ${chat}`
+    : `You sell ${grams} g of mushrooms for $${value}.${glut} ${chat}`;
+  log(s, msg);
+  return msg;
 }
