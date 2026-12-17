@@ -8,6 +8,7 @@ import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
+import { playChore } from './MiniGameScene';
 import { showCards } from './CardsScene';
 import { catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
@@ -766,11 +767,15 @@ export class GrowScene extends Phaser.Scene {
       const label = `${a.name}  ·  ${a.hours} h${a.status === 'placeholder' ? '  (preview)' : ''}`;
       const b = new Button(this, 200, 106 + i * 62, 560, 52, label, () => {
         close();
-        const { message, bedtime } = G.doActivity(this.s, a.id);
-        saveGame(this.s);
-        this.setFeedback(message);
-        this.refresh();
-        if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
+        // A short mini-game first (Andrew, 17 Dec); the hours pass once it's finished.
+        const v = G.pickVariant(a);
+        playChore(this, a.name, a.variants[v].steps, () => {
+          const { message, bedtime } = G.doActivity(this.s, a.id, v);
+          saveGame(this.s);
+          this.setFeedback(message);
+          this.refresh();
+          if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
+        });
       }, C.plain, C.plainEdge);
       b.setEnabled(a.hours <= left);
       c.add(b);

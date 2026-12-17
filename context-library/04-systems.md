@@ -112,7 +112,6 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
 - **Economy balance pass 🔒 LATER:** Andrew wants a proper economic analysis at some point; current numbers are good for now (2 Dec).
 - 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. Deliver at the market; Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
-- ✅ **Only mushrooms you grew count toward orders** (Andrew, 17 Dec, Q-41). Wild-picked mushrooms still sell at the market, but Marge's and Tess's orders (and Tess's trial) only take grown ones. Built in game v0.19.4.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
 ## 4.5b The walkable map (first version built 🟡, pending playtest)
@@ -143,6 +142,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 ✅ Gear automation starts at tier 2 (the shelf; see 4.4). People stay late: staff arrive at tier 5.
 ✅ Picking, cleaning and cutting out mold stay by hand until staff are hired.
 Hire helpers to handle chores so the player can focus on bigger decisions.
+🟡 First proposal (17 Dec) for staff and the processing facility: see `04d-processing-and-staff.md`.
 
 ## 4.7 Foraging 🟡
 ✅ **Always available** at every tier (Andrew, 2 Dec). 🟡 First-version plan from the progression plan:
@@ -185,5 +185,6 @@ Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, p
   3. **Prep the next batch:** get substrate and spawn ready ahead of time.
   4. **Tend the compost:** turn spent substrate into compost (the recycling loop).
   5. **Odd jobs in town:** small tasks for pocket money, useful early before mushrooms sell.
+- ✅ **Chores are mini-games** (Andrew, 17 Dec): tending the compost, prepping the next batch and each job-board job are short, easy games, low focus but more than one button press, working by touch and mouse. 🟡 First version (game v0.20): three moves, *wipe* (drag over spots: turn compost lumps, repaint a sign, sweep crumbs), *carry* (drag or tap things to a spot: crates, logs, scraps, straw, jars) and *tap* (chop straw, label jars). About 5 to 10 seconds, no timer, no way to fail; the clock pauses while you play and the hours pass when you finish; stopping halfway costs nothing. The job board shows one job per day, so it can't be rerolled. Steps live in `src/data/activities.json` and `economy.json`. Art requests #34 to #37.
 - ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour, so a day lasts about 3.3 real minutes.
 - 🟡 To decide: whether shops and markets have opening hours.

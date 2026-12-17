@@ -144,7 +144,7 @@ export interface EconomyConfig {
   market: { name: string; openHour: number; closeHour: number; vendorLines: string[] };
   store: { name: string; openHour: number; closeHour: number };
   shop: ShopItem[];
-  oddJobs: { hours: number; payMin: number; payMax: number; perDay: number; results: string[] };
+  oddJobs: { hours: number; payMin: number; payMax: number; perDay: number; jobs: OddJob[] };
   fastTravelMinutes: number;
 }
 
@@ -193,4 +193,22 @@ export interface GameState {
   // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.
   guide?: { done: string[]; off?: boolean };
   log: LogEntry[]; // newest first
+}
+
+// ---------- Chore mini-games (Andrew, 17 Dec: easy, low-focus, but more than one button press) ----------
+
+/** One small game inside a chore. See the note at the top of src/data/activities.json. */
+export interface ChoreStep {
+  type: 'wipe' | 'carry' | 'tap';
+  say: string; // the instruction shown to the player
+  item: string; // picture name (src/ui/choreArt.ts)
+  target?: string; // what things are carried to, or what is wiped
+  count: number;
+  hits?: number; // taps needed per thing ('tap' only)
+}
+
+export interface OddJob {
+  title: string;
+  result: string;
+  steps: ChoreStep[];
 }

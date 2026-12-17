@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately.",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately. Odd jobs (17 Dec): each job has its own mini-game ('steps'); see the note inside 'oddJobs'.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -350,13 +350,62 @@
     "hours": 4,
     "payMin": 3,
     "payMax": 5,
-    "results": [
-      "You help unload a fishing boat. Sore arms, salty air.",
-      "You repaint the bait shop's sign. The owner promises to remember you.",
-      "You sweep the church hall after the bake sale and get to keep a scone.",
-      "You stack firewood for an old couple on Gull Lane. They insist on paying."
-    ],
-    "perDay": 1
+    "perDay": 1,
+    "_readme": "Each job is shown on the job board for a whole day (the same job all day, so you can't keep checking for a better one). 'steps' are the job's mini-game, written the same way as in activities.json. Pay and hours are shared by every job.",
+    "jobs": [
+      {
+        "title": "Unload a fishing boat",
+        "result": "You help unload a fishing boat. Sore arms, salty air.",
+        "steps": [
+          {
+            "type": "carry",
+            "say": "Drag the crates from the boat onto the dock cart.",
+            "item": "crate",
+            "target": "cart",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Repaint the bait shop sign",
+        "result": "You repaint the bait shop's sign. The owner promises to remember you.",
+        "steps": [
+          {
+            "type": "wipe",
+            "say": "Drag the brush over the faded patches to repaint them.",
+            "item": "bare",
+            "target": "sign",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Sweep the church hall",
+        "result": "You sweep the church hall after the bake sale and get to keep a scone.",
+        "steps": [
+          {
+            "type": "wipe",
+            "say": "Drag the broom over the crumbs to sweep them up.",
+            "item": "dust",
+            "target": "floor",
+            "count": 9
+          }
+        ]
+      },
+      {
+        "title": "Stack firewood on Gull Lane",
+        "result": "You stack firewood for an old couple on Gull Lane. They insist on paying.",
+        "steps": [
+          {
+            "type": "carry",
+            "say": "Drag the logs onto the woodpile.",
+            "item": "log",
+            "target": "woodpile",
+            "count": 6
+          }
+        ]
+      }
+    ]
   },
   "fastTravelMinutes": 20
 }
