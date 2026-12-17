@@ -14,6 +14,7 @@ import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { allArt, artFor } from '../game/catalog';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -110,10 +111,12 @@ export class MapScene extends Phaser.Scene {
     this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
     this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+    // Mushroom pictures for the market's sell list
+    for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
   }
 
   create() {
-    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', ...SPRITES]);
+    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -646,79 +649,92 @@ export class MapScene extends Phaser.Scene {
     return t;
   }
 
-  /** A farmers' market: sell your basket (Port Bellows also has Marge's orders). */
-  private openMarket(m: T.MarketId) {
+  /**
+   * A farmers' market. You see each mushroom you can sell with its picture and how much you have,
+   * pick how much of each to sell, and the weight and price add up before you tap Sell
+   * (Andrew, 16 Dec). Port Bellows also has Marge's orders.
+   */
+  private openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
     const h = T.marketHours(m);
     const home = m === 'port_bellows';
     const open = T.isOpenAt(h, this.s.minutes);
     // Marge may have a new order for you (after your first sale). She's only at the Port Bellows market.
-    const ask = open && home ? O.maybeOfferOrder(this.s) : undefined;
+    const ask = open && home && !message ? O.maybeOfferOrder(this.s) : undefined;
     if (ask) saveGame(this.s);
-    const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}.` : `Closed right now. Open ${T.hoursOf(h)}.`, 500);
-    const basketLines = () => {
-      const rows = E.basketSummary(this.s);
-      return rows.length === 0
-        ? 'Your basket is empty. Grow and harvest some mushrooms, then bring them here.'
-        : rows.map((r) => `${r.name}, grade ${r.grade}:  ${r.grams} g  →  $${r.value}`).join('\n');
+    const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}. Pick how much of each to sell.` : `Closed right now. Open ${T.hoursOf(h)}.`, 520);
+    const reopen = (p: number, ch: Record<string, number>, msg = '') => {
+      close();
+      this.openMarket(m, p, ch, msg);
     };
-    this.text(c, 190, top + 82, 'In your basket', 19, C.cream);
-    const body = this.text(c, 190, top + 110, basketLines(), 16, C.tan);
-    const prices = G.growableSpecies().map((id) => `${G.species(id).name.toLowerCase()} $${G.ECON.prices[id]?.perHundredGrams}`).join(', ');
-    const glutText = () => {
-      const cheap = T.priceAtMarket(this.s, m, E.splitForOrder(this.s).sell, E.lotValue).cheapGrams;
-      return cheap > 0 ? ` Today, ${T.kg(cheap)} of your basket would go for less.` : '';
-    };
-    const noteText = () => `Grade A per 100 g: ${prices}. Grade B gets ${G.ECON.gradeMultiplier.B * 100}%, grade C ${G.ECON.gradeMultiplier.C * 100}%. Wild finds, once ${F.FORAGE.expert.name} has checked them, sell at their own prices.\n${T.demandLine(this.s, m)}${glutText()}`;
-    const note = this.text(c, 190, 0, noteText(), 14, C.dim);
-    // The order from Marge, if there is one
-    const orderBox = this.text(c, 190, 0, '', 15, C.cream);
-    const result = this.text(c, 190, 0, '', 15, C.amber);
-    const layout = () => {
-      note.setY(body.y + body.height + 8);
-      orderBox.setY(note.y + note.height + 12);
-      result.setY(orderBox.y + orderBox.height + 8);
-    };
-    let deliver: Button | undefined;
-    const refreshOrder = () => {
-      const a = O.activeOrder(this.s);
-      if (!home) {
-        orderBox.setText(a ? `📋 ${a.cfg.from}'s order is handed in at Port Bellows. Selling here keeps its share back.` : '');
-      } else if (!a) {
-        orderBox.setText(this.s.totalEarned > 0 ? '' : 'Marge, at the next stall, says she sometimes needs mushrooms for special occasions. Make your first sale and she might ask.');
-      } else {
-        const have = O.gramsReady(this.s, a.cfg);
-        orderBox.setText(`📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts, kept back for the order when you sell.`);
-      }
-      deliver?.setEnabled(open && home && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
-      layout();
-    };
-    if (ask) result.setText(ask);
-    const bottom = top + 500 - 76;
-    const canSell = () => E.splitForOrder(this.s).sell.length > 0;
-    // Says 'Sell the rest' when some mushrooms are kept back for an order, so the price isn't a surprise.
-    const sellLabel = () => !canSell() ? 'Nothing to sell'
-      : `${E.splitForOrder(this.s).keep.length ? 'Sell the rest' : 'Sell all'} for $${E.sellableValue(this.s, m)}`;
-    const sell = this.button(c, 176, bottom, 236, 56, sellLabel(), () => {
-      result.setText(E.sellAll(this.s, m));
+    const groups = E.sellGroups(this.s);
+    for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
+    const PER = 4;
+    const pages = Math.max(1, Math.ceil(groups.length / PER));
+    page = Math.min(page, pages - 1);
+    const STEP = 100;
+
+    if (!groups.length) {
+      this.text(c, 190, top + 96, this.s.basket.length
+        ? 'Everything in your basket is kept back for an order.'
+        : 'Your basket is empty. Grow and harvest some mushrooms, then bring them here.', 16, C.tan, 580);
+    }
+    groups.slice(page * PER, page * PER + PER).forEach((g, k) => {
+      const y = top + 84 + k * 66;
+      const pick = chosen[g.key] ?? 0;
+      // A thin row background, the mushroom's picture, its name and how much you have
+      c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
+      const art = artFor(g.speciesId);
+      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
+      const left = T.demandLeft(this.s, m, g.speciesId);
+      this.text(c, 240, y, `${g.name} · grade ${g.grade}`, 17, C.cream, 300);
+      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`}`, 13, C.dim, 300);
+      const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(g.grams, v)) }, message);
+      this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
+      c.add(this.add.text(624, y + 26, T.kg(pick), { fontFamily: SANS, fontSize: '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      // Steps of 100 g, but the last step takes whatever is left (so 250 g can all be sold)
+      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + STEP > g.grams ? g.grams : pick + STEP)).setEnabled(open && pick < g.grams);
+      this.button(c, 706, y + 4, 66, 44, pick >= g.grams ? 'None' : 'All', () => set(pick >= g.grams ? 0 : g.grams)).setEnabled(open);
+    });
+    if (pages > 1) {
+      this.text(c, 190, top + 352, `Page ${page + 1} of ${pages}`, 14, C.dim);
+      this.button(c, 600, top + 344, 84, 34, 'Back', () => reopen(page - 1, chosen, message)).setEnabled(page > 0);
+      this.button(c, 692, top + 344, 84, 34, 'More', () => reopen(page + 1, chosen, message)).setEnabled(page < pages - 1);
+    }
+
+    // The order line, then what you've picked, then any message
+    let y = top + (pages > 1 ? 384 : 350);
+    const a = O.activeOrder(this.s);
+    let orderLine: Phaser.GameObjects.Text | undefined;
+    const tess = T.weeklyOrder(this.s);
+    if (home && a) {
+      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Its share is kept back.`, 14, C.cream, 590);
+    } else if (home && this.s.totalEarned === 0) {
+      orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
+    } else if (a || tess) {
+      orderLine = this.text(c, 190, y, `📋 Orders keep their share back (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}).`, 14, C.cream, 590);
+    }
+    if (orderLine) y += orderLine.height + 6;
+    const total = E.priceChoice(this.s, m, groups, chosen);
+    const cheap = total.cheapGrams > 0 ? ` (${T.kg(total.cheapGrams)} of it past what this market wants today, at ${Math.round(T.TOWNS.overflowFactor * 100)}%)` : '';
+    const msg = message || ask || '';
+    this.text(c, 190, y, msg || (total.grams ? `Selling ${T.kg(total.grams)} for $${total.value}${cheap}.` : ""), 14, msg ? C.amber : C.tan, 590).setMaxLines(Math.max(1, Math.floor((top + 446 - y) / 18)));
+
+    const bottom = top + 520 - 70;
+    this.button(c, 176, bottom, 220, 54, total.grams ? `Sell for $${total.value}` : 'Sell', () => {
+      const r = E.sellChosen(this.s, m, chosen);
       saveGame(this.s);
-      sell.setText('Sold!').setEnabled(false);
-      body.setText(basketLines());
-      note.setText(noteText());
-      refreshOrder();
       this.refreshHud();
-    }, C.button, C.buttonEdge);
-    sell.setEnabled(open && canSell());
-    deliver = this.button(c, 420, bottom, 200, 56, 'Deliver order', () => {
-      result.setText(O.deliverOrder(this.s));
-      saveGame(this.s);
-      body.setText(basketLines());
-      sell.setText(sellLabel()).setEnabled(open && canSell());
-      refreshOrder();
-      this.refreshHud();
-    }, C.activity, C.activityEdge);
-    deliver.setVisible(home);
-    this.button(c, 628, bottom, 156, 56, 'Leave', close);
-    refreshOrder();
+      reopen(0, {}, r);
+    }, C.button, C.buttonEdge).setEnabled(open && total.grams > 0);
+    if (home) {
+      this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {
+        const r = O.deliverOrder(this.s);
+        saveGame(this.s);
+        this.refreshHud();
+        reopen(0, {}, r);
+      }, C.activity, C.activityEdge).setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
+    }
+    this.button(c, 628, bottom, 156, 54, 'Leave', close);
   }
 
   /** The general store, with its items grouped into tabs by type. */
