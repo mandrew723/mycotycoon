@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { framePanel } from '../ui/pixel';
-import { TAP_RESULT, drawItem, drawTarget, drawTool, itemSize } from '../ui/choreArt';
+import { ART_SCALE, crisp, framePanel } from '../ui/pixel';
+import { STACK_ROWS, TAP_RESULT, type Pic, drawItem, drawSurface, drawTarget, drawTool, itemSize, loadChoreArt } from '../ui/choreArt';
 import type { ChoreStep } from '../game/types';
 
 // Chore mini-games (Andrew, 17 Dec): tending the compost, prepping a batch and the job board's
@@ -20,10 +20,10 @@ interface ChoreData {
   onDone: () => void;
 }
 
-/** Things carried to these get stacked on them; anything else sinks in and disappears. */
-const STACKS = new Set(['shelf', 'cart', 'woodpile']);
 const AREA = { x: 70, y: 112, w: 820, h: 330 }; // where the game is played
 const REACH = 44; // how close a wipe has to pass to a spot to clear it
+/** The picture's normal size: art is drawn at 2x, flat shapes at 1x. */
+const base = (g: Pic) => (g instanceof Phaser.GameObjects.Image ? ART_SCALE : 1);
 
 export class MiniGameScene extends Phaser.Scene {
   private data_!: ChoreData;
@@ -45,7 +45,12 @@ export class MiniGameScene extends Phaser.Scene {
     this.cleanup = [];
   }
 
+  preload() {
+    loadChoreArt(this);
+  }
+
   create() {
+    crisp(this, ['chore-items', 'chore-targets', 'chore-surfaces', 'chore-tools']);
     this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
     framePanel(this, 40, 14, 880, 512);
     this.add.text(480, 26, this.data_.title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
@@ -133,11 +138,18 @@ export class MiniGameScene extends Phaser.Scene {
     const st = this.stage!;
     const target = step.target ?? 'floor';
     const tw = 640, th = 270, cx = 480, cy = AREA.y + AREA.h / 2;
-    st.add(drawTarget(this, target, tw, th).setPosition(cx, cy));
-    const box = { x: cx - tw / 2 + 50, y: cy - th / 2 + (target === 'heap' ? 80 : 40), w: tw - 100, h: th - (target === 'heap' ? 110 : 80) };
+    st.add(drawSurface(this, target, tw, th).setPosition(cx, cy));
+    // Lumps sit on the heap's soil, everything else spreads over the whole surface.
+    const box = target === 'heap'
+      ? { x: cx - 210, y: cy - 100, w: 420, h: 90 }
+      : { x: cx - tw / 2 + 50, y: cy - th / 2 + 40, w: tw - 100, h: th - 80 };
     const spots = this.scatter(step.count, box).map((p) => {
+      // Dark compost lumps on dark soil are hard to see, so each spot gets a soft light ring.
+      const ring = this.add.ellipse(p.x, p.y + 6, 78, 50, 0xfff6e2, 0.18).setStrokeStyle(2, 0xfff6e2, 0.35);
+      st.add(ring);
       const g = drawItem(this, step.item).setPosition(p.x, p.y);
       st.add(g);
+      g.setData('ring', ring);
       return { ...p, g, done: false };
     });
     const tool = drawTool(this, target).setDepth(40).setVisible(false);
@@ -192,17 +204,19 @@ export class MiniGameScene extends Phaser.Scene {
     });
   }
 
-  private clearSpot(st: Phaser.GameObjects.Container, item: string, g: Phaser.GameObjects.Graphics) {
+  private clearSpot(st: Phaser.GameObjects.Container, item: string, g: Pic) {
+    const ring = g.getData('ring') as Phaser.GameObjects.Ellipse | undefined;
+    if (ring) this.tweens.add({ targets: ring, alpha: 0, duration: 200 });
     if (item === 'bare') {
       // a faded patch gets painted over
-      const p = drawItem(this, 'painted').setPosition(g.x, g.y).setScale(0.3);
+      const p = drawItem(this, 'painted').setPosition(g.x, g.y).setScale(0.3 * base(g));
       st.addAt(p, st.getIndex(g) + 1);
-      this.tweens.add({ targets: p, scale: 1, duration: 180 });
+      this.tweens.add({ targets: p, scale: base(p), duration: 180 });
       this.tweens.add({ targets: g, alpha: 0, duration: 180 });
       return;
     }
     // lumps crumble and crumbs get swept away
-    this.tweens.add({ targets: g, alpha: 0, scale: 0.4, x: g.x + Phaser.Math.Between(-20, 20), y: g.y + 12, duration: 260 });
+    this.tweens.add({ targets: g, alpha: 0, scale: 0.4 * base(g), x: g.x + Phaser.Math.Between(-20, 20), y: g.y + 12, duration: 260 });
   }
 
   // ---------- Carry: drag things to the target (or tap them) ----------
@@ -218,30 +232,37 @@ export class MiniGameScene extends Phaser.Scene {
     st.add(hint);
     const size = itemSize(step.item);
     const homes = this.scatter(step.count, { x: AREA.x + 30, y: AREA.y + 30, w: 400, h: AREA.h - 60 });
-    // Where stacked things end up on the target, filled bottom row first.
-    const perRow = Math.max(1, Math.floor((tw - 30) / (size.w + 4)));
+    // Where stacked things end up on the target: each row from the bottom up, then repeat higher.
+    const STACK_SCALE = 1;
+    const rows = STACK_ROWS[target];
     const slot = (i: number) => {
-      const row = Math.floor(i / perRow), col = i % perRow;
-      const inRow = Math.min(perRow, step.count - row * perRow);
-      return {
-        x: tx + (col - (inRow - 1) / 2) * (size.w + 4),
-        y: ty + th / 2 - 34 - size.h / 2 - row * (size.h * 0.85),
-      };
+      const iw = size.w * STACK_SCALE + 4;
+      let k = i;
+      for (let r = 0; ; r++) {
+        const row = rows![Math.min(r, rows!.length - 1)];
+        const extra = Math.max(0, r - (rows!.length - 1)) * size.h * STACK_SCALE * 0.8;
+        const per = Math.max(1, Math.floor(row.w / iw));
+        if (k < per) {
+          const inRow = Math.min(per, step.count - (i - k));
+          return { x: tx + row.x + (k - (inRow - 1) / 2) * iw, y: ty + row.y - extra - (size.h * STACK_SCALE) / 2 };
+        }
+        k -= per;
+      }
     };
     let delivered = 0;
     this.setProgress(0, step.count);
 
-    const deliver = (zone: Phaser.GameObjects.Zone, g: Phaser.GameObjects.Graphics) => {
+    const deliver = (zone: Phaser.GameObjects.Zone, g: Pic) => {
       zone.disableInteractive();
       const i = delivered++;
       this.setProgress(delivered, step.count);
-      if (STACKS.has(target)) {
+      if (rows) {
         const s = slot(i);
-        this.tweens.add({ targets: g, x: s.x, y: s.y, scale: 0.9, duration: 220, ease: 'Quad.Out' });
+        this.tweens.add({ targets: g, x: s.x, y: s.y, scale: base(g), duration: 220, ease: 'Quad.Out' });
       } else {
-        this.tweens.add({ targets: g, x: tx + Phaser.Math.Between(-30, 30), y: ty - 10, scale: 0.3, alpha: 0, duration: 260, ease: 'Quad.In' });
+        this.tweens.add({ targets: g, x: tx + Phaser.Math.Between(-30, 30), y: ty - 10, scale: 0.3 * base(g), alpha: 0, duration: 260, ease: 'Quad.In' });
       }
-      this.tweens.add({ targets: tg, scaleX: 1.04, scaleY: 0.97, yoyo: true, duration: 90 });
+      this.tweens.add({ targets: tg, scaleX: 1.04 * base(tg), scaleY: 0.97 * base(tg), yoyo: true, duration: 90 });
       if (delivered === step.count) this.stepDone();
     };
     const overTarget = (x: number, y: number) => Math.abs(x - tx) < tw / 2 + 40 && Math.abs(y - ty) < th / 2 + 40;
@@ -254,14 +275,14 @@ export class MiniGameScene extends Phaser.Scene {
       zone.on('dragstart', () => {
         g.setDepth(30);
         st.bringToTop(g);
-        g.setScale(1.1);
+        g.setScale(1.1 * base(g));
       });
       zone.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => {
         zone.setPosition(x, y);
         g.setPosition(x, y);
       });
       zone.on('dragend', () => {
-        g.setScale(1);
+        g.setScale(base(g));
         if (overTarget(zone.x, zone.y)) deliver(zone, g);
         else {
           zone.setPosition(h.x, h.y);
@@ -296,19 +317,21 @@ export class MiniGameScene extends Phaser.Scene {
       zone.on('pointerdown', () => {
         count++;
         // a little squash on every tap so it feels like something happened
-        this.tweens.add({ targets: g, scaleX: 1.15, scaleY: 0.85, yoyo: true, duration: 80 });
+        this.tweens.add({ targets: g, scaleX: 1.15 * base(g), scaleY: 0.85 * base(g), yoyo: true, duration: 80 });
         this.chip(st, x, y - size.h / 2);
         if (count < hits) return;
         zone.disableInteractive();
         const next = TAP_RESULT[step.item];
         if (next) {
           const old = g;
-          g = drawItem(this, next).setPosition(x, y).setScale(0.6);
+          g = drawItem(this, next).setPosition(x, y);
+          const full = base(g);
+          g.setScale(0.6 * full);
           st.add(g);
           old.destroy();
-          this.tweens.add({ targets: g, scale: 1, duration: 160, ease: 'Back.Out' });
+          this.tweens.add({ targets: g, scale: full, duration: 160, ease: 'Back.Out' });
         } else {
-          this.tweens.add({ targets: g, alpha: 0, scale: 0.4, duration: 200 });
+          this.tweens.add({ targets: g, alpha: 0, scale: 0.4 * base(g), duration: 200 });
         }
         done++;
         this.setProgress(done, n);
