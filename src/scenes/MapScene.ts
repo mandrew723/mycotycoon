@@ -18,6 +18,7 @@ import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
+import { showCards } from './CardsScene';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -33,6 +34,7 @@ interface MapObject {
   action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft';
   label: string;
   note?: string; // what tapping a building with no door says
+  prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
 }
 interface MapData {
   tileSize: number;
@@ -40,7 +42,8 @@ interface MapData {
   woodsToX: number;
   areas: { id: string; fromX: number; name: string; toX?: number; fromY?: number }[];
   start: Record<string, number[]>;
-  places: Record<string, { name: string; tile: number[]; travelMinutes?: number }>;
+  places: Record<string, { name: string; tile: number[]; travelMinutes?: number; mini?: number[] }>;
+  miniMap: { route: string[]; landmarks: { name: string; area: string; at: number[] }[] };
   rows: string[];
   objects: MapObject[];
 }
@@ -77,7 +80,6 @@ export class MapScene extends Phaser.Scene {
   private facing: Dir = 'down';
   private moving = false;
   private stepCount = 0;
-  private bumped?: Dir; // the key that last walked into a door, so holding it doesn't reopen the menu
   private path: [number, number][] = [];
   private pathGoal?: MapObject;
   private blocked: boolean[][] = [];
@@ -90,6 +92,10 @@ export class MapScene extends Phaser.Scene {
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  private hint!: Phaser.GameObjects.Text;
+  private actBtn!: Phaser.GameObjects.Text;
+  private catalogBtn!: Phaser.GameObjects.Text;
+  private near?: MapObject; // the building or sign you're standing at, if any
   private night!: Phaser.GameObjects.Rectangle;
   private fog: Phaser.GameObjects.Ellipse[] = [];
   private rain?: Phaser.GameObjects.Graphics;
@@ -212,8 +218,12 @@ export class MapScene extends Phaser.Scene {
     // Controls: arrow keys / WASD on PC, tap or click where you want to go (phone and mouse)
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,ENTER') as Record<string, Phaser.Input.Keyboard.Key>;
+    // Going into a building or reading a sign is a deliberate step: stand at it, then tap the
+    // button that appears (or press Space, Enter or E). Walking or tapping near it never opens it by itself.
     kb.on('keydown-SPACE', () => this.interactAhead());
     kb.on('keydown-ENTER', () => this.interactAhead());
+    kb.on('keydown-E', () => this.interactAhead());
+    kb.on('keydown-C', () => this.openCatalog());
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (this.overlay || popupOpen(this) || over.length > 0 || p.y < 50) return;
       this.tapAt(p.worldX, p.worldY);
@@ -248,9 +258,20 @@ export class MapScene extends Phaser.Scene {
     })).setInteractive({ useHandCursor: true }).setVisible(false);
     this.alertChip.on('pointerup', () => this.showAlerts());
     this.knownAlerts = new Set(G.attentionList(this.s).map((a) => `${a.slot}:${a.key}`));
-    fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
+    this.hint = fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
+    // The catalog can be opened anywhere, not just in the cabin (Andrew, 17 Dec)
+    this.catalogBtn = fixed(this.add.text(12, 530, 'Catalog', {
+      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
+    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
+    this.catalogBtn.on('pointerup', () => this.openCatalog());
+    // The "go in" / "read" button, shown when you're standing at a door or in front of a sign
+    this.actBtn = fixed(this.add.text(480, 522, '', {
+      fontFamily: SANS, fontSize: '20px', color: '#fff6e2', backgroundColor: hex(C.button), padding: { x: 18, y: 12 },
+      stroke: '#22302b', strokeThickness: 3,
+    }).setOrigin(0.5, 1)).setInteractive({ useHandCursor: true }).setVisible(false);
+    this.actBtn.on('pointerup', () => this.interactAhead());
     this.toast = fixed(this.add.text(480, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
       wordWrap: { width: 760 }, align: 'center',
@@ -313,6 +334,7 @@ export class MapScene extends Phaser.Scene {
       f.x += delta * 0.012;
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
+    this.refreshPrompt();
     if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
@@ -332,9 +354,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private heldDir(): Dir | undefined {
-    const d = this.readKeys();
-    if (!d) this.bumped = undefined;
-    return d;
+    return this.readKeys();
   }
 
   private readKeys(): Dir | undefined {
@@ -357,15 +377,9 @@ export class MapScene extends Phaser.Scene {
       const nx = this.tx + dx, ny = this.ty + dy;
       if (this.isFree(nx, ny)) this.stepTo(nx, ny, dir);
       else if (this.facing !== dir) {
+        // Walking into a building or sign just turns you to face it; its button then appears
         this.facing = dir;
         this.player.setFrame(DIR_ROW[dir] * 3);
-      } else {
-        // Walking into a building or sign uses it, like knocking on the door (once per key press)
-        const o = this.objectAt[ny]?.[nx];
-        if (o?.action && this.bumped !== dir) {
-          this.bumped = dir;
-          this.use(o);
-        }
       }
       return;
     }
@@ -378,11 +392,11 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (this.pathGoal) {
+      // Arrived at a door you tapped: face it, and its button appears (it doesn't open by itself)
       const o = this.pathGoal;
       this.pathGoal = undefined;
       this.marker.clear();
       this.face(o);
-      this.use(o);
     } else this.marker.clear();
   }
 
@@ -424,12 +438,38 @@ export class MapScene extends Phaser.Scene {
     this.player.setFrame(DIR_ROW[this.facing] * 3);
   }
 
-  /** Space or Enter: use whatever is in front of you. */
-  private interactAhead() {
-    if (this.overlay || this.moving) return;
+  /** The building or sign you're at: standing on its door tile, or facing it from next door. */
+  private nearby(): MapObject | undefined {
     const [dx, dy] = DIRS[this.facing];
-    const o = this.objectAt[this.ty + dy]?.[this.tx + dx];
-    if (o?.action) this.use(o);
+    const ahead = this.objectAt[this.ty + dy]?.[this.tx + dx];
+    if (ahead?.action) return ahead;
+    return MAP.objects.find((o) => o.action && o.door && o.door[0] === this.tx && o.door[1] === this.ty);
+  }
+
+  /** Shows or hides the "go in" / "read" button, every frame. */
+  private refreshPrompt() {
+    const busy = this.overlay || popupOpen(this) || this.moving || this.path.length > 0;
+    const o = busy ? undefined : this.nearby();
+    if (o !== this.near) {
+      this.near = o;
+      // On a computer, the button also says the key that does the same thing
+      const key = this.sys.game.device.input.touch ? '' : '   [Space]';
+      if (o) this.actBtn.setText(`${o.prompt ?? o.label}  \u25B6${key}`);
+    }
+    this.actBtn.setVisible(!!o);
+    this.hint.setVisible(!o);
+  }
+
+  /** The button, or Space / Enter / E: go into the building or read the sign you're at. */
+  private interactAhead() {
+    if (this.overlay || popupOpen(this) || this.moving) return;
+    const o = this.nearby();
+    if (o) this.use(o);
+  }
+
+  private openCatalog() {
+    if (this.overlay || popupOpen(this)) return;
+    showCards(this, 'catalog', this.s);
   }
 
   // ---------- Tap to walk ----------
@@ -458,10 +498,12 @@ export class MapScene extends Phaser.Scene {
     this.pathGoal = useIt;
     this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(goal[0] * TS + 6, goal[1] * TS + 6, TS - 12, TS - 12);
     if (route.length === 0 && useIt && !this.moving) {
+      // Already standing at it: tapping it again is the deliberate second step, so it opens
       this.pathGoal = undefined;
-      this.face(useIt);
-      this.use(useIt);
       this.marker.clear();
+      const ready = this.nearby() === useIt;
+      this.face(useIt);
+      if (ready) this.use(useIt);
     }
   }
 
@@ -902,17 +944,79 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 510, top + 280, 260, 56, 'Leave', close);
   }
 
+  /**
+   * The signpost: a small map with the places you can go as stops on a dotted road (Andrew, 17 Dec).
+   * Tap a stop you've walked to before to fast travel there. Places you haven't walked to yet show as
+   * "?" until you go there on foot. Stop positions and the road's order are in src/data/map.json (miniMap).
+   */
   private openTravel() {
     const here = this.area().id;
-    const { c, close, top } = this.modal('Signpost', `Fast travel to places you've walked to before. Takes ${G.ECON.fastTravelMinutes} minutes, longer to farther towns.`, 340);
-    const places = Object.entries(MAP.places);
-    let y = top + 100;
-    for (const [id, p] of places) {
-      if (id === here) continue;
+    const H = 470;
+    const { c, close, top } = this.modal('Signpost', `Tap a place you've walked to before to fast travel there. Trips take ${G.ECON.fastTravelMinutes} minutes, longer to farther towns.`, H);
+    // The little map
+    const mx = 180, my = top + 92, mw = 600, mh = 270;
+    const at = (p: number[]): [number, number] => [mx + (p[0] / 100) * mw, my + (p[1] / 100) * mh];
+    const g = this.add.graphics();
+    c.add(g);
+    g.fillStyle(0x31493d, 1).fillRect(mx, my, mw, mh);
+    // The sea along the bottom (the coast road runs beside it), with a few wave marks
+    const seaY = my + mh * 0.8;
+    g.fillStyle(0x3b6e7a, 1).fillRect(mx, seaY, mw, my + mh - seaY);
+    g.lineStyle(2, 0x6f9faa, 0.8);
+    for (let i = 0; i < 9; i++) {
+      const wx = mx + 30 + i * 66, wy = seaY + 14 + (i % 2) * 14;
+      g.lineBetween(wx, wy, wx + 10, wy - 4).lineBetween(wx + 10, wy - 4, wx + 20, wy);
+    }
+    g.lineStyle(3, 0x1c2a23, 1).strokeRect(mx, my, mw, mh);
+    c.add(this.add.text(mx + mw - 10, my + mh - 8, 'the sea', { fontFamily: SANS, fontSize: '14px', color: '#cfe3e6', fontStyle: 'italic' }).setOrigin(1, 1));
+
+    // The dotted road between stops, gently curved
+    const route = MAP.miniMap.route.filter((id) => MAP.places[id]?.mini);
+    g.fillStyle(0xe9dcc0, 1);
+    for (let i = 0; i + 1 < route.length; i++) {
+      const [x1, y1] = at(MAP.places[route[i]].mini!);
+      const [x2, y2] = at(MAP.places[route[i + 1]].mini!);
+      const bend = -18; // arcs upward, clear of the Go buttons under each stop
+      const curve = new Phaser.Curves.QuadraticBezier(
+        new Phaser.Math.Vector2(x1, y1), new Phaser.Math.Vector2((x1 + x2) / 2, (y1 + y2) / 2 + bend), new Phaser.Math.Vector2(x2, y2));
+      const n = Math.max(4, Math.round(curve.getLength() / 13));
+      for (const pt of curve.getSpacedPoints(n).slice(1, -1)) g.fillCircle(pt.x, pt.y, 2.5);
+    }
+
+    // Landmarks you've found along the way (not stops, just where they are)
+    for (const l of MAP.miniMap.landmarks) {
+      if (!this.s.visited.includes(l.area)) continue;
+      const [lx, ly] = at(l.at);
+      g.fillStyle(0x84b08f, 1).fillTriangle(lx - 7, ly + 5, lx + 7, ly + 5, lx, ly - 8);
+      c.add(this.add.text(lx, ly + 8, l.name, { fontFamily: SANS, fontSize: '13px', color: '#d6e4da', fontStyle: 'italic' }).setOrigin(0.5, 0));
+    }
+
+    // The stops
+    for (const id of route) {
+      const p = MAP.places[id];
+      const [px, py] = at(p.mini!);
+      const isHere = id === here;
       const known = this.s.visited.includes(id);
+      const name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
+      g.fillStyle(0x1c2a23, 1).fillCircle(px, py, 13);
+      g.fillStyle(isHere ? C.amber : known ? C.cream : 0x6b7a72, 1).fillCircle(px, py, 10);
+      if (!known) c.add(this.add.text(px, py, '?', { fontFamily: SERIF, fontSize: '16px', color: '#22302b' }).setOrigin(0.5));
+      c.add(this.add.text(px, py - 18, known ? name : '???', {
+        fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 },
+      }).setOrigin(0.5, 1));
+      if (isHere) {
+        c.add(this.add.text(px, py + 18, 'You are here', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
+        continue;
+      }
+      if (!known) {
+        c.add(this.add.text(px, py + 18, 'Walk there\nonce first', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan), align: 'center', backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
+        continue;
+      }
       // The trip takes as long as the farther end needs (Saltmere is a longer ride than cabin to town)
       const mins = Math.max(G.ECON.fastTravelMinutes, p.travelMinutes ?? 0, MAP.places[here]?.travelMinutes ?? 0);
-      const b = this.button(c, 250, y, 460, 56, known ? `Go to ${p.name} (${mins} min)` : `${p.name} (walk there once first)`, () => {
+      const bw = 128;
+      const bx = Phaser.Math.Clamp(px - bw / 2, mx + 4, mx + mw - bw - 4);
+      this.button(c, bx, py + 16, bw, 44, `Go · ${mins} min`, () => {
         close();
         const bedtime = G.advanceClock(this.s, mins);
         if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
@@ -925,10 +1029,9 @@ export class MapScene extends Phaser.Scene {
         this.refreshHud();
         this.checkTown();
       }, C.button, C.buttonEdge);
-      b.setEnabled(known);
-      y += 68;
     }
-    this.button(c, 350, top + 260, 260, 56, 'Stay here', close);
+    this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
+    this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
   // ---------- Saltmere, the next town up the coast ----------
