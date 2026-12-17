@@ -94,3 +94,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.45 (17 Dec 2026):** Chores (compost, batch prep, odd jobs) become short mini-games (`04-systems.md` 4.9). Art requests #34 to #37 added to the art brief.
 - **v0.43 (17 Dec 2026):** Q-45 and Q-46 answered: inland chapters Fernhollow, Hollis Bend, Cinder Ridge, in that order (`02-player-journey.md`).
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.
+- **v0.47 (17 Dec 2026):** Catalog opens anywhere; Signpost map with stops on a dotted road; going into a building or reading a sign is now a deliberate tap or Space press (`04-systems.md` 4.5b). Built in game v0.22.
