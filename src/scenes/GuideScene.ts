@@ -135,14 +135,15 @@ export class GuideScene extends Phaser.Scene {
   }
 }
 
-/** Shows the guide on top of a screen (call from the screen's create). Does nothing once tips are off. */
+/** Shows the guide on top of a screen (call from the screen's create). Games with tips off never start it. */
 export function showGuide(host: GuideHost, s: GameState, place: Guide.GuidePlace) {
-  if (!s.guide || s.guide.off) return;
   const sm = host.scene;
   const attach = () => (sm.get('Guide') as GuideScene).attach(host, s, place);
   if (sm.isActive('Guide')) {
+    // Always switch to this game, even one without tips, so a tip from another save slot never lingers
     attach();
   } else {
+    if (!s.guide || s.guide.off) return;
     sm.launch('Guide');
     // The guide's create runs on the next step; attach once it's ready
     (sm.get('Guide') as GuideScene).events.once('create', attach);
