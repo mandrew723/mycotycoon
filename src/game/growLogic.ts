@@ -7,6 +7,7 @@ import contaminationData from '../data/contamination.json';
 import economyData from '../data/economy.json';
 import roomData from '../data/rooms.json';
 import * as Wx from './weather';
+import { meltCheck } from './melt';
 import type { ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
@@ -448,6 +449,11 @@ function passHour(s: GameState) {
     g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.hourlyDrop * stale));
     runGear(s, g, r);
   }
+  const melted = meltCheck(s);
+  if (melted.length) {
+    (s.news ??= []).push(...melted);
+    for (const line of melted) log(s, line);
+  }
 }
 
 /**
@@ -489,6 +495,8 @@ export function sleep(s: GameState): string[] {
   });
 
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
+  report.push(...meltCheck(s, true));
+  s.news = []; // the morning report covers anything that happened yesterday
   const wx = Wx.today(s);
   report.push(`${surprise ? surprise + ' ' : ''}Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);
   // The notebook shows newest first, so add lines in reverse to keep them in reading order.

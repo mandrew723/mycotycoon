@@ -5,6 +5,7 @@ import catalogData from '../data/catalog.json';
 import { ECON, growableSpecies, species, speciesLock } from './growLogic';
 import { FORAGE, RARITY_LABEL, findConfig, forageState, speciesName } from './forage';
 import { lotValue, splitForOrder } from './economy';
+import { hoursLeft } from './melt';
 import type { GameState, Grade } from './types';
 
 interface CatalogConfig {
@@ -94,11 +95,13 @@ export interface BasketCard {
 export function basketCards(s: GameState): BasketCard[] {
   forageState(s);
   const { keep } = splitForOrder(s);
-  const cards = new Map<string, BasketCard & { byGrade: Record<string, number> }>();
+  const cards = new Map<string, BasketCard & { byGrade: Record<string, number>; meltsIn?: number }>();
   for (const lot of s.basket) {
     const c = cards.get(lot.speciesId) ?? {
       id: lot.speciesId, art: artFor(lot.speciesId), name: speciesName(lot.speciesId), grams: 0, grades: '', value: 0, kept: 0, byGrade: {},
-    };
+    } as BasketCard & { byGrade: Record<string, number>; meltsIn?: number };
+    const left = hoursLeft(s, lot);
+    if (left !== undefined) c.meltsIn = Math.min(c.meltsIn ?? left, left);
     c.grams += lot.grams;
     c.byGrade[lot.grade] = (c.byGrade[lot.grade] ?? 0) + lot.grams;
     if (!keep.includes(lot)) c.value += lotValue(lot);
@@ -108,9 +111,10 @@ export function basketCards(s: GameState): BasketCard[] {
     const c = cards.get(lot.speciesId);
     if (c) c.kept += lot.grams;
   }
-  const out: BasketCard[] = [...cards.values()].map(({ byGrade, ...c }) => ({
+  const out: BasketCard[] = [...cards.values()].map(({ byGrade, meltsIn, ...c }) => ({
     ...c,
-    grades: (Object.keys(byGrade) as Grade[]).sort().map((g) => `${g} ${byGrade[g]} g`).join(' · '),
+    grades: (Object.keys(byGrade) as Grade[]).sort().map((g) => `${g} ${byGrade[g]} g`).join(' · ')
+      + (meltsIn === undefined ? '' : meltsIn < 1 ? ' · melting!' : ` · melts in ${Math.floor(meltsIn)} h`),
   }));
   // Finds that still need Wren: you can see them, but not what they are.
   const waiting = new Map<string, BasketCard>();

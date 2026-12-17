@@ -35,7 +35,7 @@ interface MapData {
   tileSize: number;
   stepMs: number;
   woodsToX: number;
-  areas: { id: string; fromX: number; name: string }[];
+  areas: { id: string; fromX: number; name: string; toX?: number; fromY?: number }[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; travelMinutes?: number }>;
   rows: string[];
@@ -168,9 +168,9 @@ export class MapScene extends Phaser.Scene {
     this.marker = this.add.graphics().setDepth(4);
 
     // Forage spots: fresh ones each morning, shown as twinkling sparkles in the woods
-    F.refreshSpots(this.s, this.forageTiles());
+    F.refreshSpots(this.s, this.forageTiles(), this.headlandTiles());
     this.sparkles = new Map();
-    for (const [x, y] of F.forageState(this.s).spots) this.addSparkle(x, y);
+    for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
 
     // The player
     const start = MAP.start[this.at] ?? MAP.start.cabin;
@@ -306,6 +306,10 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (t.hourChanged) {
+      if (this.s.news?.length) {
+        this.say(this.s.news.join('\n'));
+        this.s.news = [];
+      }
       saveGame(this.s);
       this.refreshAlerts();
     }
@@ -479,8 +483,11 @@ export class MapScene extends Phaser.Scene {
 
   /** Which part of the map you're in (the woods, Port Bellows, the coast road, Saltmere). */
   private area() {
+    // A box area (the headland) sits inside another, so check those first
+    const box = MAP.areas.find((x) => x.toX !== undefined && this.tx >= x.fromX && this.tx <= x.toX && this.ty >= (x.fromY ?? 0));
+    if (box) return box;
     let a = MAP.areas[0];
-    for (const x of MAP.areas) if (this.tx >= x.fromX) a = x;
+    for (const x of MAP.areas) if (x.toX === undefined && this.tx >= x.fromX) a = x;
     return a;
   }
 
@@ -495,6 +502,9 @@ export class MapScene extends Phaser.Scene {
       this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
     } else if (a.id === 'coast') {
       this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
+    } else if (a.id === 'headland') {
+      G.log(this.s, 'You found the headland, a grassy point above the sea on the coast road.');
+      this.say('The headland! Sea grass and wind. Shaggy manes pop up here, more after rain.\nThey melt into ink within hours, so sell them the same day.');
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
       this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
@@ -535,6 +545,17 @@ export class MapScene extends Phaser.Scene {
   }
 
   // ---------- Foraging ----------
+
+  /** Grass on the headland where shaggy manes come up: walkable tiles inside its box, off the path. */
+  private headlandTiles(): [number, number][] {
+    const a = MAP.areas.find((x) => x.id === 'headland');
+    if (!a || a.toX === undefined) return [];
+    const out: [number, number][] = [];
+    for (let y = a.fromY ?? 0; y < ROWS; y++) for (let x = a.fromX; x <= a.toX; x++) {
+      if (this.isFree(x, y) && MAP.rows[y][x] !== '=' && MAP.rows[y][x] !== 's') out.push([x, y]);
+    }
+    return out;
+  }
 
   /** Woods tiles where mushrooms can pop up: walkable, off the path, and reachable from the cabin. */
   private forageTiles(): [number, number][] {
@@ -687,7 +708,9 @@ export class MapScene extends Phaser.Scene {
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
       const left = T.demandLeft(this.s, m, g.speciesId);
       this.text(c, 240, y, `${g.name} · grade ${g.grade}`, 17, C.cream, 300);
-      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`}`, 13, C.dim, 300);
+      const limit = left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
+      const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
+      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${melt || limit}`, 13, melt ? C.amber : C.dim, 300);
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(g.grams, v)) }, message);
       this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
       c.add(this.add.text(624, y + 26, T.kg(pick), { fontFamily: SANS, fontSize: '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));

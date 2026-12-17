@@ -4,6 +4,7 @@ import forageData from '../data/forage.json';
 import catalogData from '../data/catalog.json';
 import { advanceClock, log, species } from './growLogic';
 import * as Wx from './weather';
+import { melts, stampPicked } from './melt';
 import type { GameState } from './types';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'special';
@@ -28,6 +29,7 @@ interface ForageConfig {
   expert: { name: string; title: string; minutes: number; hello: string; nothing: string };
   safetyNote: string;
   finds: FindConfig[];
+  headland: { spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number] }[] };
 }
 
 export const FORAGE = forageData as unknown as ForageConfig;
@@ -46,31 +48,42 @@ export function speciesName(id: string): string {
 /** Makes sure the forage state exists (older saves don't have it). */
 export function forageState(s: GameState) {
   s.forage ??= { day: 0, spots: [], sinceUncommon: 0, sinceRare: 0 };
+  s.forage.headSpots ??= [];
   s.finds ??= [];
   s.found ??= {};
   return s.forage;
 }
 
+/** Picks `count` random tiles from the candidates. */
+function scatter(candidates: [number, number][], count: number): [number, number][] {
+  const pool = [...candidates];
+  const out: [number, number][] = [];
+  for (let i = 0; i < Math.min(count, pool.length); i++) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+
 /**
- * Each morning, scatters fresh forage spots over the given woods tiles.
+ * Each morning, scatters fresh forage spots over the woods tiles and the headland's grass.
  * Rain and fog bring out more mushrooms.
  */
-export function refreshSpots(s: GameState, candidates: [number, number][]) {
+export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = []) {
   const f = forageState(s);
   if (f.day === s.day) return;
   const wx = Wx.today(s);
-  const count = Math.min(candidates.length, FORAGE.spotsPerDay + (FORAGE.extraSpotsWhen[wx.type] ?? 0));
-  const pool = [...candidates];
-  f.spots = [];
-  for (let i = 0; i < count; i++) {
-    const k = Math.floor(Math.random() * pool.length);
-    f.spots.push(pool.splice(k, 1)[0]);
-  }
+  f.spots = scatter(woods, FORAGE.spotsPerDay + (FORAGE.extraSpotsWhen[wx.type] ?? 0));
+  const h = FORAGE.headland;
+  f.headSpots = scatter(headland, h.spotsPerDay + (h.extraSpotsWhen[wx.type] ?? 0));
   f.day = s.day;
 }
 
+/** Every forage spot showing today, in the woods and on the headland. */
+export function allSpots(s: GameState): [number, number][] {
+  const f = forageState(s);
+  return [...f.spots, ...f.headSpots!];
+}
+
 export function spotAt(s: GameState, x: number, y: number): boolean {
-  return forageState(s).spots.some(([sx, sy]) => sx === x && sy === y);
+  return allSpots(s).some(([sx, sy]) => sx === x && sy === y);
 }
 
 /** Rolls which mushroom is at a spot, with bad-luck protection so nobody goes too long without something good. */
@@ -103,22 +116,38 @@ export function recognizes(s: GameState, id: string): boolean {
 /** Picks the mushroom at a forage spot. Returns what to show, or undefined if there's no spot here. */
 export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean } | undefined {
   const f = forageState(s);
-  const i = f.spots.findIndex(([sx, sy]) => sx === x && sy === y);
-  if (i < 0) return undefined;
-  f.spots.splice(i, 1);
-  const find = rollFind(s);
+  const same = ([sx, sy]: [number, number]) => sx === x && sy === y;
+  let find: FindConfig;
+  let size: [number, number];
+  const h = f.headSpots!.findIndex(same);
+  if (h >= 0) {
+    // The headland: bigger clumps of shaggy mane (no effect on the woods' bad-luck counters)
+    f.headSpots!.splice(h, 1);
+    const opts = FORAGE.headland.finds;
+    const pickOne = opts[Math.floor(Math.random() * opts.length)];
+    find = findConfig(pickOne.id)!;
+    size = pickOne.grams;
+  } else {
+    const i = f.spots.findIndex(same);
+    if (i < 0) return undefined;
+    f.spots.splice(i, 1);
+    find = rollFind(s);
+    size = find.grams;
+    const r = RANK[find.rarity];
+    f.sinceUncommon = r >= 1 ? 0 : f.sinceUncommon + 1;
+    f.sinceRare = r >= 2 ? 0 : f.sinceRare + 1;
+  }
   const rank = RANK[find.rarity];
-  f.sinceUncommon = rank >= 1 ? 0 : f.sinceUncommon + 1;
-  f.sinceRare = rank >= 2 ? 0 : f.sinceRare + 1;
-  const [lo, hi] = find.grams;
+  const [lo, hi] = size;
   const grams = Math.round((lo + Math.random() * (hi - lo)) / 5) * 5;
   const wow = rank >= 3 ? 'Whoa! ' : rank === 2 ? 'A rare find! ' : rank === 1 ? 'Ooh, something different. ' : '';
   // Already in your catalog (Wren confirmed one before, or you've grown it)? You know it on sight.
   if (recognizes(s, find.id)) {
     s.found![find.id] = (s.found![find.id] ?? 0) + 1;
     const edible = find.kind === 'edible';
-    if (edible) s.basket.push({ day: s.day, speciesId: find.id, grams, grade: 'A' });
-    const where = edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
+    if (edible) s.basket.push(stampPicked(s, { day: s.day, speciesId: find.id, grams, grade: 'A' }));
+    const melting = melts(find.id);
+    const where = edible && melting ? `Into your basket. Sell it today: it melts into ink in ${melting.inkHours} hours.` : edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
     log(s, `Foraged: ${find.name}, ${grams} g. You knew it on sight.`);
     const bedtime = advanceClock(s, FORAGE.pickMinutes);
     return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime };
@@ -146,7 +175,8 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     if (!cfg) continue;
     const first = !s.found![item.id];
     s.found![item.id] = (s.found![item.id] ?? 0) + 1;
-    if (cfg.kind === 'edible') s.basket.push({ day: item.day, speciesId: item.id, grams: item.grams, grade: 'A' });
+    // A melting mushroom's clock starts once Wren hands it back
+    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A' }));
     if (seen.has(item.id)) continue; // say each species once
     seen.add(item.id);
     const count = finds.filter((x) => x.id === item.id).length;

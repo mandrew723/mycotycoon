@@ -2,6 +2,7 @@
 // All numbers live in src/data/economy.json.
 import { ECON, addSpots, advanceClock, clockText, log, species } from './growLogic';
 import { findConfig, speciesName } from './forage';
+import { hoursLeft } from './melt';
 import { activeOrder } from './orders';
 import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
@@ -194,6 +195,7 @@ export interface SellGroup {
   name: string;
   grams: number; // free to sell (orders' shares are kept back)
   lots: BasketLot[];
+  meltsIn?: number; // hours until the oldest of these melts into ink (shaggy manes)
 }
 
 const groupKey = (l: BasketLot) => `${l.speciesId}:${l.grade}:${(l.priceFactor ?? 1) > 1}`;
@@ -207,6 +209,8 @@ export function sellGroups(s: GameState): SellGroup[] {
     const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : ''), grams: 0, lots: [] };
     g.grams += lot.grams;
     g.lots.push(lot);
+    const left = hoursLeft(s, lot);
+    if (left !== undefined) g.meltsIn = Math.min(g.meltsIn ?? left, left);
     groups.set(key, g);
   }
   return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name) || a.grade.localeCompare(b.grade));

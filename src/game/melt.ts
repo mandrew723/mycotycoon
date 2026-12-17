@@ -1,0 +1,55 @@
+// Mushrooms that melt: shaggy manes turn to black ink within hours of picking.
+// Settings live under "melting" in src/data/forage.json. Nothing about drawing here.
+import forageData from '../data/forage.json';
+import type { BasketLot, GameState } from './types';
+
+interface MeltConfig { freshHours: number; inkHours: number; lowestPrice: number }
+const MELT = (forageData as unknown as { melting?: Record<string, MeltConfig> }).melting ?? {};
+const NAMES = new Map((forageData.finds as { id: string; name: string }[]).map((f) => [f.id, f.name]));
+
+export function melts(speciesId: string): MeltConfig | undefined {
+  return MELT[speciesId];
+}
+
+/** Minutes since the start of the game, so picking times can be compared across days. */
+export function nowMinutes(s: GameState): number {
+  return s.day * 24 * 60 + s.minutes;
+}
+
+/** Notes when a mushroom that melts went into the basket. */
+export function stampPicked(s: GameState, lot: BasketLot): BasketLot {
+  if (MELT[lot.speciesId]) lot.pickedAt = nowMinutes(s);
+  return lot;
+}
+
+/** Hours left before a basket lot melts, or undefined if it never melts. */
+export function hoursLeft(s: GameState, lot: BasketLot): number | undefined {
+  const m = MELT[lot.speciesId];
+  if (!m) return undefined;
+  const age = (nowMinutes(s) - (lot.pickedAt ?? nowMinutes(s))) / 60;
+  return Math.max(0, m.inkHours - age);
+}
+
+/**
+ * Called every game hour (and overnight with overnight = true). Melting mushrooms lose price
+ * after their fresh hours and vanish into ink at the end. Returns a line for each one that melted.
+ */
+export function meltCheck(s: GameState, overnight = false): string[] {
+  const gone = new Map<string, number>();
+  const now = nowMinutes(s);
+  s.basket = s.basket.filter((lot) => {
+    const m = MELT[lot.speciesId];
+    if (!m) return true;
+    lot.pickedAt ??= now; // older saves: the clock starts now
+    const hours = (now - lot.pickedAt) / 60;
+    if (overnight || hours >= m.inkHours) {
+      gone.set(lot.speciesId, (gone.get(lot.speciesId) ?? 0) + lot.grams);
+      return false;
+    }
+    const slide = hours <= m.freshHours ? 0 : (hours - m.freshHours) / (m.inkHours - m.freshHours);
+    lot.priceFactor = Math.round(Math.max(m.lowestPrice, 1 - (1 - m.lowestPrice) * slide) * 100) / 100;
+    return true;
+  });
+  return [...gone].map(([id, grams]) =>
+    `Your ${NAMES.get(id)?.toLowerCase() ?? id} (${grams} g) melted into a puddle of black ink${overnight ? ' overnight' : ''}. Sell them the day you pick them.`);
+}

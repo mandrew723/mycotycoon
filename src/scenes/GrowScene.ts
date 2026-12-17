@@ -486,6 +486,10 @@ export class GrowScene extends Phaser.Scene {
     if (t.hourChanged) {
       saveGame(this.s);
       this.refresh(); // meters move each hour
+      if (this.s.news?.length) {
+        this.setFeedback(this.s.news.join(' '));
+        this.s.news = [];
+      }
     } else if (G.clockText(this.s.minutes) !== this.lastShownClock) {
       this.refreshClock();
     }
