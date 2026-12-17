@@ -94,6 +94,24 @@
         "max": 900,
         "perDay": 300
       }
+    },
+    "fernhollow": {
+      "pearl_oyster": {
+        "max": 900,
+        "perDay": 300
+      },
+      "blue_oyster": {
+        "max": 900,
+        "perDay": 300
+      },
+      "lions_mane": {
+        "max": 1500,
+        "perDay": 500
+      },
+      "chestnut": {
+        "max": 900,
+        "perDay": 300
+      }
     }
   },
   "saltmere": {
