@@ -1053,7 +1053,7 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).setMaxLines(1);
       this.text(c, 240, y + 42, `"${r.lore}"`, 12, C.dim, 370).setMaxLines(2);
       this.button(c, 620, y + 8, 150, 50, 'Make', () => {
-        playChore(this, r.name, Can.CAN.steps[kind], () => {
+        playChore(this, r.name, Can.CAN.steps[kind].map((st) => ({ ...st, item: st.item === '{mushroom}' ? artFor(r.speciesId) ?? 'mush-pearl-oyster' : st.item })), () => {
           const res = Can.load(s, stationId, r.id);
           saveGame(s);
           close();
