@@ -18,6 +18,8 @@ import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
+import * as Can from '../game/cannery';
+import * as Staff from '../game/staff';
 import { showCards } from './CardsScene';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
@@ -31,7 +33,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'cannery' | 'apothecary';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
@@ -58,7 +60,7 @@ const TILE_FRAME: Record<string, number> = {
   '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0,
 };
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's']);
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
@@ -160,7 +162,7 @@ export class MapScene extends Phaser.Scene {
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
       const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy'));
-      const sprite = fixedUp ? 'map-shed-fixed' : o.sprite;
+      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? 'map-shed-fixed' : o.sprite;
       this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
@@ -598,6 +600,10 @@ export class MapScene extends Phaser.Scene {
         return this.openExpert();
       case 'shed':
         return this.openShed();
+      case 'cannery':
+        return this.openCannery();
+      case 'apothecary':
+        return this.openApothecary();
     }
   }
 
@@ -941,7 +947,179 @@ export class MapScene extends Phaser.Scene {
       });
     }, C.activity, C.activityEdge);
     take.setEnabled(ok);
-    this.button(c, 510, top + 280, 260, 56, 'Leave', close);
+    // Once you own a building in a second town, you can post a note of your own: hire help (Andrew, 17 Dec)
+    if (Staff.unlocked(this.s)) {
+      take.resize(240, 56);
+      this.button(c, 440, top + 280, 180, 56, 'Hire help', () => { close(); this.openStaff(); }, C.button, C.buttonEdge);
+      this.button(c, 630, top + 280, 140, 56, 'Leave', close);
+    } else this.button(c, 510, top + 280, 260, 56, 'Leave', close);
+  }
+
+  // ---------- Staff (hired at the job board) ----------
+
+  /** Named townsfolk you can hire. Each works one place and does one job every morning. */
+  private openStaff(message = '') {
+    const s = this.s;
+    const places = Staff.places(s);
+    const wages = Staff.wagesPerDay(s);
+    const { c, close, top } = this.modal('Hire help', 'Pin up a note and someone from town comes to work for you. Wages come out each morning; if you can\'t pay, they take the day off.', 520);
+    Staff.STAFF.people.forEach((p, k) => {
+      const y = top + 96 + k * 72;
+      const h = Staff.hiredAs(s, p.id);
+      const role = Staff.STAFF.roles[p.role];
+      c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
+      this.text(c, 190, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 360);
+      const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
+      this.text(c, 190, y + 23, `${where}${p.about} ${h ? '' : role.does}`, 13, h ? C.amber : C.tan, 360).setMaxLines(2);
+      const reopen = (msg: string) => { saveGame(s); close(); this.openStaff(msg); };
+      if (h) {
+        const other = places.find((pl) => pl.id !== h.place);
+        this.button(c, 560, y + 4, 104, 50, other ? `To ${other.short}` : 'Hired', () => { if (other) reopen(Staff.hire(s, p.id, other.id)); }).setEnabled(!!other);
+        this.button(c, 672, y + 4, 104, 50, 'Let go', () => reopen(Staff.letGo(s, p.id)));
+      } else {
+        places.slice(0, 2).forEach((pl, i) => {
+          this.button(c, places.length > 1 ? 560 + i * 112 : 616, y + 4, places.length > 1 ? 104 : 160, 50, places.length > 1 ? pl.short : `Hire`, () => reopen(Staff.hire(s, p.id, pl.id)), C.button, C.buttonEdge);
+        });
+      }
+    });
+    const info = message || (wages ? `Wages: $${wages} a day in all. Staff report in the morning news.` : 'Tap where you want someone to work. They start tomorrow morning.');
+    this.text(c, 190, top + 392, info, 15, message ? C.amber : C.tan, 580).setMaxLines(3);
+    this.button(c, 350, top + 452, 260, 52, 'Leave', close);
+  }
+
+  // ---------- The old cannery and the apothecary (Andrew, 17 Dec) ----------
+
+  /** The old cannery on the dock: buy it and its gear, then go inside to make dried packs and teas. */
+  private openCannery(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery');
+    this.shopPanel({
+      title: 'The old cannery',
+      subtitle: Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.',
+      groups: [{ label: 'The cannery', items }], tab, page, message, canBuy: true,
+      buyWord: (i) => (i.id === 'cannery_buy' ? 'Buy' : 'Add'), ownedWord: () => 'Done',
+      reopen: (t, p, m) => this.openCannery(t, p, m),
+      extra: { label: 'Go inside', enabled: Can.owns(s), onPress: () => this.openDryingRoom() },
+    });
+  }
+
+  /** Inside the cannery: each station holds one batch. Load it, wait a night, collect into the pantry. */
+  private openDryingRoom(message = '') {
+    const s = this.s;
+    const damp = Can.dampRisk(s);
+    const sub = damp
+      ? 'A damp day: batches put on the drying racks today might pick up a little mold.'
+      : 'Turn leftover and grade C mushrooms into dried packs and teas.';
+    const { c, close, top } = this.modal('The drying room', sub, 520);
+    Can.stations(s).forEach((st, k) => {
+      const y = top + 96 + k * 76;
+      const now = Can.stationState(s, st.id);
+      c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
+      this.text(c, 190, y, st.name, 18, C.cream, 360);
+      const line = now.state === 'empty' ? (st.kind === 'dry' ? 'Empty. Dried packs take one night.' : 'Empty. Teas and broth take one night.')
+        : now.state === 'working' ? `${now.recipe.name}: ready tomorrow morning (about grade ${now.grade}).`
+        : `${now.recipe.name} is ready (grade ${now.grade})!`;
+      this.text(c, 190, y + 26, line, 14, now.state === 'ready' ? C.amber : C.tan, 360);
+      const reopen = (msg: string) => { saveGame(s); close(); this.openDryingRoom(msg); };
+      if (now.state === 'ready') this.button(c, 600, y + 4, 170, 50, 'Collect', () => reopen(Can.collect(s, st.id)), C.activity, C.activityEdge);
+      else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, 'Drying…', () => {}).setEnabled(false);
+      else this.button(c, 600, y + 4, 170, 50, 'Make…', () => { close(); this.openRecipes(st.id, st.kind); }, C.button, C.buttonEdge);
+    });
+    const n = Can.pantryCount(s);
+    const pantry = n ? `Pantry: ${n} product${n === 1 ? '' : 's'} ready to sell at the apothecary in town.` : 'Pantry: empty.';
+    this.text(c, 190, top + 340, message || pantry, 15, message ? C.amber : C.tan, 580).setMaxLines(4);
+    this.button(c, 190, top + 452, 200, 52, 'Gear', () => { close(); this.openCannery(); });
+    this.button(c, 620, top + 452, 150, 52, 'Leave', close);
+  }
+
+  /** What a station can make: each recipe with what it needs, what it sells for, and its label. */
+  private openRecipes(stationId: string, kind: 'dry' | 'tea') {
+    const s = this.s;
+    const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : 'Tea table', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
+    Can.recipesFor(s, kind).forEach(({ recipe: r, have }, k) => {
+      const y = top + 90 + k * 80;
+      const why = Can.cantLoad(s, stationId, r);
+      const grade = Can.previewGrade(s, r);
+      c.add(this.add.rectangle(176, y - 4, 608, 74, 0x000000, 0.18).setOrigin(0));
+      const art = artFor(r.speciesId);
+      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 32, art).setScale(1));
+      this.text(c, 240, y, `${r.name} · $${r.price} at grade A`, 16, why ? C.dim : C.cream, 370);
+      this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).setMaxLines(1);
+      this.text(c, 240, y + 42, `"${r.lore}"`, 12, C.dim, 370).setMaxLines(2);
+      this.button(c, 620, y + 8, 150, 50, 'Make', () => {
+        playChore(this, r.name, Can.CAN.steps[kind], () => {
+          const res = Can.load(s, stationId, r.id);
+          saveGame(s);
+          close();
+          if (res.bedtime) return this.goToBed('Midnight. You leave the batch drying and stumble home to bed.');
+          this.openDryingRoom(res.message);
+        });
+      }, C.activity, C.activityEdge).setEnabled(!why);
+    });
+    this.button(c, 190, top + 452, 200, 52, '◀ Back', () => { close(); this.openDryingRoom(); });
+    this.button(c, 620, top + 452, 150, 52, 'Leave', close);
+  }
+
+  /** Bellows Apothecary: buys dried packs and teas, a set number each week at full price. */
+  private openApothecary(page = 0, chosen: Record<string, number> = {}, message = '') {
+    const s = this.s;
+    const A = Can.APO;
+    const open = Can.apoOpen(s.minutes);
+    const { c, close, top } = this.modal(A.name, open ? A.hello : `Closed right now. Open ${Can.apoHours()}.`, 520);
+    const reopen = (p: number, ch: Record<string, number>, msg = '') => { close(); this.openApothecary(p, ch, msg); };
+    const bottom = top + 452;
+    if (!Can.owns(s) || !Can.licensed(s)) {
+      const lic = E.shopItem('kitchen_licence')!;
+      this.text(c, 190, top + 100, Can.owns(s) ? `${A.noLicence}\n\nA ${lic.name.toLowerCase()} costs $${lic.price}. ${lic.description}` : A.noCannery, 16, C.tan, 580);
+      const result = this.text(c, 190, top + 300, message, 15, C.amber, 580);
+      if (Can.owns(s)) {
+        this.button(c, 190, bottom, 300, 52, `Get licensed ($${lic.price})`, () => {
+          result.setText(E.buy(s, lic.id));
+          saveGame(s);
+          this.refreshHud();
+          if (Can.licensed(s)) this.time.delayedCall(1400, () => reopen(0, {}));
+        }, C.button, C.buttonEdge).setEnabled(open && s.money >= lic.price);
+      }
+      this.button(c, 620, bottom, 150, 52, 'Leave', close);
+      return;
+    }
+    const rows = [...(s.pantry ?? [])].sort((a, b) => a.recipeId.localeCompare(b.recipeId) || a.grade.localeCompare(b.grade));
+    const PER = 4;
+    const pages = Math.max(1, Math.ceil(rows.length / PER));
+    page = Math.min(page, pages - 1);
+    if (!rows.length) this.text(c, 190, top + 100, 'Your pantry is empty. Make dried packs and teas at the old cannery on the dock, then bring them here.', 16, C.tan, 580);
+    rows.slice(page * PER, page * PER + PER).forEach((p, k) => {
+      const r = Can.recipe(p.recipeId);
+      if (!r) return;
+      const key = `${p.recipeId}:${p.grade}`;
+      const pick = Math.min(p.count, chosen[key] ?? 0);
+      const y = top + 88 + k * 66;
+      c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
+      const art = artFor(r.speciesId);
+      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
+      this.text(c, 240, y, `${r.short} · grade ${p.grade} · $${Can.unitPrice(r.id, p.grade)}`, 16, C.cream, 300);
+      this.text(c, 240, y + 24, `You have ${p.count} · full price for ${Can.fullPriceLeft(s, r.id)} more this week`, 13, C.dim, 300);
+      const set = (v: number) => reopen(page, { ...chosen, [key]: Math.max(0, Math.min(p.count, v)) }, message);
+      this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - 1)).setEnabled(open && pick > 0);
+      c.add(this.add.text(624, y + 26, `${pick}`, { fontFamily: SANS, fontSize: '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + 1)).setEnabled(open && pick < p.count);
+      this.button(c, 706, y + 4, 66, 44, pick >= p.count ? 'None' : 'All', () => set(pick >= p.count ? 0 : p.count)).setEnabled(open);
+    });
+    if (pages > 1) {
+      this.text(c, 190, top + 358, `Page ${page + 1} of ${pages}`, 14, C.dim);
+      this.button(c, 600, top + 350, 84, 34, 'Back', () => reopen(page - 1, chosen, message)).setEnabled(page > 0);
+      this.button(c, 692, top + 350, 84, 34, 'More', () => reopen(page + 1, chosen, message)).setEnabled(page < pages - 1);
+    }
+    const total = Can.priceProducts(s, chosen);
+    const cheap = total.cheap ? ` (${total.cheap} past what Ida wants this week, at ${Math.round(A.overflowFactor * 100)}%)` : '';
+    this.text(c, 190, top + 392, message || (total.count ? `Selling ${total.count} for $${total.value}${cheap}.` : `Labels say what folks say about each mushroom. ${A.note}`), 14, message ? C.amber : C.tan, 580).setMaxLines(3);
+    this.button(c, 190, bottom, 240, 52, total.count ? `Sell for $${total.value}` : 'Sell', () => {
+      const msg = Can.sellProducts(s, chosen);
+      saveGame(s);
+      this.refreshHud();
+      reopen(0, {}, msg);
+    }, C.button, C.buttonEdge).setEnabled(open && total.count > 0);
+    this.button(c, 620, bottom, 150, 52, 'Leave', close);
   }
 
   /**

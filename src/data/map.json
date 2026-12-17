@@ -355,6 +355,36 @@
    "h": 1,
    "label": "The headland",
    "note": "The headland. Shaggy manes pop up in the sea grass here, more after rain. They melt into ink within hours, so sell them the same day."
+  },
+  {
+   "id": "cannery",
+   "sprite": "map-cannery",
+   "x": 32,
+   "y": 16,
+   "w": 4,
+   "h": 3,
+   "door": [
+    33,
+    19
+   ],
+   "action": "cannery",
+   "label": "Old cannery",
+   "prompt": "Go into the old cannery"
+  },
+  {
+   "id": "apothecary",
+   "sprite": "map-apothecary",
+   "x": 44,
+   "y": 14,
+   "w": 2,
+   "h": 2,
+   "door": [
+    44,
+    16
+   ],
+   "action": "apothecary",
+   "label": "Apothecary",
+   "prompt": "Visit the apothecary"
   }
  ],
  "areas": [

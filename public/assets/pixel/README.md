@@ -23,3 +23,4 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
 | ui-icons.png | 12 x 16x16 | mist, fan, clean, harvest, coins, basket, sleep, notebook, drop, thermometer, map, padlock | buttons |
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
+| map-cannery.png / map-cannery-fixed.png 96x72, map-apothecary.png 48x48 | | | map (cannery fixed once bought). Stand-ins made from the store and house until art requests #44 and #45 arrive |
