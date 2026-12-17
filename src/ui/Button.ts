@@ -12,6 +12,7 @@ export class Button extends Phaser.GameObjects.Container {
   private bw: number;
   private bh: number;
   private tint?: number;
+  private lastPress = -Infinity;
 
   constructor(
     scene: Phaser.Scene,
@@ -51,6 +52,11 @@ export class Button extends Phaser.GameObjects.Container {
     hit.on('pointerout', () => this.draw(false));
     hit.on('pointerup', () => {
       this.draw(false);
+      // Ignore a second press within a quarter second, so a double-tap or double-click
+      // doesn't buy twice (playtest fix, 16 Dec). Normal quick tapping still works.
+      const now = scene.time.now;
+      if (now - this.lastPress < 250) return;
+      this.lastPress = now;
       if (this.enabledState) onPress();
     });
     scene.add.existing(this);

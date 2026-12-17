@@ -28,6 +28,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-38 · Market limits feel.** Each market now pays full price for only so much of each mushroom a day, then half price. After playing: does it feel like a fair push to expand, or like a punishment? Are the amounts too tight or too loose?
 - **Q-40 · Tending the loft from afar.** The loft's racks can be tended from the grow screen wherever you are, like the shed. Should caring for (or picking) loft bags need you to be in Saltmere, to make travel matter more?
 - **Q-39 · Saltmere's gate.** Is a trial order for Tess plus a $250 permit the right size of hurdle for the first new market?
+- **Q-41 · Wild mushrooms for orders (AI playtest, 16 Dec).** Right now wild-picked mushrooms count toward Marge's orders, which lets a lucky forager fill a $96 lion's mane order before growing any. Should orders take only mushrooms you grew, or is a lucky wild find a fair shortcut? Also to check after playing: the 16 Dec rebalance (pricier grown mushrooms, 3 forage spots a day, kits that hold steady overnight, a smaller first order) is a 🟡 GUESS.
 - **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 
 ## Answered (1 Dec 2026)

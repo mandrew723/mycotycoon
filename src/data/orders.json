@@ -1,18 +1,18 @@
 {
-  "_readme": "Orders from townsfolk: deliver a set amount of one mushroom at a set grade by a deadline, for extra pay. Change numbers here to rebalance; no coding needed. Orders are handed in at the farmers' market (Marge's stall) while it's open. The first order appears after your first sale; a new one comes 'gapDays' days after the last one was delivered or missed. 'minGrade' A means only grade A counts; B means A or B. 'payFactor' multiplies the normal grade-A price. 'dueWeekday' is the day it's due (the first one at least 'minDays' away). Orders with 'requires' only appear once you own that item (e.g. a growing guide). Orders go in list order, then repeat the 'repeat' ones at random. Missing an order costs nothing for now: Marge just shrugs. Days of the week: day 1 of a new game is a Monday. All numbers are guesses (14 Dec).",
+  "_readme": "Orders from townsfolk: deliver a set amount of one mushroom at a set grade by a deadline, for extra pay. Change numbers here to rebalance; no coding needed. Orders are handed in at the farmers' market (Marge's stall) while it's open. The first order appears after your first sale; a new one comes 'gapDays' days after the last one was delivered or missed. 'minGrade' A means only grade A counts; B means A or B. 'payFactor' multiplies the normal grade-A price. 'dueWeekday' is the day it's due (the first one at least 'minDays' away). Orders with 'requires' only appear once you own that item (e.g. a growing guide). Orders go in list order, then repeat the 'repeat' ones at random. Missing an order costs nothing for now: Marge just shrugs. Days of the week: day 1 of a new game is a Monday. All numbers are guesses (14 Dec). Playtest fix (16 Dec): the first order is beginner-sized (200 g, grade B, at least a week away, so one kit started on day 1 can fill it) and the blue oyster order fits one kit (250 g, at least 8 days away).",
   "firstDay": "Monday",
   "gapDays": 2,
   "orders": [
     {
-      "id": "marge_chowder", "from": "Marge", "speciesId": "pearl_oyster", "grams": 300, "minGrade": "A",
-      "dueWeekday": "Saturday", "minDays": 3, "payFactor": 2,
-      "ask": "Marge leans over from the next stall: \"I'm making chowder for the church supper. Could you bring me 300 g of grade A pearl oysters by Saturday? I'll pay double.\"",
+      "id": "marge_chowder", "from": "Marge", "speciesId": "pearl_oyster", "grams": 200, "minGrade": "B",
+      "dueWeekday": "Saturday", "minDays": 7, "payFactor": 2,
+      "ask": "Marge leans over from the next stall: \"I'm making chowder for the church supper. Could you bring me 200 g of pearl oysters, grade B or better, by next Saturday? I'll pay double.\"",
       "thanks": "Marge beams. \"Perfect! The chowder crowd won't know what hit them.\""
     },
     {
-      "id": "marge_blue", "from": "Marge", "speciesId": "blue_oyster", "grams": 400, "minGrade": "B", "requires": "guide_blue_oyster",
-      "dueWeekday": "Sunday", "minDays": 5, "payFactor": 1.75,
-      "ask": "Marge waves you over. \"My sister's opening a café up the coast. She'd love 400 g of blue oysters, grade B or better, by Sunday.\"",
+      "id": "marge_blue", "from": "Marge", "speciesId": "blue_oyster", "grams": 250, "minGrade": "B", "requires": "guide_blue_oyster",
+      "dueWeekday": "Sunday", "minDays": 8, "payFactor": 1.75,
+      "ask": "Marge waves you over. \"My sister's opening a café up the coast. She'd love 250 g of blue oysters, grade B or better, by Sunday.\"",
       "thanks": "\"Look at that colour!\" Marge says. \"She'll put them right in the window.\""
     },
     {

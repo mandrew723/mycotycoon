@@ -1,5 +1,5 @@
 {
-  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100. Optional extras: 'mistBruise' = quality lost each time you mist by hand (lion's mane bruises where water drips on it); 'coolBonus' = harvests picked on a day at or below 'maxTempF' sell for 'priceFactor' times the price (blue oysters turn bluer in the cold); 'needs' is the one-line tip shown on the kit card; 'stageText' are the morning-report lines when it grows. Blue oyster and lion's mane numbers are first guesses (14 Dec). Chestnut (16 Dec, guesses): 'rooms' lists the only grow spaces a mushroom will grow in; chestnuts need the cool, damp sea air of the net loft in Saltmere. 'tint' colours the placeholder picture until it has its own art.",
+  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100. Optional extras: 'mistBruise' = quality lost each time you mist by hand (lion's mane bruises where water drips on it); 'coolBonus' = harvests picked on a day at or below 'maxTempF' sell for 'priceFactor' times the price (blue oysters turn bluer in the cold); 'needs' is the one-line tip shown on the kit card; 'stageText' are the morning-report lines when it grows. Blue oyster and lion's mane numbers are first guesses (14 Dec). Chestnut (16 Dec, guesses): 'rooms' lists the only grow spaces a mushroom will grow in; chestnuts need the cool, damp sea air of the net loft in Saltmere. 'tint' colours the placeholder picture until it has its own art. OVERNIGHT (16 Dec playtest fix): a kit that goes to bed at or above its good line for humidity or fresh air won't drop below it during the night (it can still drop toward it), so mist and fan before bed and you wake up fine. Pearl oyster, the beginner mushroom, now dries and goes stale more slowly during the day (humidity 3 to 2 an hour, fresh air 4 to 3).",
   "pearl_oyster": {
     "name": "Pearl oyster",
     "flavor": "The friendliest mushroom in the forest.",
@@ -20,7 +20,7 @@
       "mistAmount": 10,
       "goodMin": 60,
       "tooWet": 100,
-      "hourlyDrop": 3
+      "hourlyDrop": 2
     },
     "freshAir": {
       "afterOpening": 70,
@@ -28,7 +28,7 @@
       "goodMin": 50,
       "fanHumidityCost": 4,
       "fanAmount": 15,
-      "hourlyDrop": 4
+      "hourlyDrop": 3
     },
     "penalties": {
       "dry": 20,
