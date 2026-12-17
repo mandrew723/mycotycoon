@@ -85,4 +85,5 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.37 (14 Dec 2026):** Gear works only in its own place (the shed sells its own), place buttons say Cabin/Shed, store grouped into tabs (`04-systems.md`).
 - **v0.38 (14 Dec 2026):** Q-37 answered: the field guide is only for mushrooms you've never found.
 - **v0.39 (16 Dec 2026):** Expansion starts: Chapter 2 Saltmere decided (`02-player-journey.md`), first step built with daily market limits (`04-systems.md` 4.5c). Q-35 answered; new questions Q-38, Q-39.
+- **v0.40 (16 Dec 2026):** Saltmere step 2 built: the net loft, chestnut mushrooms and Tess's weekly order (`04-systems.md` 4.5c). New question Q-40.
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.

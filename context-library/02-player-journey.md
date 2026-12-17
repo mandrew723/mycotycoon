@@ -67,7 +67,7 @@ Hire helpers, build a brand, sell products (dried mushrooms, grow kits of your o
 3. **The reason to go:** every market pays full price for only so much of each mushroom (see `04-systems.md` 4.5c), so a second market is how a bigger farm keeps paying.
 4. **New building and mushroom:** an old net loft by the harbour (cool, damp sea air) grows chestnut mushrooms, which the café buys every week. King oyster later.
 5. **Signature wild find:** shaggy manes on the headland. They melt into ink within hours, so you sell them fast.
-Build order: (1) road, town, permit, market demand: built 16 Dec, game v0.16.0; (2) net loft and chestnuts; (3) headland. Details and numbers 🟡.
+Build order: (1) road, town, permit, market demand: built 16 Dec, game v0.16.0; (2) net loft and chestnuts: built 16 Dec, game v0.17.0; (3) headland. Details and numbers 🟡.
 
 ## Story and characters ✅
 ✅ There is a storyline. It sets the tone but isn't critical to gameplay: players who skip dialogue can still play fine.

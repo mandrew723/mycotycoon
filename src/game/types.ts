@@ -6,6 +6,8 @@ export interface SpeciesConfig {
   name: string;
   flavor: string;
   kitName: string;
+  rooms?: string[]; // the only grow spaces it grows in (chestnut: the net loft)
+  tint?: string; // colours the placeholder picture until it has its own art
   colonizeDays: number;
   pinDays: number;
   fruitDays: number;
@@ -116,7 +118,7 @@ export interface ShopItem {
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   rooms?: string[]; // every space its effect works in, when that's more than its own room
-  soldAt?: string; // 'shed': fixed up at the shed on the map instead of bought at the store
+  soldAt?: string; // 'shed' or 'loft': bought at that building on the map instead of at the store
   moldFactor?: number; // multiplies the chance of mold in its spaces
   description: string;
 }
@@ -181,6 +183,6 @@ export interface GameState {
   nextOrderDay?: number; // no new order before this day
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean } };
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number } }; // weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   log: LogEntry[]; // newest first
 }

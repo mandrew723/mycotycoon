@@ -223,8 +223,12 @@ export function canHarvest(g: Grow | null): boolean {
 export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   if (cur(s)) return 'That shelf spot is already in use.';
   if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy one at the general store in Port Bellows.';
-  s.kitStock[speciesId]--;
   const sp = species(speciesId);
+  // Some mushrooms only grow in one place (chestnuts need the net loft's sea air)
+  if (sp.rooms && !sp.rooms.includes(roomOf(s, s.selected))) {
+    return `${sp.name} mushrooms only grow in ${sp.rooms.map((r) => room(r).short).join(' or ')}: they need its cool, damp sea air. Start this kit there.`;
+  }
+  s.kitStock[speciesId]--;
   s.grows[s.selected] = {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,

@@ -49,6 +49,8 @@ const SPACE_ART: Record<string, { key: string; top: number; strips: [number, num
   tent: { key: 'grow-tent-day', top: 35, strips: [[30, 42], [166, 148], [408, 42]], shelves: [133, 200] },
   shed: { key: 'shed-rack', top: 42, strips: [[96, 32], [200, 168], [446, 32]], shelves: [140, 222] },
 };
+/** Grow spaces drawn with the shed's rack picture (the net loft borrows it until it has its own). */
+const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2'];
 /** Bag x positions in the tent and shed (two rows of four). */
 const TENT_X = [62, 176, 290, 404];
 /** Where the bags stand on screen in the tent or shed, row by row. */
@@ -296,9 +298,12 @@ export class GrowScene extends Phaser.Scene {
   private mainAction() {
     const g = G.cur(this.s);
     if (!g) {
-      const ids = G.kitsInStock(this.s);
+      // Only offer kits that grow here (chestnuts only grow in the net loft)
+      const here = G.roomOf(this.s, this.s.selected);
+      const all = G.kitsInStock(this.s);
+      const ids = all.filter((id) => !G.species(id).rooms || G.species(id).rooms!.includes(here));
       if (ids.length > 1) this.chooseKit(ids);
-      else this.act(G.startKit(this.s));
+      else this.act(G.startKit(this.s, ids[0] ?? all[0]));
     }
     else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (g.stage === 'fruiting') {
@@ -625,9 +630,9 @@ export class GrowScene extends Phaser.Scene {
     if (!s.spotRooms?.length) s.spotRooms = s.grows.map(() => 'shelf');
     const spots = G.spotsIn(s, roomId);
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
-    const inShed = roomId === 'shed' || roomId === 'shed2';
-    const inTent = roomId === 'tent' || inShed; // the tent and the shed racks both hold two rows of four
-    this.placeText.setText(inShed ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
+    const inShed = RACK_ROOMS.includes(roomId); // the shed and the net loft use the rack picture
+    const inTent = roomId === 'tent' || inShed; // the tent and the racks both hold two rows of four
+    this.placeText.setText(roomId.startsWith('loft') ? 'The net loft' : inShed ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
     // Tabs, once there's more than one grow space
     const owned = G.roomsOwned(s);
     for (const tab of this.roomTabs) {
@@ -689,7 +694,7 @@ export class GrowScene extends Phaser.Scene {
   private drawSpace(roomId: string, night: boolean) {
     const t = this.tentArt;
     t.clear();
-    const shed = roomId === 'shed' || roomId === 'shed2';
+    const shed = RACK_ROOMS.includes(roomId);
     const which = shed ? 'shed' : roomId === 'tent' ? 'tent' : '';
     for (const [id, imgs] of Object.entries(this.spaceArt)) {
       // No night picture yet, so evenings just dim the daytime one
@@ -699,14 +704,14 @@ export class GrowScene extends Phaser.Scene {
     this.climateArt.setVisible(false);
     if (!which) return;
     const x0 = ROOM_X, y0 = ROOM_Y, w = ROOM_CROP.w * PX;
-    const climate = shed ? this.s.owned.includes('shed_climate') : G.gearRunning(this.s, 'tent').controller;
+    const climate = G.gearRunning(this.s, roomId).controller;
     // The climate box hangs top right (left of the rack letter in the shed)
     if (climate) this.climateArt.setPosition(shed ? x0 + w - 132 : x0 + w - 84, shed ? y0 - 2 : y0 + 4).setVisible(true);
     if (!shed) return;
     t.fillStyle(0xeef2e6, 0.9).fillRoundedRect(x0 + w - 54, y0 + 12, 36, 30, 4);
     this.rackLetter ??= this.add.text(0, 0, '', { fontFamily: SERIF, fontSize: '20px', color: '#4a2f1f' }).setOrigin(0.5).setDepth(1);
-    this.rackLetter.setText(roomId === 'shed2' ? '2' : '1').setPosition(x0 + w - 36, y0 + 27).setVisible(true);
-    if (this.s.owned.includes('shed_cleanroom')) {
+    this.rackLetter.setText(roomId.endsWith('2') ? '2' : '1').setPosition(x0 + w - 36, y0 + 27).setVisible(true);
+    if (roomId.startsWith('shed') && this.s.owned.includes('shed_cleanroom')) {
       // The air filter: a pale vent box (drawn, no pixel art yet)
       // on the floor under the bottom shelf
       const fx = x0 + 102, fy = y0 + 368;
@@ -775,7 +780,10 @@ export class GrowScene extends Phaser.Scene {
     const overripe = g.stage === 'ready' && g.daysInStage >= 2;
     if (overripe) frame = OYSTER.tooLate; // curled and drying, past their best
     shroom.setTexture(SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages', frame).setPosition(x, top + 50).setVisible(true);
+    // Mushrooms without their own pictures yet borrow the pearl oyster's, tinted (chestnut: brown)
+    const tint = G.species(g.speciesId).tint;
     if (!overripe && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
+    else if (tint) shroom.setTint(Phaser.Display.Color.HexStringToColor(tint).color);
     else shroom.clearTint();
     if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
   }

@@ -26,7 +26,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft';
   label: string;
   note?: string; // what tapping a building with no door says
 }
@@ -147,7 +147,8 @@ export class MapScene extends Phaser.Scene {
     // Buildings and signs
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
-      const sprite = o.action === 'shed' && this.s.owned.includes('shed_roof') ? 'map-shed-fixed' : o.sprite;
+      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy'));
+      const sprite = fixedUp ? 'map-shed-fixed' : o.sprite;
       this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
@@ -503,7 +504,7 @@ export class MapScene extends Phaser.Scene {
     switch (o.action) {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed
-        if (this.s.room === 'shed' || this.s.room === 'shed2') this.s.room = 'shelf';
+        if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
         saveGame(this.s);
         this.scene.start('Grow', { state: this.s });
         return;
@@ -515,6 +516,8 @@ export class MapScene extends Phaser.Scene {
         return this.openCafe();
       case 'roadsign':
         return this.openRoadSign();
+      case 'loft':
+        return this.openLoft();
       case 'store':
         return this.openStore();
       case 'jobs':
@@ -601,7 +604,7 @@ export class MapScene extends Phaser.Scene {
 
   private goToBed(reason: string) {
     // You sleep in the cabin, so wake up looking at it
-    if (this.s.room === 'shed' || this.s.room === 'shed2') this.s.room = 'shelf';
+    if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
   }
@@ -890,6 +893,33 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 350, top + 440 - 76, 260, 56, 'Got it', close);
   }
 
+  /** The old net loft by Saltmere harbour: buy it, fit it out, and grow chestnuts in its sea air. */
+  private openLoft(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    const bought = s.owned.includes('loft_buy');
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'loft');
+    const groups = [
+      { label: 'The loft', items: items.filter((i) => i.kind === 'slot') },
+      { label: 'Chestnuts', items: items.filter((i) => i.kind === 'guide' || i.kind === 'kit') },
+      { label: 'Loft gear', items: items.filter((i) => i.kind === 'gear') },
+    ];
+    this.shopPanel({
+      title: 'The old net loft',
+      subtitle: bought ? 'Your loft by the harbour.' : 'Boarded up and for sale.',
+      groups, tab, page, message, canBuy: true,
+      buyWord: (i) => (i.kind === 'slot' ? (i.id === 'loft_buy' ? 'Buy' : 'Build') : 'Buy'),
+      ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
+      reopen: (t, p, m) => this.openLoft(t, p, m),
+      extra: {
+        label: 'Go inside', enabled: bought, onPress: () => {
+          s.room = 'loft';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
+    });
+  }
+
   /** Saltmere's market before you have a stall: the harbour master's checklist. */
   private openPermitOffice() {
     const t = T.saltmere(this.s);
@@ -929,9 +959,24 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (t.trial) {
-      const line = cafe.after[(this.s.day + Math.floor(this.s.minutes / 120)) % cafe.after.length];
-      this.text(c, 190, top + 96, t.permit ? line : `${line}\n\nTess: "Have you got your permit at the market yet? Tell the harbour master I sent you."`, 16, C.tan, 580);
-      this.button(c, 350, bottom, 260, 56, 'Leave', close);
+      // Once you grow chestnuts, Tess orders them every week
+      const news = T.cafeCheck(this.s);
+      if (news) saveGame(this.s);
+      const line = news ?? cafe.after[(this.s.day + Math.floor(this.s.minutes / 120)) % cafe.after.length];
+      const permit = t.permit ? '' : '\n\nTess: "Have you got your permit at the market yet? Tell the harbour master I sent you."';
+      this.text(c, 190, top + 96, line + permit, 16, C.tan, 580);
+      const order = this.text(c, 190, top + 200, T.weeklyText(this.s), 15, C.cream, 580);
+      const w = T.weeklyOrder(this.s);
+      if (w) {
+        const deliver = this.button(c, 200, bottom, 300, 56, 'Deliver chestnuts', () => {
+          order.setText(T.deliverWeekly(this.s)).setColor(hex(C.amber));
+          saveGame(this.s);
+          this.refreshHud();
+          deliver.setEnabled(false);
+        }, C.activity, C.activityEdge);
+        deliver.setEnabled(O.gramsReady(this.s, w.cfg) >= w.cfg.grams);
+        this.button(c, 560, bottom, 200, 56, 'Leave', close);
+      } else this.button(c, 350, bottom, 260, 56, 'Leave', close);
       return;
     }
     const have = T.trialGramsReady(this.s);

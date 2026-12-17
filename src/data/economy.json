@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately.",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -11,6 +11,9 @@
     },
     "lions_mane": {
       "perHundredGrams": 20
+    },
+    "chestnut": {
+      "perHundredGrams": 14
     }
   },
   "gradeMultiplier": {
@@ -255,6 +258,92 @@
       "requires": "shed_walls",
       "moldFactor": 0.5,
       "description": "A sealed door you scrub up at, and a filter that catches spores. Mold is half as likely in the shed, and outbreaks spread half as often."
+    },
+    {
+      "id": "loft_buy",
+      "name": "Buy the old net loft",
+      "price": 500,
+      "kind": "slot",
+      "soldAt": "loft",
+      "room": "loft",
+      "addsSpots": 8,
+      "description": "Sweep it out and put up a rack of 8 bags. Sea air keeps bags damp: they dry half as fast."
+    },
+    {
+      "id": "guide_chestnut",
+      "name": "Chestnut growing notes",
+      "price": 40,
+      "kind": "guide",
+      "soldAt": "loft",
+      "speciesId": "chestnut",
+      "requires": "loft_buy",
+      "description": "A notebook left on a hook here. Teaches you chestnuts, which only grow in this sea air."
+    },
+    {
+      "id": "chestnut_kit",
+      "name": "Chestnut grow kit",
+      "price": 14,
+      "kind": "kit",
+      "soldAt": "loft",
+      "speciesId": "chestnut",
+      "requires": "guide_chestnut",
+      "description": "Nutty little brown caps. About 10 days to two harvests. Grows only here in the loft."
+    },
+    {
+      "id": "loft_fan",
+      "name": "Timer fan for the loft",
+      "price": 45,
+      "kind": "gear",
+      "soldAt": "loft",
+      "room": "loft",
+      "rooms": [
+        "loft",
+        "loft2"
+      ],
+      "requires": "loft_buy",
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 2
+      },
+      "description": "Clicks on whenever the loft air gets stuffy."
+    },
+    {
+      "id": "loft_climate",
+      "name": "Loft climate system",
+      "price": 150,
+      "kind": "gear",
+      "soldAt": "loft",
+      "room": "loft",
+      "rooms": [
+        "loft",
+        "loft2"
+      ],
+      "requires": "loft_buy",
+      "autoHumidity": {
+        "aboveGoodMin": 10
+      },
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 0
+      },
+      "description": "Keeps every rack in the loft damp and fresh, day and night."
+    },
+    {
+      "id": "loft_rack2",
+      "name": "Clear the net store for a second rack",
+      "price": 350,
+      "kind": "slot",
+      "soldAt": "loft",
+      "room": "loft2",
+      "rooms": [
+        "loft",
+        "loft2"
+      ],
+      "addsSpots": 8,
+      "requires": "loft_buy",
+      "description": "Haul out the old nets and floats and put up a second rack of 8 bags."
     }
   ],
   "oddJobs": {
