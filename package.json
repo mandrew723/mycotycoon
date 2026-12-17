@@ -1,7 +1,7 @@
 {
   "name": "mycotycoon",
   "private": true,
-  "version": "0.19.0",
+  "version": "0.19.1",
   "type": "module",
   "description": "MycoTycoon: a cozy mushroom farming and business game.",
   "scripts": {

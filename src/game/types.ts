@@ -83,6 +83,7 @@ export interface BasketLot {
   grade: Grade;
   priceFactor?: number; // e.g. 1.25 for extra-blue oysters picked on a cool day; below 1 for a melting shaggy mane
   pickedAt?: number; // game minute it was picked, for mushrooms that melt (see src/game/melt.ts)
+  wild?: boolean; // foraged, not grown: wild mushrooms sell, but never count toward orders (Andrew, 17 Dec)
 }
 
 export interface OrderConfig {

@@ -3,7 +3,7 @@
 import { ECON, addSpots, advanceClock, clockText, log, species } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
-import { activeOrder } from './orders';
+import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade, ShopItem } from './types';
 
@@ -60,7 +60,7 @@ export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLo
     let need = cfg.grams;
     const rest: BasketLot[] = [];
     for (const lot of [...sell].sort((x, y) => x.grade.localeCompare(y.grade))) {
-      const counts = lot.speciesId === cfg.speciesId && lot.grade <= cfg.minGrade;
+      const counts = countsForOrder(lot, cfg);
       if (!counts || need <= 0) { rest.push(lot); continue; }
       const take = Math.min(lot.grams, need);
       need -= take;

@@ -111,6 +111,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
 - **Economy balance pass 🔒 LATER:** Andrew wants a proper economic analysis at some point; current numbers are good for now (2 Dec).
 - 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. Deliver at the market; Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
+- ✅ **Only mushrooms you grew count toward orders** (Andrew, 17 Dec, Q-41). Wild-picked mushrooms still sell at the market, but Marge's and Tess's orders (and Tess's trial) only take grown ones. Built in game v0.19.1.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
 ## 4.5b The walkable map (first version built 🟡, pending playtest)
