@@ -91,6 +91,21 @@ export function roomsOwned(s: GameState): string[] {
   return Object.keys(ROOMS).filter((r) => spotsIn(s, r).length > 0);
 }
 
+/** Which town a grow space is in. */
+export function townOfRoom(roomId: string): string {
+  return ROOMS[roomId]?.town ?? 'home';
+}
+
+/** The town of the building you walked into (the cabin's land unless you're in the net loft). */
+export function townInside(s: GameState): string {
+  return s.inside === 'loft' ? 'saltmere' : 'home';
+}
+
+/** Grow spaces you own in the town you're in: the only ones the place tabs switch between. */
+export function roomsHere(s: GameState): string[] {
+  return roomsOwned(s).filter((r) => townOfRoom(r) === townInside(s));
+}
+
 /** The grow space on screen right now. */
 export function currentRoom(s: GameState): string {
   return s.room && spotsIn(s, s.room).length ? s.room : 'shelf';

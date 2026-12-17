@@ -9,11 +9,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MycoTycoon" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" />
     <title>MycoTycoon</title>
     <style>
       html, body { margin: 0; height: 100%; background: #2b2118; overflow: hidden; }
       /* dvh = the part of the screen you can actually see on a phone, between the browser bars */
       #game { width: 100vw; height: 100vh; height: 100dvh; }
+      /* Full screen on a phone with a notch: keep the game clear of the notch and the home bar */
+      #game { position: fixed; top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left); right: env(safe-area-inset-right); width: auto; height: auto; }
       /* Phones held upright: ask to turn sideways, because the game is laid out wide. */
       #rotate { display: none; }
       @media (orientation: portrait) and (max-width: 900px) {
