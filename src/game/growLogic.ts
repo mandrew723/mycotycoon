@@ -8,7 +8,7 @@ import economyData from '../data/economy.json';
 import roomData from '../data/rooms.json';
 import * as Wx from './weather';
 import { meltCheck } from './melt';
-import type { ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
+import type { ChoreStep, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
 export const CONTAM = contaminationData as unknown as ContaminationConfig;
@@ -700,7 +700,7 @@ export interface Activity {
   name: string;
   hours: number;
   status: string;
-  results: string[];
+  variants: { result: string; steps: ChoreStep[] }[];
 }
 
 export const ACTIVITIES = (activityData as { activities: Activity[] }).activities;
@@ -709,15 +709,20 @@ export function hoursLeftToday(s: GameState): number {
   return Math.floor((BEDTIME - s.minutes) / 60);
 }
 
-/** Spends the activity's hours. Returns the message, and whether bedtime was reached. */
-export function doActivity(s: GameState, id: string): { message: string; bedtime: boolean } {
+/** Picks which way a chore goes this time (each variant has its own mini-game and result). */
+export function pickVariant(a: Activity): number {
+  return Math.floor(Math.random() * a.variants.length);
+}
+
+/** Spends the activity's hours, after its mini-game. Returns the message, and whether bedtime was reached. */
+export function doActivity(s: GameState, id: string, variant = 0): { message: string; bedtime: boolean } {
   const a = ACTIVITIES.find((x) => x.id === id);
   if (!a) return { message: 'Nothing happens.', bedtime: false };
   if (hoursLeftToday(s) < a.hours) {
     return { message: `It's too late in the day for that (${a.hours} h needed).`, bedtime: false };
   }
   const bedtime = advanceClock(s, a.hours * 60);
-  const result = a.results[Math.floor(Math.random() * a.results.length)];
+  const result = (a.variants[variant] ?? a.variants[0]).result;
   const message = `${a.name} (${a.hours} h): ${result}`;
   log(s, message);
   return { message, bedtime };

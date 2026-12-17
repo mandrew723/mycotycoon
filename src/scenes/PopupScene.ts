@@ -44,5 +44,5 @@ export function showPopup(scene: Phaser.Scene, title: string, body: string, size
 }
 
 export function popupOpen(scene: Phaser.Scene): boolean {
-  return scene.scene.isActive('Popup') || scene.scene.isActive('Cards');
+  return scene.scene.isActive('Popup') || scene.scene.isActive('Cards') || scene.scene.isActive('MiniGame');
 }

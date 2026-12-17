@@ -12,6 +12,7 @@ import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
@@ -862,22 +863,27 @@ export class MapScene extends Phaser.Scene {
 
   private openJobs() {
     const j = G.ECON.oddJobs;
+    const job = E.todaysJob(this.s);
     const { c, close, top } = this.modal('Job board', 'Notes pinned up by townsfolk who need a hand.', 360);
-    this.text(c, 190, top + 96, `One job a day: ${j.hours} hours for $${j.payMin} to $${j.payMax}. A handy safety net when you're short on cash, but mushrooms pay much better, and they keep drying out while you work.`, 17, C.tan);
-    const result = this.text(c, 190, top + 190, '', 16, C.amber);
+    this.text(c, 190, top + 92, `Today's note: ${job.title}`, 19, C.cream);
+    this.text(c, 190, top + 124, `One job a day: ${j.hours} hours for $${j.payMin} to $${j.payMax}. A handy safety net when you're short on cash, but mushrooms pay much better, and they keep drying out while you work.`, 16, C.tan);
+    const result = this.text(c, 190, top + 200, '', 16, C.amber);
     const left = E.oddJobsLeftToday(this.s) > 0;
     const ok = left && E.oddJobHoursOk(this.s);
-    const take = this.button(c, 190, top + 280, 300, 56, !left ? 'No jobs left today' : ok ? `Take a job (${j.hours} h)` : 'Too late today', () => {
-      const r = E.oddJob(this.s);
-      saveGame(this.s);
-      if (r.bedtime) {
-        close();
-        this.goToBed('Midnight. You finish the job and stumble home to bed.');
-        return;
-      }
-      result.setText(r.message);
-      take.setText('Come back tomorrow').setEnabled(false);
-      this.refreshHud();
+    const take = this.button(c, 190, top + 280, 300, 56, !left ? 'No jobs left today' : ok ? `Take the job (${j.hours} h)` : 'Too late today', () => {
+      // Do the job as a short mini-game (Andrew, 17 Dec); pay and hours only come once it's finished.
+      playChore(this, job.title, job.steps, () => {
+        const r = E.oddJob(this.s);
+        saveGame(this.s);
+        if (r.bedtime) {
+          close();
+          this.goToBed('Midnight. You finish the job and stumble home to bed.');
+          return;
+        }
+        result.setText(r.message);
+        take.setText('Come back tomorrow').setEnabled(false);
+        this.refreshHud();
+      });
     }, C.activity, C.activityEdge);
     take.setEnabled(ok);
     this.button(c, 510, top + 280, 260, 56, 'Leave', close);
