@@ -518,6 +518,7 @@ export class MapScene extends Phaser.Scene {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed
         if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
+        this.s.inside = 'cabin';
         saveGame(this.s);
         this.scene.start('Grow', { state: this.s });
         return;
@@ -629,6 +630,7 @@ export class MapScene extends Phaser.Scene {
   private goToBed(reason: string) {
     // You sleep in the cabin, so wake up looking at it
     if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
+    this.s.inside = 'cabin';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
   }
@@ -792,6 +794,7 @@ export class MapScene extends Phaser.Scene {
       extra: {
         label: 'Go inside', enabled: fixed, onPress: () => {
           s.room = 'shed';
+          s.inside = 'shed';
           saveGame(s);
           this.scene.start('Grow', { state: s });
         },
@@ -954,6 +957,7 @@ export class MapScene extends Phaser.Scene {
       extra: {
         label: 'Go inside', enabled: bought, onPress: () => {
           s.room = 'loft';
+          s.inside = 'loft';
           saveGame(s);
           this.scene.start('Grow', { state: s });
         },

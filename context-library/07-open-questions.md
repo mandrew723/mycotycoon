@@ -26,7 +26,6 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-32 · Player character.** One fixed character (gender-neutral forager), or let players pick a look at the start?
 - **Q-34 · Missed orders.** Right now missing Marge's order costs nothing. Should it cost something small later (like reputation, see Q-15), or stay penalty-free because the game is cozy?
 - **Q-38 · Market limits feel.** Each market now pays full price for only so much of each mushroom a day, then half price. After playing: does it feel like a fair push to expand, or like a punishment? Are the amounts too tight or too loose?
-- **Q-40 · Tending the loft from afar.** The loft's racks can be tended from the grow screen wherever you are, like the shed. Should caring for (or picking) loft bags need you to be in Saltmere, to make travel matter more?
 - **Q-39 · Saltmere's gate.** Is a trial order for Tess plus a $250 permit the right size of hurdle for the first new market?
 - **Q-42 · Shaggy mane price (17 Dec).** The melting timer is a keeper. Still to check: is $8 per 100 g worth the walk to the headland?
 - **Q-43 · Demand spikes (17 Dec).** Built as you described (morning news, 1.5x, one day). After playing: about 2 mornings in 5 the right amount? Should a spike also raise how much the market takes at full price?
@@ -66,6 +65,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-09 (13 Dec): No ending; the game goes on forever. Late game, the player is a business owner who sometimes explores.
 
 - Q-37 (14 Dec): The field guide is only needed for mushrooms you've never found; known ones are recognized on sight.
+- Q-40 (17 Dec): Grow buildings are tended only in their own town; the place buttons switch only between buildings where you are.
 - Q-35 (16 Dec): After the shed comes expansion to new towns: Saltmere first (trial order + permit, daily market limits, net loft with chestnuts, shaggy manes on the headland).
 
 ## Your own ideas

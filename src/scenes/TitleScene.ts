@@ -69,6 +69,8 @@ export class TitleScene extends Phaser.Scene {
       this.input.keyboard?.once('keydown-ENTER', start);
     }
 
+    this.fullScreenOption();
+
     this.add
       .text(width - 12, height - 10, `v${__APP_VERSION__}`, {
         fontFamily: 'sans-serif',
@@ -76,6 +78,40 @@ export class TitleScene extends Phaser.Scene {
         color: hex(C.cream),
       })
       .setOrigin(1, 1);
+  }
 
+  /**
+   * Phones show browser bars over the game. Where the browser allows it (Android, iPad, computers)
+   * a Full screen button hides them. iPhones don't allow that, so they get a tip instead: added to
+   * the home screen, the game opens as its own app with no bars.
+   */
+  private fullScreenOption() {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    const asApp = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || nav.standalone;
+    if (asApp) return;
+    if (this.scale.fullscreen.available) {
+      const b = new Button(this, 12, 12, 170, 44, this.scale.isFullscreen ? 'Exit full screen' : 'Full screen', () => {
+        if (this.scale.isFullscreen) this.scale.stopFullscreen();
+        else {
+          this.scale.startFullscreen();
+          // Keep a phone sideways while playing, where the browser allows it
+          const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+          o?.lock?.('landscape').catch(() => undefined);
+        }
+      });
+      const enter = () => b.setText('Exit full screen');
+      const leave = () => b.setText('Full screen');
+      this.scale.on('enterfullscreen', enter);
+      this.scale.on('leavefullscreen', leave);
+      this.events.once('shutdown', () => {
+        this.scale.off('enterfullscreen', enter);
+        this.scale.off('leavefullscreen', leave);
+      });
+    } else if (this.sys.game.device.input.touch) {
+      this.add
+        .text(12, 12, 'To play full screen: tap Share, then "Add to Home Screen",\nand open MycoTycoon from your home screen.', {
+          fontFamily: 'sans-serif', fontSize: '15px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 8, y: 6 },
+        });
+    }
   }
 }
