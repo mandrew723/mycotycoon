@@ -1,6 +1,6 @@
 # MycoTycoon Context Library
 
-**Status:** Draft v0.34 (13 Dec 2026). Skeleton only. Expect most sections to change.
+**Status:** Draft v0.41 (17 Dec 2026). Skeleton only. Expect most sections to change.
 
 This folder is the single source of truth for what MycoTycoon *is*. It is written for two readers:
 
@@ -31,6 +31,7 @@ Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to gi
 | `03c-medicinal-lore.md` | Real mushrooms and their supposed health benefits, handled lightly, to use if we want. No magic mushrooms. |
 | `species-roster.csv` | All 65 species in one table. Opens in Excel or Numbers; Claude Code can load it as game data. |
 | `04-systems.md` | How growing, contamination, money, upgrades, skills and customers work. |
+| `04d-processing-and-staff.md` | Late game: the cannery for dried goods, teas and tinctures, and hiring staff (first proposal). |
 | `05-art-and-audio.md` | Look, feel, and sound direction. |
 | `06-glossary.md` | Shared vocabulary, both real mycology terms and game terms. |
 | `07-open-questions.md` | Every question waiting on Andrew, in one place. |
@@ -86,4 +87,10 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.38 (14 Dec 2026):** Q-37 answered: the field guide is only for mushrooms you've never found.
 - **v0.39 (16 Dec 2026):** Expansion starts: Chapter 2 Saltmere decided (`02-player-journey.md`), first step built with daily market limits (`04-systems.md` 4.5c). Q-35 answered; new questions Q-38, Q-39.
 - **v0.40 (16 Dec 2026):** Saltmere step 2 built: the net loft, chestnut mushrooms and Tess's weekly order (`04-systems.md` 4.5c). New question Q-40.
+- **v0.41 (17 Dec 2026):** Proposal (🟡) for three inland chapters: Fernhollow, Hollis Bend, Cinder Ridge (`02-player-journey.md`). New questions Q-45 to Q-47.
+- **v0.42 (17 Dec 2026):** First proposal for late-game processing (old cannery: dried packs, teas, tinctures, own label) and staff, all 🟡, in new `04d-processing-and-staff.md`. New questions Q-48 to Q-52.
+- **v0.43 (17 Dec 2026):** Q-48 answered: processing goes in the old cannery on the Port Bellows dock.
+- **v0.44 (17 Dec 2026):** Q-49 to Q-52 answered: teas and dried packs first, tinctures later; reishi only for processing; staff are named townsfolk; unpaid staff take the day off (`04d-processing-and-staff.md`).
+- **v0.45 (17 Dec 2026):** Chores (compost, batch prep, odd jobs) become short mini-games (`04-systems.md` 4.9). Art requests #34 to #37 added to the art brief.
+- **v0.43 (17 Dec 2026):** Q-45 and Q-46 answered: inland chapters Fernhollow, Hollis Bend, Cinder Ridge, in that order (`02-player-journey.md`).
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.

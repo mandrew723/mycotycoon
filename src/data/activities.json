@@ -1,14 +1,50 @@
 {
-  "_readme": "Things to do between care tasks. Each one uses up clock time (hours). 'status: placeholder' means only a stand-in result for now; the real activity comes later. Foraging, visiting town and odd jobs now happen on the walkable map (job board in town).",
+  "_readme": "Things to do between care tasks. Each one uses up clock time (hours), which passes when you finish its mini-game. 'status: placeholder' means the result doesn't change anything yet; the real activity comes later. Foraging, visiting town and odd jobs happen on the walkable map (job board in town). Mini-games (Andrew, 17 Dec: chores should be easy, low-focus, but more than one button press): each 'variant' is one way the chore can go, picked at random, with its 'result' text and its 'steps'. A step is one small game: 'wipe' = drag (or tap) over 'count' spots to clear them; 'carry' = drag (or tap) 'count' things to the target; 'tap' = tap 'count' things, each 'hits' times. 'item' and 'target' name a picture (see src/ui/choreArt.ts). 'say' is the instruction shown to the player. There's no timer and no way to fail.",
   "activities": [
     {
       "id": "prep",
       "name": "Prep the next batch",
       "hours": 1,
       "status": "placeholder",
-      "results": [
-        "You chop and soak some straw. Later this will let you start your own batches instead of kits.",
-        "You tidy the supplies and label a few jars. One day these will hold your own cultures."
+      "variants": [
+        {
+          "result": "You chop and soak some straw. Later this will let you start your own batches instead of kits.",
+          "steps": [
+            {
+              "type": "tap",
+              "say": "Tap each straw bundle to chop it.",
+              "item": "straw",
+              "count": 4,
+              "hits": 2
+            },
+            {
+              "type": "carry",
+              "say": "Drag the chopped straw into the soak bucket.",
+              "item": "chopped",
+              "target": "bucket",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "result": "You tidy the supplies and label a few jars. One day these will hold your own cultures.",
+          "steps": [
+            {
+              "type": "tap",
+              "say": "Tap each jar to stick a label on it.",
+              "item": "jar",
+              "count": 5,
+              "hits": 1
+            },
+            {
+              "type": "carry",
+              "say": "Drag the jars onto the shelf.",
+              "item": "jar_labeled",
+              "target": "shelf",
+              "count": 5
+            }
+          ]
+        }
       ]
     },
     {
@@ -16,9 +52,38 @@
       "name": "Tend the compost",
       "hours": 1,
       "status": "placeholder",
-      "results": [
-        "You turn the compost heap. It's warm inside and smells earthy. Later, good compost will boost your grows.",
-        "You add kitchen scraps and spent straw to the heap. The worms seem pleased."
+      "variants": [
+        {
+          "result": "You turn the compost heap. It's warm inside and smells earthy. Later, good compost will boost your grows.",
+          "steps": [
+            {
+              "type": "wipe",
+              "say": "Drag the fork over the lumps to turn the heap.",
+              "item": "lump",
+              "target": "heap",
+              "count": 7
+            }
+          ]
+        },
+        {
+          "result": "You add kitchen scraps and spent straw to the heap. The worms seem pleased.",
+          "steps": [
+            {
+              "type": "carry",
+              "say": "Drag the scraps onto the heap.",
+              "item": "scrap",
+              "target": "heap",
+              "count": 4
+            },
+            {
+              "type": "wipe",
+              "say": "Now drag the fork over the lumps to mix them in.",
+              "item": "lump",
+              "target": "heap",
+              "count": 5
+            }
+          ]
+        }
       ]
     }
   ]
