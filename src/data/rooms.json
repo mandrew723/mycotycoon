@@ -1,5 +1,5 @@
 {
-  "_readme": "Grow spaces. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen).",
+  "_readme": "Grow spaces. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen). The net loft in Saltmere (16 Dec, guesses): bought and fitted out at the loft itself ('soldAt' loft). Cool, damp sea air keeps bags moist ('dryFactor' 0.5), and it's the only place chestnuts grow. Two racks, 'Loft' and 'Loft 2'; mold spreads along a rack like the shed.",
   "rooms": {
     "shelf": {
       "name": "Cabin shelf",
@@ -52,6 +52,36 @@
         "fromRuinedChance": 0.15,
         "sealedFactor": 0.5,
         "warning": "The shed shares its air: if this isn't cut out today, any bag on this rack may catch it tonight."
+      }
+    },
+    "loft": {
+      "name": "The net loft, rack 1",
+      "short": "Loft",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 0.5,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.3,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The loft shares its air: if this isn't cut out today, any bag on this rack may catch it tonight."
+      }
+    },
+    "loft2": {
+      "name": "The net loft, rack 2",
+      "short": "Loft 2",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 0.5,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.3,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The loft shares its air: if this isn't cut out today, any bag on this rack may catch it tonight."
       }
     }
   }

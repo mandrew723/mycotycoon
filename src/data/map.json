@@ -279,8 +279,12 @@
    "y": 16,
    "w": 2,
    "h": 2,
-   "label": "Old net loft",
-   "note": "An old net loft by the harbour, boarded up. Cool, damp sea air drifts through the cracks. A faded sign says 'To let'. Not yet..."
+   "label": "The net loft",
+   "action": "loft",
+   "door": [
+    97,
+    18
+   ]
   },
   {
    "id": "sign-saltmere",

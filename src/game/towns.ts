@@ -3,7 +3,8 @@
 import townsData from '../data/towns.json';
 import { ECON, clockText, log } from './growLogic';
 import { speciesName } from './forage';
-import type { BasketLot, GameState, Grade } from './types';
+import { dueDayFor, gramsReady, orderPay, orderText } from './orders';
+import type { BasketLot, GameState, Grade, OrderConfig } from './types';
 
 export type MarketId = 'port_bellows' | 'saltmere';
 
@@ -19,6 +20,7 @@ interface TownsConfig {
       owner: string;
       trial: { grams: number; minGrade: Grade; payFactor: number; ask: string; thanks: string };
       after: string[];
+      weekly: Omit<OrderConfig, 'id' | 'from'> & { missed: string };
     };
   };
 }
@@ -147,4 +149,71 @@ export function buyPermit(s: GameState): string {
   const msg = `You pay $${p.price} for a ${p.name.toLowerCase()}. The harbour master hands you a little painted sign for your stall. You can sell in Saltmere now!`;
   log(s, msg);
   return msg;
+}
+
+// ---------- Tess's weekly chestnut order (once you can grow chestnuts) ----------
+
+/** Tess's weekly order as an order config, so it works with the order helpers. */
+export function weeklyConfig(): OrderConfig {
+  return { ...SALT.cafe.weekly, id: 'tess_weekly', from: SALT.cafe.owner };
+}
+
+/** The weekly order, if Tess has one open (she starts once you own the chestnut notes). */
+export function weeklyOrder(s: GameState): { cfg: OrderConfig; dueDay: number } | undefined {
+  const t = s.towns?.saltmere;
+  const cfg = weeklyConfig();
+  if (!t?.weeklyDue || (cfg.requires && !s.owned.includes(cfg.requires))) return undefined;
+  return { cfg, dueDay: t.weeklyDue };
+}
+
+/**
+ * Visiting the café: starts the weekly order if it's time, or notes a missed one.
+ * Returns what Tess says, if anything new.
+ */
+export function cafeCheck(s: GameState): string | undefined {
+  const cfg = weeklyConfig();
+  if (cfg.requires && !s.owned.includes(cfg.requires)) return undefined;
+  const t = saltmere(s);
+  let said = '';
+  if (t.weeklyDue && s.day > t.weeklyDue) {
+    said = SALT.cafe.weekly.missed + ' ';
+    t.weeklyDue = undefined;
+  }
+  if (!t.weeklyDue) {
+    t.weeklyDue = dueDayFor(s.day, cfg);
+    said += cfg.ask;
+  }
+  return said || undefined;
+}
+
+export function weeklyText(s: GameState): string {
+  const w = weeklyOrder(s);
+  if (!w) return '';
+  return `📋 Tess's weekly order: ${orderText(s, w.cfg, w.dueDay)}.\nYou have ${gramsReady(s, w.cfg)} g that counts.`;
+}
+
+/** Hand in Tess's weekly chestnuts. Takes the best grades first. */
+export function deliverWeekly(s: GameState): string {
+  const w = weeklyOrder(s);
+  if (!w) return 'Tess has no order open right now.';
+  const { cfg } = w;
+  const have = gramsReady(s, cfg);
+  if (have < cfg.grams) return `You need ${cfg.grams} g. You have ${have} g that counts.`;
+  let need = cfg.grams;
+  for (const lot of [...s.basket].sort((a, b) => a.grade.localeCompare(b.grade))) {
+    if (need <= 0) break;
+    if (lot.speciesId !== cfg.speciesId || lot.grade > cfg.minGrade) continue;
+    const take = Math.min(need, lot.grams);
+    lot.grams -= take;
+    need -= take;
+  }
+  s.basket = s.basket.filter((l) => l.grams > 0);
+  const pay = orderPay(cfg);
+  s.money += pay;
+  s.totalEarned += pay;
+  const t = saltmere(s);
+  t.weeklyDue = undefined;
+  t.weeklyDone = (t.weeklyDone ?? 0) + 1;
+  log(s, `You delivered Tess's weekly chestnuts for $${pay}.`);
+  return `${cfg.thanks} (+$${pay})`;
 }

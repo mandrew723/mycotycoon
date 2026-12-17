@@ -128,7 +128,11 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - **Market demand:** each market pays full price for only so much of each grown mushroom. 🟡 Port Bellows takes up to 1.5 kg pearl, 1.2 kg blue, 0.9 kg lion's mane; Saltmere up to 1.2 kg pearl, 1.5 kg blue, 1.2 kg lion's mane. About a third of that comes back each morning. Past it, mushrooms sell at half price. Wild finds and orders don't count. The market screen shows what's left and warns before you sell.
 - **Saltmere's gate:** (1) Tess's trial order at her café: 500 g of grade A mushrooms you grew, paid at 1.5x; (2) a $250 stall permit at the harbour market (open 9 AM to 5 PM). The café is open 7 AM to 7 PM.
 - Marge's orders are still handed in at Port Bellows; selling in Saltmere keeps the order's share back.
-- **Coming next:** the old net loft by the harbour (shown boarded up, "To let") with chestnut mushrooms and a weekly café order, then the headland with shaggy manes.
+- **The net loft (step 2, built 16 Dec, game v0.17.0 🟡):** bought and fitted out at the loft itself on Saltmere harbour. Buy it $500 (rack of 8 bags), second rack $350, loft timer fan $45, loft climate system $150. Sea air keeps bags damp (they dry half as fast). Mold spreads along a rack, like the shed.
+- **Chestnut mushrooms 🟡:** only grow in the loft. Growing notes $40 and kits $14 are sold at the loft. About 10 days to two harvests (280 g first flush), $14 per 100 g. Markets take up to 0.6 kg (Port Bellows) and 0.9 kg (Saltmere) at full price. Placeholder picture: a brown-tinted pearl oyster until the art arrives.
+- **Tess's weekly order 🟡:** once you own the chestnut notes, Tess orders 600 g of chestnuts, grade B or better, every Friday, paying 1.75x ($147). Hand it in at the café. Missing one costs nothing (Q-34). Sell all keeps both Marge's and Tess's shares back.
+- Like the shed, the loft's racks can be tended from the place buttons on the grow screen wherever you are (see Q-40).
+- **Coming next:** the headland with shaggy manes.
 
 ## 4.6 Staff 🔒 LATER (Stage 5)
 ✅ Gear automation starts at tier 2 (the shelf; see 4.4). People stay late: staff arrive at tier 5.

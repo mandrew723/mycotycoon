@@ -58,7 +58,7 @@ export function orderText(s: GameState, cfg: OrderConfig, dueDay: number): strin
 }
 
 /** The first day on or after (day + minDays) that falls on the wanted weekday. */
-function dueDayFor(day: number, cfg: OrderConfig): number {
+export function dueDayFor(day: number, cfg: OrderConfig): number {
   let d = day + cfg.minDays;
   while (weekday(d) !== cfg.dueWeekday) d++;
   return d;

@@ -69,7 +69,7 @@ export function catalogCards(s: GameState): CatalogCard[] {
     const tag = wild ? `${RARITY_LABEL[wild.rarity]} · ${where}` : `Grow kit`;
     if (!known) {
       const lock = growable.has(id) ? speciesLock(s, id) : undefined;
-      return { id, art, known, name: '???', tag, price: '$ ?', status: lock ? 'Locked at the store' : wild ? 'Not found yet' : 'Not grown yet' };
+      return { id, art, known, name: '???', tag, price: '$ ?', status: lock ? (species(id).rooms ? 'Sold at the net loft in Saltmere' : 'Locked at the store') : wild ? 'Not found yet' : 'Not grown yet' };
     }
     const grown = s.journal[id]?.timesHarvested ?? 0;
     const found = s.found![id] ?? 0;
