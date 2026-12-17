@@ -775,7 +775,12 @@ export class GrowScene extends Phaser.Scene {
       b.setEnabled(a.hours <= left);
       c.add(b);
     });
-    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 230, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    // Back to the title screen, to switch to another save slot or restart one (Andrew, 17 Dec)
+    c.add(new Button(this, 530, 432, 200, 52, 'Save slots', () => {
+      saveGame(this.s);
+      this.scene.start('Title');
+    }, C.plain, C.plainEdge));
     this.overlay = c;
   }
 
