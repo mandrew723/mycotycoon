@@ -1,5 +1,5 @@
 {
- "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its signpost. Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'travelMinutes' on a place makes fast travel to or from it take that long. An object with a 'note' and no door says the note when tapped. An area with 'toX' and 'fromY' is a box inside another (the headland), checked first. Headland forage spots appear on walkable tiles inside that box.",
+ "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its signpost. Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'travelMinutes' on a place makes fast travel to or from it take that long. An object with a 'note' and no door says the note when tapped. An area with 'toX' and 'fromY' is a box inside another (the headland), checked first. Headland forage spots appear on walkable tiles inside that box. 'prompt' is the button that appears when you stand at a building's door or in front of a sign (you tap it, or press Space/Enter, to go in or read it). 'mini' is where a place sits on the small signpost map (0-100 across, 0-100 down; the sea is along the bottom). 'miniMap.route' is the order of stops along the dotted road; 'landmarks' are extra spots drawn on the map once you've been to their area.",
  "tileSize": 24,
  "stepMs": 150,
  "start": {
@@ -30,6 +30,10 @@
    "tile": [
     6,
     8
+   ],
+   "mini": [
+    10,
+    40
    ]
   },
   "town": {
@@ -37,6 +41,10 @@
    "tile": [
     31,
     12
+   ],
+   "mini": [
+    38,
+    46
    ]
   },
   "saltmere": {
@@ -45,8 +53,29 @@
     86,
     12
    ],
-   "travelMinutes": 45
+   "travelMinutes": 45,
+   "mini": [
+    88,
+    40
+   ]
   }
+ },
+ "miniMap": {
+  "route": [
+   "cabin",
+   "town",
+   "saltmere"
+  ],
+  "landmarks": [
+   {
+    "name": "the headland",
+    "area": "headland",
+    "at": [
+     63,
+     70
+    ]
+   }
+  ]
  },
  "rows": [
   "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -89,7 +118,8 @@
     7
    ],
    "action": "cabin",
-   "label": "Your cabin"
+   "label": "Your cabin",
+   "prompt": "Go inside your cabin"
   },
   {
    "id": "shed",
@@ -103,7 +133,8 @@
     6
    ],
    "action": "shed",
-   "label": "The old shed"
+   "label": "The old shed",
+   "prompt": "Go into the old shed"
   },
   {
    "id": "store",
@@ -117,7 +148,8 @@
     7
    ],
    "action": "store",
-   "label": "General store"
+   "label": "General store",
+   "prompt": "Go into the general store"
   },
   {
    "id": "market",
@@ -131,7 +163,8 @@
     7
    ],
    "action": "market",
-   "label": "Farmers' market"
+   "label": "Farmers' market",
+   "prompt": "Visit the farmers' market"
   },
   {
    "id": "house1",
@@ -145,7 +178,8 @@
     43,
     6
    ],
-   "action": "expert"
+   "action": "expert",
+   "prompt": "Knock on Wren's door"
   },
   {
    "id": "house2",
@@ -177,7 +211,8 @@
     10
    ],
    "action": "jobs",
-   "label": "Job board"
+   "label": "Job board",
+   "prompt": "Read the job board"
   },
   {
    "id": "sign-cabin",
@@ -191,7 +226,8 @@
     9
    ],
    "action": "travel",
-   "label": "Signpost"
+   "label": "Signpost",
+   "prompt": "Read the signpost"
   },
   {
    "id": "sign-town",
@@ -205,7 +241,8 @@
     11
    ],
    "action": "travel",
-   "label": "Signpost"
+   "label": "Signpost",
+   "prompt": "Read the signpost"
   },
   {
    "id": "sign-coast",
@@ -219,7 +256,8 @@
     12
    ],
    "action": "roadsign",
-   "label": "Coast Road"
+   "label": "Coast Road",
+   "prompt": "Read the Coast Road sign"
   },
   {
    "id": "salt-market",
@@ -233,7 +271,8 @@
     7
    ],
    "action": "saltmarket",
-   "label": "Saltmere market"
+   "label": "Saltmere market",
+   "prompt": "Visit Saltmere market"
   },
   {
    "id": "salt-cafe",
@@ -247,7 +286,8 @@
     7
    ],
    "action": "cafe",
-   "label": "Tess's café"
+   "label": "Tess's café",
+   "prompt": "Go into Tess's café"
   },
   {
    "id": "salt-house1",
@@ -288,7 +328,8 @@
    "door": [
     97,
     18
-   ]
+   ],
+   "prompt": "Look at the net loft"
   },
   {
    "id": "sign-saltmere",
@@ -302,7 +343,8 @@
     11
    ],
    "action": "travel",
-   "label": "Signpost"
+   "label": "Signpost",
+   "prompt": "Read the signpost"
   },
   {
    "id": "sign-headland",
