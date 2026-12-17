@@ -33,7 +33,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'cannery' | 'apothecary';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
@@ -173,8 +173,8 @@ export class MapScene extends Phaser.Scene {
     // Buildings and signs
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
-      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy'));
-      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? 'map-shed-fixed' : o.sprite;
+      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
+      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
       this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
@@ -615,6 +615,8 @@ export class MapScene extends Phaser.Scene {
         return this.openRoadSign();
       case 'riversign':
         return this.openRiverSign();
+      case 'logyard':
+        return this.openLogYard();
       case 'coop':
         return T.fernhollow(this.s).member ? this.openMarket('fernhollow') : this.openCoopDesk();
       case 'loft':
@@ -1009,12 +1011,16 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 250, y + 23, `${where}${p.about} ${h ? '' : role.does}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
       const reopen = (msg: string) => { saveGame(s); close(); this.openStaff(msg); };
       if (h) {
-        const other = places.find((pl) => pl.id !== h.place);
+        // Move them to the next place in the list
+        const at = places.findIndex((pl) => pl.id === h.place);
+        const other = places.length > 1 ? places[(at + 1) % places.length] : undefined;
         this.button(c, 560, y + 4, 104, 50, other ? `To ${other.short}` : 'Hired', () => { if (other) reopen(Staff.hire(s, p.id, other.id)); }).setEnabled(!!other);
         this.button(c, 672, y + 4, 104, 50, 'Let go', () => reopen(Staff.letGo(s, p.id)));
       } else {
-        places.slice(0, 2).forEach((pl, i) => {
-          this.button(c, places.length > 1 ? 560 + i * 112 : 616, y + 4, places.length > 1 ? 104 : 160, 50, places.length > 1 ? pl.short : `Hire`, () => reopen(Staff.hire(s, p.id, pl.id)), C.button, C.buttonEdge);
+        // One button per place they could work (two or three side by side)
+        const bw = Math.floor((216 - (places.length - 1) * 8) / places.length);
+        places.forEach((pl, i) => {
+          this.button(c, 560 + i * (bw + 8), y + 4, bw, 50, places.length > 1 ? pl.short : 'Hire', () => reopen(Staff.hire(s, p.id, pl.id)), C.button, C.buttonEdge);
         });
       }
     });
@@ -1425,5 +1431,39 @@ export class MapScene extends Phaser.Scene {
     if (open && t.letter && this.s.money < p.price) result.setText(`Otis reads Wren's letter. "Well, if Wren says so." You need $${p.price - this.s.money} more for the membership share.`);
     else if (open && t.letter) result.setText(`Otis reads Wren's letter. "Well, if Wren says so. A share is $${p.price}."`);
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
+  }
+
+  /** The old log yard behind the Fernhollow mill: co-op members can buy it and grow shiitake and pioppino on logs. */
+  private openLogYard(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    if (!T.fernhollow(s).member) {
+      const { c, close, top } = this.modal('The old log yard', 'Mossy oak logs stacked under a sagging tarp.', 300);
+      this.text(c, 190, top + 100, `${T.FERN.owner} leans on the gate. "This yard's for co-op members. Join up at the mill first and we'll talk."`, 16, C.tan, 580);
+      this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
+      return;
+    }
+    const bought = s.owned.includes('logyard_buy');
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'logyard');
+    const groups = [
+      { label: 'The yard', items: items.filter((i) => i.kind === 'slot') },
+      { label: 'Shiitake', items: items.filter((i) => i.speciesId === 'shiitake') },
+      { label: 'Pioppino', items: items.filter((i) => i.speciesId === 'pioppino') },
+    ];
+    this.shopPanel({
+      title: 'The log yard',
+      subtitle: bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.',
+      groups, tab, page, message, canBuy: true,
+      buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),
+      ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
+      reopen: (t, p, m) => this.openLogYard(t, p, m),
+      extra: {
+        label: 'Go in', enabled: bought, onPress: () => {
+          s.room = 'logyard';
+          s.inside = 'logyard';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
+    });
   }
 }

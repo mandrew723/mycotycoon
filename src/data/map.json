@@ -26,6 +26,10 @@
   "fernhollow": [
    27,
    7
+  ],
+  "logyard": [
+   41,
+   8
   ]
  },
  "places": {
@@ -447,8 +451,13 @@
    "y": 6,
    "w": 2,
    "h": 2,
-   "label": "Old log yard",
-   "note": "An overgrown log yard behind the mill, stacked with mossy oak logs. Otis says it isn't for sale yet."
+   "label": "The log yard",
+   "door": [
+    41,
+    8
+   ],
+   "action": "logyard",
+   "prompt": "Look at the log yard"
   },
   {
    "id": "sign-fernhollow",

@@ -8,7 +8,8 @@
   },
   "places": {
     "home": { "name": "your land", "short": "Your land", "rooms": ["shelf", "tent", "shed", "shed2"] },
-    "saltmere": { "name": "the net loft", "short": "Net loft", "rooms": ["loft", "loft2"], "needs": "loft_buy" }
+    "saltmere": { "name": "the net loft", "short": "Net loft", "rooms": ["loft", "loft2"], "needs": "loft_buy" },
+    "fernhollow": { "name": "the log yard", "short": "Log yard", "rooms": ["logyard", "logyard2"], "needs": "logyard_buy" }
   },
   "people": [
     { "id": "pip", "frame": 0, "name": "Pip", "role": "picker", "wage": 12, "about": "Wren's grandkid. Eager, a bit clumsy, never late." },

@@ -128,7 +128,8 @@ export interface ShopItem {
 export interface RoomConfig {
   name: string;
   short: string;
-  town?: string; // which town it's in ('home' = the cabin's land, 'saltmere')
+  town?: string; // which town it's in ('home' = the cabin's land, 'saltmere', 'fernhollow')
+  place?: string; // its name in a sentence, e.g. 'the net loft'
   baseSpots: number;
   cols: number;
   dryFactor: number;
@@ -163,7 +164,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
-  inside?: 'cabin' | 'shed' | 'loft'; // the building you walked into; Go outside always leaves through its door
+  inside?: 'cabin' | 'shed' | 'loft' | 'logyard'; // the building you walked into; Go outside always leaves through its door
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;

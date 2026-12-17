@@ -2,16 +2,57 @@
   "_readme": "The mushroom catalog (the journal): which mushrooms have a page, in what order, and which picture each one uses (a 48x48 PNG in public/assets/pixel/). Fantastical mushrooms sit next to their real parent. To add a page, add a line here with the species id from species.json or forage.json. 'recognizeAfterConfirmed': once Wren has confirmed a species (or you have grown it), later finds of it are recognized on the spot and go straight to your basket; set it to false to send every find to Wren again.",
   "recognizeAfterConfirmed": true,
   "pages": [
-    { "id": "pearl_oyster", "art": "mush-pearl-oyster" },
-    { "id": "blue_oyster", "art": "mush-blue-oyster" },
-    { "id": "lions_mane", "art": "mush-lions-mane" },
-    { "id": "chestnut", "art": "mush-chestnut" },
-    { "id": "shaggy_mane", "art": "mush-shaggy-mane" },
-    { "id": "turkey_tail", "art": "mush-turkey-tail" },
-    { "id": "hedgehog", "art": "mush-hedgehog-mushroom" },
-    { "id": "chicken_of_the_woods", "art": "mush-chicken-of-the-woods" },
-    { "id": "chanterelle", "art": "mush-chanterelle" },
-    { "id": "jack_o_lantern", "art": "mush-jack-o-lantern" },
-    { "id": "doorbell_doug", "art": "mush-doorbell-doug" }
+    {
+      "id": "pearl_oyster",
+      "art": "mush-pearl-oyster"
+    },
+    {
+      "id": "blue_oyster",
+      "art": "mush-blue-oyster"
+    },
+    {
+      "id": "lions_mane",
+      "art": "mush-lions-mane"
+    },
+    {
+      "id": "chestnut",
+      "art": "mush-chestnut"
+    },
+    {
+      "id": "shiitake",
+      "art": "mush-shiitake"
+    },
+    {
+      "id": "pioppino",
+      "art": "mush-pioppino"
+    },
+    {
+      "id": "shaggy_mane",
+      "art": "mush-shaggy-mane"
+    },
+    {
+      "id": "turkey_tail",
+      "art": "mush-turkey-tail"
+    },
+    {
+      "id": "hedgehog",
+      "art": "mush-hedgehog-mushroom"
+    },
+    {
+      "id": "chicken_of_the_woods",
+      "art": "mush-chicken-of-the-woods"
+    },
+    {
+      "id": "chanterelle",
+      "art": "mush-chanterelle"
+    },
+    {
+      "id": "jack_o_lantern",
+      "art": "mush-jack-o-lantern"
+    },
+    {
+      "id": "doorbell_doug",
+      "art": "mush-doorbell-doug"
+    }
   ]
 }

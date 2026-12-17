@@ -86,13 +86,13 @@ Each person works **one building** and does **one role**:
 - ✅ **If you can't pay wages,** staff take the day off unpaid instead of leaving for good (Andrew, 17 Dec). Nobody quits. Cozy.
 - Firing is just "let go": no drama, they go back to the pool.
 
-## First build (17 Dec, game v0.23.0, waiting for playtest) 🟡
+## First build (17 Dec, game v0.25.0, waiting for playtest) 🟡
 Andrew said go (17 Dec): drying room, teas and dried packs, then staff. Numbers are guesses in `src/data/cannery.json`, `src/data/staff.json` and `economy.json`.
 - **The cannery** sits on the beach next to the Port Bellows dock. Buy it for $600 once the shed's walls are sealed. Inside: a drying rack and a tea table, plus a second drying rack ($250) and a dehumidifier ($80).
 - **Making things:** pick a recipe at a station, play a short mini-game, and it's ready the next morning. Batches use your lowest grades first and never touch order mushrooms. Dried packs (300 g of pearl, blue, lion's mane or chestnut) and teas (lion's mane tea from 100 g, oyster broth from 150 g of pearl). The product's grade is the average of what went in; grade B products pay 85%, C 70%.
 - **Damp days:** a drying batch loaded on a rainy or foggy day has a 50% chance to drop a grade, unless you own the dehumidifier. The drying room warns you.
 - **Bellows Apothecary** (Ida) next to Wren's cottage buys products once you buy a $300 kitchen licence there. Each product has a weekly full-price limit (3 to 6), then half price. Open 9 AM to 5 PM.
-- **Staff:** once you own the net loft, the job board has Hire help. Pip and Rosa (pickers, $12 and $13 a day), Old Hal and Moss (keepers, $15 and $14). Send each to your land or the net loft. Each morning they're paid, then pickers pick ready bags into your basket, and keepers cut out mold and wipe everything down. New hires slip up 15% of the time (a bag a grade lower, a missed spot), dropping to 2% with experience. Can't pay: they take the day off. Their lines come first in the morning news.
+- **Staff:** once you own the net loft, the job board has Hire help. Pip and Rosa (pickers, $12 and $13 a day), Old Hal and Moss (keepers, $15 and $14). Send each to your land, the net loft or the Fernhollow log yard. Each morning they're paid, then pickers pick ready bags into your basket, and keepers cut out mold and wipe everything down. New hires slip up 15% of the time (a bag a grade lower, a missed spot), dropping to 2% with experience. Can't pay: they take the day off. Their lines come first in the morning news.
 - Not built yet: tinctures, reishi, labels and brand, cannery hand, runner. Stand-in pictures until art requests #44 to #48 arrive.
 
 ## Build order (when Andrew says go) 🟡

@@ -2,7 +2,7 @@
 // whether you've discovered it yet, what it usually sells for, and how much you have to sell.
 // The list of pages and their pictures lives in src/data/catalog.json. Nothing about drawing here.
 import catalogData from '../data/catalog.json';
-import { ECON, growableSpecies, species, speciesLock } from './growLogic';
+import { ECON, growableSpecies, room, species, speciesLock } from './growLogic';
 import { FORAGE, RARITY_LABEL, findConfig, forageState, speciesName } from './forage';
 import { lotValue, splitForOrder } from './economy';
 import { hoursLeft } from './melt';
@@ -70,7 +70,7 @@ export function catalogCards(s: GameState): CatalogCard[] {
     const tag = wild ? `${RARITY_LABEL[wild.rarity]} · ${where}` : `Grow kit`;
     if (!known) {
       const lock = growable.has(id) ? speciesLock(s, id) : undefined;
-      return { id, art, known, name: '???', tag, price: '$ ?', status: lock ? (species(id).rooms ? 'Sold at the net loft in Saltmere' : 'Locked at the store') : wild ? 'Not found yet' : 'Not grown yet' };
+      return { id, art, known, name: '???', tag, price: '$ ?', status: lock ? (species(id).rooms ? soldWhere(id) : 'Locked at the store') : wild ? 'Not found yet' : 'Not grown yet' };
     }
     const grown = s.journal[id]?.timesHarvested ?? 0;
     const found = s.found![id] ?? 0;
@@ -132,4 +132,11 @@ export function catalogSummary(s: GameState): string {
   const have = CATALOG.pages.filter((p) => knows(s, p.id)).length;
   const waiting = s.finds!.length;
   return `📖 Catalog: ${have} of ${CATALOG.pages.length} discovered${waiting ? `, ${waiting} waiting for ${FORAGE.expert.name}` : ''}.  Tap to open.`;
+}
+
+/** Where a mushroom that only grows in one place is sold (its notes and kits are sold at that building). */
+function soldWhere(id: string): string {
+  const r = room(species(id).rooms![0]);
+  const town = r.town === 'saltmere' ? 'Saltmere' : r.town === 'fernhollow' ? 'Fernhollow' : 'town';
+  return `Sold at ${r.place ?? r.name} in ${town}`;
 }

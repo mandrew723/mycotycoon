@@ -99,7 +99,7 @@ export function townOfRoom(roomId: string): string {
 
 /** The town of the building you walked into (the cabin's land unless you're in the net loft). */
 export function townInside(s: GameState): string {
-  return s.inside === 'loft' ? 'saltmere' : 'home';
+  return s.inside === 'loft' ? 'saltmere' : s.inside === 'logyard' ? 'fernhollow' : 'home';
 }
 
 /** Grow spaces you own in the town you're in: the only ones the place tabs switch between. */
@@ -243,7 +243,7 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   const sp = species(speciesId);
   // Some mushrooms only grow in one place (chestnuts need the net loft's sea air)
   if (sp.rooms && !sp.rooms.includes(roomOf(s, s.selected))) {
-    return `${sp.name} mushrooms only grow in ${sp.rooms.map((r) => room(r).short).join(' or ')}: they need its cool, damp sea air. Start this kit there.`;
+    return `${sp.name} only grows in ${room(sp.rooms[0]).place ?? sp.rooms.map((r) => room(r).short).join(' or ')}. Start this one there.`;
   }
   s.kitStock[speciesId]--;
   s.grows[s.selected] = {
