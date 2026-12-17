@@ -6,7 +6,7 @@ import { speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, wildNote } from './orders';
 import type { BasketLot, GameState, Grade, OrderConfig } from './types';
 
-export type MarketId = 'port_bellows' | 'saltmere';
+export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow';
 
 interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
@@ -24,15 +24,24 @@ interface TownsConfig {
       weekly: Omit<OrderConfig, 'id' | 'from'> & { missed: string };
     };
   };
+  fernhollow: {
+    market: Hours & { name: string; vendorLines: string[] };
+    letter: { species: number; give: string; hint: string };
+    membership: { name: string; price: number };
+    owner: string;
+    hello: string;
+    after: string[];
+  };
 }
 
 export const TOWNS = townsData as unknown as TownsConfig;
 export const SALT = TOWNS.saltmere;
+export const FERN = TOWNS.fernhollow;
 
 // ---------- Opening hours ----------
 
 export function marketHours(m: MarketId): Hours & { name: string; vendorLines: string[] } {
-  return m === 'saltmere' ? SALT.market : ECON.market;
+  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : ECON.market;
 }
 
 export function isOpenAt(h: Hours, minutes: number) {
@@ -66,7 +75,7 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
 
 // ---------- Demand spikes ----------
 
-const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere' };
+const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow' };
 
 /**
  * Each morning, maybe one market wants one mushroom more than usual, for that day only.
@@ -78,6 +87,7 @@ export function rollSurge(s: GameState): string[] {
   s.surge = undefined;
   const markets: MarketId[] = ['port_bellows'];
   if (saltmere(s).permit) markets.push('saltmere');
+  if (fernhollow(s).member) markets.push('fernhollow');
   const kinds = cfg.species.filter((id) => ECON.prices[id] && !speciesLock(s, id));
   if (!kinds.length || Math.random() >= cfg.chancePerDay) return [];
   const market = markets[Math.floor(Math.random() * markets.length)];
@@ -252,4 +262,48 @@ export function deliverWeekly(s: GameState): string {
   t.weeklyDone = (t.weeklyDone ?? 0) + 1;
   log(s, `You delivered Tess's weekly chestnuts for $${pay}.`);
   return `${cfg.thanks} (+$${pay})`;
+}
+
+// ---------- Fernhollow: Wren's letter and the river co-op ----------
+
+export function fernhollow(s: GameState) {
+  s.towns ??= {};
+  return (s.towns.fernhollow ??= {});
+}
+
+/** How many different wild mushrooms Wren has confirmed for you (the journal's wild pages). */
+export function speciesFound(s: GameState): number {
+  return Object.values(s.found ?? {}).filter((n) => n > 0).length;
+}
+
+/**
+ * At Wren's cottage: once your journal has enough wild species, she writes you a letter for Otis.
+ * Returns what she says when she hands it over, if she does it now.
+ */
+export function maybeGiveLetter(s: GameState): string | undefined {
+  const t = fernhollow(s);
+  if (t.letter || speciesFound(s) < FERN.letter.species) return undefined;
+  t.letter = true;
+  log(s, "Wren wrote you a letter of introduction for Otis at the Fernhollow river co-op.");
+  return FERN.letter.give;
+}
+
+/** The letter's progress line ("You have 3 of 5"). */
+export function letterHint(s: GameState): string {
+  return FERN.letter.hint.replace('{need}', String(FERN.letter.species)).replace('{have}', String(speciesFound(s)));
+}
+
+/** Join the co-op: needs Wren's letter and the membership share. */
+export function joinCoop(s: GameState): string {
+  const p = FERN.membership;
+  const t = fernhollow(s);
+  if (t.member) return "You're already a member.";
+  if (!t.letter) return `${FERN.owner} shakes his head. "Members only, and I only take folks somebody vouches for. Wren in Port Bellows knows every forager on this coast."`;
+  if (!isOpenAt(FERN.market, s.minutes)) return `The co-op is closed. It's open ${hoursOf(FERN.market)}.`;
+  if (s.money < p.price) return `You need $${p.price - s.money} more for the membership share.`;
+  s.money -= p.price;
+  t.member = true;
+  const msg = `You pay $${p.price} for a ${p.name}. ${FERN.owner} reads Wren's letter twice, smiles, and writes your name in a big green ledger. You can sell at the co-op now!`;
+  log(s, msg);
+  return msg;
 }

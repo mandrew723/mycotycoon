@@ -30,7 +30,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign';
   label: string;
   note?: string; // what tapping a building with no door says
 }
@@ -38,14 +38,21 @@ interface MapData {
   tileSize: number;
   stepMs: number;
   woodsToX: number;
-  areas: { id: string; fromX: number; name: string; toX?: number; fromY?: number }[];
+  areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; travelMinutes?: number }>;
   rows: string[];
   objects: MapObject[];
 }
 
+/** A stretch of the map. With 'toX' it's a box (the headland, the river road), checked before the strips. */
+interface Area { id: string; fromX: number; name: string; toX?: number; fromY?: number; toY?: number }
+
 const MAP = mapData as unknown as MapData;
+
+function inBox(a: Area, x: number, y: number) {
+  return a.toX !== undefined && x >= a.fromX && x <= a.toX && y >= (a.fromY ?? 0) && y <= (a.toY ?? Infinity);
+}
 const PX = ART_SCALE;
 const TS = MAP.tileSize * PX; // one tile on screen (24 px art, drawn 2x = 48 px)
 const COLS = MAP.rows[0].length;
@@ -171,7 +178,12 @@ export class MapScene extends Phaser.Scene {
     this.marker = this.add.graphics().setDepth(4);
 
     // Forage spots: fresh ones each morning, shown as twinkling sparkles in the woods
-    F.refreshSpots(this.s, this.forageTiles(), this.headlandTiles());
+    // The map grew taller (17 Dec), so spots placed on an older, shorter map are placed again
+    if (this.s.mapRows !== ROWS) {
+      F.forageState(this.s).day = -1;
+      this.s.mapRows = ROWS;
+    }
+    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'));
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
 
@@ -498,7 +510,7 @@ export class MapScene extends Phaser.Scene {
   /** Which part of the map you're in (the woods, Port Bellows, the coast road, Saltmere). */
   private area() {
     // A box area (the headland) sits inside another, so check those first
-    const box = MAP.areas.find((x) => x.toX !== undefined && this.tx >= x.fromX && this.tx <= x.toX && this.ty >= (x.fromY ?? 0));
+    const box = MAP.areas.find((x) => inBox(x, this.tx, this.ty));
     if (box) return box;
     let a = MAP.areas[0];
     for (const x of MAP.areas) if (x.toX === undefined && this.tx >= x.fromX) a = x;
@@ -522,6 +534,14 @@ export class MapScene extends Phaser.Scene {
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
       this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
+    } else if (a.id === 'riverroad') {
+      this.say('The river road. Ferns as tall as you, the river talking to itself, and Fernhollow somewhere ahead to the north.');
+    } else if (a.id === 'mosswood') {
+      G.log(this.s, 'You found the mossy woods across the river from Fernhollow.');
+      this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
+    } else if (a.id === 'fernhollow') {
+      G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the signposts.');
+      this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
     }
     saveGame(this.s);
   }
@@ -544,6 +564,10 @@ export class MapScene extends Phaser.Scene {
         return this.openCafe();
       case 'roadsign':
         return this.openRoadSign();
+      case 'riversign':
+        return this.openRiverSign();
+      case 'coop':
+        return T.fernhollow(this.s).member ? this.openMarket('fernhollow') : this.openCoopDesk();
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -561,13 +585,14 @@ export class MapScene extends Phaser.Scene {
 
   // ---------- Foraging ----------
 
-  /** Grass on the headland where shaggy manes come up: walkable tiles inside its box, off the path. */
-  private headlandTiles(): [number, number][] {
-    const a = MAP.areas.find((x) => x.id === 'headland');
+  /** Where a box area's mushrooms come up (shaggy manes on the headland, chanterelles in the mossy woods): walkable tiles inside it, off paths, bridges and sand. */
+  private boxTiles(id: string): [number, number][] {
+    const a = MAP.areas.find((x) => x.id === id);
     if (!a || a.toX === undefined) return [];
     const out: [number, number][] = [];
-    for (let y = a.fromY ?? 0; y < ROWS; y++) for (let x = a.fromX; x <= a.toX; x++) {
-      if (this.isFree(x, y) && MAP.rows[y][x] !== '=' && MAP.rows[y][x] !== 's') out.push([x, y]);
+    for (let y = a.fromY ?? 0; y <= Math.min(ROWS - 1, a.toY ?? ROWS); y++) for (let x = a.fromX; x <= a.toX; x++) {
+      const ch = MAP.rows[y][x];
+      if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b') out.push([x, y]);
     }
     return out;
   }
@@ -583,7 +608,8 @@ export class MapScene extends Phaser.Scene {
     while (queue.length) {
       const [x, y] = queue.shift()!;
       const ch = MAP.rows[y][x];
-      if (x < MAP.woodsToX && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
+      const boxed = MAP.areas.some((a) => inBox(a, x, y)); // the headland and the north have their own mushrooms
+      if (x < MAP.woodsToX && !boxed && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
       for (const [dx, dy] of Object.values(DIRS)) {
         const nx = x + dx, ny = y + dy;
         if (!this.isFree(nx, ny) || seen.has(`${nx},${ny}`)) continue;
@@ -632,8 +658,11 @@ export class MapScene extends Phaser.Scene {
     const waiting = F.forageState(this.s) && (this.s.finds?.length ?? 0);
     const { c, close, top } = this.modal(`${f.name}'s cottage`, `${f.name}, ${f.title}, identifies your wild finds for free.`, 500);
     const r = F.confirmFinds(this.s);
+    // Enough wild species in your journal, and Wren writes you a letter for the Fernhollow co-op
+    const letter = T.maybeGiveLetter(this.s);
+    if (letter) r.lines.push(letter);
     saveGame(this.s);
-    this.text(c, 180, top + 86, r.lines.join('\n'), waiting ? 15 : 17, C.tan, 600);
+    this.text(c, 180, top + 86, r.lines.join('\n'), waiting || letter ? 15 : 17, C.tan, 600);
     this.button(c, 350, top + 430, 260, 52, r.bedtime ? 'Head home to bed' : `Thanks, ${f.name}`, () => {
       close();
       if (r.bedtime) this.goToBed(`Midnight. You walk home from ${f.name}'s and fall into bed.`);
@@ -1053,6 +1082,57 @@ export class MapScene extends Phaser.Scene {
       deliver.setEnabled(false);
     }, C.activity, C.activityEdge);
     deliver.setEnabled(have >= cafe.trial.grams);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
+  }
+
+  // ---------- Fernhollow, up the river road ----------
+
+  /** The two steps to selling at the Fernhollow river co-op, as a checklist. */
+  private fernSteps() {
+    const t = T.fernhollow(this.s);
+    const tick = (done?: boolean) => (done ? '✔' : '☐');
+    const letter = t.letter ? '' : `\n      ${T.letterHint(this.s)}`;
+    return `${tick(t.letter)} 1. Get a letter of introduction from Wren in Port Bellows.${letter}\n`
+      + `${tick(t.member)} 2. Buy a membership share at the river co-op: $${T.FERN.membership.price}.`;
+  }
+
+  /** The signpost at the north edge of Port Bellows: what's up the river, and what it takes. */
+  private openRiverSign() {
+    const t = T.fernhollow(this.s);
+    const been = this.s.visited.includes('fernhollow');
+    const { c, close, top } = this.modal('River Road  →  Fernhollow', 'A mill village up the river, in the old mossy forest. Otis runs the co-op there.', 460);
+    const why = 'The co-op is another market, and lion\'s mane sells especially well up there. Across the river, the mossy woods hide chanterelles.';
+    const how = t.member ? 'You\'re a co-op member. Sell there any day it\'s open.' : `To sell at the co-op:\n${this.fernSteps()}`;
+    const walk = been ? 'Fast travel there from any signpost.' : 'Walk north up the river road. Your first trip is on foot; after that, the signposts can take you.';
+    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
+  }
+
+  /** The river co-op before you're a member: Otis checks for Wren's letter, then sells you a share. */
+  private openCoopDesk() {
+    const f = T.FERN;
+    const t = T.fernhollow(this.s);
+    const p = f.membership;
+    const open = T.isOpenAt(f.market, this.s.minutes);
+    const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
+    this.text(c, 190, top + 104, `The co-op buys from members only.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
+    const bottom = top + 440 - 76;
+    const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {
+      result.setText(T.joinCoop(this.s));
+      saveGame(this.s);
+      this.refreshHud();
+      if (T.fernhollow(this.s).member) {
+        join.setEnabled(false);
+        this.time.delayedCall(1800, () => {
+          close();
+          this.openMarket('fernhollow');
+        });
+      }
+    }, C.button, C.buttonEdge);
+    join.setEnabled(open && !!t.letter && this.s.money >= p.price);
+    if (open && t.letter && this.s.money < p.price) result.setText(`Otis reads Wren's letter. "Well, if Wren says so." You need $${p.price - this.s.money} more for the membership share.`);
+    else if (open && t.letter) result.setText(`Otis reads Wren's letter. "Well, if Wren says so. A share is $${p.price}."`);
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
   }
 }
