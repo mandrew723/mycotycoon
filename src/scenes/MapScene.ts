@@ -438,7 +438,9 @@ export class MapScene extends Phaser.Scene {
     const o = busy ? undefined : this.nearby();
     if (o !== this.near) {
       this.near = o;
-      if (o) this.actBtn.setText(`${o.prompt ?? o.label}  \u25B6`);
+      // On a computer, the button also says the key that does the same thing
+      const key = this.sys.game.device.input.touch ? '' : '   [Space]';
+      if (o) this.actBtn.setText(`${o.prompt ?? o.label}  \u25B6${key}`);
     }
     this.actBtn.setVisible(!!o);
     this.hint.setVisible(!o);
