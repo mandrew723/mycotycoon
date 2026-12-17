@@ -11,7 +11,7 @@ export type MarketId = 'port_bellows' | 'saltmere';
 interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
   overflowFactor: number;
-  surges?: { chancePerDay: number; priceFactor: number; species: string[]; notice: string };
+  surges?: { chancePerDay: number; priceFactor: number; bigChance?: number; bigFactor?: number; species: string[]; notice: string };
   demand: Record<MarketId, Record<string, { max: number; perDay: number }>>;
   saltmere: {
     market: Hours & { name: string; vendorLines: string[] };
@@ -82,11 +82,13 @@ export function rollSurge(s: GameState): string[] {
   if (!kinds.length || Math.random() >= cfg.chancePerDay) return [];
   const market = markets[Math.floor(Math.random() * markets.length)];
   const speciesId = kinds[Math.floor(Math.random() * kinds.length)];
-  s.surge = { day: s.day, market, speciesId, factor: cfg.priceFactor };
+  // Now and then it's a big day
+  const factor = cfg.bigFactor && Math.random() < (cfg.bigChance ?? 0) ? cfg.bigFactor : cfg.priceFactor;
+  s.surge = { day: s.day, market, speciesId, factor };
   const line = cfg.notice
     .replace('{mushroom}', speciesName(speciesId))
     .replace('{town}', TOWN_NAMES[market])
-    .replace('{factor}', String(cfg.priceFactor));
+    .replace('{factor}', String(factor));
   log(s, line);
   return [line];
 }
