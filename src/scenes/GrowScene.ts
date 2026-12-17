@@ -63,6 +63,7 @@ interface SlotArt {
   mist: Button;
   fan: Button;
   action: Button;
+  ready: Phaser.GameObjects.Text;
 }
 
 export class GrowScene extends Phaser.Scene {
@@ -82,6 +83,8 @@ export class GrowScene extends Phaser.Scene {
   private humidifier!: Phaser.GameObjects.Image;
   private fanArt!: Phaser.GameObjects.Image;
   private slots: SlotArt[] = [];
+  private reveal?: number; // the ready bag whose Harvest button shows (mouse over it, or tapped on a phone)
+  private slotSpots: { x: number; baseY: number; i: number }[] = []; // where each bag on screen is, for hover
   private stageTitle!: Phaser.GameObjects.Text;
   private riskText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
@@ -111,6 +114,12 @@ export class GrowScene extends Phaser.Scene {
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
     crisp(this, [...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    // Older saves don't know which building you're in: work it out from the room on screen
+    const r0 = this.s.room ?? 'shelf';
+    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : 'cabin';
+    // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
+    if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
+    this.reveal = undefined;
     // Coming in from outside: make sure the picked spot is one in the place you're looking at
     const here = G.spotsIn(this.s, G.currentRoom(this.s));
     if (!here.includes(this.s.selected)) this.s.selected = here[0] ?? 0;
@@ -139,7 +148,7 @@ export class GrowScene extends Phaser.Scene {
       }).setOrigin(0.5, 0).setDepth(2);
       // Tapping the bag itself picks it, so its details show at the top right
       const hit = this.add.zone(0, 0, 110, 130).setInteractive({ useHandCursor: true });
-      hit.on('pointerup', () => this.selectSlot(this.spotAt(i)));
+      hit.on('pointerup', () => this.tapBag(i));
       this.slots.push({ bag, shroom, mold, label, hit } as SlotArt);
     }
     // Bars, the empty-spot outline and warning marks are drawn over the bags
@@ -149,6 +158,8 @@ export class GrowScene extends Phaser.Scene {
       slot.mist = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => G.mist(this.s)), C.care, C.careEdge, ICON.mist).setDepth(4);
       slot.fan = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => G.fan(this.s)), C.care, C.careEdge, ICON.fan).setDepth(4);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
+      slot.ready = this.add.text(0, 0, 'Ready!', { fontFamily: SANS, fontSize: '12px', color: hex(C.amber) }).setOrigin(0.5).setDepth(2).setVisible(false);
+      this.tweens.add({ targets: slot.ready, alpha: { from: 1, to: 0.45 }, duration: 600, yoyo: true, repeat: -1 });
     });
 
     // Top bar
@@ -187,6 +198,7 @@ export class GrowScene extends Phaser.Scene {
     btn(322, 140, 'Catalog', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge);
     btn(470, 150, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
     btn(628, 150, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(786, 158, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
 
     this.refresh();
@@ -197,6 +209,29 @@ export class GrowScene extends Phaser.Scene {
   /** Which spot (index into grows) the k-th bag on screen is. */
   private spotAt(k: number): number | undefined {
     return G.spotsIn(this.s, G.currentRoom(this.s))[k];
+  }
+
+  /** Tapping a bag picks it; on a ready bag it also shows the Harvest button (how phones see it). */
+  private tapBag(k: number) {
+    const i = this.spotAt(k);
+    if (this.overlay || i === undefined) return;
+    const ready = this.s.grows[i]?.stage === 'ready';
+    if (ready && this.reveal !== i) {
+      this.reveal = i;
+      if (i === this.s.selected) this.refresh();
+    }
+    this.selectSlot(i);
+  }
+
+  /** With a mouse, the Harvest button shows while the pointer is over a ready bag. */
+  private hoverAt(p: Phaser.Input.Pointer) {
+    if (this.overlay || p.wasTouch) return;
+    const over = this.slotSpots.find((b) => Math.abs(p.x - b.x) <= 58 && p.y >= b.baseY - 128 && p.y <= b.baseY + 4);
+    const next = over && this.s.grows[over.i]?.stage === 'ready' ? over.i : undefined;
+    if (next !== this.reveal) {
+      this.reveal = next;
+      this.refresh();
+    }
   }
 
   private selectSlot(i: number | undefined) {
@@ -307,9 +342,9 @@ export class GrowScene extends Phaser.Scene {
     const twoRows = roomId === 'tent' || inRack;
     this.placeText.setText(roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
 
-    // Tabs, once there's more than one grow space
-    const owned = G.roomsOwned(s);
-    let tx = 16;
+    // Tabs, once there's more than one grow space in this town
+    const owned = G.roomsHere(s);
+    let ty = 62;
     for (const tab of this.roomTabs) {
       const id = tab.getData('room') as string;
       const have = owned.length > 1 && owned.includes(id);
@@ -317,7 +352,8 @@ export class GrowScene extends Phaser.Scene {
       const on = id === roomId;
       tab.setVisible(have).setText(`${on ? '▶ ' : ''}${G.room(id).short}${warn ? ' ⚠' : ''}`)
         .setColor(hex(on ? C.cream : C.tan)).setBackgroundColor(hex(on ? C.button : C.panel));
-      if (have) { tab.setX(tx); tx += tab.width + 6; }
+      // Stacked down the left edge, so they never run into the details panel (Andrew, 17 Dec)
+      if (have) { tab.setPosition(16, ty); ty += tab.height + 6; }
     }
 
     // The room picture: the cabin is lantern-lit after 7 PM; the tent and racks just dim
@@ -328,6 +364,7 @@ export class GrowScene extends Phaser.Scene {
     this.drawSpace(roomId);
 
     const multi = s.grows.length > 1;
+    this.slotSpots = [];
     this.slots.forEach((slot, k) => {
       const i = spots[k];
       const has = i !== undefined;
@@ -335,6 +372,7 @@ export class GrowScene extends Phaser.Scene {
       const baseY = lay.shelves[Math.floor(k / 4)] ?? lay.shelves[0];
       const g = has ? s.grows[i] : null;
       slot.hit.setPosition(x, baseY - 62);
+      if (has) this.slotSpots.push({ x, baseY, i });
       if (has) slot.hit.setInteractive({ useHandCursor: true });
       else slot.hit.disableInteractive();
       slot.label.setVisible(has && multi).setPosition(x, baseY + 4);
@@ -344,7 +382,7 @@ export class GrowScene extends Phaser.Scene {
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
-      this.drawSlot(slot, has ? g : undefined, x, baseY);
+      this.drawSlot(slot, has ? g : undefined, x, baseY, i === this.reveal);
       if (has && multi && i === s.selected) {
         // A soft frame around the picked bag
         a.lineStyle(3, 0xfff1c8, 0.85).strokeRoundedRect(x - 58, baseY - 128, 116, 132, 8);
@@ -380,7 +418,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   /** g === undefined means this spot isn't owned yet; null means owned but empty. */
-  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, baseY: number) {
+  private drawSlot(slot: SlotArt, g: Grow | null | undefined, x: number, baseY: number, revealed = false) {
     const a = this.art;
     const { bag, shroom, mold, mist, fan, action } = slot;
     shroom.setVisible(false);
@@ -388,6 +426,7 @@ export class GrowScene extends Phaser.Scene {
     mist.setVisible(false);
     fan.setVisible(false);
     action.setVisible(false);
+    slot.ready.setVisible(false);
     bag.clearTint().setPosition(x, baseY + PX);
     if (g === undefined) {
       bag.setVisible(false);
@@ -468,7 +507,16 @@ export class GrowScene extends Phaser.Scene {
       bar(baseY - 30, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1);
       bar(baseY - 16, g.freshAir, sp.freshAir.goodMin, 100);
     }
-    if (g.stage === 'ready') this.placeAction(action, 'Harvest', x, baseY - 50, 96, 34, true);
+    if (g.stage === 'ready') {
+      // A small glowing "Ready" tag just above the bars; the Harvest button itself only
+      // shows when you point at the bag (mouse) or tap it (phone), so it doesn't hide the mushrooms.
+      if (!revealed) {
+        a.fillStyle(C.amber, 0.5).fillRoundedRect(x - 30, baseY - 55, 60, 22, 11);
+        a.fillStyle(0x2a1a12, 0.92).fillRoundedRect(x - 26, baseY - 52, 52, 16, 8);
+      }
+      slot.ready.setPosition(x, baseY - 44).setVisible(!revealed);
+      if (revealed) this.placeAction(action, 'Harvest', x, baseY - 50, 96, 34, true);
+    }
   }
 
   private placeAction(b: Button, text: string, cx: number, cy: number, w: number, h: number, on: boolean) {
@@ -520,8 +568,11 @@ export class GrowScene extends Phaser.Scene {
   private goOutside() {
     if (this.overlay) return;
     saveGame(this.s);
+    // You leave through the door you came in, even after switching to another building's tab
+    // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    this.scene.start('Map', { state: this.s, at: r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : 'cabin' });
+    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : 'cabin');
+    this.scene.start('Map', { state: this.s, at });
   }
 
   private doClean() {
@@ -534,6 +585,7 @@ export class GrowScene extends Phaser.Scene {
     if (this.overlay) return;
     this.clock.reset();
     const dayBefore = this.s.day;
+    this.s.inside = 'cabin'; // you sleep at home
     // Falling asleep at midnight is just one night. Only tapping Sleep yourself can sleep through until something changes.
     const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);
     report.push(...O.morningOrderCheck(this.s));
