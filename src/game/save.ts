@@ -1,16 +1,49 @@
 // Auto-save to the browser, so the game picks up where you left off
-// (on the same device and browser).
+// (on the same device and browser). There are four save slots, so up to four
+// games can run side by side (Andrew, 17 Dec). Each slot is kept separately.
 import { ECON } from './growLogic';
 import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 
-const KEY = 'mycotycoon-save-v1';
+export const SLOT_COUNT = 4;
+// Before save slots there was one save under this name. It moves into slot 1.
+const OLD_KEY = 'mycotycoon-save-v1';
+const slotKey = (slot: number) => `mycotycoon-save-v1-slot${slot}`;
+
+// The slot being played. Every save during play goes here.
+let activeSlot = 1;
+
+export function setActiveSlot(slot: number) {
+  activeSlot = slot;
+}
+
+/** Move a save from before slots existed into slot 1 (only if slot 1 is still empty). */
+function moveOldSave() {
+  try {
+    const old = localStorage.getItem(OLD_KEY);
+    if (old === null) return;
+    if (localStorage.getItem(slotKey(1)) === null) localStorage.setItem(slotKey(1), old);
+    localStorage.removeItem(OLD_KEY);
+  } catch {
+    /* storage blocked: nothing to move */
+  }
+}
+
+/** The game in a slot, or null if the slot is empty. */
+export function loadSlot(slot: number): GameState | null {
+  moveOldSave();
+  try {
+    return upgrade(localStorage.getItem(slotKey(slot)));
+  } catch {
+    return null;
+  }
+}
 
 type OldSave = GameState & { grow?: Grow | null; basketGrams?: number; kits?: number };
 
-export function loadGame(): GameState | null {
+/** Bring a save from an older version of the game up to date. */
+function upgrade(raw: string | null): GameState | null {
   try {
-    const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as OldSave;
     if (s.version !== 1) return null;
@@ -55,15 +88,16 @@ export function loadGame(): GameState | null {
 
 export function saveGame(s: GameState) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    localStorage.setItem(slotKey(activeSlot), JSON.stringify(s));
   } catch {
     /* storage full or blocked: keep playing without saving */
   }
 }
 
-export function clearSave() {
+/** Erase the game in one slot. */
+export function clearSlot(slot: number) {
   try {
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(slotKey(slot));
   } catch {
     /* ignore */
   }
