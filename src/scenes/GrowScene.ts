@@ -6,6 +6,8 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { showGuide } from './GuideScene';
+import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
 import { showCards } from './CardsScene';
 import { catalogSummary } from '../game/catalog';
@@ -92,6 +94,7 @@ export class GrowScene extends Phaser.Scene {
 
   private cleanBtn!: Button;
   private sleepBtn!: Button;
+  private outsideBtn!: Button;
   private notebookBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
@@ -156,8 +159,8 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => G.mist(this.s)), C.care, C.careEdge, ICON.mist).setDepth(4);
-      slot.fan = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => G.fan(this.s)), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.mist = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
+      slot.fan = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
       slot.ready = this.add.text(0, 0, 'Ready!', { fontFamily: SANS, fontSize: '12px', color: hex(C.amber) }).setOrigin(0.5).setDepth(2).setVisible(false);
       this.tweens.add({ targets: slot.ready, alpha: { from: 1, to: 0.45 }, duration: 600, yoyo: true, repeat: -1 });
@@ -198,13 +201,43 @@ export class GrowScene extends Phaser.Scene {
     this.notebookBtn = btn(164, 150, 'Notebook', () => this.showNotebook(), C.plain, C.plainEdge, ICON.notebook);
     btn(322, 140, 'Catalog', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge);
     btn(470, 150, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    btn(628, 150, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.outsideBtn = btn(628, 150, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(786, 158, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
 
     this.refresh();
     if (this.startData.message) this.setFeedback(this.startData.message);
     if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
+    showGuide(this, this.s, 'cabin');
+  }
+
+  /** For the new-player guide: the button or bag a tip is about. */
+  guideTarget(tipId: string): Phaser.Geom.Rectangle | undefined {
+    const shown = this.slots.filter((sl) => sl.bag.visible);
+    switch (tipId) {
+      case 'open_kit': {
+        const plus = this.slots.find((sl) => sl.action.visible && sl.action.caption() === '+');
+        return plus?.action.area();
+      }
+      case 'care': {
+        const sl = shown.find((x) => x.mist.visible);
+        if (!sl) return undefined;
+        return Phaser.Geom.Rectangle.Union(sl.mist.area(), sl.fan.area());
+      }
+      case 'harvest': {
+        const b = this.slotSpots.find((x) => this.s.grows[x.i]?.stage === 'ready');
+        return b ? new Phaser.Geom.Rectangle(b.x - 58, b.baseY - 128, 116, 132) : undefined;
+      }
+      case 'wait': return Phaser.Geom.Rectangle.Union(this.outsideBtn.area(), this.sleepBtn.area());
+      case 'daily': return this.sleepBtn.area();
+      case 'sell': return this.outsideBtn.area();
+      case 'mold': return this.cleanBtn.area();
+      default: return undefined;
+    }
+  }
+
+  guideBusy(): boolean {
+    return !!this.overlay;
   }
 
   /** Which spot (index into grows) the k-th bag on screen is. */
@@ -586,6 +619,7 @@ export class GrowScene extends Phaser.Scene {
     if (this.overlay) return;
     this.clock.reset();
     const dayBefore = this.s.day;
+    Guide.slept(this.s);
     this.s.inside = 'cabin'; // you sleep at home
     // Falling asleep at midnight is just one night. Only tapping Sleep yourself can sleep through until something changes.
     const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);

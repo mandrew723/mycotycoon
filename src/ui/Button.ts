@@ -93,6 +93,16 @@ export class Button extends Phaser.GameObjects.Container {
     this.label.setX(left + iconW + this.label.width / 2);
   }
 
+  /** Where the button sits on screen (used by the new-player guide to outline it). */
+  area(): Phaser.Geom.Rectangle {
+    return new Phaser.Geom.Rectangle(this.x, this.y, this.bw, this.bh);
+  }
+
+  /** The words on the button. */
+  caption(): string {
+    return this.label.text;
+  }
+
   /** Change the button's size (used by the small buttons that sit on each grow bag). */
   resize(w: number, h: number) {
     if (w === this.bw && h === this.bh) return this;
