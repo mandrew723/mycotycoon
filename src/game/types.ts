@@ -178,7 +178,7 @@ export interface GameState {
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
-  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
+  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
   finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
@@ -188,8 +188,8 @@ export interface GameState {
   nextOrderDay?: number; // no new order before this day
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
-  surge?: { day: number; market: 'port_bellows' | 'saltmere'; speciesId: string; factor: number }; // today's demand spike, if any
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number } }; // weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow'; speciesId: string; factor: number }; // today's demand spike, if any
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean } }; // fernhollow: Wren's letter, co-op membership. weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -198,6 +198,7 @@ export interface GameState {
   staff?: { id: string; place: string; daysWorked: number }[];
   // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.
   guide?: { done: string[]; off?: boolean };
+  mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
 }
 
