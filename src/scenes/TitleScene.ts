@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { newGame } from '../game/growLogic';
-import { clearSave, loadGame, saveGame } from '../game/save';
+import { SLOT_COUNT, clearSlot, loadSlot, saveGame, setActiveSlot } from '../game/save';
+import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
-import { C, SERIF, hex } from '../ui/theme';
+import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
 
 // Title screen: pixel art background and logo (made by ChatGPT, see art-direction/chatgpt-art-brief.md).
@@ -32,42 +33,7 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const saved = loadGame();
-    if (saved) {
-      new Button(this, cx - 230, 456, 220, 56, `Continue (day ${saved.day})`, () => this.scene.start('Grow', { state: saved }));
-      // Erasing a save takes two separate taps at least a second apart, so a quick
-      // double-tap can't wipe your game by accident (playtest fix, 16 Dec).
-      let armedAt = -Infinity;
-      const restart = new Button(this, cx + 10, 456, 220, 56, 'New game', () => {
-        const wait = this.time.now - armedAt;
-        if (wait < 1000 || wait > 6000) {
-          if (wait >= 1000) {
-            armedAt = this.time.now;
-            restart.setText('Erase save? Tap again');
-          }
-          return;
-        }
-        clearSave();
-        const s = newGame();
-        saveGame(s);
-        this.scene.start('Grow', { state: s });
-      }, C.danger, C.dangerEdge);
-    } else {
-      const prompt = this.add
-        .text(cx, 470, 'Tap or click to start', {
-          fontFamily: SERIF, fontSize: '28px', color: '#fff6e2', stroke: '#3a2414', strokeThickness: 5,
-        })
-        .setOrigin(0.5);
-      this.tweens.add({ targets: prompt, alpha: 0.3, duration: 900, yoyo: true, repeat: -1 });
-      const start = () => {
-        const s = newGame();
-        saveGame(s);
-        this.scene.start('Grow', { state: s });
-      };
-      this.input.once('pointerdown', start);
-      this.input.keyboard?.once('keydown-SPACE', start);
-      this.input.keyboard?.once('keydown-ENTER', start);
-    }
+    this.slotCards();
 
     this.fullScreenOption();
 
@@ -78,6 +44,69 @@ export class TitleScene extends Phaser.Scene {
         color: hex(C.cream),
       })
       .setOrigin(1, 1);
+  }
+
+  /**
+   * Four save slots side by side (Andrew, 17 Dec). Each shows how far that game has got,
+   * with a button to play it and, for a used slot, a Restart button that erases it.
+   */
+  private slotCards() {
+    const w = 216, h = 222, gap = 16, y = 300;
+    const left = (960 - (SLOT_COUNT * w + (SLOT_COUNT - 1) * gap)) / 2;
+    for (let i = 0; i < SLOT_COUNT; i++) {
+      const slot = i + 1;
+      const x = left + i * (w + gap);
+      const saved = loadSlot(slot);
+      this.add.rectangle(x, y, w, h, 0x1f2a24, 0.85).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
+      this.add.text(x + w / 2, y + 10, `Game ${slot}`, { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setOrigin(0.5, 0);
+      this.add.text(x + w / 2, y + 46, saved ? this.slotSummary(saved) : 'Empty', {
+        fontFamily: SANS, fontSize: '17px', color: hex(saved ? C.cream : C.dim), align: 'center', lineSpacing: 4,
+      }).setOrigin(0.5, 0);
+      new Button(this, x + 12, y + 108, w - 24, 52, saved ? 'Continue' : 'New game', () => {
+        if (saved) this.play(slot, saved);
+        else this.startFresh(slot);
+      });
+      if (saved) this.restartButton(slot, x + 12, y + 168, w - 24);
+    }
+  }
+
+  private slotSummary(s: GameState) {
+    const kinds = Object.keys(s.journal ?? {}).length;
+    return `Day ${s.day}  ·  $${s.money}\n${kinds ? `${kinds} ${kinds === 1 ? 'kind' : 'kinds'} grown` : 'No harvests yet'}`;
+  }
+
+  /**
+   * Erasing a game takes two separate taps at least a second apart, so a quick
+   * double-tap can't wipe it by accident (playtest fix, 16 Dec).
+   */
+  private restartButton(slot: number, x: number, y: number, w: number) {
+    let armedAt = -Infinity;
+    const b = new Button(this, x, y, w, 42, 'Restart', () => {
+      const wait = this.time.now - armedAt;
+      if (wait < 1000 || wait > 6000) {
+        if (wait >= 1000) {
+          armedAt = this.time.now;
+          b.setText('Erase? Tap again');
+          // Change of heart: after 6 seconds the button goes back to normal
+          this.time.delayedCall(6000, () => b.active && b.setText('Restart'));
+        }
+        return;
+      }
+      clearSlot(slot);
+      this.startFresh(slot);
+    }, C.danger, C.dangerEdge);
+  }
+
+  private startFresh(slot: number) {
+    const s = newGame();
+    setActiveSlot(slot);
+    saveGame(s);
+    this.scene.start('Grow', { state: s });
+  }
+
+  private play(slot: number, s: GameState) {
+    setActiveSlot(slot);
+    this.scene.start('Grow', { state: s });
   }
 
   /**

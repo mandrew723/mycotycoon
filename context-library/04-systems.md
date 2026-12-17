@@ -175,7 +175,7 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 ✅ **Identifying finds (Andrew, 1 Dec):** wild finds come home **Unconfirmed**. Early on, an expert character must confirm them before you can sell. Later, getting the **field guide** book lets you identify finds yourself through an ID puzzle; a wrong ID that gets sold costs a lot of reputation. Full detail: `03-mushroom-species.md` section 5.
 
 ## 4.8 Saving, settings, accessibility 🟡
-Auto-save. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
+Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
 
 ## 4.9 Time ✅
 - A clock ticks during the day (updated after playtesting, 1 Dec). Sleeping ends the day.
