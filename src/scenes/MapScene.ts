@@ -12,6 +12,8 @@ import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { showGuide } from './GuideScene';
+import * as Guide from '../game/guide';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
@@ -218,6 +220,17 @@ export class MapScene extends Phaser.Scene {
 
     this.refreshHud();
     this.checkTown();
+    Guide.mark(this.s, 'went_outside');
+    showGuide(this, this.s, 'map');
+  }
+
+  /** For the new-player guide: outdoors, tips don't point at anything. */
+  guideTarget(): Phaser.Geom.Rectangle | undefined {
+    return undefined;
+  }
+
+  guideBusy(): boolean {
+    return !!this.overlay;
   }
 
   // ---------- HUD ----------

@@ -60,6 +60,7 @@ export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: [null], spotRooms: ['shelf'], room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
+    guide: { done: [] },
   };
   Wx.updateForecast(s);
   log(s, 'You arrive at the cabin near Port Bellows. A pearl oyster grow kit sits on the shelf.');
