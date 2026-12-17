@@ -9,6 +9,7 @@ import { popupOpen, showPopup } from './PopupScene';
 import { showCards } from './CardsScene';
 import { catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
+import * as T from '../game/towns';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
@@ -536,6 +537,7 @@ export class GrowScene extends Phaser.Scene {
     // Falling asleep at midnight is just one night. Only tapping Sleep yourself can sleep through until something changes.
     const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);
     report.push(...O.morningOrderCheck(this.s));
+    report.push(...T.rollSurge(this.s));
     saveGame(this.s);
     this.refresh();
     // The morning news goes on the shelf card (and in the notebook), so nothing needs a tap to dismiss.

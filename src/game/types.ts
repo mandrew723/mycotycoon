@@ -185,6 +185,7 @@ export interface GameState {
   nextOrderDay?: number; // no new order before this day
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
+  surge?: { day: number; market: 'port_bellows' | 'saltmere'; speciesId: string; factor: number }; // today's demand spike, if any
   towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number } }; // weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   log: LogEntry[]; // newest first
 }

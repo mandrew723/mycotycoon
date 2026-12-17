@@ -710,7 +710,9 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 240, y, `${g.name} · grade ${g.grade}`, 17, C.cream, 300);
       const limit = left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
-      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${melt || limit}`, 13, melt ? C.amber : C.dim, 300);
+      const surge = T.surgeFactor(this.s, m, g.speciesId);
+      const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
+      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 300);
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(g.grams, v)) }, message);
       this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
       c.add(this.add.text(624, y + 26, T.kg(pick), { fontFamily: SANS, fontSize: '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
