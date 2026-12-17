@@ -27,3 +27,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
 | portraits-staff.png | 4 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json) | Hire help |
 | portrait-ida.png / portrait-wren.png / portrait-player.png | 64x64 | | apothecary, Wren's cottage; player portrait not used yet |
+| chore-items.png | 11 x 36x36 | straw bundle, chopped straw, jar, labelled jar, kitchen scraps, fish crate, log, compost lump, faded patch, fresh paint, crumbs | chore mini-games |
+| chore-targets.png | 5 x 140x115 | soak bucket, shelf, dock cart, woodpile, compost heap | chore mini-games (carry) |
+| chore-surfaces.png | 3 x 320x135 | compost heap, bait shop sign, church hall floor | chore mini-games (wipe) |
+| chore-tools.png | 3 x 24x40 | garden fork, paintbrush, broom (working end at the bottom middle) | chore mini-games (wipe) |
