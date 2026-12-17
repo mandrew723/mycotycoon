@@ -167,7 +167,7 @@ export class MapScene extends Phaser.Scene {
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
       const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
-      const sprite = fixedUp ? 'map-shed-fixed' : o.sprite;
+      const sprite = fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
       this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;

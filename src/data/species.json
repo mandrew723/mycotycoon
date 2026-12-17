@@ -224,7 +224,6 @@
       "logyard",
       "logyard2"
     ],
-    "tint": "#8a5a3c",
     "colonizeDays": 8,
     "pinDays": 1,
     "fruitDays": 3,
@@ -283,7 +282,6 @@
       "logyard",
       "logyard2"
     ],
-    "tint": "#a8744c",
     "colonizeDays": 6,
     "pinDays": 1,
     "fruitDays": 3,
