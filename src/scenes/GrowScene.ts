@@ -47,7 +47,7 @@ const LAYOUT: Record<string, { art: string; xs: number[]; shelves: number[] }> =
   rack: { art: 'shed-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
 };
 /** Grow spaces drawn with the shed's rack picture (the net loft borrows it until it has its own). */
-const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2'];
+const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2', 'logyard', 'logyard2'];
 const layoutFor = (roomId: string) => LAYOUT[RACK_ROOMS.includes(roomId) ? 'rack' : roomId === 'tent' ? 'tent' : 'shelf'];
 /** Where the cabin shelf's bags go when you own fewer than four spots. */
 const SHELF_X: Record<number, number[]> = { 1: [576], 2: [480, 680], 3: [400, 576, 752], 4: [320, 480, 640, 800] };
@@ -120,7 +120,7 @@ export class GrowScene extends Phaser.Scene {
     crisp(this, [...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
-    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : 'cabin';
+    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : 'cabin';
     // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
     if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
     this.reveal = undefined;
@@ -374,7 +374,7 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = RACK_ROOMS.includes(roomId);
     const twoRows = roomId === 'tent' || inRack;
-    this.placeText.setText(roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
+    this.placeText.setText(roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -605,7 +605,7 @@ export class GrowScene extends Phaser.Scene {
     // You leave through the door you came in, even after switching to another building's tab
     // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : 'cabin');
+    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : 'cabin');
     this.scene.start('Map', { state: this.s, at });
   }
 

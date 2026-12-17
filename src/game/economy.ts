@@ -1,6 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
-import { ECON, addSpots, advanceClock, clockText, log, species } from './growLogic';
+import { ECON, addSpots, advanceClock, clockText, log, room, species } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
@@ -135,7 +135,7 @@ export function buy(s: GameState, id: string): string {
     const id = item.speciesId ?? 'pearl_oyster';
     s.kitStock[id] = (s.kitStock[id] ?? 0) + 1;
     msg = species(id).rooms
-      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack here in the loft.`
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack here in ${room(species(id).rooms![0]).place ?? 'this building'}.`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
   } else if (item.kind === 'guide') {
     s.owned.push(item.id);
