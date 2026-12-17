@@ -1,12 +1,17 @@
 {
-  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses.",
+  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses. FERNHOLLOW (Andrew, 17 Dec: chapter 3, the first inland town): a mill village up the river road, north of Port Bellows. Its market is the river co-op, run by Otis out of the old mill. To sell there you need Wren's letter of introduction (she writes it once your journal has 'letter.species' different wild mushrooms that she's confirmed), then a co-op membership share ('membership.price'). All numbers are guesses.",
   "overflowFactor": 0.5,
   "surges": {
     "chancePerDay": 0.4,
     "priceFactor": 1.5,
     "bigChance": 0.2,
     "bigFactor": 2,
-    "species": ["pearl_oyster", "blue_oyster", "lions_mane", "chestnut"],
+    "species": [
+      "pearl_oyster",
+      "blue_oyster",
+      "lions_mane",
+      "chestnut"
+    ],
     "notice": "{mushroom} is in high demand in {town} today. Buyers will pay {factor}x normal prices."
   },
   "demand": {
@@ -40,6 +45,24 @@
       "lions_mane": {
         "max": 1200,
         "perDay": 400
+      },
+      "chestnut": {
+        "max": 900,
+        "perDay": 300
+      }
+    },
+    "fernhollow": {
+      "pearl_oyster": {
+        "max": 900,
+        "perDay": 300
+      },
+      "blue_oyster": {
+        "max": 900,
+        "perDay": 300
+      },
+      "lions_mane": {
+        "max": 1500,
+        "perDay": 500
       },
       "chestnut": {
         "max": 900,
@@ -93,5 +116,34 @@
         "missed": "Tess shrugs. \"No chestnuts this week? I made fish soup instead. Next week, then.\""
       }
     }
+  },
+  "fernhollow": {
+    "market": {
+      "name": "Fernhollow river co-op",
+      "openHour": 8,
+      "closeHour": 18,
+      "vendorLines": [
+        "Otis weighs your mushrooms on a brass scale older than he is.",
+        "The waterwheel creaks outside. Otis says it's been creaking since 1931.",
+        "A hiker buys a bag of mushrooms and asks if they glow. You say no. She looks disappointed.",
+        "Otis: \"Lion's mane sells itself up here. Folks put it in everything.\""
+      ]
+    },
+    "letter": {
+      "species": 5,
+      "give": "Wren takes a pen from behind her ear. \"You've got a real forager's eye now. Otis runs the co-op up in Fernhollow, along the river road north of town. He only takes members he trusts, but he trusts me.\" She folds a letter and hands it to you.",
+      "hint": "Wren writes a letter of introduction for foragers with {need} different wild mushrooms in their journal. You have {have}."
+    },
+    "membership": {
+      "name": "co-op membership share",
+      "price": 350
+    },
+    "owner": "Otis",
+    "hello": "Otis looks up from a sack of grain. \"New face. The co-op is for members only, I'm afraid.\"",
+    "after": [
+      "Otis: \"The mossy woods across the river are full of chanterelles after rain. Mind the jack-o'-lanterns.\"",
+      "Otis: \"That old log yard out back grew shiitake once. Maybe it will again.\"",
+      "Otis: \"Wren and I used to forage together, back when the river road was still a mule track.\""
+    ]
   }
 }

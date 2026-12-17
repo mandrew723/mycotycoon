@@ -29,8 +29,11 @@ interface ForageConfig {
   expert: { name: string; title: string; minutes: number; hello: string; nothing: string };
   safetyNote: string;
   finds: FindConfig[];
-  headland: { spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number] }[] };
+  headland: Zone;
+  mosswood: Zone;
 }
+/** A patch with its own forage spots and finds (the headland, the mossy woods). */
+interface Zone { spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number]; weight?: number }[] }
 
 export const FORAGE = forageData as unknown as ForageConfig;
 const RANK: Record<Rarity, number> = { common: 0, uncommon: 1, rare: 2, special: 3 };
@@ -49,6 +52,7 @@ export function speciesName(id: string): string {
 export function forageState(s: GameState) {
   s.forage ??= { day: 0, spots: [], sinceUncommon: 0, sinceRare: 0 };
   s.forage.headSpots ??= [];
+  s.forage.mossSpots ??= [];
   s.finds ??= [];
   s.found ??= {};
   return s.forage;
@@ -66,20 +70,22 @@ function scatter(candidates: [number, number][], count: number): [number, number
  * Each morning, scatters fresh forage spots over the woods tiles and the headland's grass.
  * Rain and fog bring out more mushrooms.
  */
-export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = []) {
+export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = [], moss: [number, number][] = []) {
   const f = forageState(s);
   if (f.day === s.day) return;
   const wx = Wx.today(s);
   f.spots = scatter(woods, FORAGE.spotsPerDay + (FORAGE.extraSpotsWhen[wx.type] ?? 0));
   const h = FORAGE.headland;
   f.headSpots = scatter(headland, h.spotsPerDay + (h.extraSpotsWhen[wx.type] ?? 0));
+  const mw = FORAGE.mosswood;
+  f.mossSpots = scatter(moss, mw.spotsPerDay + (mw.extraSpotsWhen[wx.type] ?? 0));
   f.day = s.day;
 }
 
 /** Every forage spot showing today, in the woods and on the headland. */
 export function allSpots(s: GameState): [number, number][] {
   const f = forageState(s);
-  return [...f.spots, ...f.headSpots!];
+  return [...f.spots, ...f.headSpots!, ...f.mossSpots!];
 }
 
 export function spotAt(s: GameState, x: number, y: number): boolean {
@@ -106,6 +112,17 @@ function rollFind(s: GameState): FindConfig {
   return options[Math.floor(Math.random() * options.length)];
 }
 
+/** Picks one of a zone's finds, by weight (all equal if no weights are given). */
+function rollZone(z: Zone) {
+  const total = z.finds.reduce((n, x) => n + (x.weight ?? 1), 0);
+  let roll = Math.random() * total;
+  for (const x of z.finds) {
+    roll -= x.weight ?? 1;
+    if (roll < 0) return x;
+  }
+  return z.finds[z.finds.length - 1];
+}
+
 /** True when you'd know this mushroom on sight: Wren has confirmed one before, or you've grown it. */
 export function recognizes(s: GameState, id: string): boolean {
   if (!catalogData.recognizeAfterConfirmed) return false;
@@ -120,11 +137,13 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
   let find: FindConfig;
   let size: [number, number];
   const h = f.headSpots!.findIndex(same);
-  if (h >= 0) {
-    // The headland: bigger clumps of shaggy mane (no effect on the woods' bad-luck counters)
-    f.headSpots!.splice(h, 1);
-    const opts = FORAGE.headland.finds;
-    const pickOne = opts[Math.floor(Math.random() * opts.length)];
+  const mw = f.mossSpots!.findIndex(same);
+  if (h >= 0 || mw >= 0) {
+    // The headland (bigger clumps of shaggy mane) or the mossy woods (chanterelles and look-alikes).
+    // These have their own finds and don't touch the woods' bad-luck counters.
+    if (h >= 0) f.headSpots!.splice(h, 1);
+    else f.mossSpots!.splice(mw, 1);
+    const pickOne = rollZone(h >= 0 ? FORAGE.headland : FORAGE.mosswood);
     find = findConfig(pickOne.id)!;
     size = pickOne.grams;
   } else {
