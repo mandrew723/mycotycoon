@@ -404,7 +404,7 @@
   },
   {
    "id": "fern-coop",
-   "sprite": "map-store",
+   "sprite": "map-mill",
    "x": 22,
    "y": 2,
    "w": 4,
@@ -446,7 +446,7 @@
   },
   {
    "id": "fern-logyard",
-   "sprite": "map-shed",
+   "sprite": "map-logyard",
    "x": 41,
    "y": 6,
    "w": 2,

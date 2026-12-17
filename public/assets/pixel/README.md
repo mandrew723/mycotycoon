@@ -13,6 +13,8 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-tent-day.png / shed-rack.png | 480x270 | one scene (the game shows its left edge, a middle stretch of shelf and its right edge, side by side) | tent and shed racks (dimmed at night) |
 | gear-climate.png | 36x36 | | tent and shed, once a climate controller is owned |
 | map-shed.png / map-shed-fixed.png | 48x48 | | map (fixed once the roof is patched) |
+| map-mill.png | 96x72 | | map: the Fernhollow river co-op (old water mill) |
+| map-logyard.png / map-logyard-fixed.png | 48x48 | | map: Fernhollow log yard (fixed once you buy it) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
 | map-tiles.png | 14 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log | map |
@@ -23,3 +25,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
 | ui-icons.png | 12 x 16x16 | mist, fan, clean, harvest, coins, basket, sleep, notebook, drop, thermometer, map, padlock | buttons |
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
+| chore-items.png | 11 x 36x36 | straw bundle, chopped straw, jar, labelled jar, kitchen scraps, fish crate, log, compost lump, faded patch, fresh paint, crumbs | chore mini-games |
+| chore-targets.png | 5 x 140x115 | soak bucket, shelf, dock cart, woodpile, compost heap | chore mini-games (carry) |
+| chore-surfaces.png | 3 x 320x135 | compost heap, bait shop sign, church hall floor | chore mini-games (wipe) |
+| chore-tools.png | 3 x 24x40 | garden fork, paintbrush, broom (working end at the bottom middle) | chore mini-games (wipe) |
