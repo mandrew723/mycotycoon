@@ -13,6 +13,7 @@ export class Button extends Phaser.GameObjects.Container {
   private bh: number;
   private tint?: number;
   private lastPress = -Infinity;
+  private hit: Phaser.GameObjects.Zone;
 
   constructor(
     scene: Phaser.Scene,
@@ -47,6 +48,7 @@ export class Button extends Phaser.GameObjects.Container {
     // An invisible hit box exactly over the drawn button. (Making the container itself
     // interactive shifted the tap area by half a button, so taps hit the neighbour.)
     const hit = scene.add.zone(0, 0, w, h).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    this.hit = hit;
     this.add(hit);
     hit.on('pointerdown', () => this.enabledState && this.draw(true));
     hit.on('pointerout', () => this.draw(false));
@@ -89,6 +91,19 @@ export class Button extends Phaser.GameObjects.Container {
     const left = (this.bw - total) / 2;
     if (this.icon) this.icon.setX(left);
     this.label.setX(left + iconW + this.label.width / 2);
+  }
+
+  /** Change the button's size (used by the small buttons that sit on each grow bag). */
+  resize(w: number, h: number) {
+    if (w === this.bw && h === this.bh) return this;
+    this.bw = w;
+    this.bh = h;
+    this.bg.setSize(Math.round(w / ART_SCALE), Math.round(h / ART_SCALE));
+    this.hit.setSize(w, h);
+    this.hit.input!.hitArea.setSize(w, h);
+    this.fit();
+    this.draw(false);
+    return this;
   }
 
   setEnabled(on: boolean) {
