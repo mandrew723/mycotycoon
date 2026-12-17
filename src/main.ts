@@ -30,6 +30,11 @@ Promise.race([fontsReady, timeout]).then(() => {
     },
     scene: [TitleScene, GrowScene, MapScene, CardsScene, PopupScene],
   });
+  // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning
+  // the phone): measure again each time, so the game never runs under a bar.
+  const refit = () => setTimeout(() => game.scale.refresh(), 50);
+  window.visualViewport?.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', refit);
   // Only when playing locally with npm run dev: lets automated play-tests reach the game.
   if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
 });
