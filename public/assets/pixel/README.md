@@ -21,7 +21,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-logyard.png / map-logyard-fixed.png | 48x48 | | map: Fernhollow log yard (fixed once you buy it) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
-| map-tiles.png | 14 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log | map |
+| map-tiles.png | 16 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (the last two are recoloured stand-ins for Hollis Bend) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |

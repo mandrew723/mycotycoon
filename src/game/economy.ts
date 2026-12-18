@@ -4,7 +4,7 @@ import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies }
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -227,9 +227,10 @@ export interface SellGroup {
 const groupKey = (l: BasketLot) => `${l.speciesId}:${l.grade}:${(l.priceFactor ?? 1) > 1}`;
 
 /** What you can sell right now, grouped by mushroom and grade. */
-export function sellGroups(s: GameState): SellGroup[] {
+export function sellGroups(s: GameState, m?: MarketId): SellGroup[] {
   const groups = new Map<string, SellGroup>();
   for (const lot of splitForOrder(s).sell) {
+    if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
     const key = groupKey(lot);
     const extra = (lot.priceFactor ?? 1) > 1;
     const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : ''), grams: 0, lots: [] };
@@ -266,7 +267,10 @@ export function priceChoice(s: GameState, m: MarketId, groups: SellGroup[], chos
 export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, number>): string {
   const h = marketHours(m);
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
-  const lots = sellGroups(s).flatMap((g) => takeFrom(g, chosen[g.key] ?? 0));
+  const crate = m === 'hollisbend' ? TOWNS.hollisbend.grocer.crateGrams : 0;
+  // The grocer only takes whole crates
+  const want = (g: SellGroup) => (crate ? Math.floor((chosen[g.key] ?? 0) / crate) * crate : chosen[g.key] ?? 0);
+  const lots = sellGroups(s, m).flatMap((g) => takeFrom(g, want(g)));
   const grams = lots.reduce((n, l) => n + l.grams, 0);
   if (grams <= 0) return 'Pick how much of each mushroom to sell first.';
   const { value, cheapGrams } = priceAtMarket(s, m, lots, lotValue, true);
@@ -275,7 +279,7 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
     let left = sold.grams;
     for (const lot of s.basket) {
       if (left <= 0) break;
-      if (groupKey(lot) !== groupKey(sold)) continue;
+      if (groupKey(lot) !== groupKey(sold) || (m === 'hollisbend' && lot.wild)) continue;
       const take = Math.min(left, lot.grams);
       lot.grams -= take;
       left -= take;

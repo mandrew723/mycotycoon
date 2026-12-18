@@ -716,6 +716,12 @@ export function sleepLabel(s: GameState): string {
  * Sleeps one night, or, while every kit is sealed and needs no care,
  * keeps sleeping until one changes stage. Returns the nights slept and the morning report.
  */
+/** Is the Hollis Bend inspector due this morning? (Skipping days stops here, so she sees things as they are.) */
+function inspectorDue(s: GameState): boolean {
+  const b = s.towns?.hollisbend?.booked;
+  return b !== undefined && s.day >= b;
+}
+
 export function sleepUntilSomethingHappens(s: GameState): { nights: number; report: string[] } {
   const skip = canSleepThrough(s);
   const stages = () => s.grows.map((g) => g?.stage ?? '').join(',');
@@ -725,7 +731,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skip && canSleepThrough(s) && stages() === start && nights < 30);
+  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s));
   return { nights, report };
 }
 

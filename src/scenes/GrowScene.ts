@@ -657,6 +657,7 @@ export class GrowScene extends Phaser.Scene {
     const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);
     report.push(...O.morningOrderCheck(this.s));
     report.push(...T.rollSurge(this.s));
+    report.push(...T.inspectionMorning(this.s));
     saveGame(this.s);
     this.refresh();
     // The morning news goes on the shelf card (and in the notebook), so nothing needs a tap to dismiss.
