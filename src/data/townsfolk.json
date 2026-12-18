@@ -1,5 +1,5 @@
 {
- "_readme": "Wandering townsfolk (Andrew, 18 Dec): one or two people stroll around each town during the day, and you can talk to them. Everything they say and every number about them lives here. 'hours': they're out from 'from' to 'until' (24-hour clock), and who is out is re-picked every 'shuffleHours'. 'perTown': the fewest and most people out in each town at once. 'stepSeconds': they wait this many seconds (a random time between the two) before each move, and 'standStillChance' is how often a move is just standing still. 'spawnRadius': how many tiles from the town's signpost they start. 'people': 'town' is the map area (town = Port Bellows, saltmere, fernhollow, hollisbend), 'tint' is a stand-in colour on the player's sprite until their own art arrives, 'likes' are the kinds of hint they like to give (they're more likely to pick these), 'story' are their own flavour lines. The first time you talk to someone each day they give a HINT: a line about something coming up, chosen from what is really happening in your game. After that (the same day) they give a STORY line. 'hints' lists each kind, how it is decided, and its lines. Placeholders: {weekday} {mushroom} {town} {who}. The words should never give a number, a game word (humidity, spawn, grade) or say 'you should'. Names are guesses and can be renamed.",
+ "_readme": "Wandering townsfolk (Andrew, 18 Dec): one or two people stroll around each town during the day, and you can talk to them. Everything they say and every number about them lives here. 'hours': they're out from 'from' to 'until' (24-hour clock), and who is out is re-picked every 'shuffleHours'. 'perTown': the fewest and most people out in each town at once. 'stepSeconds': they wait this many seconds (a random time between the two) before each move, and 'standStillChance' is how often a move is just standing still. 'spawnRadius': how many tiles from the town's signpost they start. 'people': 'town' is the map area (town = Port Bellows, saltmere, fernhollow, hollisbend), each person's picture is their row in map-folk.png, in the same order as this list (so add new people at the end), 'likes' are the kinds of hint they like to give (they're more likely to pick these), 'story' are their own flavour lines. The first time you talk to someone each day they give a HINT: a line about something coming up, chosen from what is really happening in your game. After that (the same day) they give a STORY line. 'hints' lists each kind, how it is decided, and its lines. Placeholders: {weekday} {mushroom} {town} {who}. The words should never give a number, a game word (humidity, spawn, grade) or say 'you should'. Names are guesses and can be renamed.",
  "hours": {
   "from": 8,
   "until": 19
@@ -21,7 +21,6 @@
    "id": "fenwick",
    "name": "Old Fenwick",
    "town": "town",
-   "tint": "0x8fb0c8",
    "likes": [
     "rainSoon",
     "afterRain",
@@ -38,7 +37,6 @@
    "id": "junie",
    "name": "Junie",
    "town": "town",
-   "tint": "0xe8a8b8",
    "likes": [
     "nextGate",
     "mold",
@@ -54,7 +52,6 @@
    "id": "abernathy",
    "name": "Mrs. Abernathy",
    "town": "town",
-   "tint": "0xf0d890",
    "likes": [
     "orderDue",
     "surge",
@@ -71,7 +68,6 @@
    "id": "cal",
    "name": "Cal",
    "town": "saltmere",
-   "tint": "0x88c0a8",
    "likes": [
     "surge",
     "foggy",
@@ -87,7 +83,6 @@
    "id": "nell",
    "name": "Nell",
    "town": "saltmere",
-   "tint": "0xc8a0d8",
    "likes": [
     "hotDry",
     "afterRain",
@@ -102,7 +97,6 @@
    "id": "ray",
    "name": "Ray",
    "town": "saltmere",
-   "tint": "0xa8a8a0",
    "likes": [
     "rainSoon",
     "foggy",
@@ -117,7 +111,6 @@
    "id": "sky",
    "name": "Sky",
    "town": "fernhollow",
-   "tint": "0x70b070",
    "likes": [
     "afterRain",
     "rainSoon",
@@ -133,7 +126,6 @@
    "id": "bram",
    "name": "Bram",
    "town": "fernhollow",
-   "tint": "0xd8b070",
    "likes": [
     "orderDue",
     "surge",
@@ -149,7 +141,6 @@
    "id": "junepruitt",
    "name": "June Pruitt",
    "town": "hollisbend",
-   "tint": "0xe0a070",
    "likes": [
     "inspection",
     "hotDry",
@@ -165,7 +156,6 @@
    "id": "ty",
    "name": "Ty",
    "town": "hollisbend",
-   "tint": "0x98b8e0",
    "likes": [
     "hotDry",
     "rainSoon",

@@ -611,7 +611,7 @@
   },
   {
    "id": "hollis-feed",
-   "sprite": "map-market",
+   "sprite": "map-feedstore",
    "x": 69,
    "y": 5,
    "w": 3,

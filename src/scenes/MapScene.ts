@@ -70,7 +70,7 @@ const TILE_FRAME: Record<string, number> = {
 };
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g']);
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
@@ -81,7 +81,7 @@ const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'More space', kinds: ['slot'] },
 ];
 /** A townsperson out for a stroll. Tiles are where they are heading (or standing). */
-interface Folk { p: Tf.Person; sprite: Phaser.GameObjects.Sprite; tx: number; ty: number; facing: Dir; wait: number; moving: boolean; steps: number }
+interface Folk { p: Tf.Person; sprite: Phaser.GameObjects.Sprite; f0: number; tx: number; ty: number; facing: Dir; wait: number; moving: boolean; steps: number }
 type Dir = 'down' | 'left' | 'right' | 'up';
 const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
@@ -140,6 +140,7 @@ export class MapScene extends Phaser.Scene {
     loadSharedArt(this);
     this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
     this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
+    this.load.spritesheet('map-folk', 'assets/pixel/map-folk.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     // Cannery products, staff faces and portraits
     this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
@@ -150,7 +151,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, ['map-tiles', 'map-player', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -547,7 +548,7 @@ export class MapScene extends Phaser.Scene {
     // They turn to face you
     const back: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
     f.facing = back[this.facing];
-    f.sprite.setFrame(DIR_ROW[f.facing] * 3);
+    f.sprite.setFrame(f.f0 + DIR_ROW[f.facing] * 3);
     const said = Tf.talk(this.s, f.p);
     saveGame(this.s);
     showPopup(this, said.name, said.text);
@@ -568,9 +569,11 @@ export class MapScene extends Phaser.Scene {
       const pool = near.length ? near : mine;
       if (!pool.length) continue;
       const [x, y] = pool[Math.floor(Math.random() * pool.length)];
-      const sprite = this.add.sprite(x * TS + TS / 2, y * TS + TS - 2, 'map-player', 0).setScale(PX).setOrigin(0.5, 1).setDepth(4.5).setTint(Tf.tintOf(p)).setAlpha(0);
+      // Each person has their own row of 12 pictures in map-folk.png, in the order they're listed in townsfolk.json
+      const f0 = Tf.FOLK.people.indexOf(p) * 12;
+      const sprite = this.add.sprite(x * TS + TS / 2, y * TS + TS - 2, 'map-folk', f0).setScale(PX).setOrigin(0.5, 1).setDepth(4.5).setAlpha(0);
       this.tweens.add({ targets: sprite, alpha: 1, duration: 400 });
-      this.folk.push({ p, sprite, tx: x, ty: y, facing: 'down', wait: this.folkWait(), moving: false, steps: 0 });
+      this.folk.push({ p, sprite, f0, tx: x, ty: y, facing: 'down', wait: this.folkWait(), moving: false, steps: 0 });
     }
   }
 
@@ -606,10 +609,10 @@ export class MapScene extends Phaser.Scene {
       f.ty += DIRS[dir][1];
       f.moving = true;
       f.steps++;
-      f.sprite.setFrame(DIR_ROW[dir] * 3 + (f.steps % 2) + 1);
+      f.sprite.setFrame(f.f0 + DIR_ROW[dir] * 3 + (f.steps % 2) + 1);
       this.tweens.add({
         targets: f.sprite, x: f.tx * TS + TS / 2, y: f.ty * TS + TS - 2, duration: MAP.stepMs * 3,
-        onComplete: () => { f.moving = false; f.sprite.setFrame(DIR_ROW[dir] * 3); },
+        onComplete: () => { f.moving = false; f.sprite.setFrame(f.f0 + DIR_ROW[dir] * 3); },
       });
     }
   }
