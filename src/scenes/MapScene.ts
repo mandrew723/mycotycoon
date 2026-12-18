@@ -22,6 +22,7 @@ import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
 import { showCards } from './CardsScene';
+import * as Tf from '../game/townsfolk';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -67,6 +68,7 @@ const ROWS = MAP.rows.length;
 const TILE_FRAME: Record<string, number> = {
   '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0, w: 14, g: 15,
 };
+const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g']);
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren'];
@@ -78,6 +80,8 @@ const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Gear', kinds: ['gear'] },
   { label: 'More space', kinds: ['slot'] },
 ];
+/** A townsperson out for a stroll. Tiles are where they are heading (or standing). */
+interface Folk { p: Tf.Person; sprite: Phaser.GameObjects.Sprite; tx: number; ty: number; facing: Dir; wait: number; moving: boolean; steps: number }
 type Dir = 'down' | 'left' | 'right' | 'up';
 const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
@@ -108,6 +112,11 @@ export class MapScene extends Phaser.Scene {
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
   private near?: MapObject; // the building or sign you're standing at, if any
+  private nearF?: Folk; // the person you could talk to, if any
+  private folk: Folk[] = [];
+  private folkKey = '';
+  private folkTiles = new Set<number>(); // tiles the townsfolk may stroll on: walkable, inside a town, never a door or signpost
+  private pathFolk?: Folk;
   private night!: Phaser.GameObjects.Rectangle;
   private fog: Phaser.GameObjects.Ellipse[] = [];
   private rain?: Phaser.GameObjects.Graphics;
@@ -187,6 +196,17 @@ export class MapScene extends Phaser.Scene {
           fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
         }).setOrigin(0.5, 1).setDepth(3);
       }
+    }
+
+    // Where townsfolk may stroll: open ground inside a town, never on a door or signpost tile
+    this.folkTiles = new Set();
+    this.folk = [];
+    this.folkKey = '';
+    this.pathFolk = undefined;
+    const doors = new Set(MAP.objects.filter((o) => o.door).map((o) => o.door![1] * COLS + o.door![0]));
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (this.blocked[y][x] || doors.has(y * COLS + x) || !FOLK_GROUND.has(MAP.rows[y][x] ?? '.')) continue;
+      if (Tf.FOLK_TOWNS.includes(this.areaAt(x, y).id)) this.folkTiles.add(y * COLS + x);
     }
 
     // Tap target marker
@@ -371,6 +391,7 @@ export class MapScene extends Phaser.Scene {
       this.refreshAlerts();
     }
     if (t.moved && G.clockText(this.s.minutes) !== this.lastShownClock) this.refreshHud();
+    this.updateFolk(delta);
     if (!this.moving) this.nextStep();
   }
 
@@ -393,6 +414,7 @@ export class MapScene extends Phaser.Scene {
     if (dir) {
       this.path = [];
       this.pathGoal = undefined;
+      this.pathFolk = undefined;
       this.marker.clear();
       const [dx, dy] = DIRS[dir];
       const nx = this.tx + dx, ny = this.ty + dy;
@@ -412,7 +434,13 @@ export class MapScene extends Phaser.Scene {
       else this.path = [];
       return;
     }
-    if (this.pathGoal) {
+    if (this.pathFolk) {
+      // Walked up to someone you tapped: face them, and their Talk button appears
+      const f = this.pathFolk;
+      this.pathFolk = undefined;
+      this.marker.clear();
+      this.faceFolk(f);
+    } else if (this.pathGoal) {
       // Arrived at a door you tapped: face it, and its button appears (it doesn't open by itself)
       const o = this.pathGoal;
       this.pathGoal = undefined;
@@ -467,25 +495,123 @@ export class MapScene extends Phaser.Scene {
     return MAP.objects.find((o) => o.action && o.door && o.door[0] === this.tx && o.door[1] === this.ty);
   }
 
-  /** Shows or hides the "go in" / "read" button, every frame. */
+  /** Who or what you could use right now: the person you're facing, else a building or sign, else anyone beside you. */
+  private nearTarget(): { o?: MapObject; f?: Folk } {
+    const [dx, dy] = DIRS[this.facing];
+    const ahead = this.folkAt(this.tx + dx, this.ty + dy) ?? this.folkAt(this.tx, this.ty);
+    if (ahead) return { f: ahead };
+    const o = this.nearby();
+    if (o) return { o };
+    const beside = this.folk.find((f) => Math.abs(f.tx - this.tx) + Math.abs(f.ty - this.ty) <= 1);
+    return beside ? { f: beside } : {};
+  }
+
+  /** Shows or hides the "go in" / "read" / "talk" button, every frame. */
   private refreshPrompt() {
     const busy = this.overlay || popupOpen(this) || this.moving || this.path.length > 0;
-    const o = busy ? undefined : this.nearby();
-    if (o !== this.near) {
+    const { o, f } = busy ? {} as { o?: MapObject; f?: Folk } : this.nearTarget();
+    if (o !== this.near || f !== this.nearF) {
       this.near = o;
+      this.nearF = f;
       // On a computer, the button also says the key that does the same thing
       const key = this.sys.game.device.input.touch ? '' : '   [Space]';
       if (o) this.actBtn.setText(`${o.prompt ?? o.label}  \u25B6${key}`);
+      if (f) this.actBtn.setText(`Talk to ${f.p.name}  \u25B6${key}`);
     }
-    this.actBtn.setVisible(!!o);
-    this.hint.setVisible(!o);
+    this.actBtn.setVisible(!!(o || f));
+    this.hint.setVisible(!(o || f));
   }
 
-  /** The button, or Space / Enter / E: go into the building or read the sign you're at. */
+  /** The button, or Space / Enter / E: go into the building, read the sign or talk to the person you're at. */
   private interactAhead() {
     if (this.overlay || popupOpen(this) || this.moving) return;
-    const o = this.nearby();
-    if (o) this.use(o);
+    const { o, f } = this.nearTarget();
+    if (f) this.talkTo(f);
+    else if (o) this.use(o);
+  }
+
+  // ---------- Wandering townsfolk ----------
+
+  private folkAt(x: number, y: number): Folk | undefined {
+    return this.folk.find((f) => f.tx === x && f.ty === y);
+  }
+
+  private faceFolk(f: Folk) {
+    this.facing = f.ty < this.ty ? 'up' : f.ty > this.ty ? 'down' : f.tx < this.tx ? 'left' : 'right';
+    this.player.setFrame(DIR_ROW[this.facing] * 3);
+  }
+
+  /** Talking takes no game time: the clock is paused while the panel is open. */
+  private talkTo(f: Folk) {
+    this.faceFolk(f);
+    // They turn to face you
+    const back: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+    f.facing = back[this.facing];
+    f.sprite.setFrame(DIR_ROW[f.facing] * 3);
+    const said = Tf.talk(this.s, f.p);
+    saveGame(this.s);
+    showPopup(this, said.name, said.text);
+  }
+
+  /** Puts the right people out for this block of hours, and sends the others home. */
+  private spawnFolk() {
+    for (const f of this.folk) {
+      this.tweens.killTweensOf(f.sprite);
+      this.tweens.add({ targets: f.sprite, alpha: 0, duration: 400, onComplete: () => f.sprite.destroy() });
+    }
+    this.folk = [];
+    const tiles = [...this.folkTiles].map((k): [number, number] => [k % COLS, Math.floor(k / COLS)]);
+    for (const p of Tf.whoIsOut(this.s)) {
+      const home = MAP.places[p.town].tile;
+      const mine = tiles.filter(([x, y]) => this.areaAt(x, y).id === p.town);
+      const near = mine.filter(([x, y]) => Math.abs(x - home[0]) + Math.abs(y - home[1]) <= Tf.FOLK.spawnRadius && !this.folkAt(x, y) && (x !== this.tx || y !== this.ty));
+      const pool = near.length ? near : mine;
+      if (!pool.length) continue;
+      const [x, y] = pool[Math.floor(Math.random() * pool.length)];
+      const sprite = this.add.sprite(x * TS + TS / 2, y * TS + TS - 2, 'map-player', 0).setScale(PX).setOrigin(0.5, 1).setDepth(4.5).setTint(Tf.tintOf(p)).setAlpha(0);
+      this.tweens.add({ targets: sprite, alpha: 1, duration: 400 });
+      this.folk.push({ p, sprite, tx: x, ty: y, facing: 'down', wait: this.folkWait(), moving: false, steps: 0 });
+    }
+  }
+
+  private folkWait() {
+    const [lo, hi] = Tf.FOLK.stepSeconds;
+    return (lo + Math.random() * (hi - lo)) * 1000;
+  }
+
+  /** Every frame the clock runs: change who is out when a new block of hours starts, and let people take a slow step now and then. */
+  private updateFolk(delta: number) {
+    const key = `${this.s.day}:${Tf.blockOf(this.s.minutes)}`;
+    if (key !== this.folkKey) {
+      this.folkKey = key;
+      this.spawnFolk();
+    }
+    for (const f of this.folk) {
+      if (f.moving) continue;
+      // Only people near you bother walking about (keeps phones light), and nobody wanders off while you're chatting beside them
+      const d = Math.abs(f.tx - this.tx) + Math.abs(f.ty - this.ty);
+      if (d > 30 || d <= 1) continue;
+      f.wait -= delta;
+      if (f.wait > 0) continue;
+      f.wait = this.folkWait();
+      if (Math.random() < Tf.FOLK.standStillChance) continue;
+      const dirs = (Object.keys(DIRS) as Dir[]).filter((dir) => {
+        const nx = f.tx + DIRS[dir][0], ny = f.ty + DIRS[dir][1];
+        return this.folkTiles.has(ny * COLS + nx) && this.areaAt(nx, ny).id === f.p.town && !this.folkAt(nx, ny) && !(nx === this.tx && ny === this.ty);
+      });
+      if (!dirs.length) continue;
+      const dir = dirs[Math.floor(Math.random() * dirs.length)];
+      f.facing = dir;
+      f.tx += DIRS[dir][0];
+      f.ty += DIRS[dir][1];
+      f.moving = true;
+      f.steps++;
+      f.sprite.setFrame(DIR_ROW[dir] * 3 + (f.steps % 2) + 1);
+      this.tweens.add({
+        targets: f.sprite, x: f.tx * TS + TS / 2, y: f.ty * TS + TS - 2, duration: MAP.stepMs * 3,
+        onComplete: () => { f.moving = false; f.sprite.setFrame(DIR_ROW[dir] * 3); },
+      });
+    }
   }
 
   private openCatalog() {
@@ -499,6 +625,26 @@ export class MapScene extends Phaser.Scene {
     const x = Math.floor(wx / TS), y = Math.floor(wy / TS);
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
     const o = this.objectAt[y][x];
+    // Tapping a person: walk up beside them, then tap again (or press the button) to talk
+    const who = this.folk.find((f) => f.tx === x && (f.ty === y || f.ty - 1 === y));
+    if (who) {
+      if (Math.abs(who.tx - this.tx) + Math.abs(who.ty - this.ty) <= 1) {
+        this.path = [];
+        this.faceFolk(who);
+        if (!this.moving) this.talkTo(who);
+        return;
+      }
+      const route = this.findPath([who.tx, who.ty]);
+      if (route && route.length > 1) {
+        route.pop();
+        this.path = route;
+        this.pathGoal = undefined;
+        this.pathFolk = who;
+        const [gx, gy] = route[route.length - 1];
+        this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(gx * TS + 6, gy * TS + 6, TS - 12, TS - 12);
+      } else this.say('You can\'t get there from here.');
+      return;
+    }
     let goal: [number, number] | undefined;
     let useIt: MapObject | undefined;
     if (o) {
@@ -560,11 +706,15 @@ export class MapScene extends Phaser.Scene {
 
   /** Which part of the map you're in (the woods, Port Bellows, the coast road, Saltmere). */
   private area() {
+    return this.areaAt(this.tx, this.ty);
+  }
+
+  private areaAt(px: number, py: number) {
     // A box area (the headland) sits inside another, so check those first
-    const box = MAP.areas.find((x) => inBox(x, this.tx, this.ty));
+    const box = MAP.areas.find((x) => inBox(x, px, py));
     if (box) return box;
     let a = MAP.areas[0];
-    for (const x of MAP.areas) if (x.toX === undefined && this.tx >= x.fromX) a = x;
+    for (const x of MAP.areas) if (x.toX === undefined && px >= x.fromX) a = x;
     return a;
   }
 
