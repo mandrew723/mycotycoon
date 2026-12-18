@@ -1,0 +1,318 @@
+{
+ "_readme": "Wandering townsfolk (Andrew, 18 Dec): one or two people stroll around each town during the day, and you can talk to them. Everything they say and every number about them lives here. 'hours': they're out from 'from' to 'until' (24-hour clock), and who is out is re-picked every 'shuffleHours'. 'perTown': the fewest and most people out in each town at once. 'stepSeconds': they wait this many seconds (a random time between the two) before each move, and 'standStillChance' is how often a move is just standing still. 'spawnRadius': how many tiles from the town's signpost they start. 'people': 'town' is the map area (town = Port Bellows, saltmere, fernhollow, hollisbend), 'tint' is a stand-in colour on the player's sprite until their own art arrives, 'likes' are the kinds of hint they like to give (they're more likely to pick these), 'story' are their own flavour lines. The first time you talk to someone each day they give a HINT: a line about something coming up, chosen from what is really happening in your game. After that (the same day) they give a STORY line. 'hints' lists each kind, how it is decided, and its lines. Placeholders: {weekday} {mushroom} {town} {who}. The words should never give a number, a game word (humidity, spawn, grade) or say 'you should'. Names are guesses and can be renamed.",
+ "hours": {
+  "from": 8,
+  "until": 19
+ },
+ "shuffleHours": 3,
+ "perTown": [
+  1,
+  2
+ ],
+ "stepSeconds": [
+  1,
+  3
+ ],
+ "standStillChance": 0.5,
+ "spawnRadius": 7,
+ "likeWeight": 3,
+ "people": [
+  {
+   "id": "fenwick",
+   "name": "Old Fenwick",
+   "town": "town",
+   "tint": "0x8fb0c8",
+   "likes": [
+    "rainSoon",
+    "afterRain",
+    "foggy",
+    "hotDry"
+   ],
+   "story": [
+    "Forty years on the boats and I never once got seasick. Not once. Don't ask my knee about the weather, though.",
+    "Used to be you could hear the foghorn from here to the cannery. Now it's just the gulls complaining.",
+    "Your uncle used to walk down for the paper every morning with that scruffy hat on. Quiet fellow. Kind."
+   ]
+  },
+  {
+   "id": "junie",
+   "name": "Junie",
+   "town": "town",
+   "tint": "0xe8a8b8",
+   "likes": [
+    "nextGate",
+    "mold",
+    "surge"
+   ],
+   "story": [
+    "Do mushrooms get lonely? I asked Mrs. Abernathy and she said to go and ask somebody else.",
+    "I found a ring of little white ones on the school lawn. I counted them. There were twenty-three!",
+    "My dog sniffs every mushroom he finds and then walks away. I think he's judging them."
+   ]
+  },
+  {
+   "id": "abernathy",
+   "name": "Mrs. Abernathy",
+   "town": "town",
+   "tint": "0xf0d890",
+   "likes": [
+    "orderDue",
+    "surge",
+    "inspection",
+    "nextGate"
+   ],
+   "story": [
+    "The bakery's been in my family three generations. The oven has opinions and I've learned to respect them.",
+    "I hear everything from behind that counter. Nobody ever tells me anything on purpose, mind you.",
+    "Marge's chowder is good, but she puts too much thyme in. I've told her. She doesn't listen."
+   ]
+  },
+  {
+   "id": "cal",
+   "name": "Cal",
+   "town": "saltmere",
+   "tint": "0x88c0a8",
+   "likes": [
+    "surge",
+    "foggy",
+    "rainSoon"
+   ],
+   "story": [
+    "My dad's the harbour master, so I know every boat by its engine. That one coughing is the Gannet.",
+    "When the tide's out, the whole bay smells like a secret.",
+    "Folks think the harbour is sleepy. Then a delivery truck is late and suddenly everybody's an expert."
+   ]
+  },
+  {
+   "id": "nell",
+   "name": "Nell",
+   "town": "saltmere",
+   "tint": "0xc8a0d8",
+   "likes": [
+    "hotDry",
+    "afterRain",
+    "orderDue"
+   ],
+   "story": [
+    "Ray and I came for a week and that was three summers ago. The sea air is cheaper than a doctor.",
+    "The café here does a lovely soup. I had two bowls and then told Ray I'd only had one."
+   ]
+  },
+  {
+   "id": "ray",
+   "name": "Ray",
+   "town": "saltmere",
+   "tint": "0xa8a8a0",
+   "likes": [
+    "rainSoon",
+    "foggy",
+    "surge"
+   ],
+   "story": [
+    "Every morning I walk the harbour wall and count the boats. Never once got the same number twice.",
+    "Nell says I talk about the tide too much. The tide has never once complained about it."
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "Sky",
+   "town": "fernhollow",
+   "tint": "0x70b070",
+   "likes": [
+    "afterRain",
+    "rainSoon",
+    "nextGate"
+   ],
+   "story": [
+    "I've hiked the ridge trail ten times and the moss is different every time. I think it moves when I'm not looking.",
+    "Best thing about the river road is the quiet. You can hear a leaf land.",
+    "I carry a little notebook for the things I find. Mostly it's lists of things I couldn't name."
+   ]
+  },
+  {
+   "id": "bram",
+   "name": "Bram",
+   "town": "fernhollow",
+   "tint": "0xd8b070",
+   "likes": [
+    "orderDue",
+    "surge",
+    "mold"
+   ],
+   "story": [
+    "The mill wheel creaks something awful in spring. The miller says that's how you know it's alive.",
+    "I'm learning the grinding stones. It's mostly sweeping, but the sweeping is very important.",
+    "Folks here keep damp cellars and good secrets. Both go mouldy if you leave them too long."
+   ]
+  },
+  {
+   "id": "junepruitt",
+   "name": "June Pruitt",
+   "town": "hollisbend",
+   "tint": "0xe0a070",
+   "likes": [
+    "inspection",
+    "hotDry",
+    "nextGate"
+   ],
+   "story": [
+    "Dell's been hauling that hay cart since he was twelve. I keep telling him the horse doesn't need the lecture.",
+    "Three generations of Pruitts on this farm. The oak by the lane is older than all of us put together.",
+    "There's always a pie on the sill when you come visiting. That's not a rule, just a habit with a long history."
+   ]
+  },
+  {
+   "id": "ty",
+   "name": "Ty",
+   "town": "hollisbend",
+   "tint": "0x98b8e0",
+   "likes": [
+    "hotDry",
+    "rainSoon",
+    "afterRain"
+   ],
+   "story": [
+    "Crates, crates and more crates. The barn swallows them whole and still wants more.",
+    "I like the evenings best. The whole valley goes gold and the cows stop pretending to be busy.",
+    "Somebody left a basket of odd mushrooms on the fence once. Nobody ever claimed them. We ate the apples under them."
+   ]
+  }
+ ],
+ "townStory": {
+  "town": [
+   "Port Bellows has the best fog on the whole coast. I'd say that to anyone's face.",
+   "The old cannery's been shut for years. Folks say you can still smell the salmon on a warm day."
+  ],
+  "saltmere": [
+   "Saltmere runs on tides and gossip, and the tides are more reliable.",
+   "The café lights its lanterns early, so the boats know we're still awake."
+  ],
+  "fernhollow": [
+   "Fernhollow's older than the road that leads to it. The mill was here first.",
+   "The river never stops talking up here. After a while you stop noticing, and then you miss it when it's gone."
+  ],
+  "hollisbend": [
+   "Hollis Bend feeds half the county, and the other half just doesn't know it yet.",
+   "Out here a good harvest is a good year, and a bad one is a long story."
+  ]
+ },
+ "hints": {
+  "rainSoon": {
+   "rule": "Rain in the forecast, from 'fromDay' to 'toDay' days ahead (1 = tomorrow).",
+   "fromDay": 1,
+   "toDay": 3,
+   "lines": [
+    "My knee's been aching since breakfast. Rain by {weekday}, mark my words.",
+    "Gulls are sitting low on the rooftops. That means rain, {weekday} or thereabouts.",
+    "The radio says {weekday} is going to be a wet one. My grandma always said that's mushroom weather.",
+    "Heard it'll rain on {weekday}. Wouldn't hang the washing out."
+   ]
+  },
+  "afterRain": {
+   "rule": "It's raining today.",
+   "lines": [
+    "Everything smells like wet earth. Somebody's going to be out in the woods with a basket today.",
+    "All this rain. The ground drinks it up, and then things start popping up where nothing was yesterday.",
+    "Mud up to my ankles, but the moss is very happy about it."
+   ],
+   "byTown": {
+    "town": [
+     "Wet cobbles and sea air. Folks say the woods behind the cabin wake up after a day like this."
+    ],
+    "saltmere": [
+     "The headland gets soggy after rain. My gran swore funny little things pop up in the sea grass."
+    ],
+    "fernhollow": [
+     "The mossy woods will be dripping. My grandma would've been out there with a basket by now."
+    ],
+    "hollisbend": [
+     "Good rain for the fields. Fence posts go green and the ditches smell like the forest floor."
+    ]
+   }
+  },
+  "hotDry": {
+   "rule": "A hot day (warmer than 'aboveF') or a windy one, from 'fromDay' to 'toDay' days ahead.",
+   "fromDay": 1,
+   "toDay": 2,
+   "aboveF": 75,
+   "lines": [
+    "Radio says it'll be a scorcher {weekday}. Even the cows will want a fan.",
+    "Heard {weekday} is going to be hot and dry. Anything damp will be dust by supper.",
+    "Wind's picking up for {weekday}. Everything left uncovered will be looking for a new home."
+   ]
+  },
+  "foggy": {
+   "rule": "Fog tomorrow.",
+   "lines": [
+    "Fog's coming in thick tonight. Good night to stay in and keep things damp.",
+    "Smell that? Fog by morning. The whole coast will be wrapped in wool.",
+    "The foghorn's been going since lunch. Tomorrow we won't see our own boots."
+   ]
+  },
+  "surge": {
+   "rule": "Today one market wants one mushroom more than usual. 'lines' are for another town's market, 'here' for the town you're standing in.",
+   "lines": [
+    "My cousin in {town} says the market there can't get enough {mushroom} mushrooms today.",
+    "A trader just came through from {town}. Everyone over there is asking after {mushroom} mushrooms.",
+    "Funny thing, folks in {town} are fighting over {mushroom} mushrooms today."
+   ],
+   "here": [
+    "Funny, everyone round here is asking about {mushroom} mushrooms today.",
+    "The market's been buzzing. Somebody wants {mushroom} mushrooms badly today."
+   ]
+  },
+  "orderDue": {
+   "rule": "Marge's or Tess's order is due within 'withinDays' days.",
+   "withinDays": 2,
+   "lines": [
+    "{who} was fretting over an order. Wants it by {weekday}, the way she tells it.",
+    "I saw {who} counting days on her fingers. Something's due {weekday}, and she's worried.",
+    "Between you and me, {who} has been checking the door all morning. Something about {weekday}."
+   ]
+  },
+  "mold": {
+   "rule": "Any of your grow spaces has mould on it right now.",
+   "lines": [
+    "My aunt lost a whole loaf shelf to mold once. She always said: cut it out the day you see it.",
+    "Mold's a sneaky thing. It gets in overnight and has made itself at home by the weekend.",
+    "Damp is good for some things and terrible for others. Keep an eye out for any odd colours."
+   ]
+  },
+  "inspection": {
+   "rule": "You've booked the Hollis Bend inspection and haven't passed yet.",
+   "lines": [
+    "Inspector Maple's car was headed your way. She checks every corner, that one.",
+    "Heard the county inspector is making her rounds. All she wants is a clean place and a clear record."
+   ]
+  },
+  "nextGate": {
+   "rule": "The next big step you haven't done yet. People don't mention a gate in their own town. Gates in order: Saltmere (Tess's trial), Fernhollow (Wren's letter), Hollis Bend (the certificate).",
+   "gates": [
+    {
+     "id": "saltmere",
+     "town": "saltmere",
+     "lines": [
+      "Tess up in Saltmere is always hunting for good local mushrooms.",
+      "They say the café in Saltmere will try anything once, if it's fresh and local."
+     ]
+    },
+    {
+     "id": "fernhollow",
+     "town": "fernhollow",
+     "lines": [
+      "Wren says a real forager knows five wild ones by heart.",
+      "The old river co-op only deals with folks someone has vouched for. Wren vouches for the careful ones."
+     ]
+    },
+    {
+     "id": "hollisbend",
+     "town": "hollisbend",
+     "lines": [
+      "The grocer in Hollis Bend only buys from certified growers. My brother passed his inspection on the second try.",
+      "Down in Hollis Bend, the grocer buys by the crate. They just want to see a clean record first."
+     ]
+    }
+   ]
+  }
+ }
+}
