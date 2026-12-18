@@ -1,7 +1,7 @@
 // Auto-save to the browser, so the game picks up where you left off
 // (on the same device and browser). There are four save slots, so up to four
 // games can run side by side (Andrew, 17 Dec). Each slot is kept separately.
-import { ECON } from './growLogic';
+import { ECON, addSpots, spotsIn } from './growLogic';
 import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 
@@ -79,6 +79,13 @@ function upgrade(raw: string | null): GameState | null {
       // Saves from before contamination existed
       g.cleanliness ??= 100;
       g.contamination ??= null;
+    }
+    // 18 Dec: each log rack has two shelves, so it holds 8 logs (it used to hold 4, leaving a shelf empty)
+    for (const [item, room] of [['logyard_buy', 'logyard'], ['logyard_rack2', 'logyard2']] as const) {
+      if (s.owned.includes(item)) {
+        const have = spotsIn(s, room).length;
+        if (have > 0 && have < 8) addSpots(s, room, 8 - have);
+      }
     }
     return s;
   } catch {
