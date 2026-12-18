@@ -76,12 +76,13 @@ function mistakeChance(daysWorked: number) {
 const worse = (g: Grade): Grade => (g === 'A' ? 'B' : 'C');
 
 /** One person's morning: get paid (or take the day off), then work their place. */
-function shift(s: GameState, h: { id: string; place: string; daysWorked: number }): string | undefined {
+function shift(s: GameState, h: { id: string; place: string; daysWorked: number; off?: boolean }): string | undefined {
   const p = person(h.id);
   const place = STAFF.places[h.place];
   if (!p || !place) return undefined;
   const who = `${p.name} (${STAFF.roles[p.role].name.toLowerCase()}, ${place.name})`;
-  if (s.money < p.wage) return `${who} took the day off: you couldn't pay the $${p.wage} wage. They'll be back tomorrow.`;
+  h.off = s.money < p.wage;
+  if (h.off) return `${who} took the day off: you couldn't pay the $${p.wage} wage. They'll be back tomorrow.`;
   s.money -= p.wage;
   const spots = s.grows.map((_, i) => i).filter((i) => place.rooms.includes(roomOf(s, i)));
   const slip = mistakeChance(h.daysWorked);

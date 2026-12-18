@@ -204,7 +204,7 @@ export interface GameState {
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
   apothecary?: { week: number; sold: Record<string, number> }; // products sold at full price this week
   // Staff you've hired (see src/game/staff.ts). Optional so older saves still load.
-  staff?: { id: string; place: string; daysWorked: number }[];
+  staff?: { id: string; place: string; daysWorked: number; off?: boolean }[];
   // Wandering townsfolk (see src/game/townsfolk.ts): who you've talked to today, so each person gives one hint a day. Optional so older saves still load.
   talked?: { day: number; ids: string[] };
   // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.

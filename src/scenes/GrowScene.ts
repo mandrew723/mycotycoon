@@ -466,7 +466,7 @@ export class GrowScene extends Phaser.Scene {
   /** Helpers you've hired for this grow space stand by the left wall, so you can see they're really there. */
   private drawHelpers(roomId: string) {
     const crew = Staff.hired(this.s).filter((h) => Staff.STAFF.places[h.place]?.rooms.includes(roomId));
-    const key = `${roomId}|${crew.map((h) => h.id).join(',')}`;
+    const key = `${roomId}|${crew.map((h) => h.id + (h.off ? '-off' : '')).join(',')}`;
     if (key === this.helperKey) return;
     this.helperKey = key;
     this.helperArt.forEach((o) => o.destroy());
@@ -477,7 +477,8 @@ export class GrowScene extends Phaser.Scene {
       const x = 44 + (k % 2) * 76, y = 300 + Math.floor(k / 2) * 84;
       const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(52, 52).setDepth(3);
       if (p.tint) face.setTint(Number(p.tint));
-      const name = this.add.text(x, y + 28, p.name, {
+      if (h.off) face.setTint(0x555555).setAlpha(0.6);
+      const name = this.add.text(x, y + 28, h.off ? `${p.name}\nday off` : p.name, {
         fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
       }).setOrigin(0.5, 0).setDepth(3);
       this.helperArt.push(face, name);
