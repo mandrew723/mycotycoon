@@ -20,6 +20,7 @@ import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
+import * as H from '../game/homemade';
 import { showCards } from './CardsScene';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
@@ -72,6 +73,7 @@ const PORTRAITS = ['portrait-ida', 'portrait-wren'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
+  { label: 'Supplies', kinds: ['spawn'] },
   { label: 'Guides', kinds: ['guide'] },
   { label: 'Gear', kinds: ['gear'] },
   { label: 'More space', kinds: ['slot'] },
@@ -788,6 +790,8 @@ export class MapScene extends Phaser.Scene {
       close();
       this.openMarket(m, p, ch, msg);
     };
+    // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
+    if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
     const groups = E.sellGroups(this.s);
     for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
     const PER = 4;
@@ -876,6 +880,29 @@ export class MapScene extends Phaser.Scene {
       groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
       reopen: (t, p, m) => this.openCoopShop(t, p, m),
     });
+  }
+
+  /** Dell Pruitt's hay cart at the Port Bellows market: straw bundles for home-made bags. */
+  private openHayCart(message = '') {
+    const f = G.HOMEMADE.farmer;
+    const s = this.s;
+    const sup = G.supplies(s);
+    const open = H.hayCartOpen(s);
+    const { c, close, top } = this.modal(f.stall, open ? f.hello : `${f.name} has packed up for the day. Back during market hours.`, 360);
+    this.text(c, 190, top + 100, `Straw bundle  ·  $${f.strawPrice} each`, 19, C.cream);
+    this.text(c, 190, top + 130, `You have ${sup.straw} bundle${sup.straw === 1 ? '' : 's'} and ${sup.strawBags} straw bag${sup.strawBags === 1 ? '' : 's'}, and $${s.money}. At home, Prep the next batch turns each bundle into a straw bag. Add grain spawn from the general store to start a home-made bag.`, 15, C.tan, 580);
+    this.text(c, 190, top + 214, message, 15, C.amber, 580).setMaxLines(2);
+    const reopen = (m: string) => { close(); this.openHayCart(m); };
+    const room = f.maxCarry - sup.straw;
+    for (const [k, n] of [1, 3].entries()) {
+      this.button(c, 190 + k * 200, top + 270, 190, 54, `Buy ${n}  ($${n * f.strawPrice})`, () => {
+        const r = H.buyStraw(s, n);
+        saveGame(s);
+        this.refreshHud();
+        reopen(r);
+      }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice);
+    }
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
   }
 
   /** The general store, with its items grouped into tabs by type. */

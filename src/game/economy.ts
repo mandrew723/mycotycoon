@@ -1,6 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
-import { ECON, addSpots, advanceClock, clockText, log, room, species } from './growLogic';
+import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
@@ -124,9 +124,9 @@ export function shopItem(id: string): ShopItem | undefined {
   return ECON.shop.find((i) => i.id === id);
 }
 
-/** Gear, guides and shelf spots can only be bought once; kits as many times as you like. */
+/** Gear, guides and shelf spots can only be bought once; kits and spawn as many times as you like. */
 export function alreadyOwned(s: GameState, item: ShopItem): boolean {
-  return item.kind !== 'kit' && s.owned.includes(item.id);
+  return item.kind !== 'kit' && item.kind !== 'spawn' && s.owned.includes(item.id);
 }
 
 /** The item you still need to own before you can buy this one (e.g. the second spot before the rack). */
@@ -151,6 +151,11 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     msg = species(id).rooms
       ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack here in ${room(species(id).rooms![0]).place ?? 'this building'}.`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
+  } else if (item.kind === 'spawn') {
+    const id = item.speciesId ?? 'pearl_oyster';
+    const sup = supplies(s);
+    sup.spawn[id] = (sup.spawn[id] ?? 0) + 1;
+    msg = `You buy a bag of ${item.name.toLowerCase()} for $${item.price} (${sup.spawn[id]} at home). Mix it with a straw bag to start a home-made bag: tap + on an empty spot.${sup.strawBags + sup.straw === 0 ? ' Straw comes from the farmer\'s hay cart at the Port Bellows market.' : ''}`;
   } else if (item.kind === 'guide') {
     s.owned.push(item.id);
     const kit = ECON.shop.find((i) => i.kind === 'kit' && i.requires === item.id);

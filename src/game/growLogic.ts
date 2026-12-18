@@ -6,6 +6,7 @@ import activityData from '../data/activities.json';
 import contaminationData from '../data/contamination.json';
 import economyData from '../data/economy.json';
 import roomData from '../data/rooms.json';
+import homemadeData from '../data/homemade.json';
 import * as Wx from './weather';
 import { meltCheck } from './melt';
 import type { ChoreStep, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
@@ -15,6 +16,19 @@ export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
 export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig> }).rooms;
+/** Home-made bags: straw, compost and spawn numbers (see the note in src/data/homemade.json). */
+export const HOMEMADE = homemadeData as {
+  scoopsPerSpentKit: number; heapMax: number; richMax: number; strawPerBag: number; species: string[]; moldFactor: number; compostYieldFactor: number;
+  farmer: { name: string; stall: string; hello: string; strawPrice: number; maxCarry: number };
+};
+
+/** Your straw, straw bags, compost and spawn (filled in for saves from before home-made bags). */
+export function supplies(s: GameState): NonNullable<GameState['supplies']> {
+  s.supplies ??= { straw: 0, strawBags: 0, heap: 0, compost: 0, spawn: {} };
+  s.supplies.spawn ??= {};
+  return s.supplies;
+}
+
 export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
@@ -309,7 +323,8 @@ export function harvest(s: GameState, spot = s.selected): string {
   }
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
-  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * (g.quality / 100)) / 5) * 5);
+  const richFactor = g.rich ? HOMEMADE.compostYieldFactor : 1; // rich compost mixed into a home-made bag
+  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
   const quality = g.quality;
 
@@ -351,9 +366,18 @@ export function compost(s: GameState): string {
   s.grows[s.selected] = null;
   const n = kitsTotal(s);
   const next = n > 0 ? `You have ${n} kit${n > 1 ? 's' : ''} ready to start (${kitsText(s)}).` : 'You\'re out of kits: the general store in Port Bellows sells them.';
+  // A spent kit goes on the compost heap; tend the heap and it becomes rich compost for home-made bags
+  let heap = '';
+  if (!lost) {
+    const sup = supplies(s);
+    if (sup.heap < HOMEMADE.heapMax) {
+      sup.heap = Math.min(HOMEMADE.heapMax, sup.heap + HOMEMADE.scoopsPerSpentKit);
+      heap = ` It goes on the compost heap (${sup.heap} scoop${sup.heap === 1 ? '' : 's'}). Tend the heap (Activities) to turn it into rich compost.`;
+    } else heap = ' The compost heap is full: tend it (Activities) to turn it into rich compost.';
+  }
   const msg = lost
     ? `You bag up the ruined kit and take it far from the cabin, so the mold can't spread. The spot is free. ${next}`
-    : `You compost the spent kit. The spot is free. ${next}`;
+    : `You compost the spent kit.${heap} The spot is free. ${next}`;
   log(s, msg);
   return msg;
 }
@@ -403,7 +427,8 @@ export function contaminationRisk(g: Grow | null, factor = 1): { chance: number;
   const fromDirt = c.fromDirt * (100 - g.cleanliness) / 100;
   const fromWet = c.perWetHour * g.wetHours;
   const sealed = g.stage === 'colonizing' || g.stage === 'resting';
-  const chance = Math.min(c.max, (c.base + fromDirt + fromWet) * (sealed ? c.sealedBagFactor : 1) * factor);
+  const home = g.homemade ? HOMEMADE.moldFactor : 1; // home-made bags aren't quite as clean as store kits
+  const chance = Math.min(c.max, (c.base + fromDirt + fromWet) * (sealed ? c.sealedBagFactor : 1) * factor * home);
   const level = chance >= CONTAM.riskLevels.high ? 'High' : chance >= CONTAM.riskLevels.medium ? 'Medium' : 'Low';
   const likely = fromWet > fromDirt ? 'bacterial_blotch' : 'green_mold';
   const reasons: string[] = [];
@@ -411,6 +436,7 @@ export function contaminationRisk(g: Grow | null, factor = 1): { chance: number;
   if (g.wetHours > 0) reasons.push('wet caps');
   if (sealed) reasons.push('sealed bag helps');
   if (factor < 1) reasons.push('air filter helps');
+  if (g.homemade) reasons.push('home-made bag');
   return { chance, level, likely, reason: reasons.join(', ') };
 }
 
@@ -724,6 +750,32 @@ export function pickVariant(a: Activity): number {
   return Math.floor(Math.random() * a.variants.length);
 }
 
+/** Why a chore can't be done right now, in a few words (undefined when it can). */
+export function activityBlocked(s: GameState, id: string): string | undefined {
+  const sup = supplies(s);
+  if (id === 'prep' && sup.straw < HOMEMADE.strawPerBag) return 'needs straw';
+  if (id === 'compost' && sup.heap <= 0) return 'heap is empty';
+  if (id === 'compost' && sup.heapTurned) return 'turned today';
+  return undefined;
+}
+
+/** What a chore needs, for the activities list: e.g. "Straw: 2 bundles, 1 bag ready". */
+export function activityNote(s: GameState, id: string): string {
+  const sup = supplies(s);
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  if (id === 'prep') {
+    return sup.straw > 0
+      ? `You have ${n(sup.straw, 'straw bundle', 'straw bundles')} and ${n(sup.strawBags, 'straw bag', 'straw bags')} ready.`
+      : `Needs straw: ${HOMEMADE.farmer.name} sells it at the Port Bellows market ($${HOMEMADE.farmer.strawPrice}). ${n(sup.strawBags, 'straw bag', 'straw bags')} ready.`;
+  }
+  if (id === 'compost') {
+    const bin = `${n(sup.compost, 'scoop', 'scoops')} of rich compost`;
+    if (sup.heapTurned) return `Turned today: ready tomorrow morning. You have ${bin}.`;
+    return sup.heap > 0 ? `${n(sup.heap, 'scoop', 'scoops')} on the heap. You have ${bin}.` : `The heap is empty: compost a spent kit to start it. You have ${bin}.`;
+  }
+  return '';
+}
+
 /** Spends the activity's hours, after its mini-game. Returns the message, and whether bedtime was reached. */
 export function doActivity(s: GameState, id: string, variant = 0): { message: string; bedtime: boolean } {
   const a = ACTIVITIES.find((x) => x.id === id);
@@ -731,8 +783,19 @@ export function doActivity(s: GameState, id: string, variant = 0): { message: st
   if (hoursLeftToday(s) < a.hours) {
     return { message: `It's too late in the day for that (${a.hours} h needed).`, bedtime: false };
   }
+  const blocked = activityBlocked(s, id);
+  if (blocked) return { message: `${a.name}: ${activityNote(s, id)}`, bedtime: false };
   const bedtime = advanceClock(s, a.hours * 60);
-  const result = (a.variants[variant] ?? a.variants[0]).result;
+  let result = (a.variants[variant] ?? a.variants[0]).result;
+  const sup = supplies(s);
+  if (id === 'prep') {
+    sup.straw -= HOMEMADE.strawPerBag;
+    sup.strawBags++;
+    result += ` You now have ${sup.strawBags} straw bag${sup.strawBags === 1 ? '' : 's'} ready. Tap + on an empty spot to start a home-made bag (you'll need grain spawn from the general store).`;
+  } else if (id === 'compost') {
+    sup.heapTurned = true;
+    result += ` By tomorrow morning the heap's ${sup.heap} scoop${sup.heap === 1 ? '' : 's'} will be rich compost.`;
+  }
   const message = `${a.name} (${a.hours} h): ${result}`;
   log(s, message);
   return { message, bedtime };

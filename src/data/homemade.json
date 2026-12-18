@@ -1,0 +1,17 @@
+{
+  "_readme": "Home-made grow bags (Andrew, 18 Dec: the prep and compost chores should feed into growing). Change numbers here to rebalance; no coding needed. All numbers are guesses to tune after playtesting. How it works: composting a spent kit adds 'scoopsPerSpentKit' scoops to the compost heap (a ruined kit is bagged up and taken away instead, so mold can't spread). 'Tend the compost' turns the heap; by the next morning every scoop in it is rich compost. 'Prep the next batch' turns 'strawPerBag' straw bundles into one straw bag, ready to use. Straw bundles are sold by a farmer at the Port Bellows market ('farmer'); grain spawn is sold at the general store and the co-op (economy.json, kind 'spawn'). A home-made bag needs one straw bag and one bag of that mushroom's spawn, and only works for the mushrooms in 'species' (oysters really do grow on soaked straw). If you have rich compost, one scoop is mixed in, and every harvest from that bag is 'compostYieldFactor' times bigger. Home-made bags are a little less clean than store kits, so their mold chance is multiplied by 'moldFactor'. 'heapMax' and 'richMax' are the most scoops the heap and the bin can hold.",
+  "scoopsPerSpentKit": 1,
+  "heapMax": 6,
+  "richMax": 6,
+  "strawPerBag": 1,
+  "species": ["pearl_oyster", "blue_oyster"],
+  "moldFactor": 1.5,
+  "compostYieldFactor": 1.2,
+  "farmer": {
+    "name": "Dell Pruitt",
+    "stall": "Pruitt's hay cart",
+    "hello": "\"Fresh straw, down from our farm in Hollis Bend. Oyster mushrooms love it.\"",
+    "strawPrice": 2,
+    "maxCarry": 10
+  }
+}
