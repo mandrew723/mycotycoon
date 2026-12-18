@@ -10,7 +10,7 @@ import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
 import { showCards } from './CardsScene';
-import { catalogSummary } from '../game/catalog';
+import { artFor, allArt, catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
@@ -27,6 +27,15 @@ const BAG = { colonizing: [0, 1, 2, 3], open: 4, spent: 5 };
 const OYSTER = { pins: 0, babies: 1, ready: 2, tooLate: 3 };
 /** Frames in mold.png (36x36 each). */
 const MOLD = { spot: 0, lost: 1 };
+/** One mushroom on the planting picker: how many store kits and home-made bags you could start. */
+interface KitCard {
+  id: string;
+  store: number;
+  home: number;
+  goStore: () => string;
+  goHome: () => string;
+}
+
 const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack'];
 /** Which growth-stage sheet (4 frames of 60x60: pins, babies, ready, too late) each species uses. */
 const SPECIES_SHEET: Record<string, string> = {
@@ -117,12 +126,13 @@ export class GrowScene extends Phaser.Scene {
   preload() {
     loadSharedArt(this);
     for (const key of PIXEL_SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+    for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
     for (const [key, w, h] of PIXEL_SHEETS) this.load.spritesheet(key, `assets/pixel/${key}.png`, { frameWidth: w, frameHeight: h });
   }
 
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
-    crisp(this, [...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    crisp(this, [...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
     this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : 'cabin';
@@ -304,22 +314,20 @@ export class GrowScene extends Phaser.Scene {
       // Home-made bags (Andrew, 18 Dec): a straw bag plus spawn, offered next to the store kits
       const home = H.homemadeChoices(this.s, i);
       const sup = G.supplies(this.s);
-      const choices = [
-        ...ids.map((id) => ({
-          label: `${G.species(id).name} kit  ·  ${this.s.kitStock[id]} in the cupboard`,
-          note: G.species(id).needs ?? G.species(id).flavor,
-          go: () => G.startKit(this.s, id),
-        })),
-        ...home.map((id) => ({
-          label: `Home-made ${G.species(id).name.toLowerCase()} bag`,
-          note: `Uses a straw bag (${sup.strawBags}) and ${G.species(id).name.toLowerCase()} spawn (${sup.spawn[id]})${sup.compost > 0 ? `, plus a scoop of rich compost for bigger harvests (${sup.compost})` : ''}. A little more likely to get mold.`,
-          go: () => H.startHomemade(this.s, id),
-        })),
-      ];
-      if (!all.length && !home.length) this.act('No kits in the cupboard. Buy some at the general store in Port Bellows (tap Go outside).');
-      else if (choices.length > 1) this.chooseKit(choices);
-      else if (choices.length === 1) this.act(choices[0].go());
-      else this.act(G.startKit(this.s, all[0]));
+      if (!all.length && !home.length) {
+        this.act('No kits in the cupboard. Buy some at the general store in Port Bellows (tap Go outside).');
+        return;
+      }
+      // Picture cards (Andrew, 18 Dec): one per mushroom, with how many store kits and home-made bags you can start
+      const cards: KitCard[] = [...new Set([...ids, ...home])].map((id) => ({
+        id,
+        store: ids.includes(id) ? this.s.kitStock[id] : 0,
+        home: home.includes(id) ? Math.min(sup.strawBags, sup.spawn[id] ?? 0) : 0,
+        goStore: () => G.startKit(this.s, id),
+        goHome: () => H.startHomemade(this.s, id),
+      }));
+      if (!cards.length) this.act(G.startKit(this.s, all[0]));
+      else this.chooseKit(cards);
     } else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
@@ -742,29 +750,54 @@ export class GrowScene extends Phaser.Scene {
     this.overlay = c;
   }
 
-  /** When there's more than one kind of kit (or a home-made bag) to start, pick which one. */
-  private chooseKit(ids: { label: string; note: string; go: () => string }[]) {
+  /**
+   * Picking what to plant (Andrew, 18 Dec): a picture card for each mushroom you can start here,
+   * showing how many store kits and home-made bags you have. Tap a button on a card to plant it.
+   */
+  private chooseKit(cards: KitCard[]) {
     if (this.overlay) return;
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
-    const h = 150 + ids.length * 92;
-    const top = (540 - h) / 2;
-    const box = framePanel(this, 170, top, 620, h);
-    const title = this.add.text(480, top + 16, 'Which kit will you start?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    const perRow = cards.length <= 3 ? cards.length : cards.length <= 8 ? 4 : 5;
+    const rows = Math.ceil(cards.length / perRow);
+    const gap = 10;
+    const cw = Math.min(200, Math.floor((900 - gap * (perRow + 1)) / perRow));
+    const ch = rows > 2 ? 150 : 200;
+    const compact = ch < 200;
+    const w = perRow * cw + (perRow + 1) * gap;
+    const h = 56 + rows * (ch + gap) + 70;
+    const left = (960 - w) / 2;
+    const top = Math.max(8, (540 - h) / 2);
+    const box = framePanel(this, left, top, w, h);
+    const title = this.add.text(480, top + 14, 'What will you grow?', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     c.add([dim, box, title]);
     const close = () => {
       c.destroy();
       this.overlay = undefined;
     };
-    ids.forEach((k, i) => {
-      const y = top + 62 + i * 92;
-      c.add(new Button(this, 200, y, 560, 48, k.label, () => {
-        close();
-        this.act(k.go());
-      }, C.button, C.buttonEdge));
-      c.add(this.add.text(204, y + 52, k.note, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
+    const start = (go: () => string) => {
+      close();
+      this.act(go());
+    };
+    cards.forEach((k, n) => {
+      const x = left + gap + (n % perRow) * (cw + gap);
+      const y = top + 52 + Math.floor(n / perRow) * (ch + gap);
+      const sp = G.species(k.id);
+      c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
+      const art = artFor(k.id);
+      const scale = compact ? 1 : 1.5;
+      if (art && this.textures.exists(art)) c.add(this.add.image(x + cw / 2, y + 8, art).setOrigin(0.5, 0).setScale(scale));
+      const nameY = y + 8 + 48 * scale + 2;
+      c.add(this.add.text(x + cw / 2, nameY, sp.name, { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: hex(C.cream), align: 'center', wordWrap: { width: cw - 12 } }).setOrigin(0.5, 0));
+      const bh = compact ? 30 : 36;
+      let by = y + ch - 8 - bh;
+      if (k.home > 0) {
+        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(k.goHome), C.plain, C.plainEdge));
+        by -= bh + 4;
+      }
+      if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(k.goStore), C.button, C.buttonEdge));
     });
-    c.add(new Button(this, 380, top + h - 70, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
   }
 
