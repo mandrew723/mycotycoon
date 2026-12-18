@@ -14,6 +14,7 @@ import { artFor, allArt, catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
+import * as Staff from '../game/staff';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
@@ -102,6 +103,8 @@ export class GrowScene extends Phaser.Scene {
   private placeText!: Phaser.GameObjects.Text;
   private humidifier!: Phaser.GameObjects.Image;
   private fanArt!: Phaser.GameObjects.Image;
+  private helperKey = '';
+  private helperArt: Phaser.GameObjects.GameObject[] = [];
   private slots: SlotArt[] = [];
   private reveal?: number; // the ready bag whose Harvest button shows (mouse over it, or tapped on a phone)
   private slotSpots: { x: number; baseY: number; i: number }[] = []; // where each bag on screen is, for hover
@@ -128,6 +131,7 @@ export class GrowScene extends Phaser.Scene {
 
   preload() {
     loadSharedArt(this);
+    this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
     for (const key of PIXEL_SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
     for (const [key, w, h] of PIXEL_SHEETS) this.load.spritesheet(key, `assets/pixel/${key}.png`, { frameWidth: w, frameHeight: h });
@@ -135,7 +139,7 @@ export class GrowScene extends Phaser.Scene {
 
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
-    crisp(this, [...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
     this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : 'cabin';
@@ -146,6 +150,8 @@ export class GrowScene extends Phaser.Scene {
     const here = G.spotsIn(this.s, G.currentRoom(this.s));
     if (!here.includes(this.s.selected)) this.s.selected = here[0] ?? 0;
     this.slots = [];
+    this.helperKey = '';
+    this.helperArt = [];
     this.overlay = undefined;
     this.feedbackFull = '';
     this.clock.reset();
@@ -428,6 +434,7 @@ export class GrowScene extends Phaser.Scene {
     this.bg.setTexture(lay.art === 'shelf-room-day' && night ? 'shelf-room-night' : lay.art)
       .setTint(lay.art !== 'shelf-room-day' && night ? 0x9088a8 : 0xffffff);
     this.drawSpace(roomId);
+    this.drawHelpers(roomId);
 
     const multi = s.grows.length > 1;
     this.slotSpots = [];
@@ -453,6 +460,27 @@ export class GrowScene extends Phaser.Scene {
         // A soft frame around the picked bag
         a.lineStyle(3, 0xfff1c8, 0.85).strokeRoundedRect(x - 58, baseY - 128, 116, 132, 8);
       }
+    });
+  }
+
+  /** Helpers you've hired for this grow space stand by the left wall, so you can see they're really there. */
+  private drawHelpers(roomId: string) {
+    const crew = Staff.hired(this.s).filter((h) => Staff.STAFF.places[h.place]?.rooms.includes(roomId));
+    const key = `${roomId}|${crew.map((h) => h.id).join(',')}`;
+    if (key === this.helperKey) return;
+    this.helperKey = key;
+    this.helperArt.forEach((o) => o.destroy());
+    this.helperArt = [];
+    crew.forEach((h, k) => {
+      const p = Staff.person(h.id);
+      if (!p) return;
+      const x = 44 + (k % 2) * 76, y = 300 + Math.floor(k / 2) * 84;
+      const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(52, 52).setDepth(3);
+      if (p.tint) face.setTint(Number(p.tint));
+      const name = this.add.text(x, y + 28, p.name, {
+        fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
+      }).setOrigin(0.5, 0).setDepth(3);
+      this.helperArt.push(face, name);
     });
   }
 
