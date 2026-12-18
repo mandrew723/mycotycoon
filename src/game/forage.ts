@@ -2,7 +2,7 @@
 // All numbers live in src/data/forage.json. Nothing about drawing here.
 import forageData from '../data/forage.json';
 import catalogData from '../data/catalog.json';
-import { advanceClock, log, species } from './growLogic';
+import { advanceClock, derivedName, log, species } from './growLogic';
 import * as Wx from './weather';
 import { melts, stampPicked } from './melt';
 import type { GameState } from './types';
@@ -45,7 +45,7 @@ export function findConfig(id: string): FindConfig | undefined {
 
 /** A mushroom's display name, whether it's grown on the shelf or found in the woods. */
 export function speciesName(id: string): string {
-  return species(id)?.name ?? findConfig(id)?.name ?? id;
+  return species(id)?.name ?? findConfig(id)?.name ?? derivedName(id) ?? id;
 }
 
 /** Makes sure the forage state exists (older saves don't have it). */

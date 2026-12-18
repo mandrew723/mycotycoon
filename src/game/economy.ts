@@ -4,7 +4,7 @@ import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies }
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, TOWNS, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -135,6 +135,13 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
   return shopItem(item.requires);
 }
 
+/** True when an item is only for certified growers and you don't have the Hollis Bend certificate yet. */
+export function needsCertificate(s: GameState, item: ShopItem): boolean {
+  return !!item.requiresCertificate && !hollisbend(s).certified;
+}
+
+export const CERTIFICATE_LOCK = 'a food-safety certificate (book the inspection at the Hollis Bend county office)';
+
 export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store'): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
@@ -142,6 +149,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
   if (need) return `You need the ${need.name.toLowerCase()} first.`;
+  if (needsCertificate(s, item)) return `Not yet: the ${item.name.toLowerCase()} is for certified growers. You need ${CERTIFICATE_LOCK}.`;
   if (s.money < item.price) return `You need $${item.price - s.money} more for the ${item.name.toLowerCase()}.`;
   s.money -= item.price;
   let msg: string;
@@ -149,7 +157,9 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     const id = item.speciesId ?? 'pearl_oyster';
     s.kitStock[id] = (s.kitStock[id] ?? 0) + 1;
     msg = species(id).rooms
-      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack here in ${room(species(id).rooms![0]).place ?? 'this building'}.`
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack in ${room(species(id).rooms![0]).place ?? 'its building'}.`
+      : species(id).notRooms
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. It grows in any bag space except the log yard: the barn runs hottest.`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
   } else if (item.kind === 'spawn') {
     const id = item.speciesId ?? 'pearl_oyster';

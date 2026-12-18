@@ -34,6 +34,10 @@
   "hollisbend": [
    55,
    8
+  ],
+  "barn": [
+   71,
+   14
   ]
  },
  "places": {
@@ -641,7 +645,12 @@
    "y": 11,
    "w": 4,
    "h": 3,
-   "note": "The Pruitts' big red barn, empty since the cows went. Dell says they might sell it to the right grower one day.",
+   "door": [
+    71,
+    14
+   ],
+   "action": "barn",
+   "prompt": "Look at the big red barn",
    "label": "The big red barn"
   },
   {

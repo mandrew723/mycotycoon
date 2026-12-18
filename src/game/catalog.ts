@@ -2,7 +2,7 @@
 // whether you've discovered it yet, what it usually sells for, and how much you have to sell.
 // The list of pages and their pictures lives in src/data/catalog.json. Nothing about drawing here.
 import catalogData from '../data/catalog.json';
-import { ECON, growableSpecies, room, species, speciesLock } from './growLogic';
+import { ECON, derivedFrom, growableSpecies, room, species, speciesLock } from './growLogic';
 import { FORAGE, RARITY_LABEL, findConfig, forageState, speciesName } from './forage';
 import { lotValue, splitForOrder } from './economy';
 import { hoursLeft } from './melt';
@@ -10,7 +10,7 @@ import type { GameState, Grade } from './types';
 
 interface CatalogConfig {
   recognizeAfterConfirmed: boolean;
-  pages: { id: string; art: string }[];
+  pages: { id: string; art?: string }[]; // no art yet = a plain card
 }
 export const CATALOG = catalogData as unknown as CatalogConfig;
 
@@ -21,7 +21,7 @@ export function artFor(id: string): string | undefined {
 
 /** Every picture the catalog and basket use, so a screen can load them. */
 export function allArt(): string[] {
-  return [...new Set(CATALOG.pages.map((p) => p.art))];
+  return [...new Set(CATALOG.pages.map((p) => p.art).filter((a): a is string => !!a))];
 }
 
 /** You know a mushroom once you've grown it or Wren has confirmed one for you. */
@@ -75,7 +75,8 @@ export function catalogCards(s: GameState): CatalogCard[] {
     const grown = s.journal[id]?.timesHarvested ?? 0;
     const found = s.found![id] ?? 0;
     const status = [grown ? `grown ${grown}×` : '', found ? `found ${found}×` : ''].filter(Boolean).join(', ');
-    const about = [growable.has(id) ? species(id).flavor : '', wild?.expertLine ?? ''].filter(Boolean).join('\n\n');
+    const derived = derivedFrom(id); // portobello
+    const about = [growable.has(id) ? species(id).flavor : derived?.flavor ?? '', wild?.expertLine ?? ''].filter(Boolean).join('\n\n');
     return { id, art, known, name: speciesName(id), tag, price: priceRange(id), status: status[0].toUpperCase() + status.slice(1), about };
   });
 }
@@ -137,6 +138,6 @@ export function catalogSummary(s: GameState): string {
 /** Where a mushroom that only grows in one place is sold (its notes and kits are sold at that building). */
 function soldWhere(id: string): string {
   const r = room(species(id).rooms![0]);
-  const town = r.town === 'saltmere' ? 'Saltmere' : r.town === 'fernhollow' ? 'Fernhollow' : 'town';
+  const town = r.town === 'saltmere' ? 'Saltmere' : r.town === 'fernhollow' ? 'Fernhollow' : r.town === 'hollisbend' ? 'Hollis Bend' : 'town';
   return `Sold at ${r.place ?? r.name} in ${town}`;
 }

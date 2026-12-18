@@ -1,5 +1,5 @@
 {
-  "_readme": "The mushroom catalog (the journal): which mushrooms have a page, in what order, and which picture each one uses (a 48x48 PNG in public/assets/pixel/). Fantastical mushrooms sit next to their real parent. To add a page, add a line here with the species id from species.json or forage.json. 'recognizeAfterConfirmed': once Wren has confirmed a species (or you have grown it), later finds of it are recognized on the spot and go straight to your basket; set it to false to send every find to Wren again.",
+  "_readme": "The mushroom catalog (the journal): which mushrooms have a page, in what order, and which picture each one uses (a 48x48 PNG in public/assets/pixel/). Fantastical mushrooms sit next to their real parent. To add a page, add a line here with the species id from species.json or forage.json. 'recognizeAfterConfirmed': once Wren has confirmed a species (or you have grown it), later finds of it are recognized on the spot and go straight to your basket; set it to false to send every find to Wren again. Pages without 'art' (cremini, portobello, golden oyster, 18 Dec) show a plain card until their pictures arrive: add 'art': 'mush-cremini' etc. when the files are in public/assets/pixel/.",
   "recognizeAfterConfirmed": true,
   "pages": [
     {
@@ -53,6 +53,15 @@
     {
       "id": "doorbell_doug",
       "art": "mush-doorbell-doug"
+    },
+    {
+      "id": "cremini"
+    },
+    {
+      "id": "portobello"
+    },
+    {
+      "id": "golden_oyster"
     }
   ]
 }

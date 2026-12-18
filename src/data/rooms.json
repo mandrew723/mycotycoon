@@ -1,5 +1,5 @@
 {
-  "_readme": "Grow spaces. 'town' says where a space is: the place tabs on the grow screen only switch between spaces in the town you walked into (Andrew, 17 Dec), so the loft in Saltmere is tended in Saltmere. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen). The net loft in Saltmere (16 Dec, guesses): bought and fitted out at the loft itself ('soldAt' loft). Cool, damp sea air keeps bags moist ('dryFactor' 0.5), and it's the only place chestnuts grow. Two racks, 'Loft' and 'Loft 2'; mold spreads along a rack like the shed. The log yard in Fernhollow (17 Dec, guesses): bought from Otis once you're a co-op member, at the yard itself ('soldAt' logyard). Shady and rainy, so logs dry out a bit slower ('dryFactor' 0.7). It's the only place shiitake and pioppino grow. 'place' is how the game names a space in sentences (\"Shiitake only grows in the log yard\").",
+  "_readme": "Grow spaces. 'town' says where a space is: the place tabs on the grow screen only switch between spaces in the town you walked into (Andrew, 17 Dec), so the loft in Saltmere is tended in Saltmere. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (the cabin shelf starts with one); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen). The net loft in Saltmere (16 Dec, guesses): bought and fitted out at the loft itself ('soldAt' loft). Cool, damp sea air keeps bags moist ('dryFactor' 0.5), and it's the only place chestnuts grow. Two racks, 'Loft' and 'Loft 2'; mold spreads along a rack like the shed. The log yard in Fernhollow (17 Dec, guesses): bought from Otis once you're a co-op member, at the yard itself ('soldAt' logyard). Shady and rainy, so logs dry out a bit slower ('dryFactor' 0.7). It's the only place shiitake and pioppino grow. 'place' is how the game names a space in sentences (\"Shiitake only grows in the log yard\"). THE BARN in Hollis Bend (18 Dec, all guesses): bought outright from the Pruitts once you're certified, at the barn itself ('soldAt' barn), then up to five racks of 8 trays ('Barn' to 'Barn 5'), one rack per barn level. It's a hot, dry valley: the air dries out faster ('dryFactor' 1.4) and the barn runs warmer than the weather outside ('warmthF', in degrees F, added to the day's temperature for heat bonuses like the golden oyster's). Bigger buildings, bigger risk: mold spreads along a rack a little more easily ('neighbourChance' 0.35). Cremini and portobello grow only here.",
   "rooms": {
     "shelf": {
       "name": "Cabin shelf",
@@ -124,6 +124,96 @@
         "fromRuinedChance": 0.15,
         "sealedFactor": 0.5,
         "warning": "The log yard's racks share their shade: if this isn't cut out today, any log on this rack may catch it tonight."
+      }
+    },
+    "barn": {
+      "name": "The big red barn, rack 1",
+      "short": "Barn",
+      "town": "hollisbend",
+      "place": "the barn",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.4,
+      "cleanMinutes": 60,
+      "warmthF": 10,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.35,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
+      }
+    },
+    "barn2": {
+      "name": "The big red barn, rack 2",
+      "short": "Barn 2",
+      "town": "hollisbend",
+      "place": "the barn",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.4,
+      "cleanMinutes": 60,
+      "warmthF": 10,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.35,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
+      }
+    },
+    "barn3": {
+      "name": "The big red barn, rack 3",
+      "short": "Barn 3",
+      "town": "hollisbend",
+      "place": "the barn",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.4,
+      "cleanMinutes": 60,
+      "warmthF": 10,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.35,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
+      }
+    },
+    "barn4": {
+      "name": "The big red barn, rack 4",
+      "short": "Barn 4",
+      "town": "hollisbend",
+      "place": "the barn",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.4,
+      "cleanMinutes": 60,
+      "warmthF": 10,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.35,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
+      }
+    },
+    "barn5": {
+      "name": "The big red barn, rack 5",
+      "short": "Barn 5",
+      "town": "hollisbend",
+      "place": "the barn",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 1.4,
+      "cleanMinutes": 60,
+      "warmthF": 10,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.35,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
       }
     }
   }

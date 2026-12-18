@@ -8,7 +8,7 @@ import economyData from '../data/economy.json';
 import roomData from '../data/rooms.json';
 import homemadeData from '../data/homemade.json';
 import * as Wx from './weather';
-import { meltCheck } from './melt';
+import { meltCheck, stampPicked } from './melt';
 import type { ChoreStep, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
@@ -35,6 +35,23 @@ const BEDTIME = TIME.bedtimeHour * 60;
 
 export function species(id: string): SpeciesConfig {
   return SPECIES[id];
+}
+
+/** Can this mushroom grow in that grow space? (Chestnuts only in the net loft, golden oysters anywhere but the log yard.) */
+export function growsIn(id: string, roomId: string): boolean {
+  const sp = SPECIES[id];
+  return (!sp.rooms || sp.rooms.includes(roomId)) && !sp.notRooms?.includes(roomId);
+}
+
+/** What a mushroom is, if it only comes from another one left to grow up (portobello from cremini). */
+export function derivedFrom(id: string): SpeciesConfig['ripens'] {
+  for (const sp of Object.values(SPECIES)) if (typeof sp === 'object' && sp.ripens?.speciesId === id) return sp.ripens;
+  return undefined;
+}
+
+/** The name a mushroom goes by in the basket and the catalog, if it only comes from another one. */
+export function derivedName(id: string): string | undefined {
+  return derivedFrom(id)?.name;
 }
 
 /** Every mushroom you can grow on a shelf, in the order the data file lists them. */
@@ -111,9 +128,9 @@ export function townOfRoom(roomId: string): string {
   return ROOMS[roomId]?.town ?? 'home';
 }
 
-/** The town of the building you walked into (the cabin's land unless you're in the net loft). */
+/** The town of the building you walked into (the cabin's land unless you're in the net loft, log yard or barn). */
 export function townInside(s: GameState): string {
-  return s.inside === 'loft' ? 'saltmere' : s.inside === 'logyard' ? 'fernhollow' : 'home';
+  return s.inside === 'loft' ? 'saltmere' : s.inside === 'logyard' ? 'fernhollow' : s.inside === 'barn' ? 'hollisbend' : 'home';
 }
 
 /** Grow spaces you own in the town you're in: the only ones the place tabs switch between. */
@@ -256,8 +273,10 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy one at the general store in Port Bellows.';
   const sp = species(speciesId);
   // Some mushrooms only grow in one place (chestnuts need the net loft's sea air)
-  if (sp.rooms && !sp.rooms.includes(roomOf(s, s.selected))) {
-    return `${sp.name} only grows in ${room(sp.rooms[0]).place ?? sp.rooms.map((r) => room(r).short).join(' or ')}. Start this one there.`;
+  if (!growsIn(speciesId, roomOf(s, s.selected))) {
+    return sp.rooms
+      ? `${sp.name} only grows in ${room(sp.rooms[0]).place ?? sp.rooms.map((r) => room(r).short).join(' or ')}. Start this one there.`
+      : `${sp.name} won't grow in ${room(roomOf(s, s.selected)).place ?? 'here'}. Start it in a bag space somewhere else.`;
   }
   s.kitStock[speciesId]--;
   s.grows[s.selected] = {
@@ -303,6 +322,17 @@ export function fan(s: GameState): string {
   return g.freshAir >= 100 ? `Plenty of fresh air (100%). Humidity dips to ${g.humidity}%.` : `Fresh air now ${g.freshAir}%. Humidity dips to ${g.humidity}%.`;
 }
 
+/**
+ * How far along a ready mushroom is. Normally perfect, then getting old, then overripe. Cremini (see 'ripens' in
+ * species.json) get a 'ripe' day in between when their caps open into portobellos, and overripe comes a day later.
+ */
+export function readyPhase(g: Grow): 'perfect' | 'old' | 'ripe' | 'overripe' {
+  const after = species(g.speciesId).ripens?.afterDays;
+  const d = g.daysInStage;
+  if (after !== undefined) return d > after ? 'overripe' : d === after ? 'ripe' : d >= 1 ? 'old' : 'perfect';
+  return d >= 2 ? 'overripe' : d >= 1 ? 'old' : 'perfect';
+}
+
 export function harvest(s: GameState, spot = s.selected): string {
   const g = s.grows[spot] ?? null;
   if (!g || !canHarvest(g)) return 'Nothing ready to pick.';
@@ -311,29 +341,44 @@ export function harvest(s: GameState, spot = s.selected): string {
 
   let timing = 1;
   let timingNote = 'picked at the perfect moment';
+  // Cremini whose caps have opened are portobellos: a different, pricier mushroom
+  let productId = g.speciesId;
+  let productName = sp.name;
+  let yieldFactor = 1;
+  const phase = g.stage === 'fruiting' ? undefined : readyPhase(g);
   if (g.stage === 'fruiting') {
     timing = h.earlyFactor;
     timingNote = 'picked early, so they were still small';
-  } else if (g.daysInStage === 1) {
+  } else if (phase === 'old') {
     timing = h.gettingOldFactor;
     timingNote = 'a day past their best, edges curling';
-  } else if (g.daysInStage >= 2) {
+  } else if (phase === 'ripe') {
+    timingNote = 'picked just as the caps opened';
+  } else if (phase === 'overripe') {
     timing = h.overripeFactor;
     timingNote = 'overripe and dropping white spore dust';
   }
+  if (sp.ripens && (phase === 'ripe' || phase === 'overripe')) {
+    productId = sp.ripens.speciesId;
+    productName = sp.ripens.name;
+    yieldFactor = sp.ripens.yieldFactor;
+  }
+  // Golden oysters picked on a hot day come out heavier (the barn runs warmer than the weather outside)
+  const hot = sp.warmBonus && Wx.today(s).tempF + (room(roomOf(s, spot)).warmthF ?? 0) >= sp.warmBonus.minTempF ? sp.warmBonus : undefined;
+  if (hot) yieldFactor *= hot.yieldFactor;
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
   const richFactor = g.rich ? HOMEMADE.compostYieldFactor : 1; // rich compost mixed into a home-made bag
-  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * (g.quality / 100)) / 5) * 5);
+  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
   const quality = g.quality;
 
   // Blue oysters picked on a cool day come out extra blue and sell for more.
   const cool = sp.coolBonus && Wx.today(s).tempF <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
-  s.basket.push({ day: s.day, speciesId: g.speciesId, grams, grade, ...(cool ? { priceFactor: cool.priceFactor } : {}) });
-  s.harvests.push({ day: s.day, speciesId: g.speciesId, grams, grade });
-  const j = s.journal[g.speciesId];
-  if (!j) s.journal[g.speciesId] = { timesHarvested: 1, bestGrade: grade };
+  s.basket.push(stampPicked(s, { day: s.day, speciesId: productId, grams, grade, ...(cool ? { priceFactor: cool.priceFactor } : {}) }));
+  s.harvests.push({ day: s.day, speciesId: productId, grams, grade });
+  const j = s.journal[productId];
+  if (!j) s.journal[productId] = { timesHarvested: 1, bestGrade: grade };
   else {
     j.timesHarvested++;
     if (grade < j.bestGrade) j.bestGrade = grade; // 'A' < 'B' < 'C'
@@ -354,7 +399,7 @@ export function harvest(s: GameState, spot = s.selected): string {
 
   // Say why the grade isn't A, so a perfectly timed pick doesn't look like a contradiction.
   const why = grade === 'A' ? '' : ` Grade ${grade} because of dry or stuffy spells while they grew (quality ${quality}%). Keep both bars above their lines for grade A.`;
-  const msg = `Harvested ${grams} g of ${sp.name} (grade ${grade}), ${timingNote}.${why} Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
+  const msg = `Harvested ${grams} g of ${productName} (grade ${grade}), ${timingNote}.${why} Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${hot ? ` ${hot.text}` : ''}${sp.ripens && productId === sp.ripens.speciesId ? ` ${sp.ripens.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
   log(s, msg);
   return msg;
 }
@@ -652,8 +697,10 @@ function morningForGrow(s: GameState, g: Grow, lost: boolean, roomId: string): s
     g.daysInStage = 0;
     report.push(sp.stageText?.ready ?? 'The mushrooms are full-sized: ready to harvest! Pick today for the best yield.');
   } else if (g.stage === 'ready') {
-    report.push(g.daysInStage === 1
-      ? 'The cap edges are starting to curl up. Harvest soon.'
+    const phase = readyPhase(g);
+    report.push(phase === 'old'
+      ? (sp.ripens ? 'The caps are starting to open. Pick now for cremini, or wait for portobellos (and more risk of mold).' : 'The cap edges are starting to curl up. Harvest soon.')
+      : phase === 'ripe' ? `${sp.ripens!.text} Pick today: any longer and they go over.`
       : 'White spore dust covers the shelf. They\'re overripe.');
   } else if (g.stage === 'resting' && g.daysInStage >= sp.restDays) {
     g.stage = 'pinning';
@@ -680,12 +727,16 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
       return { title: 'Pinning', detail: 'Tiny pins forming. Keep it damp and airy.' };
     case 'fruiting':
       return { title: 'Fruiting', detail: `Growing. Day ${g.daysInStage + 1} of ${sp.fruitDays}. Not full size yet: wait for Ready!` };
-    case 'ready':
-      return g.daysInStage === 0
-        ? { title: 'Ready!', detail: 'Perfect size. Harvest today.' }
-        : g.daysInStage === 1
-          ? { title: 'Getting old', detail: 'Edges curling. Harvest soon.' }
-          : { title: 'Overripe', detail: 'Dropping spores. Still edible.' };
+    case 'ready': {
+      const phase = readyPhase(g);
+      return phase === 'perfect'
+        ? { title: 'Ready!', detail: sp.ripens ? 'Perfect little buttons. Pick now, or wait for portobellos.' : 'Perfect size. Harvest today.' }
+        : phase === 'old'
+          ? { title: 'Getting old', detail: sp.ripens ? 'Caps starting to open. Pick for cremini, or wait for portobellos.' : 'Edges curling. Harvest soon.' }
+          : phase === 'ripe'
+            ? { title: `${sp.ripens!.name}!`, detail: 'Caps wide open: heavier and worth more. Pick today.' }
+            : { title: 'Overripe', detail: 'Dropping spores. Still edible.' };
+    }
     case 'resting':
       return { title: 'Resting', detail: `Recovering for the next flush. Day ${g.daysInStage + 1} of ${sp.restDays}.` };
     case 'spent':
