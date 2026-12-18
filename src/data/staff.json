@@ -1,10 +1,10 @@
 {
-  "_readme": "Staff (Andrew, 17 Dec: named townsfolk; if you can't pay, they take the day off instead of quitting). Change numbers and names here; no coding needed. All numbers are guesses. Staff unlock once you own a grow building in a second town ('unlockedBy', the net loft), because you can't be in two towns at once. You hire them at the job board. Each person has one 'role' and works one 'place' (see 'places': which grow spaces count as that place). Every morning, before you wake, each person is paid 'wage' dollars, then works: a 'picker' picks every ready bag in their place into your basket; a 'keeper' cuts out mold spots and wipes down every bag in their place. If you can't pay someone's wage, they take the day off (unpaid) and come back tomorrow. New hires sometimes slip up ('mistake.start' = chance per job: a picked bag comes out a grade lower, or a mold spot gets missed); that chance drops by 'mistake.perDay' for each day they've worked, down to 'mistake.floor'. You can still pick and clean yourself any time. 'frame' is their face in public/assets/pixel/portraits-staff.png (counted from 0). Letting someone go is free: they go back to town and you can hire them again.",
+  "_readme": "Up to 4 pickers and 4 cleaners (Andrew, 18 Dec); the job board shows them on two tabs ('keeper' is shown as Cleaner). The four newest people borrow a face from the first four, tinted, until new portraits are drawn. Staff (Andrew, 17 Dec: named townsfolk; if you can't pay, they take the day off instead of quitting). Change numbers and names here; no coding needed. All numbers are guesses. Staff unlock once you own a grow building in a second town ('unlockedBy', the net loft), because you can't be in two towns at once. You hire them at the job board. Each person has one 'role' and works one 'place' (see 'places': which grow spaces count as that place). Every morning, before you wake, each person is paid 'wage' dollars, then works: a 'picker' picks every ready bag in their place into your basket; a 'keeper' cuts out mold spots and wipes down every bag in their place. If you can't pay someone's wage, they take the day off (unpaid) and come back tomorrow. New hires sometimes slip up ('mistake.start' = chance per job: a picked bag comes out a grade lower, or a mold spot gets missed); that chance drops by 'mistake.perDay' for each day they've worked, down to 'mistake.floor'. You can still pick and clean yourself any time. 'frame' is their face in public/assets/pixel/portraits-staff.png (counted from 0). Letting someone go is free: they go back to town and you can hire them again.",
   "unlockedBy": "loft_buy",
   "mistake": { "start": 0.15, "perDay": 0.01, "floor": 0.02 },
   "roles": {
     "picker": { "name": "Picker", "does": "Picks every ready bag each morning, into your basket." },
-    "keeper": { "name": "Keeper", "does": "Cuts out mold spots and wipes down every bag each morning." }
+    "keeper": { "name": "Cleaner", "does": "Cuts out mold spots and wipes down every bag each morning." }
   },
   "places": {
     "home": { "name": "your land", "short": "Your land", "rooms": ["shelf", "tent", "shed", "shed2"] },
@@ -16,6 +16,10 @@
     { "id": "pip", "frame": 0, "name": "Pip", "role": "picker", "wage": 12, "about": "Wren's grandkid. Eager, a bit clumsy, never late." },
     { "id": "hal", "frame": 1, "name": "Old Hal", "role": "keeper", "wage": 15, "about": "Mended nets on the dock for forty years. Misses nothing." },
     { "id": "rosa", "frame": 2, "name": "Rosa", "role": "picker", "wage": 13, "about": "Picks apples every autumn. Quick hands, quicker jokes." },
-    { "id": "moss", "frame": 3, "name": "Moss", "role": "keeper", "wage": 14, "about": "Quiet. Scrubs things until they squeak." }
+    { "id": "moss", "frame": 3, "name": "Moss", "role": "keeper", "wage": 14, "about": "Quiet. Scrubs things until they squeak." },
+    { "id": "tess", "frame": 0, "tint": "0xe8c9a0", "name": "Tess", "role": "picker", "wage": 14, "about": "Ran the fish stall as a kid. Gentle with anything soft." },
+    { "id": "bram", "frame": 2, "tint": "0xa8c4e0", "name": "Bram", "role": "picker", "wage": 12, "about": "Big hands, bigger heart. Hums while he works." },
+    { "id": "dot", "frame": 1, "tint": "0xe0b0c0", "name": "Dot", "role": "keeper", "wage": 15, "about": "Keeps the tidiest pantry in Port Bellows." },
+    { "id": "fenn", "frame": 3, "tint": "0xb0d8b0", "name": "Fenn", "role": "keeper", "wage": 13, "about": "Fernhollow lad. Sharp eyes for anything fuzzy that shouldn't be." }
   ]
 }
