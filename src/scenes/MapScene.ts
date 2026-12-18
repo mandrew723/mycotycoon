@@ -1201,21 +1201,30 @@ export class MapScene extends Phaser.Scene {
   // ---------- Staff (hired at the job board) ----------
 
   /** Named townsfolk you can hire. Each works one place and does one job every morning. */
-  private openStaff(message = '') {
+  private openStaff(message = '', tab: 'picker' | 'keeper' = 'picker') {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
-    const { c, close, top } = this.modal('Hire help', 'Pin up a note and someone from town comes to work for you. Wages come out each morning; if you can\'t pay, they take the day off.', 520);
-    Staff.STAFF.people.forEach((p, k) => {
-      const y = top + 96 + k * 72;
+    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning; if you can\'t pay, they take the day off.', 520);
+    const reopen = (msg: string, t = tab) => { saveGame(s); close(); this.openStaff(msg, t); };
+    // Tabs: pickers and cleaners, with how many of each are hired
+    (['picker', 'keeper'] as const).forEach((r, i) => {
+      const all = Staff.STAFF.people.filter((p) => p.role === r);
+      const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
+      const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
+      this.button(c, 176 + i * 312, top + 80, 296, 40, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
+    });
+    Staff.STAFF.people.filter((p) => p.role === tab).forEach((p, k) => {
+      const y = top + 130 + k * 70;
       const h = Staff.hiredAs(s, p.id);
       const role = Staff.STAFF.roles[p.role];
-      c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
-      c.add(this.add.image(210, y + 29, 'portraits-staff', p.frame).setDisplaySize(62, 62));
+      c.add(this.add.rectangle(176, y - 4, 608, 64, 0x000000, 0.18).setOrigin(0));
+      const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
+      if (p.tint) face.setTint(Number(p.tint));
+      c.add(face);
       this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 300);
       const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
-      this.text(c, 250, y + 23, `${where}${p.about} ${h ? '' : role.does}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
-      const reopen = (msg: string) => { saveGame(s); close(); this.openStaff(msg); };
+      this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
       if (h) {
         // Move them to the next place in the list
         const at = places.findIndex((pl) => pl.id === h.place);
@@ -1230,9 +1239,9 @@ export class MapScene extends Phaser.Scene {
         });
       }
     });
-    const info = message || (wages ? `Wages: $${wages} a day in all. Staff report in the morning news.` : 'Tap where you want someone to work. They start tomorrow morning.');
-    this.text(c, 190, top + 392, info, 15, message ? C.amber : C.tan, 580).setMaxLines(3);
-    this.button(c, 350, top + 452, 260, 52, 'Leave', close);
+    const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
+    this.text(c, 190, top + 414, info, 15, message ? C.amber : C.tan, 580).setMaxLines(2);
+    this.button(c, 350, top + 458, 260, 52, 'Leave', close);
   }
 
   // ---------- The old cannery and the apothecary (Andrew, 17 Dec) ----------
