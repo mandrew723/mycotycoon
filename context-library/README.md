@@ -91,8 +91,15 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.42 (17 Dec 2026):** First proposal for late-game processing (old cannery: dried packs, teas, tinctures, own label) and staff, all 🟡, in new `04d-processing-and-staff.md`. New questions Q-48 to Q-52.
 - **v0.43 (17 Dec 2026):** Q-48 answered: processing goes in the old cannery on the Port Bellows dock.
 - **v0.44 (17 Dec 2026):** Q-49 to Q-52 answered: teas and dried packs first, tinctures later; reishi only for processing; staff are named townsfolk; unpaid staff take the day off (`04d-processing-and-staff.md`).
+- **v0.45 (17 Dec 2026):** Four save slots decided and built: up to four games at once, restart any slot (`04-systems.md` 4.8).
+- **v0.46 (17 Dec 2026):** New-player guide decided: plain tip notes walk a first game through the basics (`02-player-journey.md` Stage 1). First version built in game v0.21.
 - **v0.45 (17 Dec 2026):** Chores (compost, batch prep, odd jobs) become short mini-games (`04-systems.md` 4.9). Art requests #34 to #37 added to the art brief.
 - **v0.43 (17 Dec 2026):** Q-45 and Q-46 answered: inland chapters Fernhollow, Hollis Bend, Cinder Ridge, in that order (`02-player-journey.md`).
+- **v0.49 (17 Dec 2026):** First cannery and staff build recorded (game v0.25.0, pending playtest): drying room, dried packs and teas, the apothecary, hiring pickers and keepers (`04d-processing-and-staff.md`).
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.
 - **v0.47 (17 Dec 2026):** Catalog opens anywhere; Signpost map with stops on a dotted road; going into a building or reading a sign is now a deliberate tap or Space press (`04-systems.md` 4.5b). Built in game v0.22.
+- **v0.48 (17 Dec 2026):** Fernhollow step 1 built (PR #25, 🟡 numbers): river road, village, Wren's letter + co-op membership gate, river co-op market, chanterelles in the mossy woods (`02-player-journey.md`).
+- **v0.49 (17 Dec 2026):** Fernhollow step 2 (log yard, shiitake, pioppino) built and merged with its art; PR #25 merged too (`02-player-journey.md`).
 - **v0.50 (18 Dec 2026):** One shop rule decided and built (game v0.26.0): all kits, guides and gear are bought at the general store or the Fernhollow co-op; buildings stay on the map. Log yard gets its own automation (🟡 prices) (`04-systems.md`).
+- **v0.51 (18 Dec 2026):** Proposal (🟡, Q-54): prep and compost chores make home-made grow bags (`04-systems.md` 4.9). Merged the save-slots note from the Mac copy into 4.8.
+- **v0.52 (18 Dec 2026):** Home-made bags decided and built (game v0.27.0, 🟡 numbers): compost heap, straw from Dell Pruitt's hay cart, grain spawn, 20% compost boost, 1.5x mold (`04-systems.md` 4.9). Towns that grow added as Q-55.

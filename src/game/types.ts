@@ -41,6 +41,8 @@ export interface Grow {
   // A contamination spot that showed up overnight. Cut it out (Clean) that day, or it spreads.
   contamination: { type: string; spottedDay: number } | null;
   lostTo?: string; // which contaminant ruined it, when stage is 'lost'
+  homemade?: boolean; // a bag you made yourself from straw and spawn (a bit more likely to get mold)
+  rich?: boolean; // rich compost was mixed in (bigger harvests)
 }
 
 export interface ContaminantConfig {
@@ -110,7 +112,7 @@ export interface ShopItem {
   id: string;
   name: string;
   price: number;
-  kind: 'kit' | 'gear' | 'slot' | 'guide';
+  kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;
   addsSpots?: number; // shelf spots a 'slot' item adds
@@ -199,6 +201,8 @@ export interface GameState {
   staff?: { id: string; place: string; daysWorked: number }[];
   // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.
   guide?: { done: string[]; off?: boolean };
+  // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
+  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number> };
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
 }

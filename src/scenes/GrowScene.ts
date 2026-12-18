@@ -13,6 +13,7 @@ import { showCards } from './CardsScene';
 import { catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
+import * as H from '../game/homemade';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
@@ -300,9 +301,25 @@ export class GrowScene extends Phaser.Scene {
       const here = G.roomOf(this.s, i);
       const all = G.kitsInStock(this.s);
       const ids = all.filter((id) => !G.species(id).rooms || G.species(id).rooms!.includes(here));
-      if (!all.length) this.act('No kits in the cupboard. Buy some at the general store in Port Bellows (tap Go outside).');
-      else if (ids.length > 1) this.chooseKit(ids);
-      else this.act(G.startKit(this.s, ids[0] ?? all[0]));
+      // Home-made bags (Andrew, 18 Dec): a straw bag plus spawn, offered next to the store kits
+      const home = H.homemadeChoices(this.s, i);
+      const sup = G.supplies(this.s);
+      const choices = [
+        ...ids.map((id) => ({
+          label: `${G.species(id).name} kit  ·  ${this.s.kitStock[id]} in the cupboard`,
+          note: G.species(id).needs ?? G.species(id).flavor,
+          go: () => G.startKit(this.s, id),
+        })),
+        ...home.map((id) => ({
+          label: `Home-made ${G.species(id).name.toLowerCase()} bag`,
+          note: `Uses a straw bag (${sup.strawBags}) and ${G.species(id).name.toLowerCase()} spawn (${sup.spawn[id]})${sup.compost > 0 ? `, plus a scoop of rich compost for bigger harvests (${sup.compost})` : ''}. A little more likely to get mold.`,
+          go: () => H.startHomemade(this.s, id),
+        })),
+      ];
+      if (!all.length && !home.length) this.act('No kits in the cupboard. Buy some at the general store in Port Bellows (tap Go outside).');
+      else if (choices.length > 1) this.chooseKit(choices);
+      else if (choices.length === 1) this.act(choices[0].go());
+      else this.act(G.startKit(this.s, all[0]));
     } else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
@@ -340,8 +357,8 @@ export class GrowScene extends Phaser.Scene {
     const name = multi ? `${G.spotName(s, s.selected)} · ` : '';
     if (!g) {
       const kits = G.kitsTotal(s);
-      this.stageTitle.setText(`${name}Empty spot. ${kits > 0 ? 'Tap + to start a kit.' : 'No kits left: buy some in Port Bellows.'}`);
-    } else this.stageTitle.setText(`${name}${G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
+      this.stageTitle.setText(`${name}Empty spot. ${kits > 0 || H.canMakeAny(s) ? 'Tap + to start a kit.' : 'No kits left: buy some in Port Bellows.'}`);
+    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {
       // The bars on the bag, in words (so colour isn't the only clue)
@@ -478,7 +495,7 @@ export class GrowScene extends Phaser.Scene {
         a.lineBetween(x - 46, y, x - 46, y + 7).lineBetween(x + 46, y, x + 46, y + 7);
       }
       for (let xx = x - 46; xx < x + 46; xx += 14) a.lineBetween(xx, baseY - 116, xx + 7, baseY - 116);
-      this.placeAction(action, '+', x, baseY - 60, 56, 56, G.kitsTotal(this.s) > 0);
+      this.placeAction(action, '+', x, baseY - 60, 56, 56, G.kitsTotal(this.s) > 0 || H.canMakeAny(this.s));
       return;
     }
     // The log yard grows on logs, not bags (same frame order as grow-bags)
@@ -724,8 +741,8 @@ export class GrowScene extends Phaser.Scene {
     this.overlay = c;
   }
 
-  /** When there's more than one kind of kit in the cupboard, pick which one to start. */
-  private chooseKit(ids: string[]) {
+  /** When there's more than one kind of kit (or a home-made bag) to start, pick which one. */
+  private chooseKit(ids: { label: string; note: string; go: () => string }[]) {
     if (this.overlay) return;
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
@@ -738,14 +755,13 @@ export class GrowScene extends Phaser.Scene {
       c.destroy();
       this.overlay = undefined;
     };
-    ids.forEach((id, i) => {
-      const sp = G.species(id);
+    ids.forEach((k, i) => {
       const y = top + 62 + i * 92;
-      c.add(new Button(this, 200, y, 560, 48, `${sp.name}  ·  ${this.s.kitStock[id]} in the cupboard`, () => {
+      c.add(new Button(this, 200, y, 560, 48, k.label, () => {
         close();
-        this.act(G.startKit(this.s, id));
+        this.act(k.go());
       }, C.button, C.buttonEdge));
-      c.add(this.add.text(204, y + 52, sp.needs ?? sp.flavor, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
+      c.add(this.add.text(204, y + 52, k.note, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 552 }, maxLines: 2 }));
     });
     c.add(new Button(this, 380, top + h - 70, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
@@ -761,7 +777,8 @@ export class GrowScene extends Phaser.Scene {
     const sub = this.add.text(480, 74, `${left} hours until bedtime. The clock keeps running for your mushrooms.`, {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
-    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * 62 + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
+    const ROW = 86;
+    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * ROW + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 540 }, align: 'center',
     }).setOrigin(0.5, 0);
     c.add([dim, box, title, sub, townNote]);
@@ -770,8 +787,13 @@ export class GrowScene extends Phaser.Scene {
       this.overlay = undefined;
     };
     G.ACTIVITIES.forEach((a, i) => {
-      const label = `${a.name}  ·  ${a.hours} h${a.status === 'placeholder' ? '  (preview)' : ''}`;
-      const b = new Button(this, 200, 106 + i * 62, 560, 52, label, () => {
+      const blocked = G.activityBlocked(this.s, a.id);
+      const label = `${a.name}  ·  ${a.hours} h${blocked ? `  (${blocked})` : a.status === 'placeholder' ? '  (preview)' : ''}`;
+      // What it needs and what you have, e.g. "You have 2 straw bundles and 1 straw bag ready."
+      c.add(this.add.text(204, 106 + i * ROW + 55, G.activityNote(this.s, a.id), {
+        fontFamily: SANS, fontSize: '14px', color: hex(blocked ? C.amber : C.tan), wordWrap: { width: 552 }, maxLines: 2,
+      }));
+      const b = new Button(this, 200, 106 + i * ROW, 560, 52, label, () => {
         close();
         // A short mini-game first (Andrew, 17 Dec); the hours pass once it's finished.
         const v = G.pickVariant(a);
@@ -783,7 +805,7 @@ export class GrowScene extends Phaser.Scene {
           if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
         });
       }, C.plain, C.plainEdge);
-      b.setEnabled(a.hours <= left);
+      b.setEnabled(a.hours <= left && !blocked);
       c.add(b);
     });
     c.add(new Button(this, 230, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));

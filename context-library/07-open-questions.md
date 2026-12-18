@@ -18,6 +18,8 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-15 · Currencies.** Money only, or money plus reputation/stars?
 - **Q-30 · Seasons.** Should the weather follow seasons (wet winters, dry summers)? (Built for now: no seasons. Forecast accuracy is decided: further-out days are more likely to be wrong.)
 
+- **Q-55 · Towns that grow (Andrew, 18 Dec).** If you help a town's economy enough, more people move there and its farmers' market buys more at full price. Fits the daily "full price up to X kg" limits each market already has. Open: what counts as helping (sales, orders, buying from townsfolk like Dell's straw?), how fast a town grows, and whether it shows on the map (new houses, more stalls). Not built.
+
 ## Style
 
 - **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *(Game v0.4 has a first version of contamination to react to: always a one-day warning, and only one kit at risk. See `04-systems.md` 4.2.)*
@@ -30,6 +32,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - **Q-42 · Shaggy mane price (17 Dec).** The melting timer is a keeper. Still to check: is $8 per 100 g worth the walk to the headland?
 - **Q-43 · Demand spikes (17 Dec).** Built as you described (morning news, 1.5x, one day). After playing: about 2 mornings in 5 the right amount? Should a spike also raise how much the market takes at full price?
 - **Q-44 · Chestnut price (17 Dec).** Pearl oyster now sells at $11, blue $12, lion's mane $20, but chestnut at $14 with a $14 kit and a $500 loft. Should chestnut pay more (say $18 to $20) so the loft feels worth it?
+- **Q-47 · Inland gates.** Journal letter, food-safety inspection, chef's tasting: do these feel like fair hurdles?
 - **Q-36 · Lion's mane misting.** Lion's mane bruises when you mist it by hand, so it needs the humidifier first. Fun twist, or annoying?
 
 ## Answered (1 Dec 2026)
@@ -65,10 +68,14 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-09 (13 Dec): No ending; the game goes on forever. Late game, the player is a business owner who sometimes explores.
 
 - Q-37 (14 Dec): The field guide is only needed for mushrooms you've never found; known ones are recognized on sight.
+- Q-45/Q-46 (17 Dec): Next chapters go inland in this order: Fernhollow (river forest), Hollis Bend (farm valley), Cinder Ridge (mountains).
 - Q-40 (17 Dec): Grow buildings are tended only in their own town; the place buttons switch only between buildings where you are.
 - Q-35 (16 Dec): After the shed comes expansion to new towns: Saltmere first (trial order + permit, daily market limits, net loft with chestnuts, shaggy manes on the headland).
 
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
 - Q-31 (13 Dec): Sprites 1.5x bigger for enhanced pixel art: 24 px map, 48 px close-up, shown at 2x.
-- Q-53 (18 Dec): Shops. ANSWERED by Andrew: all kits, equipment and automations are sold at the general store or any co-op, not at the shed, loft or cannery. Buildings (repairs, racks) stay on the map. OPEN 🟡: should Saltmere get its own co-op or shop later, and should co-op and store prices ever differ? Log yard gear prices ($70 / $45 / $120) are guesses.
+- Q-48 (17 Dec): The processing facility is the old cannery on the Port Bellows dock, not Hollis Bend.
+- Q-49 to Q-52 (17 Dec): Teas and dried packs first, tinctures later as the big step. Reishi is growable only for teas and tinctures. Staff are named townsfolk. Unpaid staff take the day off instead of quitting. (Still open from Q-50: cordyceps, turkey tail, chaga, snow fungus.)
+- Q-54 (18 Dec): Home-made bags. ANSWERED by Andrew: yes, build the first version (prep makes straw bags, compost gives rich compost, spawn at the store, bags a bit riskier); straw comes from a farmer at the Port Bellows market, not the store. Numbers are 🟡.
+- Q-53 (18 Dec): Shops. ANSWERED by Andrew: all kits, equipment and automations are sold at the general store or any co-op, not at the shed, loft or cannery. Buildings (repairs, racks) stay on the map. ANSWERED (Andrew, 18 Dec): Saltmere does not need a shop. Still OPEN 🟡: should co-op and store prices ever differ? Log yard gear prices ($70 / $45 / $120) are guesses.

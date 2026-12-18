@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { basketGrams } from '../game/economy';
-import { kitsInStock, kitsTotal, species, spotName, stageLabel } from '../game/growLogic';
+import { kitsInStock, kitsTotal, species, spotName, stageLabel, supplies } from '../game/growLogic';
 import type { GameState } from '../game/types';
 import { showPopup } from '../scenes/PopupScene';
 import { showCards } from '../scenes/CardsScene';
@@ -64,6 +64,14 @@ export class StatusBar {
       const where = s.grows.length > 1 ? spotName(s, i) : 'Shelf';
       return g ? `${where}: ${species(g.speciesId).name}, ${stageLabel(g).title.toLowerCase()}` : `${where}: empty`;
     });
-    showPopup(this.scene, 'Your kits', `${stock}\n\nGrowing:\n${shelf.join('\n')}`);
+    // Home-made bag supplies (18 Dec), only once you have any
+    const sup = supplies(s);
+    const spawn = Object.entries(sup.spawn).filter(([, n]) => n > 0).map(([id, n]) => `${species(id).name.toLowerCase()} spawn × ${n}`);
+    const bits = [
+      sup.straw ? `straw bundles × ${sup.straw}` : '', sup.strawBags ? `straw bags × ${sup.strawBags}` : '', ...spawn,
+      sup.compost ? `rich compost × ${sup.compost}` : '', sup.heap ? `compost heap: ${sup.heap} scoop${sup.heap === 1 ? '' : 's'}` : '',
+    ].filter(Boolean);
+    const home = bits.length ? `\n\nFor home-made bags:\n${bits.join('\n')}` : '';
+    showPopup(this.scene, 'Your kits', `${stock}${home}\n\nGrowing:\n${shelf.map((l, i) => (s.grows[i]?.homemade ? l.replace(': ', ': home-made ') : l)).join('\n')}`);
   }
 }
