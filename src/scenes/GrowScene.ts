@@ -643,7 +643,8 @@ export class GrowScene extends Phaser.Scene {
     this.clock.reset();
     const dayBefore = this.s.day;
     Guide.slept(this.s);
-    this.s.inside = 'cabin'; // you sleep at home
+    // You sleep where you are: the room, the tabs and the door out all stay the building you dozed off in
+    // (walking home to bed from the map is handled by the map, which sends you to the cabin).
     // Falling asleep at midnight is just one night. Only tapping Sleep yourself can sleep through until something changes.
     const { nights, report } = reason ? { nights: 1, report: G.sleep(this.s) } : G.sleepUntilSomethingHappens(this.s);
     report.push(...O.morningOrderCheck(this.s));

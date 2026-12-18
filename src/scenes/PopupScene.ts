@@ -23,12 +23,35 @@ export class PopupScene extends Phaser.Scene {
     const text = this.add.text(180, 0, body, {
       fontFamily: SANS, fontSize: `${size}px`, color: hex(C.tan), wordWrap: { width: 600 }, lineSpacing: size < 18 ? 4 : 6,
     });
-    const h = Math.min(530, text.height + 160);
+    const h = Math.min(500, text.height + 160);
     const top = (540 - h) / 2;
     framePanel(this, 150, top, 660, h);
     text.setDepth(1);
     this.add.text(480, top + 18, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     text.setY(top + 66);
+    // Long text scrolls inside a window between the title and the OK button.
+    const viewTop = top + 62;
+    const viewH = h - 62 - 86;
+    const overflow = text.height - viewH;
+    if (overflow > 0) {
+      const maskShape = this.make.graphics({}).fillRect(150, viewTop, 660, viewH);
+      text.setMask(maskShape.createGeometryMask());
+      const bar = this.add.rectangle(796, viewTop, 6, Math.max(30, viewH * viewH / text.height), C.tan, 0.6).setOrigin(0.5, 0).setDepth(2);
+      const scrollTo = (dy: number) => {
+        const y = Phaser.Math.Clamp(text.y + dy, viewTop - overflow, viewTop + 4);
+        text.setY(y);
+        bar.setY(viewTop + (viewTop + 4 - y) / (overflow + 4) * (viewH - bar.height));
+      };
+      this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => scrollTo(-dy));
+      let last = 0;
+      this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+        if (p.isDown) scrollTo(p.y - last);
+        last = p.y;
+      });
+      this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { last = p.y; });
+      this.input.keyboard?.on('keydown-DOWN', () => scrollTo(-40));
+      this.input.keyboard?.on('keydown-UP', () => scrollTo(40));
+    }
     const close = () => this.scene.stop();
     new Button(this, 380, top + h - 72, 200, 52, 'OK', close);
     this.input.keyboard?.once('keydown-ESC', close);

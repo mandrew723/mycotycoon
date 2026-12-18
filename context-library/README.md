@@ -101,5 +101,6 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.48 (17 Dec 2026):** Fernhollow step 1 built (PR #25, 🟡 numbers): river road, village, Wren's letter + co-op membership gate, river co-op market, chanterelles in the mossy woods (`02-player-journey.md`).
 - **v0.49 (17 Dec 2026):** Fernhollow step 2 (log yard, shiitake, pioppino) built and merged with its art; PR #25 merged too (`02-player-journey.md`).
 - **v0.50 (18 Dec 2026):** One shop rule decided and built (game v0.26.0): all kits, guides and gear are bought at the general store or the Fernhollow co-op; buildings stay on the map. Log yard gets its own automation (🟡 prices) (`04-systems.md`).
+- **18 Dec 2026:** Bug fix: sleeping in any grow room (log yard, loft, shed, tent) now wakes you in that same room, with that building's tabs, and Go outside leaves through that building's door. Walking home to bed from the map (midnight) still wakes you in the cabin.
 - **v0.51 (18 Dec 2026):** Proposal (🟡, Q-54): prep and compost chores make home-made grow bags (`04-systems.md` 4.9). Merged the save-slots note from the Mac copy into 4.8.
 - **v0.52 (18 Dec 2026):** Home-made bags decided and built (game v0.27.0, 🟡 numbers): compost heap, straw from Dell Pruitt's hay cart, grain spawn, 20% compost boost, 1.5x mold (`04-systems.md` 4.9). Towns that grow added as Q-55.
