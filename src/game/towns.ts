@@ -1,12 +1,12 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
 import townsData from '../data/towns.json';
-import { ECON, clockText, log, speciesLock } from './growLogic';
+import { ECON, clockText, log, room, roomOf, speciesLock } from './growLogic';
 import { speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, wildNote } from './orders';
 import type { BasketLot, GameState, Grade, OrderConfig } from './types';
 
-export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow';
+export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend';
 
 interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
@@ -32,16 +32,23 @@ interface TownsConfig {
     hello: string;
     after: string[];
   };
+  hollisbend: {
+    office: Hours & { name: string; inspector: string; hello: string; pass: string; fail: string };
+    certificate: { name: string; price: number; retryDays: number };
+    grocer: Hours & { name: string; owner: string; crateGrams: number; priceFactor: number; hello: string; wildNote: string; vendorLines: string[] };
+    feedStore: Hours & { name: string; owner: string; hello: string };
+  };
 }
 
 export const TOWNS = townsData as unknown as TownsConfig;
 export const SALT = TOWNS.saltmere;
 export const FERN = TOWNS.fernhollow;
+export const HOLLIS = TOWNS.hollisbend;
 
 // ---------- Opening hours ----------
 
 export function marketHours(m: MarketId): Hours & { name: string; vendorLines: string[] } {
-  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : ECON.market;
+  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : ECON.market;
 }
 
 export function isOpenAt(h: Hours, minutes: number) {
@@ -75,7 +82,7 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
 
 // ---------- Demand spikes ----------
 
-const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow' };
+const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow', hollisbend: 'Hollis Bend' };
 
 /**
  * Each morning, maybe one market wants one mushroom more than usual, for that day only.
@@ -126,6 +133,10 @@ export function demandLine(s: GameState, m: MarketId): string {
  * With `commit` the sale is recorded; without, it's just a price check.
  */
 export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], value: (l: BasketLot) => number, commit = false) {
+  // The wholesale grocer: no daily limit and no demand spikes, every crate pays a flat share of the price
+  if (m === 'hollisbend') {
+    return { value: Math.round(lots.reduce((n, l) => n + value(l), 0) * HOLLIS.grocer.priceFactor), cheapGrams: 0 };
+  }
   const left = new Map<string, number>();
   let total = 0, cheapGrams = 0;
   // Best grades go first, so the full-price share goes to the best mushrooms
@@ -306,4 +317,55 @@ export function joinCoop(s: GameState): string {
   const msg = `You pay $${p.price} for a ${p.name}. ${FERN.owner} reads Wren's letter twice, smiles, and writes your name in a big green ledger. You can sell at the co-op now!`;
   log(s, msg);
   return msg;
+}
+
+// ---------- Hollis Bend: the food-safety inspection and the wholesale grocer ----------
+
+export function hollisbend(s: GameState) {
+  s.towns ??= {};
+  return (s.towns.hollisbend ??= {});
+}
+
+/** The two steps to selling at the Hollis Bend grocer, as a checklist. */
+export function inspectionSteps(s: GameState): string {
+  const t = hollisbend(s);
+  const tick = (done?: boolean) => (done ? '✔' : '☐');
+  const booked = t.booked !== undefined && !t.certified ? `\n      Inspector Maple is coming on day ${t.booked}. Keep every grow space free of mold until then.` : '';
+  return `${tick(t.certified || t.booked !== undefined)} 1. Book the inspection at the county office: $${HOLLIS.certificate.price}, once.\n`
+    + `${tick(t.certified)} 2. Pass it: no mold in any of your grow spaces on the morning she visits.${booked}`;
+}
+
+/** Pay once to book the inspector. She comes the next morning. */
+export function bookInspection(s: GameState): string {
+  const t = hollisbend(s);
+  const o = HOLLIS.office, c = HOLLIS.certificate;
+  if (t.certified) return "You're already certified.";
+  if (t.booked !== undefined) return `${o.inspector} is already booked for day ${t.booked}.`;
+  if (!isOpenAt(o, s.minutes)) return `The office is closed. It's open ${hoursOf(o)}.`;
+  if (s.money < c.price) return `You need $${c.price - s.money} more for the inspection.`;
+  s.money -= c.price;
+  t.booked = s.day + 1;
+  const msg = `You pay $${c.price} for the ${c.name} inspection. ${o.inspector} will come by first thing tomorrow morning and look at every place you grow.`;
+  log(s, msg);
+  return msg;
+}
+
+/** Morning: if the inspector is due, she passes you (no mold anywhere) or books herself again for free. */
+export function inspectionMorning(s: GameState): string[] {
+  const t = s.towns?.hollisbend;
+  if (!t || t.certified || t.booked === undefined || s.day < t.booked) return [];
+  const o = HOLLIS.office;
+  const moldy = s.grows.map((g, i) => (g?.contamination ? i : -1)).filter((i) => i >= 0);
+  if (!moldy.length) {
+    t.certified = true;
+    t.booked = undefined;
+    log(s, o.pass);
+    return [o.pass];
+  }
+  const names = [...new Set(moldy.map((i) => room(roomOf(s, i)).name))];
+  const where = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  t.booked = s.day + HOLLIS.certificate.retryDays;
+  const line = o.fail.replace('{room}', where).replace('{day}', String(t.booked));
+  log(s, line);
+  return [line];
 }

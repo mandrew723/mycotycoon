@@ -34,7 +34,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
@@ -65,9 +65,9 @@ const COLS = MAP.rows[0].length;
 const ROWS = MAP.rows.length;
 /** Which picture in map-tiles.png each map letter uses. */
 const TILE_FRAME: Record<string, number> = {
-  '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0,
+  '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0, w: 14, g: 15,
 };
-const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's']);
+const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g']);
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren'];
 /** The general store's tabs: which kinds of item go under each. */
@@ -590,6 +590,9 @@ export class MapScene extends Phaser.Scene {
     } else if (a.id === 'mosswood') {
       G.log(this.s, 'You found the mossy woods across the river from Fernhollow.');
       this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
+    } else if (a.id === 'hollisbend') {
+      G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the signposts.');
+      this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the signposts.');
       this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
@@ -621,6 +624,14 @@ export class MapScene extends Phaser.Scene {
         return this.openLogYard();
       case 'coop':
         return T.fernhollow(this.s).member ? this.openMarket('fernhollow') : this.openCoopDesk();
+      case 'valleysign':
+        return this.openValleySign();
+      case 'inspector':
+        return this.openInspector();
+      case 'grocer':
+        return T.hollisbend(this.s).certified ? this.openMarket('hollisbend') : this.openGrocerDesk();
+      case 'feedstore':
+        return this.openFeedStore();
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -792,15 +803,16 @@ export class MapScene extends Phaser.Scene {
     };
     // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
     if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
-    const groups = E.sellGroups(this.s);
+    const crate = m === 'hollisbend' ? T.HOLLIS.grocer.crateGrams : 0; // the wholesale grocer buys whole crates only
+    const groups = E.sellGroups(this.s, m);
     for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
     const PER = 4;
     const pages = Math.max(1, Math.ceil(groups.length / PER));
     page = Math.min(page, pages - 1);
-    const STEP = 100;
+    const STEP = crate || 100;
 
     if (!groups.length) {
-      this.text(c, 190, top + 96, this.s.basket.length
+      this.text(c, 190, top + 96, crate ? `You have no grown mushrooms to sell. ${T.HOLLIS.grocer.wildNote}` : this.s.basket.length
         ? 'Everything in your basket is kept back for an order.'
         : 'Your basket is empty. Grow and harvest some mushrooms, then bring them here.', 16, C.tan, 580);
     }
@@ -813,17 +825,19 @@ export class MapScene extends Phaser.Scene {
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
       const left = T.demandLeft(this.s, m, g.speciesId);
       this.text(c, 240, y, `${g.name} · grade ${g.grade}`, 17, C.cream, 300);
-      const limit = left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
+      const crates = crate ? Math.floor(g.grams / crate) : 0;
+      const maxPick = crate ? crates * crate : g.grams;
+      const limit = crate ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
       this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 300);
-      const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(g.grams, v)) }, message);
+      const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
       this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
-      c.add(this.add.text(624, y + 26, T.kg(pick), { fontFamily: SANS, fontSize: '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      c.add(this.add.text(624, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
       // Steps of 100 g, but the last step takes whatever is left (so 250 g can all be sold)
-      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + STEP > g.grams ? g.grams : pick + STEP)).setEnabled(open && pick < g.grams);
-      this.button(c, 706, y + 4, 66, 44, pick >= g.grams ? 'None' : 'All', () => set(pick >= g.grams ? 0 : g.grams)).setEnabled(open);
+      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
+      this.button(c, 706, y + 4, 66, 44, pick >= maxPick && maxPick > 0 ? 'None' : 'All', () => set(pick >= maxPick ? 0 : maxPick)).setEnabled(open && maxPick > 0);
     });
     if (pages > 1) {
       this.text(c, 190, top + 352, `Page ${page + 1} of ${pages}`, 14, C.dim);
@@ -847,7 +861,7 @@ export class MapScene extends Phaser.Scene {
     const total = E.priceChoice(this.s, m, groups, chosen);
     const cheap = total.cheapGrams > 0 ? ` (${T.kg(total.cheapGrams)} of it past what this market wants today, at ${Math.round(T.TOWNS.overflowFactor * 100)}%)` : '';
     const msg = message || ask || '';
-    this.text(c, 190, y, msg || (total.grams ? `Selling ${T.kg(total.grams)} for $${total.value}${cheap}.` : ""), 14, msg ? C.amber : C.tan, 590).setMaxLines(Math.max(1, Math.floor((top + 446 - y) / 18)));
+    this.text(c, 190, y, msg || (total.grams ? `Selling ${T.kg(total.grams)} for $${total.value}${cheap}.` : crate ? T.HOLLIS.grocer.wildNote : ""), 14, msg ? C.amber : C.tan, 590).setMaxLines(Math.max(1, Math.floor((top + 446 - y) / 18)));
 
     const bottom = top + 520 - 70;
     this.button(c, 176, bottom, 220, 54, total.grams ? `Sell for $${total.value}` : 'Sell', () => {
@@ -1466,6 +1480,65 @@ export class MapScene extends Phaser.Scene {
     if (open && t.letter && this.s.money < p.price) result.setText(`Otis reads Wren's letter. "Well, if Wren says so." You need $${p.price - this.s.money} more for the membership share.`);
     else if (open && t.letter) result.setText(`Otis reads Wren's letter. "Well, if Wren says so. A share is $${p.price}."`);
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
+  }
+
+  // ---------- Hollis Bend, the farm valley east of Fernhollow ----------
+
+  /** The signpost at the road out of Fernhollow: what's down the road, and what it takes. */
+  private openValleySign() {
+    const been = this.s.visited.includes('hollisbend');
+    const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns and a grain elevator.', 460);
+    const why = `The wholesale grocer there buys by the crate, any amount, any day, at ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% of the usual price. It's the first market that never runs out of demand.`;
+    const how = T.hollisbend(this.s).certified ? "You're certified. Sell to the grocer any day it's open." : `To sell to the grocer:\n${T.inspectionSteps(this.s)}`;
+    const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the road. Your first trip is on foot; after that, the signposts can take you.';
+    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
+  }
+
+  /** The county office: pay once to book the food-safety inspection. */
+  private openInspector() {
+    const o = T.HOLLIS.office;
+    const t = T.hollisbend(this.s);
+    const p = T.HOLLIS.certificate;
+    const open = T.isOpenAt(o, this.s.minutes);
+    const { c, close, top } = this.modal(o.name, open ? o.hello : `Closed right now. Open ${T.hoursOf(o)}.`, 440);
+    const status = t.certified ? "You're certified! Show the grocer a clean record and keep it that way."
+      : t.booked !== undefined ? `${o.inspector} is booked for day ${t.booked}. Check every grow space for mold before then. If she finds any, she just comes back a week later, free.`
+      : `A failed inspection costs nothing except a ${p.retryDays}-day wait.`;
+    this.text(c, 190, top + 104, `To sell to the wholesale grocer:\n\n${T.inspectionSteps(this.s)}\n\n${status}`, 16, C.tan, 580);
+    const result = this.text(c, 190, top + 296, '', 15, C.amber, 580);
+    const bottom = top + 440 - 76;
+    const book = this.button(c, 200, bottom, 300, 56, `Book inspection ($${p.price})`, () => {
+      result.setText(T.bookInspection(this.s));
+      saveGame(this.s);
+      this.refreshHud();
+      book.setEnabled(false);
+    }, C.button, C.buttonEdge);
+    book.setEnabled(open && !t.certified && t.booked === undefined && this.s.money >= p.price);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
+  }
+
+  /** The wholesale grocer before you're certified: a short desk screen pointing to the county office. */
+  private openGrocerDesk() {
+    const g = T.HOLLIS.grocer;
+    const open = T.isOpenAt(g, this.s.minutes);
+    const { c, close, top } = this.modal(g.name, open ? g.hello : `Closed right now. Open ${T.hoursOf(g)}.`, 380);
+    this.text(c, 190, top + 104, `${g.owner} shakes his head. "I can't buy from a grower without a food-safety certificate. Go see the county office, two doors down."\n\n${T.inspectionSteps(this.s)}`, 16, C.tan, 580);
+    this.button(c, 350, top + 380 - 76, 260, 56, 'Leave', close);
+  }
+
+  /** Feed & seed: the same stock as the general store (one shop rule), open 7 to 17. */
+  private openFeedStore(tab = 0, page = 0, message = '') {
+    const h = T.HOLLIS.feedStore;
+    const open = T.isOpenAt(h, this.s.minutes);
+    const stock = E.storeItems(this.s);
+    const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
+    this.shopPanel({
+      title: h.name,
+      subtitle: open ? h.hello : `Closed right now. Open ${T.hoursOf(h)}.`,
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      reopen: (t, p, m) => this.openFeedStore(t, p, m),
+    });
   }
 
   /** The old log yard behind the Fernhollow mill: co-op members can buy it and grow shiitake and pioppino on logs. */
