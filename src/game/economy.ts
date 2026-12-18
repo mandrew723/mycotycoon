@@ -228,27 +228,36 @@ export interface SellGroup {
   key: string;
   speciesId: string;
   grade: Grade;
+  gradeText?: string; // e.g. "A, B" when a grocer crate pools several grades
   name: string;
   grams: number; // free to sell (orders' shares are kept back)
   lots: BasketLot[];
   meltsIn?: number; // hours until the oldest of these melts into ink (shaggy manes)
 }
 
-const groupKey = (l: BasketLot) => `${l.speciesId}:${l.grade}:${(l.priceFactor ?? 1) > 1}`;
+// The wholesale grocer packs crates from every grade of a mushroom together (otherwise 1.5 kg of A and 1 kg of B never add up to a crate)
+const groupKey = (l: BasketLot, m?: MarketId) => `${l.speciesId}:${m === 'hollisbend' ? '*' : l.grade}:${(l.priceFactor ?? 1) > 1}`;
 
 /** What you can sell right now, grouped by mushroom and grade. */
 export function sellGroups(s: GameState, m?: MarketId): SellGroup[] {
   const groups = new Map<string, SellGroup>();
   for (const lot of splitForOrder(s).sell) {
     if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
-    const key = groupKey(lot);
+    const key = groupKey(lot, m);
     const extra = (lot.priceFactor ?? 1) > 1;
     const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : ''), grams: 0, lots: [] };
     g.grams += lot.grams;
     g.lots.push(lot);
     const left = hoursLeft(s, lot);
     if (left !== undefined) g.meltsIn = Math.min(g.meltsIn ?? left, left);
+    if (lot.grade < g.grade) g.grade = lot.grade; // best grade shown first
     groups.set(key, g);
+  }
+  if (m === 'hollisbend') {
+    for (const g of groups.values()) {
+      g.lots.sort((a, b) => a.grade.localeCompare(b.grade)); // best grades go into the crates first
+      g.gradeText = [...new Set(g.lots.map((l) => l.grade))].sort().join(', ');
+    }
   }
   return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name) || a.grade.localeCompare(b.grade));
 }
