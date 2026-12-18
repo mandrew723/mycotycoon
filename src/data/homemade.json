@@ -4,7 +4,7 @@
   "heapMax": 6,
   "richMax": 6,
   "strawPerBag": 1,
-  "species": ["pearl_oyster", "blue_oyster"],
+  "species": ["pearl_oyster", "blue_oyster", "golden_oyster"],
   "moldFactor": 1.5,
   "compostYieldFactor": 1.2,
   "farmer": {

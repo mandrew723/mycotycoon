@@ -36,7 +36,7 @@ interface KitCard {
   goHome: () => string;
 }
 
-const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack'];
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
 /** Which growth-stage sheet (4 frames of 60x60: pins, babies, ready, too late) each species uses. */
 const SPECIES_SHEET: Record<string, string> = {
   pearl_oyster: 'pearl-oyster-stages',
@@ -44,10 +44,12 @@ const SPECIES_SHEET: Record<string, string> = {
   lions_mane: 'lions-mane-stages',
   shiitake: 'shiitake-stages',
   pioppino: 'pioppino-stages',
+  cremini: 'cremini-stages',
+  golden_oyster: 'golden-oyster-stages',
 };
 const PIXEL_SHEETS: [string, number, number][] = [
   ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
-  ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60],
+  ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60],
 ];
 /**
  * Where bags stand in each kind of grow space, in screen pixels (the art is drawn 2x, so screen = art x 2).
@@ -59,10 +61,11 @@ const LAYOUT: Record<string, { art: string; xs: number[]; shelves: number[] }> =
   tent: { art: 'grow-tent-day', xs: [225, 395, 565, 735], shelves: [268, 400] },
   rack: { art: 'shed-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   logs: { art: 'logyard-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
+  barn: { art: 'barn-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
 };
 /** Grow spaces drawn with the shed's rack picture (the net loft borrows it until it has its own). */
-const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2', 'logyard', 'logyard2'];
-const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('logyard') ? 'logs' : RACK_ROOMS.includes(roomId) ? 'rack' : roomId === 'tent' ? 'tent' : 'shelf'];
+const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2', 'logyard', 'logyard2', 'barn', 'barn2', 'barn3', 'barn4', 'barn5'];
+const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : RACK_ROOMS.includes(roomId) ? 'rack' : roomId === 'tent' ? 'tent' : 'shelf'];
 /** Where the cabin shelf's bags go when you own fewer than four spots. */
 const SHELF_X: Record<number, number[]> = { 1: [576], 2: [480, 680], 3: [400, 576, 752], 4: [320, 480, 640, 800] };
 /** The most bags any one grow space shows at once (two rows of four). */
@@ -135,7 +138,7 @@ export class GrowScene extends Phaser.Scene {
     crisp(this, [...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
-    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : 'cabin';
+    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : 'cabin';
     // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
     if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
     this.reveal = undefined;
@@ -310,7 +313,7 @@ export class GrowScene extends Phaser.Scene {
       // Only offer kits that grow here (chestnuts only grow in the net loft)
       const here = G.roomOf(this.s, i);
       const all = G.kitsInStock(this.s);
-      const ids = all.filter((id) => !G.species(id).rooms || G.species(id).rooms!.includes(here));
+      const ids = all.filter((id) => G.growsIn(id, here));
       // Home-made bags (Andrew, 18 Dec): a straw bag plus spawn, offered next to the store kits
       const home = H.homemadeChoices(this.s, i);
       const sup = G.supplies(this.s);
@@ -403,7 +406,7 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = RACK_ROOMS.includes(roomId);
     const twoRows = roomId === 'tent' || inRack;
-    this.placeText.setText(roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
+    this.placeText.setText(roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -506,8 +509,9 @@ export class GrowScene extends Phaser.Scene {
       this.placeAction(action, '+', x, baseY - 60, 56, 56, G.kitsTotal(this.s) > 0 || H.canMakeAny(this.s));
       return;
     }
-    // The log yard grows on logs, not bags (same frame order as grow-bags)
-    bag.setTexture(G.currentRoom(this.s).startsWith('logyard') ? 'grow-logs' : 'grow-bags');
+    // The log yard grows on logs and the barn on compost trays, not bags (same frame order as grow-bags)
+    const roomNow = G.currentRoom(this.s);
+    bag.setTexture(roomNow.startsWith('logyard') ? 'grow-logs' : roomNow.startsWith('barn') ? 'grow-trays' : 'grow-bags');
     bag.setVisible(true);
     const sp = G.species(g.speciesId);
     const top = baseY + PX - bag.displayHeight;
@@ -546,12 +550,14 @@ export class GrowScene extends Phaser.Scene {
     if (g.stage === 'fruiting') frame = g.daysInStage === 0 ? OYSTER.pins : OYSTER.babies;
     if (g.stage === 'ready') frame = OYSTER.ready;
     if (frame >= 0) {
-      const overripe = g.stage === 'ready' && g.daysInStage >= 2;
-      if (overripe) frame = OYSTER.tooLate; // curled and drying, past their best
+      const overripe = g.stage === 'ready' && G.readyPhase(g) === 'overripe';
+      // Curled and drying, past their best. Cremini with wide-open caps (portobello) use the same last frame.
+      const wideOpen = g.stage === 'ready' && !!sp.ripens && G.readyPhase(g) === 'ripe';
+      if (overripe || wideOpen) frame = OYSTER.tooLate;
       shroom.setTexture(SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages', frame).setPosition(x, top + 50).setVisible(true);
       // Mushrooms without their own pictures yet borrow the pearl oyster's, tinted (chestnut: brown)
-      const tint = sp.tint;
-      if (!overripe && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
+      const tint = SPECIES_SHEET[g.speciesId] ? undefined : sp.tint; // own art needs no tint
+      if (!overripe && !wideOpen && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
       else if (tint) shroom.setTint(Phaser.Display.Color.HexStringToColor(tint).color);
       else shroom.clearTint();
       if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
@@ -636,7 +642,7 @@ export class GrowScene extends Phaser.Scene {
     // You leave through the door you came in, even after switching to another building's tab
     // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : 'cabin');
+    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : 'cabin');
     this.scene.start('Map', { state: this.s, at });
   }
 

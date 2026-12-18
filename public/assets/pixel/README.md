@@ -39,3 +39,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | chore-targets.png | 5 x 140x115 | soak bucket, shelf, dock cart, woodpile, compost heap | chore mini-games (carry) |
 | chore-surfaces.png | 3 x 320x135 | compost heap, bait shop sign, church hall floor | chore mini-games (wipe) |
 | chore-tools.png | 3 x 24x40 | garden fork, paintbrush, broom (working end at the bottom middle) | chore mini-games (wipe) |
+| barn-rack.png | 480x270 | | barn close-up background (Hollis Bend) |
+| grow-trays.png | 324x60 | 6 frames of 54x60, same order as grow-bags | barn compost trays |
+| cremini-stages.png / golden-oyster-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late (cremini's last frame also shows the opened portobello caps) | on trays / bags |
+| mush-cremini.png / mush-portobello.png / mush-golden-oyster.png | 48x48 | | catalog, market |

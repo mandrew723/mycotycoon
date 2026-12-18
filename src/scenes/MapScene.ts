@@ -35,7 +35,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
@@ -785,6 +785,8 @@ export class MapScene extends Phaser.Scene {
         return T.hollisbend(this.s).certified ? this.openMarket('hollisbend') : this.openGrocerDesk();
       case 'feedstore':
         return this.openFeedStore();
+      case 'barn':
+        return this.openBarn();
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -1136,9 +1138,11 @@ export class MapScene extends Phaser.Scene {
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 136 + i * 62;
       const owned = E.alreadyOwned(s, item);
-      const need = E.missingRequirement(s, item);
+      const needItem = E.missingRequirement(s, item);
+      const needCert = !needItem && !owned && E.needsCertificate(s, item);
+      const need = needItem ?? needCert; // something is still missing: an item to own first, or the certificate
       this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
-      this.text(c, 190, y + 23, need ? `First you need: ${need.name.toLowerCase()} ($${need.price}). ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
+      this.text(c, 190, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
@@ -1160,7 +1164,7 @@ export class MapScene extends Phaser.Scene {
     }
     if (o.extra) {
       const e = o.extra;
-      this.button(c, x, y, 200, 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
+      this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
     this.button(c, 620, y, 150, 52, 'Leave', close);
   }
@@ -1691,6 +1695,36 @@ export class MapScene extends Phaser.Scene {
       subtitle: open ? h.hello : `Closed right now. Open ${T.hoursOf(h)}.`,
       groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
       reopen: (t, p, m) => this.openFeedStore(t, p, m),
+    });
+  }
+
+  /** The Pruitts' big red barn: buy it once you're certified, add racks as you grow, and grow cremini and portobello on compost trays. */
+  private openBarn(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    if (!T.hollisbend(s).certified) {
+      const { c, close, top } = this.modal('The big red barn', 'Faded red paint, wide doors, and a hayloft full of swallows.', 330);
+      this.text(c, 190, top + 100, `June Pruitt leans on the fence. "We'd sell the barn to a grower, but only a certified one. The county's strict about food out here. Book the inspection at the county office, and come back when you've passed."\n\n${T.inspectionSteps(s)}`, 16, C.tan, 580);
+      this.button(c, 350, top + 330 - 76, 260, 56, 'Leave', close);
+      return;
+    }
+    const bought = s.owned.includes('barn_buy');
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'barn');
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
+    this.shopPanel({
+      title: bought ? `The big red barn · level ${level} of ${items.length}` : 'The big red barn',
+      subtitle: (bought ? 'Your barn, hot and dry.' : 'For sale by the Pruitts.') + ' Trays and gear are sold at the stores.',
+      groups: [{ label: 'The barn', items }], tab, page, message, canBuy: true,
+      buyWord: (i) => (i.id === 'barn_buy' ? 'Buy' : 'Build'),
+      ownedWord: () => 'Done',
+      reopen: (t, p, m) => this.openBarn(t, p, m),
+      extra: {
+        label: 'Go in', enabled: bought, onPress: () => {
+          s.room = 'barn';
+          s.inside = 'barn';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
     });
   }
 

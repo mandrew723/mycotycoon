@@ -53,6 +53,18 @@
     {
       "id": "doorbell_doug",
       "art": "mush-doorbell-doug"
+    },
+    {
+      "id": "cremini",
+      "art": "mush-cremini"
+    },
+    {
+      "id": "portobello",
+      "art": "mush-portobello"
+    },
+    {
+      "id": "golden_oyster",
+      "art": "mush-golden-oyster"
     }
   ]
 }

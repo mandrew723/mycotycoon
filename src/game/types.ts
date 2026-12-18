@@ -7,6 +7,7 @@ export interface SpeciesConfig {
   flavor: string;
   kitName: string;
   rooms?: string[]; // the only grow spaces it grows in (chestnut: the net loft)
+  notRooms?: string[]; // grow spaces it will NOT grow in (golden oyster: everywhere but the log yard)
   tint?: string; // colours the placeholder picture until it has its own art
   colonizeDays: number;
   pinDays: number;
@@ -22,6 +23,9 @@ export interface SpeciesConfig {
   needs?: string; // one-line care tip for the kit card
   mistBruise?: number; // quality lost each time it's misted by hand
   coolBonus?: { maxTempF: number; priceFactor: number; text: string };
+  warmBonus?: { minTempF: number; yieldFactor: number; text: string }; // golden oysters: picked on a hot day, the harvest is heavier
+  // Cremini: picked on the ready day or the next they're cremini; left 'afterDays' days the caps open and the harvest is portobello
+  ripens?: { afterDays: number; speciesId: string; name: string; yieldFactor: number; flavor: string; text: string };
   stageText?: { babies?: string; ready?: string };
 }
 
@@ -122,20 +126,22 @@ export interface ShopItem {
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   rooms?: string[]; // every space its effect works in, when that's more than its own room
-  soldAt?: string; // a building ('shed', 'loft', 'logyard', 'cannery'): bought on the map. Items without it are sold at the store and the co-op
+  soldAt?: string; // a building ('shed', 'loft', 'logyard', 'barn', 'cannery'): bought on the map. Items without it are sold at the store and the co-op
   moldFactor?: number; // multiplies the chance of mold in its spaces
+  requiresCertificate?: boolean; // only sold to growers with the Hollis Bend food-safety certificate
   description: string;
 }
 
 export interface RoomConfig {
   name: string;
   short: string;
-  town?: string; // which town it's in ('home' = the cabin's land, 'saltmere', 'fernhollow')
+  town?: string; // which town it's in ('home' = the cabin's land, 'saltmere', 'fernhollow', 'hollisbend')
   place?: string; // its name in a sentence, e.g. 'the net loft'
   baseSpots: number;
   cols: number;
   dryFactor: number;
   cleanMinutes: number;
+  warmthF?: number; // degrees F this space runs warmer than the weather outside (the barn), for heat bonuses
   spread?: { mode: 'neighbours' | 'room'; neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
 }
 
@@ -166,7 +172,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
-  inside?: 'cabin' | 'shed' | 'loft' | 'logyard'; // the building you walked into; Go outside always leaves through its door
+  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn'; // the building you walked into; Go outside always leaves through its door
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;

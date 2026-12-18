@@ -1,11 +1,13 @@
 // Mushrooms that melt: shaggy manes turn to black ink within hours of picking.
 // Settings live under "melting" in src/data/forage.json. Nothing about drawing here.
 import forageData from '../data/forage.json';
+import speciesData from '../data/species.json';
 import type { BasketLot, GameState } from './types';
 
-interface MeltConfig { freshHours: number; inkHours: number; lowestPrice: number }
+interface MeltConfig { freshHours: number; inkHours: number; lowestPrice: number; overnight?: boolean; goneText?: string } // overnight false: it doesn't all melt at bedtime (golden oysters)
 const MELT = (forageData as unknown as { melting?: Record<string, MeltConfig> }).melting ?? {};
 const NAMES = new Map((forageData.finds as { id: string; name: string }[]).map((f) => [f.id, f.name]));
+const nameOf = (id: string) => NAMES.get(id) ?? (speciesData as unknown as Record<string, { name?: string }>)[id]?.name ?? id;
 
 export function melts(speciesId: string): MeltConfig | undefined {
   return MELT[speciesId];
@@ -42,7 +44,7 @@ export function meltCheck(s: GameState, overnight = false): string[] {
     if (!m) return true;
     lot.pickedAt ??= now; // older saves: the clock starts now
     const hours = (now - lot.pickedAt) / 60;
-    if (overnight || hours >= m.inkHours) {
+    if ((overnight && m.overnight !== false) || hours >= m.inkHours) {
       gone.set(lot.speciesId, (gone.get(lot.speciesId) ?? 0) + lot.grams);
       return false;
     }
@@ -51,5 +53,6 @@ export function meltCheck(s: GameState, overnight = false): string[] {
     return true;
   });
   return [...gone].map(([id, grams]) =>
-    `Your ${NAMES.get(id)?.toLowerCase() ?? id} (${grams} g) melted into a puddle of black ink${overnight ? ' overnight' : ''}. Sell them the day you pick them.`);
+    MELT[id].goneText?.replace('{grams}', String(grams))
+    ?? `Your ${nameOf(id).toLowerCase()} (${grams} g) melted into a puddle of black ink${overnight ? ' overnight' : ''}. Sell them the day you pick them.`);
 }

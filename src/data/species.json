@@ -1,5 +1,5 @@
 {
-  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100. Optional extras: 'mistBruise' = quality lost each time you mist by hand (lion's mane bruises where water drips on it); 'coolBonus' = harvests picked on a day at or below 'maxTempF' sell for 'priceFactor' times the price (blue oysters turn bluer in the cold); 'needs' is the one-line tip shown on the kit card; 'stageText' are the morning-report lines when it grows. Blue oyster and lion's mane numbers are first guesses (14 Dec). Chestnut (16 Dec, guesses): 'rooms' lists the only grow spaces a mushroom will grow in; chestnuts need the cool, damp sea air of the net loft in Saltmere. 'tint' colours the placeholder picture until it has its own art. OVERNIGHT (16 Dec playtest fix): a kit that goes to bed at or above its good line for humidity or fresh air won't drop below it during the night (it can still drop toward it), so mist and fan before bed and you wake up fine. Pearl oyster, the beginner mushroom, now dries and goes stale more slowly during the day (humidity 3 to 2 an hour, fresh air 4 to 3). Shiitake and pioppino (17 Dec, guesses): grown on logs in the Fernhollow log yard only. Shiitake is slow to start (8 days) but fruits five times; pioppino starts faster with three harvests.",
+  "_readme": "Game tuning for each mushroom. Change numbers here to rebalance; no coding needed. Days are in-game days (one sleep = one day). Meters run 0-100. Optional extras: 'mistBruise' = quality lost each time you mist by hand (lion's mane bruises where water drips on it); 'coolBonus' = harvests picked on a day at or below 'maxTempF' sell for 'priceFactor' times the price (blue oysters turn bluer in the cold); 'needs' is the one-line tip shown on the kit card; 'stageText' are the morning-report lines when it grows. Blue oyster and lion's mane numbers are first guesses (14 Dec). Chestnut (16 Dec, guesses): 'rooms' lists the only grow spaces a mushroom will grow in; chestnuts need the cool, damp sea air of the net loft in Saltmere. 'tint' colours the placeholder picture until it has its own art. OVERNIGHT (16 Dec playtest fix): a kit that goes to bed at or above its good line for humidity or fresh air won't drop below it during the night (it can still drop toward it), so mist and fan before bed and you wake up fine. Pearl oyster, the beginner mushroom, now dries and goes stale more slowly during the day (humidity 3 to 2 an hour, fresh air 4 to 3). Shiitake and pioppino (17 Dec, guesses): grown on logs in the Fernhollow log yard only. Shiitake is slow to start (8 days) but fruits five times; pioppino starts faster with three harvests. THE BARN (18 Dec, all guesses): cremini grow only on the barn's racks (compost trays, 'rooms'). 'ripens' = a mushroom that changes if left: cremini picked on the day they're ready or the day after are cremini; left for 'afterDays' days the caps open wide and the harvest is 'speciesId' (portobello) instead, 'yieldFactor' times heavier and worth more. The day after that they're overripe, as usual. Portobello isn't a kit of its own, it only comes from cremini. GOLDEN OYSTER: grows in every bag space except the log yard ('notRooms'). 'warmBonus' is the opposite of 'coolBonus': picked on a day at or above 'minTempF' (the day's weather plus the room's 'warmthF', see rooms.json) the harvest is 'yieldFactor' times heavier. Golden oysters spoil fast, see 'melting' in forage.json.",
   "pearl_oyster": {
     "name": "Pearl oyster",
     "flavor": "The friendliest mushroom in the forest.",
@@ -327,6 +327,133 @@
     "stageText": {
       "babies": "A crowd of tiny dark caps on thin pale stems is sprouting from the log.",
       "ready": "A tall bouquet of chestnut-brown caps on long cream stems: ready to harvest!"
+    }
+  },
+  "cremini": {
+    "name": "Cremini",
+    "flavor": "Young brown button mushrooms on a tray of dark compost. Leave them a few days and the caps open up into portobellos.",
+    "kitName": "Cremini compost tray",
+    "needs": "Only grows on compost trays in the big red barn. Likes fresh air. Pick within a day for cremini; wait two more days for bigger, pricier portobellos, at a risk.",
+    "rooms": [
+      "barn",
+      "barn2",
+      "barn3",
+      "barn4",
+      "barn5"
+    ],
+    "colonizeDays": 9,
+    "pinDays": 2,
+    "fruitDays": 3,
+    "restDays": 3,
+    "flushes": 3,
+    "baseYieldGrams": 800,
+    "flushYield": [
+      1,
+      0.6,
+      0.4
+    ],
+    "humidity": {
+      "afterOpening": 85,
+      "nightlyDrop": 30,
+      "mistAmount": 10,
+      "goodMin": 75,
+      "tooWet": 100,
+      "hourlyDrop": 3
+    },
+    "freshAir": {
+      "afterOpening": 75,
+      "nightlyDrop": 35,
+      "goodMin": 55,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
+      "hourlyDrop": 4
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 15,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    },
+    "ripens": {
+      "afterDays": 2,
+      "speciesId": "portobello",
+      "name": "Portobello",
+      "yieldFactor": 1.2,
+      "flavor": "Cremini left to grow up: wide, dark caps as big as your palm. Meaty, heavy and worth more, but they don't wait long.",
+      "text": "The caps have opened wide into portobellos: heavier and worth more at the market."
+    },
+    "stageText": {
+      "babies": "Rows of little pale-brown buttons are pushing up through the casing soil.",
+      "ready": "Smooth brown buttons, caps still closed: ready to harvest! Wait two more days and they'll open into portobellos, but the risk of mold grows."
+    }
+  },
+  "golden_oyster": {
+    "name": "Golden oyster",
+    "flavor": "A bright yellow oyster mushroom that loves warm weather. Beautiful, delicate and very fragile.",
+    "kitName": "Golden oyster grow kit",
+    "needs": "Grows in any bag space except the log yard. Fast, and best in the heat: picked on a day of 75°F or more it's 25% heavier (the barn runs hot). Spoils fast: sell within a day of picking.",
+    "notRooms": [
+      "logyard",
+      "logyard2"
+    ],
+    "colonizeDays": 3,
+    "pinDays": 1,
+    "fruitDays": 2,
+    "restDays": 2,
+    "flushes": 2,
+    "baseYieldGrams": 260,
+    "flushYield": [
+      1,
+      0.6
+    ],
+    "humidity": {
+      "afterOpening": 80,
+      "nightlyDrop": 35,
+      "mistAmount": 10,
+      "goodMin": 70,
+      "tooWet": 100,
+      "hourlyDrop": 3
+    },
+    "freshAir": {
+      "afterOpening": 75,
+      "nightlyDrop": 40,
+      "goodMin": 50,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
+      "hourlyDrop": 4
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 15,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    },
+    "warmBonus": {
+      "minTempF": 75,
+      "yieldFactor": 1.25,
+      "text": "The heat made them plump and golden: 25% heavier than usual. Sell them quickly, they spoil fast."
+    },
+    "stageText": {
+      "babies": "Little lemon-yellow clusters are bursting out of the bag.",
+      "ready": "Bright golden clusters, full-sized: ready to harvest! They spoil fast, so plan to sell them the same day."
     }
   }
 }

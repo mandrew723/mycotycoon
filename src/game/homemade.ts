@@ -3,7 +3,7 @@
 // turns spent kits into rich compost. A straw bag plus a bag of grain spawn makes a home-made bag:
 // cheaper than a store kit, a little more likely to get mold, and bigger harvests with compost mixed in.
 // Numbers live in src/data/homemade.json.
-import { HOMEMADE, cur, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
+import { HOMEMADE, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
 import { isOpenAt, marketHours } from './towns';
 import type { GameState } from './types';
 
@@ -12,7 +12,7 @@ export function homemadeChoices(s: GameState, spot = s.selected): string[] {
   const sup = supplies(s);
   if (sup.strawBags <= 0) return [];
   const here = roomOf(s, spot);
-  return HOMEMADE.species.filter((id) => (sup.spawn[id] ?? 0) > 0 && !speciesLock(s, id) && (!species(id).rooms || species(id).rooms!.includes(here)));
+  return HOMEMADE.species.filter((id) => (sup.spawn[id] ?? 0) > 0 && !speciesLock(s, id) && growsIn(id, here));
 }
 
 /** True when you have a straw bag and some oyster spawn, so the "+" on an empty spot has something to start. */
@@ -28,7 +28,7 @@ export function startHomemade(s: GameState, speciesId: string): string {
   if (sup.strawBags <= 0) return 'You need a straw bag first: buy straw at the Port Bellows market, then Prep the next batch.';
   if ((sup.spawn[speciesId] ?? 0) <= 0) return `You need ${species(speciesId).name.toLowerCase()} grain spawn from the general store.`;
   const sp = species(speciesId);
-  if (sp.rooms && !sp.rooms.includes(roomOf(s, s.selected))) return `${sp.name} only grows in ${room(sp.rooms[0]).place ?? 'another building'}.`;
+  if (!growsIn(speciesId, roomOf(s, s.selected))) return sp.rooms ? `${sp.name} only grows in ${room(sp.rooms[0]).place ?? 'another building'}.` : `${sp.name} won't grow in ${room(roomOf(s, s.selected)).place ?? 'here'}.`;
   sup.strawBags--;
   sup.spawn[speciesId]--;
   const rich = sup.compost > 0;
