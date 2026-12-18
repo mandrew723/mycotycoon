@@ -367,8 +367,8 @@
       "kind": "slot",
       "soldAt": "logyard",
       "room": "logyard",
-      "addsSpots": 4,
-      "description": "Otis will sell you the yard behind the mill: one rack of 4 logs under a tarp. Shiitake and pioppino grow here, and only here."
+      "addsSpots": 8,
+      "description": "Otis will sell you the yard behind the mill: one two-shelf rack of 8 logs under a tarp. Shiitake and pioppino grow here, and only here."
     },
     {
       "id": "logyard_rack2",
@@ -377,9 +377,9 @@
       "kind": "slot",
       "soldAt": "logyard",
       "room": "logyard2",
-      "addsSpots": 4,
+      "addsSpots": 8,
       "requires": "logyard_buy",
-      "description": "Clear the brambles and build a second rack: 4 more logs."
+      "description": "Clear the brambles and build a second two-shelf rack: 8 more logs."
     },
     {
       "id": "guide_shiitake",
