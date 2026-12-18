@@ -191,6 +191,12 @@ export interface GameState {
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow'; speciesId: string; factor: number }; // today's demand spike, if any
   towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean } }; // fernhollow: Wren's letter, co-op membership. weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
+  cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
+  pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
+  apothecary?: { week: number; sold: Record<string, number> }; // products sold at full price this week
+  // Staff you've hired (see src/game/staff.ts). Optional so older saves still load.
+  staff?: { id: string; place: string; daysWorked: number }[];
   // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.
   guide?: { done: string[]; off?: boolean };
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)

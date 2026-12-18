@@ -1,0 +1,66 @@
+{
+  "_readme": "The old cannery on the Port Bellows dock (Andrew, 17 Dec: teas and dried packs first, tinctures later as the big step). Change numbers here to rebalance; no coding needed. All prices are guesses. BUYING: the cannery and its gear are in economy.json ('soldAt': 'cannery'). 'cannery_buy' opens the drying room with one drying rack and the tea table; 'cannery_rack2' adds a second drying rack; 'cannery_dehumidifier' stops damp days spoiling drying batches. STATIONS: each station holds one batch at a time. 'needs' is the item you must own for the station to exist. RECIPES: a batch takes 'grams' of one mushroom from your basket (lowest grades first, so leftovers and grade C get used; mushrooms kept back for orders are never used) plus 'supplies' dollars of bags or boxes, and makes 'makes' products. It's ready 'days' mornings later. Loading takes 'loadMinutes' of clock time and a short mini-game ('steps', same format as activities.json; the item '{mushroom}' shows the recipe's own mushroom). The product's grade is the average grade of the mushrooms that went in. 'price' is what the apothecary pays for one grade A product; grade B and C get 'gradeMultiplier' of it (products even out grades, which is why grade C mushrooms are worth processing). 'frame' is its picture in public/assets/pixel/products.png (counted from 0). 'lore' is the light-touch line on the label (03c: always 'said to', never medical advice). DAMP DAYS: a drying batch loaded on a day whose weather is in 'dampWeather' has 'dampChance' of dropping one grade, unless you own the dehumidifier. THE APOTHECARY: buys products. Each week (Monday to Sunday) it pays full price for up to 'weeklyMax' of each product; past that, 'overflowFactor' of the price. The kitchen licence (economy.json, 'kitchen_licence', bought at the apothecary) is needed before it will buy anything.",
+  "gradeMultiplier": { "A": 1, "B": 0.85, "C": 0.7 },
+  "dampWeather": ["rainy", "foggy"],
+  "dampChance": 0.5,
+  "stations": [
+    { "id": "dry1", "name": "Drying rack", "kind": "dry", "needs": "cannery_buy" },
+    { "id": "dry2", "name": "Second drying rack", "kind": "dry", "needs": "cannery_rack2" },
+    { "id": "tea", "name": "Tea table", "kind": "tea", "needs": "cannery_buy" }
+  ],
+  "recipes": [
+    {
+      "id": "dried_pearl", "frame": 0, "name": "Dried pearl oyster pack", "short": "Dried pearl", "kind": "dry",
+      "speciesId": "pearl_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 42,
+      "lore": "Sun-dried and shelf-stable. Folks say oysters are kind to your heart."
+    },
+    {
+      "id": "dried_blue", "frame": 1, "name": "Dried blue oyster pack", "short": "Dried blue", "kind": "dry",
+      "speciesId": "blue_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 46,
+      "lore": "Dried slow so the blue holds. A cook's favourite for broth."
+    },
+    {
+      "id": "dried_lions", "frame": 2, "name": "Dried lion's mane pack", "short": "Dried lion's mane", "kind": "dry",
+      "speciesId": "lions_mane", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 75,
+      "lore": "Shaggy white chunks, dried. Said to sharpen the mind."
+    },
+    {
+      "id": "dried_chestnut", "frame": 3, "name": "Dried chestnut pack", "short": "Dried chestnut", "kind": "dry",
+      "speciesId": "chestnut", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 53,
+      "lore": "Nutty little caps, dried for winter stews."
+    },
+    {
+      "id": "tea_lions", "frame": 4, "name": "Lion's mane tea", "short": "Lion's mane tea", "kind": "tea",
+      "speciesId": "lions_mane", "grams": 100, "supplies": 3, "makes": 1, "days": 1, "price": 34,
+      "lore": "A gentle forest tea. Said to sharpen the mind."
+    },
+    {
+      "id": "broth_oyster", "frame": 5, "name": "Oyster broth packets", "short": "Oyster broth", "kind": "tea",
+      "speciesId": "pearl_oyster", "grams": 150, "supplies": 3, "makes": 1, "days": 1, "price": 26,
+      "lore": "Just add hot water. Folks say it's what you want on a foggy day."
+    }
+  ],
+  "loadMinutes": 30,
+  "steps": {
+    "dry": [
+      { "type": "carry", "say": "Drag the mushrooms onto the drying rack.", "item": "{mushroom}", "target": "shelf", "count": 4 }
+    ],
+    "tea": [
+      { "type": "tap", "say": "Tap the mushrooms to chop them fine.", "item": "{mushroom}", "count": 3, "hits": 2 },
+      { "type": "tap", "say": "Tap each jar to fill it and stick on a label.", "item": "jar", "count": 3, "hits": 1 }
+    ]
+  },
+  "apothecary": {
+    "name": "Bellows Apothecary",
+    "owner": "Ida",
+    "openHour": 9,
+    "closeHour": 17,
+    "overflowFactor": 0.5,
+    "weeklyMax": { "dried_pearl": 4, "dried_blue": 4, "dried_lions": 3, "dried_chestnut": 3, "tea_lions": 6, "broth_oyster": 6 },
+    "hello": "Jars of dried roots and tins of tea fill the shelves. Ida peers over her glasses.",
+    "noLicence": "Ida: \"Lovely mushrooms. But I can only stock things made in a licensed kitchen. Get the cannery licensed and we'll talk.\"",
+    "noCannery": "Ida: \"I stock dried mushrooms and teas, but nobody round here makes them. That old cannery on the dock would do, if someone fixed it up.\"",
+    "thanks": ["Ida: \"These will fly off the shelf.\"", "Ida: \"Good labels, good jars. Bring more next week.\"", "Ida: \"The fog brings in tea drinkers. Thank you, dear.\""],
+    "note": "Folk wisdom, not medical advice."
+  }
+}

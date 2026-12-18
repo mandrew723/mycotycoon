@@ -289,8 +289,8 @@ export function fan(s: GameState): string {
   return g.freshAir >= 100 ? `Plenty of fresh air (100%). Humidity dips to ${g.humidity}%.` : `Fresh air now ${g.freshAir}%. Humidity dips to ${g.humidity}%.`;
 }
 
-export function harvest(s: GameState): string {
-  const g = cur(s);
+export function harvest(s: GameState, spot = s.selected): string {
+  const g = s.grows[spot] ?? null;
   if (!g || !canHarvest(g)) return 'Nothing ready to pick.';
   const sp = species(g.speciesId);
   const h = sp.harvest;
@@ -488,6 +488,13 @@ export function advanceClock(s: GameState, gameMinutes: number): boolean {
 
 // ---------- Sleeping: ends the day, checks overnight conditions, grows things. ----------
 
+/** Things that happen each morning outside the grow spaces (staff working, cannery batches finishing). */
+const morningHooks: ((s: GameState) => string[])[] = [];
+/** Adds a morning step. Its lines go in the morning report. (Lets staff and the cannery live in their own files.) */
+export function onMorning(hook: (s: GameState) => string[]) {
+  morningHooks.push(hook);
+}
+
 /** Ends the day. Returns the lines of the next morning's report. */
 export function sleep(s: GameState): string[] {
   // Going to bed early doesn't pause the shelf: the rest of the day still plays out.
@@ -512,6 +519,8 @@ export function sleep(s: GameState): string[] {
 
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
   report.push(...meltCheck(s, true));
+  // Staff and the cannery (see onMorning) go first, so their news isn't cut off the short morning summary
+  report.unshift(...morningHooks.flatMap((hook) => hook(s)));
   s.news = []; // the morning report covers anything that happened yesterday
   const wx = Wx.today(s);
   report.push(`${surprise ? surprise + ' ' : ''}Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);

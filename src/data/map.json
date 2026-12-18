@@ -498,6 +498,36 @@
    "h": 1,
    "label": "The mossy woods",
    "note": "The mossy woods. Golden chanterelles hide in the moss here, more after rain. Careful: poisonous jack-o'-lanterns look a lot like them."
+  },
+  {
+   "id": "cannery",
+   "sprite": "map-cannery",
+   "x": 32,
+   "y": 36,
+   "w": 4,
+   "h": 3,
+   "door": [
+    33,
+    39
+   ],
+   "action": "cannery",
+   "label": "Old cannery",
+   "prompt": "Go into the old cannery"
+  },
+  {
+   "id": "apothecary",
+   "sprite": "map-apothecary",
+   "x": 44,
+   "y": 34,
+   "w": 2,
+   "h": 2,
+   "door": [
+    44,
+    36
+   ],
+   "action": "apothecary",
+   "label": "Apothecary",
+   "prompt": "Visit the apothecary"
   }
  ],
  "areas": [

@@ -37,6 +37,8 @@ function art(scene: Phaser.Scene, key: string, frame: number | undefined): Phase
 
 /** One thing you tap, carry or wipe away. */
 export function drawItem(scene: Phaser.Scene, kind: string): Pic {
+  // A mushroom close-up (mush-*.png, already loaded by the map), e.g. for the cannery's mini-games
+  if (kind.startsWith('mush-') && scene.textures.exists(kind)) return scene.add.image(0, 0, kind).setScale(1.5);
   return art(scene, 'chore-items', ITEM_FRAME[kind]) ?? flatItem(scene, kind);
 }
 
@@ -80,7 +82,7 @@ const FADED = 0xd8d0bc;
 
 /** Size of the tap/drag box for each thing, in screen pixels. */
 export function itemSize(kind: string): { w: number; h: number } {
-  if (ITEM_FRAME[kind] !== undefined) return { w: 72, h: 72 }; // art frames are all 36x36 at 2x
+  if (ITEM_FRAME[kind] !== undefined || kind.startsWith('mush-')) return { w: 72, h: 72 }; // art frames are all 36x36 at 2x
   if (kind === 'log') return { w: 96, h: 48 };
   if (kind === 'crate') return { w: 74, h: 66 };
   if (kind === 'jar' || kind === 'jar_labeled') return { w: 56, h: 76 };
