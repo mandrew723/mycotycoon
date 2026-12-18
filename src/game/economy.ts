@@ -101,9 +101,23 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   return msg;
 }
 
-/** What the general store sells (shed repairs are done at the shed). */
-export function storeItems(): ShopItem[] {
-  return ECON.shop.filter((i) => !i.soldAt);
+/** True when an item needs a building (shed, loft, log yard, cannery) you don't own yet, so shops keep it off the shelf. */
+function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
+  let at: ShopItem | undefined = item;
+  for (let n = 0; at?.requires && n < 8; n++) {
+    at = ECON.shop.find((i) => i.id === at!.requires);
+    if (at && at.soldAt && !s.owned.includes(at.id)) return true;
+  }
+  return false;
+}
+
+/**
+ * What the general store and the co-op sell (Andrew, 18 Dec): every kit, guide and piece of gear, for any of your
+ * buildings. The buildings themselves (repairs, racks, the loft, the yard) are bought on the map. Gear for a building
+ * you don't own yet stays off the shelf.
+ */
+export function storeItems(s: GameState): ShopItem[] {
+  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i));
 }
 
 export function shopItem(id: string): ShopItem | undefined {
@@ -121,10 +135,10 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
   return shopItem(item.requires);
 }
 
-export function buy(s: GameState, id: string): string {
+export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store'): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
-  if (!item.soldAt && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
+  if (!item.soldAt && where === 'store' && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
   if (need) return `You need the ${need.name.toLowerCase()} first.`;
@@ -140,7 +154,7 @@ export function buy(s: GameState, id: string): string {
   } else if (item.kind === 'guide') {
     s.owned.push(item.id);
     const kit = ECON.shop.find((i) => i.kind === 'kit' && i.requires === item.id);
-    msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` ${kit.soldAt ? 'Kits are sold right here' : `The store now stocks ${kit.name.toLowerCase()}s`} ($${kit.price}).` : ''}`;
+    msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` ${kit.soldAt ? 'Kits are sold right here' : `The store and the co-op now stock ${kit.name.toLowerCase()}s`} ($${kit.price}).` : ''}`;
   } else if (item.kind === 'slot') {
     s.owned.push(item.id);
     const r = item.room ?? 'shelf';

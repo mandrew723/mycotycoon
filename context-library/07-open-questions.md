@@ -71,3 +71,4 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
 - Q-31 (13 Dec): Sprites 1.5x bigger for enhanced pixel art: 24 px map, 48 px close-up, shown at 2x.
+- Q-53 (18 Dec): Shops. ANSWERED by Andrew: all kits, equipment and automations are sold at the general store or any co-op, not at the shed, loft or cannery. Buildings (repairs, racks) stay on the map. ANSWERED (Andrew, 18 Dec): Saltmere does not need a shop. Still OPEN 🟡: should co-op and store prices ever differ? Log yard gear prices ($70 / $45 / $120) are guesses.
