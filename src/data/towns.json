@@ -110,6 +110,14 @@
         "max": 900,
         "perDay": 300
       },
+      "shiitake": {
+        "max": 900,
+        "perDay": 300
+      },
+      "pioppino": {
+        "max": 600,
+        "perDay": 200
+      },
       "cremini": {
         "max": 400,
         "perDay": 150
