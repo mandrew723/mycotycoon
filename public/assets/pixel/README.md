@@ -21,7 +21,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-logyard.png / map-logyard-fixed.png | 48x48 | | map: Fernhollow log yard (fixed once you buy it) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
-| map-tiles.png | 16 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (the last two are recoloured stand-ins for Hollis Bend) | map |
+| map-tiles.png | 16 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
@@ -30,6 +30,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-icons.png | 12 x 16x16 | mist, fan, clean, harvest, coins, basket, sleep, notebook, drop, thermometer, map, padlock | buttons |
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
 | map-cannery.png / map-cannery-fixed.png 96x72, map-apothecary.png 48x48 | | | map (cannery fixed once bought) |
+| map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48 | | | map: Hollis Bend farm valley |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
 | portraits-staff.png | 4 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json) | Hire help |
 | portrait-ida.png / portrait-wren.png / portrait-player.png | 64x64 | | apothecary, Wren's cottage; player portrait not used yet |
