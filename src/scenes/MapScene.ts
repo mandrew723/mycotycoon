@@ -1216,7 +1216,8 @@ export class MapScene extends Phaser.Scene {
       const all = Staff.STAFF.people.filter((p) => p.role === r);
       const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
       const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
-      this.button(c, 176 + i * 312, top + 80, 296, 40, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
+      const tb = this.button(c, 176 + i * 312, top + 80, 296, 40, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
+      if (r !== tab) tb.setAlpha(0.55); // the open tab stands out
     });
     Staff.STAFF.people.filter((p) => p.role === tab).forEach((p, k) => {
       const y = top + 130 + k * 70;
