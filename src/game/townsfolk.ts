@@ -10,7 +10,6 @@ export interface Person {
   id: string;
   name: string;
   town: string; // map area id: town, saltmere, fernhollow, hollisbend
-  tint: string;
   likes: string[];
   story: string[];
 }
@@ -38,7 +37,6 @@ const TOWN_NAMES: Record<string, string> = { town: 'Port Bellows', saltmere: 'Sa
 const MARKET_OF: Record<string, string> = { town: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
 export const FOLK_TOWNS = Object.keys(TOWN_NAMES);
 
-export const tintOf = (p: Person) => Number(p.tint);
 
 // ---------- Who is out ----------
 
