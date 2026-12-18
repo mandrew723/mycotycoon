@@ -979,10 +979,10 @@ export class MapScene extends Phaser.Scene {
       const art = artFor(g.speciesId);
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
       const left = T.demandLeft(this.s, m, g.speciesId);
-      this.text(c, 240, y, `${g.name} · grade ${g.grade}`, 17, C.cream, 300);
+      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 300);
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
-      const limit = crate ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
+      const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
