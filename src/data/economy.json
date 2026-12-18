@@ -1,5 +1,5 @@
 {
-  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately. Odd jobs (17 Dec): each job has its own mini-game ('steps'); see the note inside 'oddJobs'. The log yard in Fernhollow (17 Dec, guesses): items with 'soldAt': 'logyard' are bought at the yard from Otis, once you're a co-op member. Shiitake and pioppino logs and their growing notes are sold there too. THE CANNERY (17 Dec, guesses): 'soldAt': 'cannery' items are bought at the old cannery on the Port Bellows dock; it needs the shed's walls sealed first. The kitchen licence is bought at the apothecary. Recipes and product prices are in cannery.json.",
+  "_readme": "Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately. Odd jobs (17 Dec): each job has its own mini-game ('steps'); see the note inside 'oddJobs'. The log yard in Fernhollow (17 Dec, guesses): items with 'soldAt': 'logyard' are bought at the yard from Otis, once you're a co-op member. Shiitake and pioppino logs and their growing notes are sold there too. THE CANNERY (17 Dec, guesses): 'soldAt': 'cannery' items are bought at the old cannery on the Port Bellows dock; it needs the shed's walls sealed first. The kitchen licence is bought at the apothecary. Recipes and product prices are in cannery.json. ONE SHOP RULE (Andrew, 18 Dec): kits, growing guides, equipment and automation are all bought at the general store in Port Bellows or at the Fernhollow river co-op (members), whichever you're nearer. Items WITHOUT 'soldAt' are sold in both. Items WITH 'soldAt' (shed repairs, the loft, the log yard, the cannery itself, and their extra racks) are the buildings: bought at the building on the map. A shop only lists an item once you own the building it needs, so the lists stay short. The log yard now has its own misters, fan and climate system (prices are guesses).",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -181,7 +181,6 @@
       "name": "Humidifier for the shed",
       "price": 60,
       "kind": "gear",
-      "soldAt": "shed",
       "room": "shed",
       "rooms": [
         "shed",
@@ -198,7 +197,6 @@
       "name": "Timer fan for the shed",
       "price": 45,
       "kind": "gear",
-      "soldAt": "shed",
       "room": "shed",
       "rooms": [
         "shed",
@@ -217,7 +215,6 @@
       "name": "Shed climate system",
       "price": 95,
       "kind": "gear",
-      "soldAt": "shed",
       "room": "shed",
       "rooms": [
         "shed",
@@ -255,7 +252,6 @@
       "name": "Clean-room door and air filter",
       "price": 250,
       "kind": "gear",
-      "soldAt": "shed",
       "room": "shed",
       "rooms": [
         "shed",
@@ -280,7 +276,6 @@
       "name": "Chestnut growing notes",
       "price": 40,
       "kind": "guide",
-      "soldAt": "loft",
       "speciesId": "chestnut",
       "requires": "loft_buy",
       "description": "A notebook left on a hook here. Teaches you chestnuts, which only grow in this sea air."
@@ -290,7 +285,6 @@
       "name": "Chestnut grow kit",
       "price": 14,
       "kind": "kit",
-      "soldAt": "loft",
       "speciesId": "chestnut",
       "requires": "guide_chestnut",
       "description": "Nutty little brown caps. About 10 days to two harvests. Grows only here in the loft."
@@ -300,7 +294,6 @@
       "name": "Timer fan for the loft",
       "price": 45,
       "kind": "gear",
-      "soldAt": "loft",
       "room": "loft",
       "rooms": [
         "loft",
@@ -319,7 +312,6 @@
       "name": "Loft climate system",
       "price": 150,
       "kind": "gear",
-      "soldAt": "loft",
       "room": "loft",
       "rooms": [
         "loft",
@@ -377,7 +369,6 @@
       "name": "Shiitake growing notes",
       "price": 60,
       "kind": "guide",
-      "soldAt": "logyard",
       "speciesId": "shiitake",
       "requires": "logyard_buy",
       "description": "Otis's notes on shiitake: drill, plug, wait, soak. Slow, but a log fruits five times."
@@ -387,7 +378,6 @@
       "name": "Shiitake log",
       "price": 20,
       "kind": "kit",
-      "soldAt": "logyard",
       "speciesId": "shiitake",
       "requires": "guide_shiitake",
       "description": "An oak log already plugged with shiitake. About 8 days to get going, then five harvests."
@@ -397,7 +387,6 @@
       "name": "Pioppino growing notes",
       "price": 50,
       "kind": "guide",
-      "soldAt": "logyard",
       "speciesId": "pioppino",
       "requires": "logyard_buy",
       "description": "How to grow pioppino on poplar logs. Quicker than shiitake; chefs ask for it by name."
@@ -407,10 +396,64 @@
       "name": "Pioppino log",
       "price": 16,
       "kind": "kit",
-      "soldAt": "logyard",
       "speciesId": "pioppino",
       "requires": "guide_pioppino",
       "description": "A poplar log plugged with pioppino. About 6 days to get going, then three harvests."
+    },
+    {
+      "id": "yard_sprinkler",
+      "name": "Misting sprinkler for the log yard",
+      "price": 70,
+      "kind": "gear",
+      "room": "logyard",
+      "rooms": [
+        "logyard",
+        "logyard2"
+      ],
+      "requires": "logyard_buy",
+      "autoHumidity": {
+        "aboveGoodMin": 10
+      },
+      "description": "A line of drip misters along the racks keeps every log damp. No more spraying logs by hand. Works in the log yard only."
+    },
+    {
+      "id": "yard_fan",
+      "name": "Breeze fan for the log yard",
+      "price": 45,
+      "kind": "gear",
+      "room": "logyard",
+      "rooms": [
+        "logyard",
+        "logyard2"
+      ],
+      "requires": "logyard_buy",
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 2
+      },
+      "description": "A timer fan that stirs the air under the tarp whenever it gets stuffy. Works in the log yard only."
+    },
+    {
+      "id": "yard_climate",
+      "name": "Log yard climate system",
+      "price": 120,
+      "kind": "gear",
+      "room": "logyard",
+      "rooms": [
+        "logyard",
+        "logyard2"
+      ],
+      "requires": "logyard_buy",
+      "autoHumidity": {
+        "aboveGoodMin": 10
+      },
+      "autoFreshAir": {
+        "turnOnBelow": 5,
+        "fillTo": 30,
+        "humidityCost": 0
+      },
+      "description": "Misters and a fan on one controller for both racks. Does both jobs at once, day and night."
     },
     {
       "id": "cannery_buy",
@@ -437,7 +480,6 @@
       "name": "Cannery dehumidifier",
       "price": 80,
       "kind": "gear",
-      "soldAt": "cannery",
       "room": "cannery",
       "requires": "cannery_buy",
       "description": "Keeps the drying room dry on rainy and foggy days, so damp can't spoil a batch."

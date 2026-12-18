@@ -95,3 +95,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.43 (17 Dec 2026):** Q-45 and Q-46 answered: inland chapters Fernhollow, Hollis Bend, Cinder Ridge, in that order (`02-player-journey.md`).
 - **v0.34 (13 Dec 2026):** Q-33 answered: endless upgrade levels per building, new grow houses come with new towns, demand is the real limit. "Towns as chapters" added as a suggestion.
 - **v0.47 (17 Dec 2026):** Catalog opens anywhere; Signpost map with stops on a dotted road; going into a building or reading a sign is now a deliberate tap or Space press (`04-systems.md` 4.5b). Built in game v0.22.
+- **v0.50 (18 Dec 2026):** One shop rule decided and built (game v0.26.0): all kits, guides and gear are bought at the general store or the Fernhollow co-op; buildings stay on the map. Log yard gets its own automation (🟡 prices) (`04-systems.md`).

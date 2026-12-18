@@ -120,7 +120,7 @@ export interface ShopItem {
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   rooms?: string[]; // every space its effect works in, when that's more than its own room
-  soldAt?: string; // 'shed' or 'loft': bought at that building on the map instead of at the store
+  soldAt?: string; // a building ('shed', 'loft', 'logyard', 'cannery'): bought on the map. Items without it are sold at the store and the co-op
   moldFactor?: number; // multiplies the chance of mold in its spaces
   description: string;
 }

@@ -852,6 +852,7 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
       reopen(0, {}, r);
     }, C.button, C.buttonEdge).setEnabled(open && total.grams > 0);
+    if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
     if (home) {
       this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {
         const r = O.deliverOrder(this.s);
@@ -863,10 +864,24 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
   }
 
+  /** The Fernhollow river co-op shop (members): the same kits, guides and gear as the general store. */
+  private openCoopShop(tab = 0, page = 0, message = '') {
+    const h = T.FERN.market;
+    const open = T.isOpenAt(h, this.s.minutes);
+    const stock = E.storeItems(this.s);
+    const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
+    this.shopPanel({
+      title: `${h.name}: shop`,
+      subtitle: open ? `"${T.FERN.owner} has it all in the back."` : `Closed right now. Open ${T.hoursOf(h)}.`,
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      reopen: (t, p, m) => this.openCoopShop(t, p, m),
+    });
+  }
+
   /** The general store, with its items grouped into tabs by type. */
   private openStore(tab = 0, page = 0, message = '') {
     const open = E.isOpen('store', this.s.minutes);
-    const stock = E.storeItems();
+    const stock = E.storeItems(this.s);
     const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
     this.shopPanel({
       title: G.ECON.store.name,
@@ -881,13 +896,10 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const fixed = s.owned.includes('shed_roof');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
-    const groups = [
-      { label: 'Repairs', items: items.filter((i) => i.kind === 'slot') },
-      { label: 'Shed gear', items: items.filter((i) => i.kind !== 'slot') },
-    ];
+    const groups = [{ label: 'Repairs', items }];
     this.shopPanel({
       title: 'The old shed',
-      subtitle: fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.',
+      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans and filters are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
       reopen: (t, p, m) => this.openShed(t, p, m),
       extra: {
@@ -908,7 +920,7 @@ export class MapScene extends Phaser.Scene {
   private shopPanel(o: {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
     canBuy: boolean; buyWord: (item: ShopItem) => string; ownedWord: (item: ShopItem) => string; reopen: (tab: number, page: number, message?: string) => void;
-    extra?: { label: string; enabled: boolean; onPress: () => void };
+    extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop';
   }) {
     const s = this.s;
     const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
@@ -934,7 +946,7 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
       this.text(c, 190, y + 23, need ? `First you need: ${need.name.toLowerCase()} ($${need.price}). ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
-        const msg = E.buy(s, item.id);
+        const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
         this.refreshHud();
         close();
@@ -1037,7 +1049,7 @@ export class MapScene extends Phaser.Scene {
     const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery');
     this.shopPanel({
       title: 'The old cannery',
-      subtitle: Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.',
+      subtitle: (Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.') + ' The dehumidifier is sold at the general store and the co-op.',
       groups: [{ label: 'The cannery', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'cannery_buy' ? 'Buy' : 'Add'), ownedWord: () => 'Done',
       reopen: (t, p, m) => this.openCannery(t, p, m),
@@ -1287,14 +1299,10 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const bought = s.owned.includes('loft_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'loft');
-    const groups = [
-      { label: 'The loft', items: items.filter((i) => i.kind === 'slot') },
-      { label: 'Chestnuts', items: items.filter((i) => i.kind === 'guide' || i.kind === 'kit') },
-      { label: 'Loft gear', items: items.filter((i) => i.kind === 'gear') },
-    ];
+    const groups = [{ label: 'The loft', items }];
     this.shopPanel({
       title: 'The old net loft',
-      subtitle: bought ? 'Your loft by the harbour.' : 'Boarded up and for sale.',
+      subtitle: (bought ? 'Your loft by the harbour.' : 'Boarded up and for sale.') + ' Chestnut kits and loft gear are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'loft_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
@@ -1444,14 +1452,10 @@ export class MapScene extends Phaser.Scene {
     }
     const bought = s.owned.includes('logyard_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'logyard');
-    const groups = [
-      { label: 'The yard', items: items.filter((i) => i.kind === 'slot') },
-      { label: 'Shiitake', items: items.filter((i) => i.speciesId === 'shiitake') },
-      { label: 'Pioppino', items: items.filter((i) => i.speciesId === 'pioppino') },
-    ];
+    const groups = [{ label: 'The yard', items }];
     this.shopPanel({
       title: 'The log yard',
-      subtitle: bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.',
+      subtitle: (bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
