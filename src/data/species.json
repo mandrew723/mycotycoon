@@ -341,7 +341,6 @@
       "barn4",
       "barn5"
     ],
-    "tint": "#a8825c",
     "colonizeDays": 9,
     "pinDays": 2,
     "fruitDays": 3,
@@ -406,7 +405,6 @@
       "logyard",
       "logyard2"
     ],
-    "tint": "#f0c93c",
     "colonizeDays": 3,
     "pinDays": 1,
     "fruitDays": 2,
