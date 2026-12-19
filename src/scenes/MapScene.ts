@@ -1222,6 +1222,12 @@ export class MapScene extends Phaser.Scene {
     extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop';
   }) {
     const s = this.s;
+    // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
+    // Items still locked behind a town level or another item count as nothing available; fresh visits only, so a purchase message is never skipped.
+    if (o.extra?.enabled && !o.message) {
+      const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i)));
+      if (!anything) { o.extra.onPress(); return; }
+    }
     const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
     const perPage = 4;
     const items = o.groups[tab]?.items ?? [];
