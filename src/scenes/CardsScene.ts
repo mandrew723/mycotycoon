@@ -6,7 +6,7 @@ import { saveGame } from '../game/save';
 import * as K from '../game/catalog';
 import { FORAGE } from '../game/forage';
 import { hoursText } from '../game/economy';
-import { activeOrder } from '../game/orders';
+import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
 import { noOrdersText, orderRows } from '../game/ordersBoard';
 import type { GameState } from '../game/types';
@@ -18,7 +18,7 @@ import { drawBadge, drawRibbon } from '../ui/goalArt';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'catalog' | 'basket' | 'goals' | 'badges' | 'orders';
+type Mode = 'catalog' | 'basket' | 'goals' | 'badges' | 'orders' | 'notebook';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down
@@ -68,6 +68,7 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'goals') this.drawGoals();
     else if (this.mode === 'badges') this.drawBadges();
     else if (this.mode === 'orders') this.drawOrders();
+    else if (this.mode === 'notebook') this.drawNotebook();
     else this.drawBasket();
     if (this.mode !== 'basket') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
@@ -77,7 +78,7 @@ export class CardsScene extends Phaser.Scene {
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
-    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges']];
+    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['notebook', 'Notebook']];
     list.forEach(([mode, label], i) => {
       const b = new Button(this, 36 + i * 104, 24, 100, 40, label, () => {
         if (this.mode === mode) return;
@@ -92,6 +93,20 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private message = '';
+
+  /** The notebook page: today's order, the latest news, and the catalog count. */
+  private drawNotebook() {
+    const s = this.s;
+    this.heading('Notebook', 'Your news, your orders and your finds.');
+    const log = s.log.slice(0, 8).map((e) => `Day ${e.day}: ${e.text}`).join('\n\n');
+    const order = orderShort(s);
+    const text = this.add.text(LEFT, 96, `${order ? order + '\n\n' : ''}${log || 'Nothing written yet.'}`, {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.cream), wordWrap: { width: 830 }, lineSpacing: 2,
+    });
+    let size = 15;
+    while (text.height > 350 && size > 11) text.setFontSize(--size);
+    this.footer(K.catalogSummary(s).replace('  Tap to open.', ''), 700);
+  }
 
   /** The Goals page: one row per track with its next target, a progress bar, its ribbon and a Collect button. */
   private drawGoals() {
@@ -183,7 +198,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private heading(title: string, sub: string) {
-    this.add.text(this.mode === 'basket' ? 480 : 590, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    this.add.text(this.mode === 'basket' ? 480 : 720, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 

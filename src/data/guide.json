@@ -39,7 +39,7 @@
     },
     {
       "id": "finale",
-      "cabin": "That's the basics! The Notebook keeps your news and orders, the Catalog tracks every mushroom you find, and Activities has odd jobs for spare hours. Happy growing!",
+      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has odd jobs for spare hours. Happy growing!",
       "map": "That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
@@ -52,8 +52,8 @@
     },
     {
       "id": "goals",
-      "cabin": "You reached your first goal! Goals are next to the Catalog: tap Goals, then Collect for the reward.",
-      "map": "You reached your first goal! Tap Goals (bottom left), then Collect for the reward.",
+      "cabin": "You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward.",
+      "map": "You reached your first goal! Tap Mycopedia (bottom left), then the Goals tab, then Collect for the reward.",
       "gotIt": true
     },
     {

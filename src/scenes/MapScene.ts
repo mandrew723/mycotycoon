@@ -115,7 +115,6 @@ export class MapScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
-  private goalsBtn?: Phaser.GameObjects.Text;
   private near?: MapObject; // the building or sign you're standing at, if any
   private nearF?: Folk; // the person you could talk to, if any
   private folk: Folk[] = [];
@@ -326,18 +325,10 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
     // The catalog can be opened anywhere, not just in the cabin (Andrew, 17 Dec)
-    this.catalogBtn = fixed(this.add.text(12, 530, 'Catalog', {
+    this.catalogBtn = fixed(this.add.text(12, 530, 'Mycopedia', {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
-    // Goals and badges, next to the catalog (build brief step 4)
-    this.goalsBtn = fixed(this.add.text(this.catalogBtn.x + this.catalogBtn.width + 8, 530, 'Goals', {
-      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
-    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
-    this.goalsBtn.on('pointerup', () => {
-      if (this.overlay || popupOpen(this)) return;
-      showCards(this, 'goals', this.s);
-    });
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -359,7 +350,7 @@ export class MapScene extends Phaser.Scene {
     this.placeText.setText(this.area().name);
     this.status.refresh();
     this.refreshAlerts();
-    this.goalsBtn?.setText(Goals.rewardsWaiting(this.s) ? 'Goals •' : 'Goals');
+    this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, this.s);
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
