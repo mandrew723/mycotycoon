@@ -1310,7 +1310,7 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
-    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning; if you can\'t pay, they take the day off.', 520);
+    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning, and grow with the racks and rooms someone looks after. Can\'t pay? They take the day off.', 520);
     const reopen = (msg: string, t = tab) => { saveGame(s); close(); this.openStaff(msg, t); };
     // Tabs: pickers and cleaners, with how many of each are hired
     (['picker', 'keeper'] as const).forEach((r, i) => {
@@ -1328,8 +1328,9 @@ export class MapScene extends Phaser.Scene {
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
       if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
-      this.text(c, 250, y, `${p.name} · ${role.name} · $${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
-      const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
+      this.text(c, 250, y, `${p.name} · ${role.name} · ${h ? '' : 'from '}$${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
+      const n = h ? Staff.roomsAt(s, h.place) : 0;
+      const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'} (${n} rack${n === 1 ? '' : 's'}/room${n === 1 ? '' : 's'}). ` : '';
       this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).setMaxLines(2);
       // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
       const dropdown = (bx: number, bw: number, label: string, current: string | undefined, onPick: (id: string) => void) => {

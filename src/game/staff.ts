@@ -1,7 +1,7 @@
 // Staff: named townsfolk you hire at the job board once you own a building in a second town.
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
-import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, species, needsCare } from './growLogic';
+import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
@@ -9,6 +9,7 @@ interface Person { id: string; frame: number; tint?: string; name: string; role:
 interface StaffConfig {
   unlockedBy: string;
   mistake: { start: number; perDay: number; floor: number };
+  perExtraRoom: number; // extra dollars a day for each rack or room beyond the first that a person looks after
   portobelloExtra: number; // extra dollars a day for each barn picker while pickers are set to wait for portobellos
   roles: Record<Role, { name: string; does: string }>;
   places: Record<string, { name: string; short: string; rooms: string[]; needs?: string }>;
@@ -43,9 +44,20 @@ export function extraPay(s: GameState, h: { id: string; place: string }): number
   return person(h.id)?.role === 'picker' && pickPortobellos(s) && STAFF.places[h.place]?.rooms.some((r) => r.startsWith('barn')) ? STAFF.portobelloExtra : 0;
 }
 
-/** What a person is paid each morning: their wage, plus the portobello extra if it applies. */
+/** How many of your racks and rooms in a place someone looks after (only ones you've built count). */
+export function roomsAt(s: GameState, place: string): number {
+  const rooms = STAFF.places[place]?.rooms ?? [];
+  return roomsOwned(s).filter((r) => rooms.includes(r)).length;
+}
+
+/** The extra pay for a bigger place: each rack or room after the first adds to the daily wage (Andrew, 19 Dec). */
+export function sizePay(s: GameState, place: string): number {
+  return Math.max(0, roomsAt(s, place) - 1) * STAFF.perExtraRoom;
+}
+
+/** What a person is paid each morning: their wage, plus more for each extra rack or room, plus the portobello extra if it applies. */
 export function wageFor(s: GameState, h: { id: string; place: string }): number {
-  return (person(h.id)?.wage ?? 0) + extraPay(s, h);
+  return (person(h.id)?.wage ?? 0) + sizePay(s, h.place) + extraPay(s, h);
 }
 
 export function wagesPerDay(s: GameState): number {
@@ -83,7 +95,7 @@ export function hire(s: GameState, id: string, place: string): string {
     return msg;
   }
   s.staff.push({ id, place, daysWorked: 0 });
-  const msg = `You hire ${p.name} as a ${STAFF.roles[p.role].name.toLowerCase()} at ${where}, for $${p.wage} a day. They start tomorrow morning. ${STAFF.roles[p.role].does}`;
+  const msg = `You hire ${p.name} as a ${STAFF.roles[p.role].name.toLowerCase()} at ${where}, for $${wageFor(s, { id, place })} a day (more as you build more racks and rooms there). They start tomorrow morning. ${STAFF.roles[p.role].does}`;
   log(s, msg);
   return msg;
 }
