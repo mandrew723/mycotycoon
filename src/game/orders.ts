@@ -2,6 +2,8 @@
 // All numbers and words live in src/data/orders.json. Nothing about drawing here.
 import ordersData from '../data/orders.json';
 import { ECON, log, species } from './growLogic';
+import { addTownXp } from './townLevels';
+import { recordOrder, recordSale } from './stats';
 import type { ActiveOrder, BasketLot, GameState, Grade, OrderConfig } from './types';
 
 interface OrdersFile {
@@ -130,9 +132,12 @@ export function deliverOrder(s: GameState): string {
   s.money += pay;
   s.totalEarned += pay;
   finish(s, cfg.id);
+  recordOrder(s);
+  recordSale(s, pay);
   const msg = `${cfg.thanks} (+$${pay} for ${cfg.grams} g)`;
   log(s, `Order delivered to ${cfg.from}: +$${pay}.`);
-  return msg;
+  const grew = addTownXp(s, 'port_bellows', pay);
+  return grew ? `${msg} ${grew}` : msg;
 }
 
 function finish(s: GameState, id: string) {

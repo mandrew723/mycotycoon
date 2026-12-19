@@ -4,7 +4,9 @@ import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies }
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, TOWNS, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, contractOrder, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { addTownXp } from './townLevels';
+import { recordSale } from './stats';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -52,8 +54,8 @@ export function hoursText(place: Place): string {
  * and what's free to sell.
  */
 export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLot[] } {
-  // Marge's order and Tess's weekly order (each keeps back its own mushrooms)
-  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg].filter((c) => !!c);
+  // Marge's order, Tess's weekly order and Gus's contract (each keeps back its own mushrooms)
+  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s)].filter((c) => !!c);
   let sell: BasketLot[] = [...s.basket];
   const keep: BasketLot[] = [];
   for (const cfg of orders) {
@@ -91,6 +93,7 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   s.money += value;
   s.totalEarned += value;
   s.basket = keep;
+  recordSale(s, value);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const held = kept ? ` (You keep ${kept} g back for orders.)` : '';
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
@@ -98,7 +101,8 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
     ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${held}${glut} ${chat}`
     : `You sell ${grams} g of mushrooms for $${value}.${held}${glut} ${chat}`;
   log(s, msg);
-  return msg;
+  const grew = addTownXp(s, m, value);
+  return grew ? `${msg} ${grew}` : msg;
 }
 
 /** True when an item needs a building (shed, loft, log yard, cannery) you don't own yet, so shops keep it off the shelf. */
@@ -308,11 +312,13 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
   const first = s.totalEarned === 0;
   s.money += value;
   s.totalEarned += value;
+  recordSale(s, value);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
   const msg = first
     ? `Your first sale! You sell ${grams} g of mushrooms for $${value}. The hobby just earned its first money.${glut} ${chat}`
     : `You sell ${grams} g of mushrooms for $${value}.${glut} ${chat}`;
   log(s, msg);
-  return msg;
+  const grew = addTownXp(s, m, value);
+  return grew ? `${msg} ${grew}` : msg;
 }

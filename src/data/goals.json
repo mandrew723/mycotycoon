@@ -1,0 +1,113 @@
+{
+  "_readme": "Goals and badges (Andrew, 19 Dec: long goals from early in the game too, like streaks, sales goals and foraging goals; some rewards are money, plus badges for milestones). Change any number or word here; no coding needed. All numbers are guesses. GOALS come in 'tracks'. Each track counts one thing ('counts', see the list below) and has 'tiers': a 'target' and a 'reward'. When the count reaches a target, a little banner and chime say so, and the reward waits on the Goals page until you tap Collect. After the last written tier, each next tier multiplies the target by 'more.target' and the money reward by 'more.reward', forever (unless the track has 'endless': false). Ribbons: tier 1 bronze, 2 silver, 3 gold, then 'gold x2', 'gold x3' and so on. A reward can hold 'money' (dollars), 'kits' (free store kits: {species id: how many}), 'spawn' (grain spawn for home-made bags: {species id: how many}), 'straw' (bales of straw) and 'badge' (a badge id from the list below). Rewards never unlock anything money doesn't already unlock. Streak goals count your BEST run, so breaking a streak never takes a ribbon away. What tracks can count: grownGrams (grams harvested from your own kits, not wild), gradeA (grade A harvests), earned (all money earned), marketRun (best run of days in a row with a sale at any market or the grocer), wildPicked (wild mushrooms picked), speciesFound (different wild mushrooms Wren has confirmed; 'all' as a target means every wild mushroom in forage.json), ordersFilled (orders delivered to Marge, Tess and Gus's contracts), cleanRun (best run of days with no mold anywhere; days with nothing growing don't count either way). Units: 'kg' shows grams as kilograms, 'money' shows dollars, 'days' and 'count' show plain numbers. BADGES are a collection: each is earned once, by itself, the moment its rule is true ('when'). Rules: {visited: area id} (town = Port Bellows, saltmere, fernhollow, hollisbend), {found: species id} (Wren confirmed it), {rarity: 'rare' or 'special'} (any confirmed find that rare or rarer), {earned: dollars} (all money earned), {dayEarned: dollars} (sold that much at markets and the grocer in one day), {owns: shop item id}, {certified: true}, {member: true} (Fernhollow co-op), {permit: true} (Saltmere stall), {contractStreak: n}, {townLevel: n} (any town reaches that level), {goal: track id} (only from a goal reward). 'hidden': true badges show as '???' until earned.",
+  "chime": true,
+  "ribbons": ["Bronze", "Silver", "Gold"],
+  "reachedText": "Goal reached: {goal}! {ribbon} ribbon. Open Goals to collect.",
+  "badgeText": "New badge: {badge}!",
+  "more": { "target": 2, "reward": 2 },
+  "tracks": [
+    {
+      "id": "grower", "name": "Grower", "counts": "grownGrams", "unit": "kg",
+      "ask": "Harvest {target} you grew",
+      "tiers": [
+        { "target": 1000, "reward": { "money": 20 } },
+        { "target": 5000, "reward": { "kits": { "pearl_oyster": 1 } } },
+        { "target": 25000, "reward": { "money": 150 } },
+        { "target": 100000, "reward": { "money": 400 } },
+        { "target": 250000, "reward": { "money": 1000 } }
+      ]
+    },
+    {
+      "id": "quality", "name": "Top quality", "counts": "gradeA", "unit": "count",
+      "ask": "Pick {target} grade A harvests",
+      "tiers": [
+        { "target": 5, "reward": { "spawn": { "pearl_oyster": 2 } } },
+        { "target": 25, "reward": { "money": 75 } },
+        { "target": 100, "reward": { "money": 250 } },
+        { "target": 300, "reward": { "money": 750 } }
+      ]
+    },
+    {
+      "id": "seller", "name": "Seller", "counts": "earned", "unit": "money",
+      "ask": "Earn {target} in all",
+      "tiers": [
+        { "target": 100, "reward": { "money": 10 } },
+        { "target": 1000, "reward": { "money": 50 } },
+        { "target": 5000, "reward": { "money": 250 } },
+        { "target": 20000, "reward": { "money": 1000 } },
+        { "target": 50000, "reward": { "money": 2500 } }
+      ]
+    },
+    {
+      "id": "regular", "name": "Market regular", "counts": "marketRun", "unit": "days",
+      "ask": "Sell something {target} in a row",
+      "tiers": [
+        { "target": 3, "reward": { "straw": 3 } },
+        { "target": 7, "reward": { "money": 60 } },
+        { "target": 14, "reward": { "money": 200 } },
+        { "target": 30, "reward": { "money": 600 } }
+      ]
+    },
+    {
+      "id": "forager", "name": "Forager", "counts": "wildPicked", "unit": "count",
+      "ask": "Pick {target} wild mushrooms",
+      "tiers": [
+        { "target": 10, "reward": { "money": 15 } },
+        { "target": 50, "reward": { "money": 60 } },
+        { "target": 150, "reward": { "money": 200 } },
+        { "target": 400, "reward": { "money": 500 } }
+      ]
+    },
+    {
+      "id": "fieldguide", "name": "Field guide", "counts": "speciesFound", "unit": "count", "endless": false,
+      "ask": "Get {target} different wild mushrooms confirmed",
+      "tiers": [
+        { "target": 3, "reward": { "money": 25 } },
+        { "target": 5, "reward": { "money": 75 } },
+        { "target": 8, "reward": { "money": 200 } },
+        { "target": "all", "reward": { "money": 500, "badge": "master_forager" } }
+      ]
+    },
+    {
+      "id": "neighbour", "name": "Good neighbour", "counts": "ordersFilled", "unit": "count",
+      "ask": "Fill {target} orders",
+      "tiers": [
+        { "target": 3, "reward": { "money": 40 } },
+        { "target": 10, "reward": { "money": 120 } },
+        { "target": 25, "reward": { "money": 300 } },
+        { "target": 60, "reward": { "money": 800 } }
+      ]
+    },
+    {
+      "id": "clean", "name": "Clean grower", "counts": "cleanRun", "unit": "days",
+      "ask": "Go {target} in a row with no mold",
+      "tiers": [
+        { "target": 7, "reward": { "money": 40 } },
+        { "target": 14, "reward": { "money": 120 } },
+        { "target": 30, "reward": { "money": 300 } },
+        { "target": 60, "reward": { "money": 800 } }
+      ]
+    }
+  ],
+  "badges": [
+    { "id": "first_sale", "name": "First dollar", "about": "Made your very first sale.", "when": { "earned": 1 } },
+    { "id": "saltmere", "name": "Sea breeze", "about": "Walked the coast road to Saltmere.", "when": { "visited": "saltmere" } },
+    { "id": "fernhollow", "name": "River road", "about": "Found the mill village of Fernhollow.", "when": { "visited": "fernhollow" } },
+    { "id": "hollisbend", "name": "Golden valley", "about": "Reached the farm valley of Hollis Bend.", "when": { "visited": "hollisbend" } },
+    { "id": "stall", "name": "Harbour stall", "about": "Got a stall permit at the Saltmere market.", "when": { "permit": true } },
+    { "id": "coop", "name": "Co-op member", "about": "Joined the Fernhollow river co-op.", "when": { "member": true } },
+    { "id": "certified", "name": "Clean bill", "about": "Passed the Hollis Bend food-safety inspection.", "when": { "certified": true } },
+    { "id": "barn", "name": "Big red barn", "about": "Bought the barn in Hollis Bend.", "when": { "owns": "barn_buy" } },
+    { "id": "rare_find", "name": "Sharp eyes", "about": "Found a rare wild mushroom.", "when": { "rarity": "rare" } },
+    { "id": "special_find", "name": "Once in a blue moon", "about": "Found a very rare wild mushroom.", "when": { "rarity": "special" }, "hidden": true },
+    { "id": "chanterelle", "name": "Golden chanterelle", "about": "Found chanterelles in the mossy woods.", "when": { "found": "chanterelle" } },
+    { "id": "hen", "name": "Hen of the woods", "about": "Found the frilly clump at the roots of the old oak.", "when": { "found": "hen_of_the_woods" }, "hidden": true },
+    { "id": "big_day", "name": "Big market day", "about": "Sold $500 of mushrooms in a single day.", "when": { "dayEarned": 500 } },
+    { "id": "huge_day", "name": "Record day", "about": "Sold $2,000 of mushrooms in a single day.", "when": { "dayEarned": 2000 } },
+    { "id": "earned_10k", "name": "Ten thousand", "about": "Earned $10,000 in all.", "when": { "earned": 10000 } },
+    { "id": "earned_100k", "name": "Mushroom mogul", "about": "Earned $100,000 in all.", "when": { "earned": 100000 } },
+    { "id": "contracts", "name": "Gus's favourite", "about": "Delivered 5 grocer contracts in a row on time.", "when": { "contractStreak": 5 } },
+    { "id": "town_level", "name": "Town builder", "about": "Helped a town grow to level 5.", "when": { "townLevel": 5 } },
+    { "id": "master_forager", "name": "Master forager", "about": "Wren confirmed every wild mushroom. A Field guide goal reward.", "when": { "goal": "fieldguide" } }
+  ]
+}

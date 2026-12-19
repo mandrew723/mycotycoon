@@ -23,6 +23,10 @@ import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
 import { showCards } from './CardsScene';
 import * as Tf from '../game/townsfolk';
+import * as Goals from '../game/goals';
+import * as Oak from '../game/oak';
+import { showGoalNews } from '../ui/goalArt';
+import { townProgress } from '../game/townLevels';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -111,6 +115,7 @@ export class MapScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
+  private goalsBtn?: Phaser.GameObjects.Text;
   private near?: MapObject; // the building or sign you're standing at, if any
   private nearF?: Folk; // the person you could talk to, if any
   private folk: Folk[] = [];
@@ -222,6 +227,20 @@ export class MapScene extends Phaser.Scene {
     F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'));
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
+    // Hen of the woods at the old oak's roots, every 28 days
+    if (Oak.oakUp(this.s)) {
+      // A frilly grey-brown clump (flat stand-in until the map sprite arrives), with a sparkle like other finds
+      const [ox, oy] = Oak.OAK.tile;
+      const cx = ox * TS + TS / 2, cy = oy * TS + TS / 2 + 6;
+      if (this.textures.exists('map-hen')) this.add.image(cx, cy, 'map-hen').setScale(PX).setDepth(3);
+      else {
+        const g = this.add.graphics().setDepth(3);
+        g.fillStyle(0x6f6250, 1).fillEllipse(cx, cy + 6, 34, 16);
+        g.fillStyle(0x8c7c64, 1).fillEllipse(cx - 8, cy, 18, 12).fillEllipse(cx + 8, cy, 18, 12).fillEllipse(cx, cy - 6, 20, 12);
+        g.fillStyle(0xb3a184, 1).fillEllipse(cx - 6, cy - 8, 8, 5).fillEllipse(cx + 7, cy - 3, 8, 5);
+      }
+      this.addSparkle(ox, oy);
+    }
 
     // The player
     const start = MAP.start[this.at] ?? MAP.start.cabin;
@@ -308,6 +327,17 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
+    // Goals and badges, next to the catalog (build brief step 4)
+    this.goalsBtn = fixed(this.add.text(this.catalogBtn.x + this.catalogBtn.width + 8, 530, 'Goals', {
+      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
+    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
+    this.goalsBtn.on('pointerup', () => {
+      if (this.overlay || popupOpen(this)) return;
+      showCards(this, 'goals', this.s);
+    });
+    const onClosed = () => this.refreshHud();
+    this.game.events.on('cards-closed', onClosed);
+    this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
     // The "go in" / "read" button, shown when you're standing at a door or in front of a sign
     this.actBtn = fixed(this.add.text(480, 522, '', {
       fontFamily: SANS, fontSize: '20px', color: '#fff6e2', backgroundColor: hex(C.button), padding: { x: 18, y: 12 },
@@ -326,6 +356,8 @@ export class MapScene extends Phaser.Scene {
     this.placeText.setText(this.area().name);
     this.status.refresh();
     this.refreshAlerts();
+    this.goalsBtn?.setText(Goals.rewardsWaiting(this.s) ? 'Goals •' : 'Goals');
+    showGoalNews(this, this.s);
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
     this.night.setAlpha(Phaser.Math.Clamp((m - 18 * 60) / 180, 0, 1) * 0.45);
@@ -652,7 +684,7 @@ export class MapScene extends Phaser.Scene {
     let useIt: MapObject | undefined;
     if (o) {
       if (!o.action || !o.door) {
-        this.say(o.note ?? (o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label));
+        this.say(o.id === 'hollis-oak' ? Oak.oakNote(this.s) : o.note ?? (o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label));
         return;
       }
       goal = [o.door[0], o.door[1]];
@@ -857,7 +889,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Standing on a forage spot picks it. Returns true if bedtime was reached. */
   private tryPick(): boolean {
-    const r = F.pick(this.s, this.tx, this.ty);
+    const r = Oak.isOakTile(this.tx, this.ty) ? Oak.pickOak(this.s) : F.pick(this.s, this.tx, this.ty);
     if (!r) return false;
     const key = `${this.tx},${this.ty}`;
     const c = this.sparkles.get(key);
@@ -958,6 +990,16 @@ export class MapScene extends Phaser.Scene {
     };
     // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
     if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
+    // Town level (Q-55): selling here helps the town grow, and a bigger town buys more
+    const lv = townProgress(this.s, m);
+    this.text(c, 176, top + 20, `Town level ${lv.level}`, 14, C.cream, 140);
+    c.add(this.add.rectangle(176, top + 44, 100, 8, C.track, 1).setOrigin(0, 0.5));
+    c.add(this.add.rectangle(176, top + 44, lv.to ? Math.max(2, 100 * (lv.xp - lv.from) / (lv.to - lv.from)) : 100, 8, C.gold, 1).setOrigin(0, 0.5));
+    const lvZone = this.add.zone(170, top + 16, 112, 34).setOrigin(0).setInteractive({ useHandCursor: true });
+    lvZone.on('pointerup', () => showPopup(this, `Town level ${lv.level}`, lv.to
+      ? `Selling here and delivering orders here helps the town grow. $${lv.xp.toLocaleString('en-US')} so far; level ${lv.level + 1} at $${lv.to.toLocaleString('en-US')}.\n\nEach level, the market buys 25% more at full price${m === 'hollisbend' ? ' and the grocer pays 2% more' : ''}.`
+      : 'This town is as big as it gets. Thanks to you!'));
+    c.add(lvZone);
     const crate = m === 'hollisbend' ? T.HOLLIS.grocer.crateGrams : 0; // the wholesale grocer buys whole crates only
     const groups = E.sellGroups(this.s, m);
     for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
@@ -1009,6 +1051,9 @@ export class MapScene extends Phaser.Scene {
       orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Its share is kept back.`, 14, C.cream, 590);
     } else if (home && this.s.totalEarned === 0) {
       orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
+    } else if (m === 'hollisbend') {
+      const k = T.contract(this.s);
+      orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
     } else if (a || tess) {
       orderLine = this.text(c, 190, y, `📋 Orders keep their share back (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}).`, 14, C.cream, 590);
     }
@@ -1025,6 +1070,15 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
       reopen(0, {}, r);
     }, C.button, C.buttonEdge).setEnabled(open && total.grams > 0);
+    if (m === 'hollisbend') {
+      const k = T.contract(this.s);
+      this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
+        const r = T.deliverContract(this.s);
+        saveGame(this.s);
+        this.refreshHud();
+        reopen(0, {}, r);
+      }, C.activity, C.activityEdge).setEnabled(open && !!k && T.contractGramsReady(this.s) >= k.crates * crate);
+    }
     if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
     if (home) {
       this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {

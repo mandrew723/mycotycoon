@@ -1,5 +1,5 @@
 {
-  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses. FERNHOLLOW (Andrew, 17 Dec: chapter 3, the first inland town): a mill village up the river road, north of Port Bellows. Its market is the river co-op, run by Otis out of the old mill. To sell there you need Wren's letter of introduction (she writes it once your journal has 'letter.species' different wild mushrooms that she's confirmed), then a co-op membership share ('membership.price'). All numbers are guesses. Shiitake and pioppino (17 Dec, guesses): the Fernhollow co-op takes the most of both, since they're grown up the river. HOLLIS BEND (18 Dec, chapter 4, step 1; all numbers are guesses): the farm valley east of Fernhollow. 'office': the county office. Pay 'certificate.price' once and the inspector comes the next morning; if no grow spot in any room has mold that morning you pass and are certified for good. If there's mold she books herself again 'retryDays' later at no cost (never charged twice). 'grocer': the wholesale grocer buys GROWN mushrooms only (no wild finds, food safety), by the crate ('crateGrams'), with no daily limit, and every crate pays 'priceFactor' times the normal price (grades still count, no demand spikes). Only certified growers can sell there. 'feedStore': sells the same stock as the general store and the co-op. THE BARN (18 Dec, guesses): cremini, portobello and golden oyster are small at the coast and inland markets (the grocer takes any amount): cremini 600 g in Port Bellows, 400 g in Saltmere and Fernhollow; golden oyster 600 g in Port Bellows and Saltmere, 400 g in Fernhollow; portobello (my guess, not in the brief) 300 g everywhere.",
+  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses. FERNHOLLOW (Andrew, 17 Dec: chapter 3, the first inland town): a mill village up the river road, north of Port Bellows. Its market is the river co-op, run by Otis out of the old mill. To sell there you need Wren's letter of introduction (she writes it once your journal has 'letter.species' different wild mushrooms that she's confirmed), then a co-op membership share ('membership.price'). All numbers are guesses. Shiitake and pioppino (17 Dec, guesses): the Fernhollow co-op takes the most of both, since they're grown up the river. HOLLIS BEND (18 Dec, chapter 4, step 1; all numbers are guesses): the farm valley east of Fernhollow. 'office': the county office. Pay 'certificate.price' once and the inspector comes the next morning; if no grow spot in any room has mold that morning you pass and are certified for good. If there's mold she books herself again 'retryDays' later at no cost (never charged twice). 'grocer': the wholesale grocer buys GROWN mushrooms only (no wild finds, food safety), by the crate ('crateGrams'), with no daily limit, and every crate pays 'priceFactor' times the normal price (grades still count, no demand spikes). Only certified growers can sell there. 'feedStore': sells the same stock as the general store and the co-op. THE BARN (18 Dec, guesses): cremini, portobello and golden oyster are small at the coast and inland markets (the grocer takes any amount): cremini 600 g in Port Bellows, 400 g in Saltmere and Fernhollow; golden oyster 600 g in Port Bellows and Saltmere, 400 g in Fernhollow; portobello (my guess, not in the brief) 300 g everywhere. CONTRACTS (19 Dec, build brief step 4, all guesses): once you're certified, every 'offerWeekday' Gus at the Hollis grocer offers a contract: 'crates' crates of one mushroom you grow (cremini once you own the barn, otherwise any mushroom you have the growing guide for), due 'dueWeekday'. It pays every crate at 'payFactor' times its value (1 = the full price, not the grocer's usual share), plus 'streakBonus' (0.1 = +10%) for each contract in a row delivered on time, up to 'maxBonus'. Each contract in a streak asks for 'stepCrates' more crates, starting at 'startCrates', up to 'maxCrates'. Missing one costs nothing: the streak goes back to zero and the next one is smaller. TOWN LEVELS (19 Dec, Q-55, guesses): each market town has a level from 1 to 5. Money you earn selling at its market (or the grocer) plus orders delivered there fills it; 'thresholds' are the totals for levels 2, 3, 4 and 5. Each level above 1 raises that market's full-price limits ('max' and 'perDay') by 'demandPerLevel' (0.25 = 25%), and the Hollis grocer pays 'grocerPerLevel' more of the price (0.02 = 2%). 'news' is the line in your notebook when a town grows ({level} becomes the new level).",
   "overflowFactor": 0.5,
   "surges": {
     "chancePerDay": 0.4,
@@ -244,6 +244,43 @@
       "closeHour": 17,
       "owner": "the feed & seed clerk",
       "hello": "\"Seed, feed and everything in between.\""
+    },
+    "contract": {
+      "offerWeekday": "Monday",
+      "dueWeekday": "Saturday",
+      "startCrates": 2,
+      "stepCrates": 1,
+      "maxCrates": 8,
+      "payFactor": 1,
+      "streakBonus": 0.1,
+      "maxBonus": 0.5,
+      "news": "Gus at the Hollis grocer has a new weekly contract for you: {crates} crates of {mushroom} by Saturday.",
+      "ask": "\"Got a contract for you: {crates} crates of {mushroom} by Saturday. Full price per crate, and a bonus for every one in a row you deliver on time.\"",
+      "thanks": "Gus checks every crate and signs the sheet. \"Right on time. Same again next week?\"",
+      "missed": "Gus's contract ran out on Saturday. \"No harm done,\" he says. \"I'll have a smaller one for you Monday.\"",
+      "none": "Gus offers a weekly contract every Monday: full price per crate, plus a bonus for every one in a row you deliver on time."
+    }
+  },
+  "townLevels": {
+    "thresholds": [
+      500,
+      1500,
+      4000,
+      10000
+    ],
+    "demandPerLevel": 0.25,
+    "grocerPerLevel": 0.02,
+    "names": {
+      "port_bellows": "Port Bellows",
+      "saltmere": "Saltmere",
+      "fernhollow": "Fernhollow",
+      "hollisbend": "Hollis Bend"
+    },
+    "news": {
+      "port_bellows": "Port Bellows is growing (town level {level})! New faces at the farmers' market, and they want more mushrooms.",
+      "saltmere": "More folks are moving to Saltmere (town level {level}). The harbour market wants more mushrooms now.",
+      "fernhollow": "Fernhollow is growing (town level {level}). Otis says the co-op can take more of everything now.",
+      "hollisbend": "Hollis Bend is growing (town level {level}). Gus can pay a little more per crate now."
     }
   }
 }

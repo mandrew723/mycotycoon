@@ -198,7 +198,7 @@ export interface GameState {
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend'; speciesId: string; factor: number }; // today's demand spike, if any
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean }; hollisbend?: { booked?: number; certified?: boolean } }; // fernhollow: Wren's letter, co-op membership. weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number } }; // fernhollow: Wren's letter, co-op membership. weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -211,8 +211,36 @@ export interface GameState {
   guide?: { done: string[]; off?: boolean };
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
   supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number> };
+  // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
+  stats?: Stats;
+  // Hen of the woods at the Hollis Bend oak (see src/game/oak.ts): the first 28-day cycle it can show up in, and the last cycle you picked it.
+  oak?: { firstCycle?: number; pickedCycle?: number };
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
+}
+
+/** Gus's weekly contract at the Hollis Bend grocer: so many crates of one mushroom by Saturday. */
+export interface GrocerContract {
+  speciesId: string;
+  crates: number;
+  dueDay: number;
+}
+
+/** Counters for goals and badges. Old saves start at zero, except what the save already knew (harvests, money earned, finds). */
+export interface Stats {
+  grownGrams: number; // grams harvested from your own kits
+  gradeA: number; // grade A harvests
+  wildPicked: number; // wild mushrooms picked
+  ordersFilled: number; // orders delivered (Marge, Tess, grocer contracts)
+  market: { cur: number; best: number; last: number }; // days in a row with a sale; 'last' = day of the latest sale
+  clean: { cur: number; best: number }; // days in a row with no mold anywhere
+  soldToday: { day: number; amount: number }; // money from markets and the grocer today
+  bestDay: number; // most money from markets and the grocer in one day
+  claimed: Record<string, number>; // goal tiers collected, per track
+  seen: Record<string, number>; // goal tiers already announced, per track
+  badges: string[]; // badge ids earned
+  townXp: Record<string, number>; // money earned selling in each market town, plus orders delivered there
+  pending: string[]; // banners waiting to be shown (goal reached, new badge, town level up)
 }
 
 // ---------- Chore mini-games (Andrew, 17 Dec: easy, low-focus, but more than one button press) ----------
