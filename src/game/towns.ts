@@ -409,9 +409,9 @@ export function contractBonus(s: GameState): number {
 }
 
 /** The contract as an order, so the basket keeps its mushrooms back and the order helpers work with it. */
-export function contractOrder(s: GameState): { speciesId: string; grams: number; minGrade: Grade } | undefined {
+export function contractOrder(s: GameState): { from: string; speciesId: string; grams: number; minGrade: Grade } | undefined {
   const k = contract(s);
-  return k ? { speciesId: k.speciesId, grams: k.crates * HOLLIS.grocer.crateGrams, minGrade: 'C' } : undefined;
+  return k ? { from: HOLLIS.grocer.owner, speciesId: k.speciesId, grams: k.crates * HOLLIS.grocer.crateGrams, minGrade: 'C' } : undefined;
 }
 
 /** What a mushroom lot is worth at the full price (its grade and any extra-blue bonus count). */

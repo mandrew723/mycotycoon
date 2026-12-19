@@ -9,6 +9,8 @@ export class Button extends Phaser.GameObjects.Container {
   private label: Phaser.GameObjects.Text;
   private icon?: Phaser.GameObjects.Image;
   private enabledState = true;
+  private selectedState = false;
+  private mark: Phaser.GameObjects.Rectangle;
   private bw: number;
   private bh: number;
   private tint?: number;
@@ -38,7 +40,8 @@ export class Button extends Phaser.GameObjects.Container {
         fontFamily: PIXEL, fontSize: '20px', color: '#fff6e2', fontStyle: '600', stroke: '#4a2814', strokeThickness: 4,
       })
       .setOrigin(0.5);
-    this.add([this.bg, this.label]);
+    this.mark = scene.add.rectangle(w / 2, h - 7, w - 28, 3, 0xfff6e2).setVisible(false);
+    this.add([this.bg, this.label, this.mark]);
     if (iconFrame !== undefined) {
       this.icon = scene.add.image(0, h / 2, 'ui-icons', iconFrame).setScale(ART_SCALE).setOrigin(0, 0.5);
       this.add(this.icon);
@@ -65,11 +68,12 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   private draw(pressed: boolean) {
-    this.bg.setFrame(!this.enabledState ? UI.buttonOff : pressed ? UI.buttonDown : UI.button);
+    this.bg.setFrame(!this.enabledState ? UI.buttonOff : pressed || this.selectedState ? UI.buttonDown : UI.button);
     if (this.tint && this.enabledState) this.bg.setTint(this.tint);
     else this.bg.clearTint();
     // The pressed frame is drawn lower, so the label sinks with it.
-    const sink = pressed ? 2 : 0;
+    const sink = pressed || this.selectedState ? 2 : 0;
+    this.mark.setVisible(this.selectedState).setY(this.bh - 7 + sink);
     this.label.setY(this.bh / 2 - 1 + sink);
     this.icon?.setY(this.bh / 2 + sink);
   }
@@ -108,10 +112,22 @@ export class Button extends Phaser.GameObjects.Container {
     if (w === this.bw && h === this.bh) return this;
     this.bw = w;
     this.bh = h;
+    this.mark.setSize(w - 28, 3).setX(w / 2);
     this.bg.setSize(Math.round(w / ART_SCALE), Math.round(h / ART_SCALE));
     this.hit.setSize(w, h);
     this.hit.input!.hitArea.setSize(w, h);
     this.fit();
+    this.draw(false);
+    return this;
+  }
+
+  /**
+   * Marks the button as the one you are looking at (the open tab): it looks pushed in with a light bar
+   * under its words. It stays at full strength, so it never looks switched off. Only a button that
+   * really can't be used is faded (setEnabled(false)).
+   */
+  setSelected(on: boolean) {
+    this.selectedState = on;
     this.draw(false);
     return this;
   }

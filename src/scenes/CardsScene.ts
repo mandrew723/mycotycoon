@@ -222,7 +222,7 @@ export class CardsScene extends Phaser.Scene {
         return;
       }
       this.line(x, y + 136, c.grades, 12, INK_SOFT);
-      this.line(x, y + 149, c.kept ? `${c.kept} g kept for ${orderFrom ?? 'an order'}` : `about $${c.value}`, 13, '#6a3f1f');
+      this.line(x, y + 149, c.kept ? `${c.kept} g needed for ${orderFrom ?? 'an order'}` : `about $${c.value}`, 13, '#6a3f1f');
     });
     const waiting = cards.filter((c) => c.unconfirmed).length;
     this.footer(waiting
