@@ -115,7 +115,6 @@ export class MapScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
-  private goalsBtn?: Phaser.GameObjects.Text;
   private near?: MapObject; // the building or sign you're standing at, if any
   private nearF?: Folk; // the person you could talk to, if any
   private folk: Folk[] = [];
@@ -326,18 +325,10 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
     // The catalog can be opened anywhere, not just in the cabin (Andrew, 17 Dec)
-    this.catalogBtn = fixed(this.add.text(12, 530, 'Catalog', {
+    this.catalogBtn = fixed(this.add.text(12, 530, 'Mycopedia', {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
-    // Goals and badges, next to the catalog (build brief step 4)
-    this.goalsBtn = fixed(this.add.text(this.catalogBtn.x + this.catalogBtn.width + 8, 530, 'Goals', {
-      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
-    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
-    this.goalsBtn.on('pointerup', () => {
-      if (this.overlay || popupOpen(this)) return;
-      showCards(this, 'goals', this.s);
-    });
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -359,7 +350,7 @@ export class MapScene extends Phaser.Scene {
     this.placeText.setText(this.area().name);
     this.status.refresh();
     this.refreshAlerts();
-    this.goalsBtn?.setText(Goals.rewardsWaiting(this.s) ? 'Goals •' : 'Goals');
+    this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, this.s);
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
@@ -1222,6 +1213,12 @@ export class MapScene extends Phaser.Scene {
     extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop';
   }) {
     const s = this.s;
+    // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
+    // Items still locked behind a town level or another item count as nothing available; fresh visits only, so a purchase message is never skipped.
+    if (o.extra?.enabled && !o.message) {
+      const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i)));
+      if (!anything) { o.extra.onPress(); return; }
+    }
     const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
     const perPage = 4;
     const items = o.groups[tab]?.items ?? [];
@@ -1313,7 +1310,7 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
-    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning; if you can\'t pay, they take the day off.', 520);
+    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning, and grow with the racks and rooms someone looks after. Can\'t pay? They take the day off.', 520);
     const reopen = (msg: string, t = tab) => { saveGame(s); close(); this.openStaff(msg, t); };
     // Tabs: pickers and cleaners, with how many of each are hired
     (['picker', 'keeper'] as const).forEach((r, i) => {
@@ -1331,8 +1328,9 @@ export class MapScene extends Phaser.Scene {
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
       if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
-      this.text(c, 250, y, `${p.name} · ${role.name} · $${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
-      const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
+      this.text(c, 250, y, `${p.name} · ${role.name} · ${h ? '' : 'from '}$${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
+      const n = h ? Staff.roomsAt(s, h.place) : 0;
+      const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'} (${n} rack${n === 1 ? '' : 's'}/room${n === 1 ? '' : 's'}). ` : '';
       this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).setMaxLines(2);
       // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
       const dropdown = (bx: number, bw: number, label: string, current: string | undefined, onPick: (id: string) => void) => {

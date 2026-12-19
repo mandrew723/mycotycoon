@@ -12,7 +12,7 @@ import { playChore } from './MiniGameScene';
 import { showCards } from './CardsScene';
 import * as Goals from '../game/goals';
 import { showGoalNews } from '../ui/goalArt';
-import { artFor, allArt, catalogSummary } from '../game/catalog';
+import { artFor, allArt } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
@@ -118,7 +118,6 @@ export class GrowScene extends Phaser.Scene {
   private cleanBtn!: Button;
   private sleepBtn!: Button;
   private outsideBtn!: Button;
-  private notebookBtn!: Button;
   private goalsBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
@@ -218,7 +217,7 @@ export class GrowScene extends Phaser.Scene {
     this.feedback = this.add.text(tx, INFO.y + 52, '', { fontFamily: SANS, fontSize: '15px', color: hex(C.amber), wordWrap: { width: tw }, maxLines: 2 }).setDepth(6);
     // Tap the panel to read the whole message in the notebook
     this.add.zone(INFO.x, INFO.y, INFO.w, INFO.h).setOrigin(0).setDepth(6).setInteractive({ useHandCursor: true })
-      .on('pointerup', () => this.showNotebook());
+      .on('pointerup', () => !this.overlay && showCards(this, 'notebook', this.s));
 
     // Bottom: actions for the whole space and the day
     framePanel(this, -8, BAR_Y, 976, 80).setDepth(5);
@@ -226,11 +225,9 @@ export class GrowScene extends Phaser.Scene {
     const btn = (x: number, w: number, label: string, fn: () => void, color: number, edge: number, icon?: number) =>
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
     this.cleanBtn = btn(12, 130, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
-    this.notebookBtn = btn(148, 138, 'Notebook', () => this.showNotebook(), C.plain, C.plainEdge, ICON.notebook);
-    btn(292, 116, 'Catalog', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge);
-    // Goals and badges (build brief step 4): a dot shows when a reward is waiting
-    this.goalsBtn = btn(414, 110, 'Goals', () => !this.overlay && showCards(this, 'goals', this.s), C.plain, C.plainEdge);
-    btn(530, 132, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    // One book for the notebook, catalog, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
+    this.goalsBtn = btn(148, 260, 'Mycopedia', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge, ICON.notebook);
+    btn(414, 248, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
     this.outsideBtn = btn(668, 140, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(814, 134, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
@@ -352,15 +349,6 @@ export class GrowScene extends Phaser.Scene {
     else if (G.canHarvest(g)) this.act(G.harvest(this.s));
   }
 
-  /** The notebook: recent events, the open orders, and the catalog count. */
-  private showNotebook() {
-    if (this.overlay) return;
-    const s = this.s;
-    const log = s.log.slice(0, 8).map((e) => `Day ${e.day}: ${e.text}`).join('\n\n');
-    const order = O.orderShort(s);
-    showPopup(this, 'Notebook', `${order ? order + '\n\n' : ''}${log || 'Nothing written yet.'}\n\n${catalogSummary(s).replace('  Tap to open.', '')}`, 15);
-  }
-
   /** Shows a message in the info panel, trimmed to two lines; the full text is in the notebook. */
   private setFeedback(full: string) {
     this.feedbackFull = full;
@@ -409,8 +397,7 @@ export class GrowScene extends Phaser.Scene {
     const anySpot = live.some((k) => k.contamination);
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
     this.sleepBtn.setText(G.sleepLabel(s));
-    this.notebookBtn.setText(O.activeOrder(s) ? 'Notebook •' : 'Notebook');
-    this.goalsBtn.setText(Goals.rewardsWaiting(s) ? 'Goals •' : 'Goals');
+    this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, s);
   }
 
