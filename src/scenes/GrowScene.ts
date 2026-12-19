@@ -67,9 +67,9 @@ const LAYOUT: Record<string, { art: string; xs: number[]; shelves: number[] }> =
   logs: { art: 'logyard-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   barn: { art: 'barn-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
 };
-/** Grow spaces drawn with the shed's rack picture (the net loft borrows it until it has its own). */
-const RACK_ROOMS = ['shed', 'shed2', 'loft', 'loft2', 'logyard', 'logyard2', 'barn', 'barn2', 'barn3', 'barn4', 'barn5'];
-const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : RACK_ROOMS.includes(roomId) ? 'rack' : roomId === 'tent' ? 'tent' : 'shelf'];
+/** Grow spaces drawn with a rack picture: everything outside the cabin (the net loft borrows the shed's until it has its own). */
+const isRack = (roomId: string) => !G.isCabinRoom(roomId);
+const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : isRack(roomId) ? 'rack' : roomId.startsWith('tent') ? 'tent' : 'shelf'];
 /** Where the cabin shelf's bags go when you own fewer than four spots. */
 const SHELF_X: Record<number, number[]> = { 1: [576], 2: [480, 680], 3: [400, 576, 752], 4: [320, 480, 640, 800] };
 /** The most bags any one grow space shows at once (two rows of four). */
@@ -423,9 +423,9 @@ export class GrowScene extends Phaser.Scene {
     if (!s.spotRooms?.length) s.spotRooms = s.grows.map(() => 'shelf');
     const spots = G.spotsIn(s, roomId);
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
-    const inRack = RACK_ROOMS.includes(roomId);
-    const twoRows = roomId === 'tent' || inRack;
-    this.placeText.setText(roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent' ? 'Grow tent' : 'Your cabin');
+    const inRack = isRack(roomId);
+    const twoRows = roomId.startsWith('tent') || inRack;
+    this.placeText.setText(roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -501,10 +501,10 @@ export class GrowScene extends Phaser.Scene {
   /** Gear on the walls and floor, the rack number, and the shed's air filter. */
   private drawSpace(roomId: string) {
     const a = this.art;
-    const inRack = RACK_ROOMS.includes(roomId);
+    const inRack = isRack(roomId);
     const gear = G.gearRunning(this.s, roomId);
     // Cabin gear stands on the floor
-    const cabin = roomId === 'shelf';
+    const cabin = roomId === 'shelf' || roomId === 'kitchen';
     const humidifier = cabin && !!gear.humidity && gear.humidity !== 'tent on';
     this.humidifier.setVisible(humidifier);
     this.fanArt.setVisible(cabin && !!gear.air).setX(humidifier ? 390 : 300);
@@ -514,8 +514,8 @@ export class GrowScene extends Phaser.Scene {
       a.lineStyle(2, 0xeaf4f4, 0.45).strokeRoundedRect(236, 170, 690, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
     }
     // The climate box hangs on the wall, right of the bags
-    this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId === 'tent' ? 862 : 860, roomId === 'tent' ? 160 : 170);
-    this.rackLetter.setVisible(inRack).setText(roomId.endsWith('2') ? 'Rack 2' : 'Rack 1').setPosition(124, 400);
+    this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId.startsWith('tent') ? 862 : 860, roomId.startsWith('tent') ? 160 : 170);
+    this.rackLetter.setVisible(inRack).setText(`Rack ${roomId.match(/\d+$/)?.[0] ?? 1}`).setPosition(124, 432);
     if (roomId.startsWith('shed') && this.s.owned.includes('shed_cleanroom')) {
       // The air filter: a pale vent box (drawn, no pixel art yet) by the window
       const fx = 70, fy = 160;

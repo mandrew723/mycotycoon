@@ -25,6 +25,8 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 
 - **Q-60 · Goals from the start (Andrew, 19 Dec).** DECIDED: add long goals from early game (streaks, sales goals, foraging goals) that reward the player as they play; folded into step 4 with grocer contracts, hen of the woods and town levels (`build-brief-goals-step4.md`). ANSWERED (Andrew, 19 Dec): some rewards are money, plus badges for milestones like special mushrooms, selling amounts and finding new towns; if you break a streak you keep what it earned (the 10-day mold-free badge stays). BUILT 19 Dec (game v0.32.0, PR #46): 8 goal tracks with ribbons and Collect, 19 badges, best-run streaks. See `04-systems.md` 4.5e.
 
+- **Q-61 · Expansions keep up with towns (Andrew, 19 Dec).** DECIDED: a few more expansions for every grow room and the cannery, since towns grow. Design (🟡 numbers): each new expansion needs its town at a set town level, so capacity grows with demand; shed, loft, log yard to 5 racks, barn to 7, cabin shelf, second tent; cannery gets 2 more drying racks, 2 more tea tables and a drying oven; the apothecary buys 25% more per Port Bellows level (`build-brief-expansions.md`). BUILT 19 Dec as 🟡 (game v0.33.0): see `04-systems.md` 4.4a and `04d-processing-and-staff.md`. One call the build made on its own: dried packs now take 2 nights (were 1) so the drying oven can save a night; tell the build thread if you'd rather the oven do something else. Still open: art for a second tent and the drying oven, and whether the nine place buttons at home are too many on a phone.
+
 ## Style
 
 - **Q-21 · Event tone.** Oregon Trail events can be harsh (losing a whole batch). How punishing can random events be while still feeling cozy? *(Game v0.4 has a first version of contamination to react to: always a one-day warning, and only one kit at risk. See `04-systems.md` 4.2.)*
@@ -69,7 +71,7 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-14: Money unlocks things (gear and spaces). A few things still need experience first, like growing a wild-only species.
 - Progression: tiers counter → shelf → grow tent → old shed → business approved; gear automation early, staff late; picking and clean-up by hand until staff; foraging always available.
 - World: first visit to a place is on foot, then fast travel unlocks.
-- Q-33 (13 Dec): Capacity grows forever both ways: endless upgrade levels per building, and new grow houses come with new towns and climates. Demand stays the real limit.
+- Q-33 (13 Dec): Capacity grows forever both ways: endless upgrade levels per building, and new grow houses come with new towns and climates. Demand stays the real limit. (19 Dec: built for every building, each new rack gated by its town's level, Q-61.)
 - Q-09 (13 Dec): No ending; the game goes on forever. Late game, the player is a business owner who sometimes explores.
 
 - Q-37 (14 Dec): The field guide is only needed for mushrooms you've never found; known ones are recognized on sight.

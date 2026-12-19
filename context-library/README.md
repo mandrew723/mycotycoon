@@ -31,6 +31,7 @@ Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to gi
 | `03c-medicinal-lore.md` | Real mushrooms and their supposed health benefits, handled lightly, to use if we want. No magic mushrooms. |
 | `species-roster.csv` | All 65 species in one table. Opens in Excel or Numbers; Claude Code can load it as game data. |
 | `04-systems.md` | How growing, contamination, money, upgrades, skills and customers work. |
+| `build-brief-expansions.md` | Step 5 brief: more racks for every building and more cannery stations, gated by town level. |
 | `04d-processing-and-staff.md` | Late game: the cannery for dried goods, teas and tinctures, and hiring staff (first proposal). |
 | `05-art-and-audio.md` | Look, feel, and sound direction. |
 | `06-glossary.md` | Shared vocabulary, both real mycology terms and game terms. |
@@ -113,3 +114,5 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.59 (18 Dec 2026):** ChatGPT art #53-59 fitted (game v0.31.1): barn background, compost trays, cremini and golden oyster stages, catalog cards for cremini, portobello and golden oyster (the portobello shows on cremini's last frame).
 - **v0.60 (19 Dec 2026):** Step 4 brief: Goals ledger from day 1 (8 endless tracks with ribbons and rewards, gentle best-run streaks), grocer weekly contracts with streak bonus, hen of the woods every 28 days, town levels (Q-55, Q-60, `build-brief-goals-step4.md`).
 - **v0.61 (19 Dec 2026):** Step 4 built (game v0.32.0, PR #46): Goals page with 8 endless tracks, ribbons and Collect; 19 badges (Q-60 ✅ Andrew: money plus badges; broken streaks keep what they earned); Gus's weekly grocer contracts with streak bonus; hen of the woods at the old oak every 28 days; town levels 1 to 5 (Q-55 built as 🟡). See `04-systems.md` 4.5e. Art requests #62-64.
+- **v0.61 (19 Dec 2026):** Step 5 brief: more expansions for every grow room and the cannery, each gated by its town level (Q-61, `build-brief-expansions.md`).
+- **v0.62 (19 Dec 2026):** Step 5 built (game v0.33.0, Q-61, 🟡 numbers): expansions that need the town to have grown (shed to 5 racks, loft and log yard to 5, barn to 7, kitchen shelf, second tent; cannery gets 2 drying racks, 2 tea tables and an oven; the apothecary takes 25% more per Port Bellows level). Dried packs now take 2 nights without the oven. See `04-systems.md` 4.4a.

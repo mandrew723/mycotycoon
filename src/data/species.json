@@ -166,7 +166,10 @@
     "needs": "Only grows in the cool, damp sea air of the net loft. Steady and forgiving; Tess buys them every week.",
     "rooms": [
       "loft",
-      "loft2"
+      "loft2",
+      "loft3",
+      "loft4",
+      "loft5"
     ],
     "tint": "#c8865a",
     "colonizeDays": 4,
@@ -222,7 +225,10 @@
     "needs": "Only grows on oak logs in the Fernhollow log yard. Slow to get going, then it fruits again and again.",
     "rooms": [
       "logyard",
-      "logyard2"
+      "logyard2",
+      "logyard3",
+      "logyard4",
+      "logyard5"
     ],
     "colonizeDays": 8,
     "pinDays": 1,
@@ -280,7 +286,10 @@
     "needs": "Only grows on logs in the Fernhollow log yard. Quicker than shiitake, but fewer harvests.",
     "rooms": [
       "logyard",
-      "logyard2"
+      "logyard2",
+      "logyard3",
+      "logyard4",
+      "logyard5"
     ],
     "colonizeDays": 6,
     "pinDays": 1,
@@ -339,7 +348,9 @@
       "barn2",
       "barn3",
       "barn4",
-      "barn5"
+      "barn5",
+      "barn6",
+      "barn7"
     ],
     "colonizeDays": 9,
     "pinDays": 2,
@@ -403,7 +414,10 @@
     "needs": "Grows in any bag space except the log yard. Fast, and best in the heat: picked on a day of 75°F or more it's 25% heavier (the barn runs hot). Spoils fast: sell within a day of picking.",
     "notRooms": [
       "logyard",
-      "logyard2"
+      "logyard2",
+      "logyard3",
+      "logyard4",
+      "logyard5"
     ],
     "colonizeDays": 3,
     "pinDays": 1,

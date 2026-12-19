@@ -5,7 +5,7 @@ import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, TOWNS, contractOrder, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
-import { addTownXp } from './townLevels';
+import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
@@ -144,6 +144,24 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
   return shopItem(item.requires);
 }
 
+const TOWN_OF_PLACE: Record<string, TownId> = { home: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
+
+/**
+ * Expansions need their town to have grown (19 Dec): returns the town's name, the level the item needs and the level it is
+ * now, or undefined when there's no lock (or it's open). The town comes from the item's room; the cannery is in Port Bellows.
+ */
+export function townLevelLock(s: GameState, item: ShopItem): { town: string; need: number; have: number } | undefined {
+  if (!item.townLevel) return undefined;
+  const t = TOWN_OF_PLACE[room(item.room ?? 'shelf').town ?? 'home'] ?? 'port_bellows';
+  const have = townLevel(s, t);
+  return have >= item.townLevel ? undefined : { town: LEVELS.names[t], need: item.townLevel, have };
+}
+
+/** The line shown on a locked item: "Needs Saltmere town level 3 (you're level 2)." */
+export function townLevelText(l: { town: string; need: number; have: number }): string {
+  return `Needs ${l.town} town level ${l.need} (you're level ${l.have}).`;
+}
+
 /** True when an item is only for certified growers and you don't have the Hollis Bend certificate yet. */
 export function needsCertificate(s: GameState, item: ShopItem): boolean {
   return !!item.requiresCertificate && !hollisbend(s).certified;
@@ -158,6 +176,8 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
   if (need) return `You need the ${need.name.toLowerCase()} first.`;
+  const lock = townLevelLock(s, item);
+  if (lock) return `Not yet: ${townLevelText(lock)} Selling there makes it grow.`;
   if (needsCertificate(s, item)) return `Not yet: the ${item.name.toLowerCase()} is for certified growers. You need ${CERTIFICATE_LOCK}.`;
   if (s.money < item.price) return `You need $${item.price - s.money} more for the ${item.name.toLowerCase()}.`;
   s.money -= item.price;

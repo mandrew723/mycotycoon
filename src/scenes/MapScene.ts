@@ -827,7 +827,7 @@ export class MapScene extends Phaser.Scene {
     switch (o.action) {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed
-        if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
+        if (!this.s.room || !G.isCabinRoom(this.s.room)) this.s.room = 'shelf';
         this.s.inside = 'cabin';
         saveGame(this.s);
         this.scene.start('Grow', { state: this.s });
@@ -965,7 +965,7 @@ export class MapScene extends Phaser.Scene {
 
   private goToBed(reason: string) {
     // You sleep in the cabin, so wake up looking at it
-    if (this.s.room !== 'shelf' && this.s.room !== 'tent') this.s.room = 'shelf';
+    if (!this.s.room || !G.isCabinRoom(this.s.room)) this.s.room = 'shelf';
     this.s.inside = 'cabin';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
@@ -1195,8 +1195,9 @@ export class MapScene extends Phaser.Scene {
     const fixed = s.owned.includes('shed_roof');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
     const groups = [{ label: 'Repairs', items }];
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
-      title: 'The old shed',
+      title: fixed ? `The old shed · level ${level} of ${items.length}` : 'The old shed',
       subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans and filters are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
       reopen: (t, p, m) => this.openShed(t, p, m),
@@ -1242,9 +1243,10 @@ export class MapScene extends Phaser.Scene {
       const owned = E.alreadyOwned(s, item);
       const needItem = E.missingRequirement(s, item);
       const needCert = !needItem && !owned && E.needsCertificate(s, item);
-      const need = needItem ?? needCert; // something is still missing: an item to own first, or the certificate
+      const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
+      const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
       this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
-      this.text(c, 190, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
+      this.text(c, 190, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
@@ -1381,36 +1383,46 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** Inside the cannery: each station holds one batch. Load it, wait a night, collect into the pantry. */
-  private openDryingRoom(message = '') {
+  private openDryingRoom(message = '', page = 0) {
     const s = this.s;
     const damp = Can.dampRisk(s);
     const sub = damp
       ? 'A damp day: batches put on the drying racks today might pick up a little mold.'
       : 'Turn leftover and grade C mushrooms into dried packs and teas.';
     const { c, close, top } = this.modal('The drying room', sub, 520);
-    Can.stations(s).forEach((st, k) => {
+    const all = Can.stations(s);
+    const PER = 3;
+    const pages = Math.max(1, Math.ceil(all.length / PER));
+    page = Math.max(0, Math.min(page, pages - 1));
+    all.slice(page * PER, page * PER + PER).forEach((st, k) => {
       const y = top + 96 + k * 76;
       const now = Can.stationState(s, st.id);
       c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
       this.text(c, 190, y, st.name, 18, C.cream, 360);
-      const line = now.state === 'empty' ? (st.kind === 'dry' ? 'Empty. Dried packs take one night.' : 'Empty. Teas and broth take one night.')
-        : now.state === 'working' ? `${now.recipe.name}: ready tomorrow morning (about grade ${now.grade}).`
+      const nights = st.kind === 'dry' ? Can.dryNights(s) : 1;
+      const line = now.state === 'empty' ? (st.kind === 'dry' ? `Empty. Dried packs take ${nights === 1 ? 'one night' : `${nights} nights`}${Can.hasOven(s) ? ' (the oven helps)' : ''}.` : 'Empty. Teas and broth take one night.')
+        : now.state === 'working' ? `${now.recipe.name}: ready ${now.readyDay <= s.day + 1 ? 'tomorrow morning' : `in ${now.readyDay - s.day} days`} (about grade ${now.grade}).`
         : `${now.recipe.name} is ready (grade ${now.grade})!`;
       this.text(c, 190, y + 26, line, 14, now.state === 'ready' ? C.amber : C.tan, 360);
-      const reopen = (msg: string) => { saveGame(s); close(); this.openDryingRoom(msg); };
+      const reopen = (msg: string) => { saveGame(s); close(); this.openDryingRoom(msg, page); };
       if (now.state === 'ready') this.button(c, 600, y + 4, 170, 50, 'Collect', () => reopen(Can.collect(s, st.id)), C.activity, C.activityEdge);
       else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, 'Drying…', () => {}).setEnabled(false);
-      else this.button(c, 600, y + 4, 170, 50, 'Make…', () => { close(); this.openRecipes(st.id, st.kind); }, C.button, C.buttonEdge);
+      else this.button(c, 600, y + 4, 170, 50, 'Make…', () => { close(); this.openRecipes(st.id, st.kind, page); }, C.button, C.buttonEdge);
     });
     const n = Can.pantryCount(s);
     const pantry = n ? `Pantry: ${n} product${n === 1 ? '' : 's'} ready to sell at the apothecary in town.` : 'Pantry: empty.';
     this.text(c, 190, top + 340, message || pantry, 15, message ? C.amber : C.tan, 580).setMaxLines(4);
-    this.button(c, 190, top + 452, 200, 52, 'Gear', () => { close(); this.openCannery(); });
+    this.button(c, 190, top + 452, 130, 52, 'Gear', () => { close(); this.openCannery(); });
+    if (pages > 1) {
+      this.button(c, 330, top + 452, 84, 52, '◀', () => { close(); this.openDryingRoom('', page - 1); }).setEnabled(page > 0);
+      this.button(c, 422, top + 452, 84, 52, '▶', () => { close(); this.openDryingRoom('', page + 1); }).setEnabled(page < pages - 1);
+      this.text(c, 516, top + 468, `${page + 1} of ${pages}`, 15, C.dim);
+    }
     this.button(c, 620, top + 452, 150, 52, 'Leave', close);
   }
 
   /** What a station can make: each recipe with what it needs, what it sells for, and its label. */
-  private openRecipes(stationId: string, kind: 'dry' | 'tea') {
+  private openRecipes(stationId: string, kind: 'dry' | 'tea', page = 0) {
     const s = this.s;
     const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : 'Tea table', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
     Can.recipesFor(s, kind).forEach(({ recipe: r, have }, k) => {
@@ -1428,11 +1440,11 @@ export class MapScene extends Phaser.Scene {
           saveGame(s);
           close();
           if (res.bedtime) return this.goToBed('Midnight. You leave the batch drying and stumble home to bed.');
-          this.openDryingRoom(res.message);
+          this.openDryingRoom(res.message, page);
         });
       }, C.activity, C.activityEdge).setEnabled(!why);
     });
-    this.button(c, 190, top + 452, 200, 52, '◀ Back', () => { close(); this.openDryingRoom(); });
+    this.button(c, 190, top + 452, 200, 52, '◀ Back', () => { close(); this.openDryingRoom('', page); });
     this.button(c, 620, top + 452, 150, 52, 'Leave', close);
   }
 
@@ -1650,8 +1662,9 @@ export class MapScene extends Phaser.Scene {
     const bought = s.owned.includes('loft_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'loft');
     const groups = [{ label: 'The loft', items }];
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
-      title: 'The old net loft',
+      title: bought ? `The old net loft · level ${level} of ${items.length}` : 'The old net loft',
       subtitle: (bought ? 'Your loft by the harbour.' : 'Boarded up and for sale.') + ' Chestnut kits and loft gear are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'loft_buy' ? 'Buy' : 'Build') : 'Buy'),
@@ -1892,8 +1905,9 @@ export class MapScene extends Phaser.Scene {
     const bought = s.owned.includes('logyard_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'logyard');
     const groups = [{ label: 'The yard', items }];
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
-      title: 'The log yard',
+      title: bought ? `The log yard · level ${level} of ${items.length}` : 'The log yard',
       subtitle: (bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),

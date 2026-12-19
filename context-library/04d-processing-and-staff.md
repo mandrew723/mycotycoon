@@ -95,6 +95,14 @@ Andrew said go (17 Dec): drying room, teas and dried packs, then staff. Numbers 
 - **Staff:** once you own the net loft, the job board has Hire help. Pip and Rosa (pickers, $12 and $13 a day), Old Hal and Moss (keepers, $15 and $14). Send each to your land, the net loft or the Fernhollow log yard. Each morning they're paid, then pickers pick ready bags into your basket, and keepers cut out mold and wipe everything down. New hires slip up 15% of the time (a bag a grade lower, a missed spot), dropping to 2% with experience. Can't pay: they take the day off. Their lines come first in the morning news.
 - Not built yet: tinctures, reishi, labels and brand, cannery hand, runner. Stand-in pictures until art requests #44 to #48 arrive.
 
+## More stations and a growing apothecary (built 19 Dec, game v0.33.0; numbers 🟡, Q-61)
+Andrew (19 Dec): the cannery needs a few more expansions as towns grow. Each needs Port Bellows at a set town level (same rule as the grow rooms, `04-systems.md` 4.4a):
+- Third drying rack $300 (level 2), second tea table $350 (level 2), fourth drying rack $500 (level 3), drying oven $700 (level 3), third tea table $600 (level 4). Each needs the one before it in its line. Bought at the cannery.
+- **Drying oven:** dried packs are ready one night sooner, never under one night. To give the oven something to save, dried packs now take **two nights** without it (they took one before). Teas and broth stay one night.
+- **The apothecary grows with Port Bellows:** every weekly full-price limit is multiplied by the town's demand, 25% more per town level (the same as the markets), so more stations have somewhere to sell. The shop row still reads "full price for N more this week".
+- The drying room shows three stations a page with arrows.
+- Tinctures stay the later big step (Q-49), not built.
+
 ## Build order (when Andrew says go) 🟡
 1. Cannery visible on the dock + drying room + dried packs and teas + the apothecary.
 2. Kitchen licence + extraction bench + tinctures + reishi.
