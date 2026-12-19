@@ -994,6 +994,7 @@ export class MapScene extends Phaser.Scene {
     if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
     const crate = m === 'hollisbend' ? T.HOLLIS.grocer.crateGrams : 0; // the wholesale grocer buys whole crates only
     const groups = E.sellGroups(this.s, m);
+    // (everything in the basket is sellable; orders only trigger a warning, see below)
     for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
     const PER = 4;
     const pages = Math.max(1, Math.ceil(groups.length / PER));
@@ -1043,25 +1044,32 @@ export class MapScene extends Phaser.Scene {
     let orderLine: Phaser.GameObjects.Text | undefined;
     const tess = T.weeklyOrder(this.s);
     if (home && a) {
-      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Its share is kept back.`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. You can still sell it, but you'll be warned.`, 14, C.cream, 590);
     } else if (home && this.s.totalEarned === 0) {
       orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
     } else if (a || tess) {
-      orderLine = this.text(c, 190, y, `📋 Orders keep their share back (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}).`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, `📋 Open orders (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}) need some of your mushrooms. You'll be warned if you sell too many.`, 14, C.cream, 590);
     }
     if (orderLine) y += orderLine.height + 6;
     const total = E.priceChoice(this.s, m, groups, chosen);
     const cheap = total.cheapGrams > 0 ? ` (${T.kg(total.cheapGrams)} of it past what this market wants today, at ${Math.round(T.TOWNS.overflowFactor * 100)}%)` : '';
+    // Selling is always allowed, but say so when it leaves too little for an open order
+    const risky = open ? E.orderShortfalls(this.s, m, groups, chosen) : [];
+    const warnText = risky.map((r) => `Careful: if you sell this, you'll be ${r.missing} g short of ${r.from}'s order (${r.needGrams} g of ${G.species(r.speciesId).name.toLowerCase()}).`).join('\n');
     const msg = message || ask || '';
+    if (warnText && !message) {
+      const w = this.text(c, 190, y, warnText, 15, C.red, 590);
+      y += w.height + 4;
+    }
     this.text(c, 190, y, msg || (total.grams ? `Selling ${T.kg(total.grams)} for $${total.value}${cheap}.` : crate ? T.HOLLIS.grocer.wildNote : ""), 14, msg ? C.amber : C.tan, 590).setMaxLines(Math.max(1, Math.floor((top + 446 - y) / 18)));
 
     const bottom = top + 520 - 70;
-    this.button(c, 176, bottom, 220, 54, total.grams ? `Sell for $${total.value}` : 'Sell', () => {
+    this.button(c, 176, bottom, 220, 54, total.grams ? (risky.length ? `Sell anyway $${total.value}` : `Sell for $${total.value}`) : 'Sell', () => {
       const r = E.sellChosen(this.s, m, chosen);
       saveGame(this.s);
       this.refreshHud();
       reopen(0, {}, r);
-    }, C.button, C.buttonEdge).setEnabled(open && total.grams > 0);
+    }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
     if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
     if (home) {
       this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {

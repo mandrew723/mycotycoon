@@ -51,11 +51,12 @@ export function hoursText(place: Place): string {
  * Splits the basket into what's kept back for an open order (best grades first, up to the order's size)
  * and what's free to sell.
  */
-export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLot[] } {
+export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { keep: BasketLot[]; sell: BasketLot[]; short: OrderShortfall[] } {
   // Marge's order and Tess's weekly order (each keeps back its own mushrooms)
   const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg].filter((c) => !!c);
-  let sell: BasketLot[] = [...s.basket];
+  let sell: BasketLot[] = [...basket];
   const keep: BasketLot[] = [];
+  const short: OrderShortfall[] = [];
   for (const cfg of orders) {
     let need = cfg.grams;
     const rest: BasketLot[] = [];
@@ -67,10 +68,14 @@ export function splitForOrder(s: GameState): { keep: BasketLot[]; sell: BasketLo
       keep.push({ ...lot, grams: take });
       if (lot.grams > take) rest.push({ ...lot, grams: lot.grams - take });
     }
+    if (need > 0) short.push({ from: cfg.from, speciesId: cfg.speciesId, needGrams: cfg.grams, missing: need });
     sell = rest;
   }
-  return { keep, sell };
+  return { keep, sell, short };
 }
+
+/** An open order that the mushrooms in a basket can't fully cover. */
+export interface OrderShortfall { from: string; speciesId: string; needGrams: number; missing: number }
 
 /** What 'Sell all' would earn right now at this market, after its demand for today (leaving any order's mushrooms in the basket). */
 export function sellableValue(s: GameState, m: MarketId = 'port_bellows'): number {
@@ -230,7 +235,7 @@ export interface SellGroup {
   grade: Grade;
   gradeText?: string; // e.g. "A, B" when a grocer crate pools several grades
   name: string;
-  grams: number; // free to sell (orders' shares are kept back)
+  grams: number; // everything of this kind in the basket (orders only warn, they don't lock mushrooms)
   lots: BasketLot[];
   meltsIn?: number; // hours until the oldest of these melts into ink (shaggy manes)
 }
@@ -239,9 +244,12 @@ export interface SellGroup {
 const groupKey = (l: BasketLot, m?: MarketId) => `${l.speciesId}:${m === 'hollisbend' ? '*' : l.grade}:${(l.priceFactor ?? 1) > 1}`;
 
 /** What you can sell right now, grouped by mushroom and grade. */
-export function sellGroups(s: GameState, m?: MarketId): SellGroup[] {
+export function sellGroups(s: GameState, m?: MarketId, holdForOrders = false): SellGroup[] {
   const groups = new Map<string, SellGroup>();
-  for (const lot of splitForOrder(s).sell) {
+  // By default everything in the basket can be sold, even mushrooms an order is waiting for (Andrew, 18 Dec:
+  // the game warns you instead, see orderShortfalls). Wild finds go first, since orders only take grown ones.
+  const lots = holdForOrders ? splitForOrder(s).sell : [...s.basket].sort((a, b) => Number(!!b.wild) - Number(!!a.wild));
+  for (const lot of lots) {
     if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
     const key = groupKey(lot, m);
     const extra = (lot.priceFactor ?? 1) > 1;
@@ -260,6 +268,35 @@ export function sellGroups(s: GameState, m?: MarketId): SellGroup[] {
     }
   }
   return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name) || a.grade.localeCompare(b.grade));
+}
+
+/** Takes sold lots out of a basket (lots in one group are interchangeable; wild finds go first). */
+function removeSold(basket: BasketLot[], sold: BasketLot[], m: MarketId) {
+  const order = [...basket].sort((a, b) => Number(!!b.wild) - Number(!!a.wild));
+  for (const one of sold) {
+    let left = one.grams;
+    for (const lot of order) {
+      if (left <= 0) break;
+      if (groupKey(lot) !== groupKey(one) || (m === 'hollisbend' && lot.wild)) continue;
+      const take = Math.min(left, lot.grams);
+      lot.grams -= take;
+      left -= take;
+    }
+  }
+}
+
+/**
+ * Orders you would be short on if you sold the chosen amounts (only the ones this sale makes worse).
+ * Selling is always allowed; the market screen uses this to warn first (Andrew, 18 Dec).
+ */
+export function orderShortfalls(s: GameState, m: MarketId, groups: SellGroup[], chosen: Record<string, number>): OrderShortfall[] {
+  const sold = groups.flatMap((g) => takeFrom(g, chosen[g.key] ?? 0));
+  if (!sold.length) return [];
+  const before = splitForOrder(s).short;
+  const left = s.basket.map((l) => ({ ...l }));
+  removeSold(left, sold, m);
+  const was = (from: string) => before.find((b) => b.from === from)?.missing ?? 0;
+  return splitForOrder(s, left.filter((l) => l.grams > 0)).short.filter((a) => a.missing > was(a.from));
 }
 
 /** The basket lots that make up `grams` of a group. */
@@ -293,17 +330,7 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
   const grams = lots.reduce((n, l) => n + l.grams, 0);
   if (grams <= 0) return 'Pick how much of each mushroom to sell first.';
   const { value, cheapGrams } = priceAtMarket(s, m, lots, lotValue, true);
-  // Take the sold grams out of the basket (lots in one group are interchangeable)
-  for (const sold of lots) {
-    let left = sold.grams;
-    for (const lot of s.basket) {
-      if (left <= 0) break;
-      if (groupKey(lot) !== groupKey(sold) || (m === 'hollisbend' && lot.wild)) continue;
-      const take = Math.min(left, lot.grams);
-      lot.grams -= take;
-      left -= take;
-    }
-  }
+  removeSold(s.basket, lots, m);
   s.basket = s.basket.filter((l) => l.grams > 0);
   const first = s.totalEarned === 0;
   s.money += value;
