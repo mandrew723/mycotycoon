@@ -1242,8 +1242,16 @@ export class MapScene extends Phaser.Scene {
       const needCert = !needItem && !owned && E.needsCertificate(s, item);
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
       const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
-      this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
-      this.text(c, 190, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
+      // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
+      const art = item.speciesId ? artFor(item.speciesId) : undefined;
+      const pic = art && this.textures.exists(art);
+      const tx = pic ? 252 : 190;
+      if (pic) {
+        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+      }
+      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420 - (tx - 190));
+      this.text(c, tx, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410 - (tx - 190)).setMaxLines(2);
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
