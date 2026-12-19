@@ -5,6 +5,7 @@ import catalogData from '../data/catalog.json';
 import { advanceClock, derivedName, log, species } from './growLogic';
 import * as Wx from './weather';
 import { melts, stampPicked } from './melt';
+import { recordWildPick } from './stats';
 import type { GameState } from './types';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'special';
@@ -15,6 +16,7 @@ export interface FindConfig {
   kind: 'edible' | 'curiosity' | 'fantastical';
   grams: [number, number];
   perHundredGrams?: number;
+  onlyAt?: string; // only grows at one place (hen of the woods: the old oak), never at ordinary forage spots
   found: string;
   expertLine: string;
 }
@@ -31,6 +33,7 @@ interface ForageConfig {
   finds: FindConfig[];
   headland: Zone;
   mosswood: Zone;
+  oak: { tile: [number, number]; everyDays: number; staysDays: number; find: string; note: string; upNote: string; nextNote: string };
 }
 /** A patch with its own forage spots and finds (the headland, the mossy woods). */
 interface Zone { spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number]; weight?: number }[] }
@@ -98,7 +101,7 @@ function rollFind(s: GameState): FindConfig {
   let minRank = 0;
   if (f.sinceUncommon + 1 >= FORAGE.uncommonEvery) minRank = 1;
   if (f.sinceRare + 1 >= FORAGE.rareEvery) minRank = 2;
-  const pool = FORAGE.finds.filter((x) => RANK[x.rarity] >= minRank);
+  const pool = FORAGE.finds.filter((x) => !x.onlyAt && RANK[x.rarity] >= minRank);
   // Pick a rarity by weight, then a species of that rarity
   const rarities = [...new Set(pool.map((x) => x.rarity))];
   const total = rarities.reduce((n, r) => n + FORAGE.rarityWeights[r], 0);
@@ -156,6 +159,7 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
     f.sinceUncommon = r >= 1 ? 0 : f.sinceUncommon + 1;
     f.sinceRare = r >= 2 ? 0 : f.sinceRare + 1;
   }
+  recordWildPick(s);
   const rank = RANK[find.rarity];
   const [lo, hi] = size;
   const grams = Math.round((lo + Math.random() * (hi - lo)) / 5) * 5;

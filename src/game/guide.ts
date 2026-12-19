@@ -67,6 +67,7 @@ const READY: Record<string, (s: GameState) => boolean> = {
 const EXTRA: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   explore: (s, place) => place === 'map' && !has(s, 'finale'),
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
+  goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */

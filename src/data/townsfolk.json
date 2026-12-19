@@ -303,6 +303,14 @@
      ]
     }
    ]
+  },
+  "oak": {
+   "rule": "Hen of the woods is up at the old oak in Hollis Bend (once you've been there).",
+   "lines": [
+    "Dell says the old oak's got that frilly mushroom at its roots again.",
+    "Walked past the big oak by the orchard this morning. Something grey and frilly at its feet, like a hen sitting on eggs.",
+    "My grandpa used to check the old oak every few weeks. Says it's put up a big frilly one again."
+   ]
   }
  }
 }

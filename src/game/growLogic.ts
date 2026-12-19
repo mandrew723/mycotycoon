@@ -9,6 +9,7 @@ import roomData from '../data/rooms.json';
 import homemadeData from '../data/homemade.json';
 import * as Wx from './weather';
 import { meltCheck, stampPicked } from './melt';
+import { recordHarvest, stats } from './stats';
 import type { ChoreStep, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
@@ -93,6 +94,7 @@ export function newGame(): GameState {
     money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
     guide: { done: [] },
   };
+  stats(s); // goals start counting from day 1
   Wx.updateForecast(s);
   log(s, 'You arrive at the cabin near Port Bellows. A pearl oyster grow kit sits on the shelf.');
   return s;
@@ -377,6 +379,7 @@ export function harvest(s: GameState, spot = s.selected): string {
   const cool = sp.coolBonus && Wx.today(s).tempF <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
   s.basket.push(stampPicked(s, { day: s.day, speciesId: productId, grams, grade, ...(cool ? { priceFactor: cool.priceFactor } : {}) }));
   s.harvests.push({ day: s.day, speciesId: productId, grams, grade });
+  recordHarvest(s, grams, grade);
   const j = s.journal[productId];
   if (!j) s.journal[productId] = { timesHarvested: 1, bestGrade: grade };
   else {

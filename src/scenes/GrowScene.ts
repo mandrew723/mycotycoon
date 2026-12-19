@@ -10,6 +10,8 @@ import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
 import { showCards } from './CardsScene';
+import * as Goals from '../game/goals';
+import { showGoalNews } from '../ui/goalArt';
 import { artFor, allArt, catalogSummary } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
@@ -117,6 +119,7 @@ export class GrowScene extends Phaser.Scene {
   private sleepBtn!: Button;
   private outsideBtn!: Button;
   private notebookBtn!: Button;
+  private goalsBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
   private lastShownClock = '';
@@ -222,13 +225,19 @@ export class GrowScene extends Phaser.Scene {
     const by = BAR_Y + 8, bh = 60;
     const btn = (x: number, w: number, label: string, fn: () => void, color: number, edge: number, icon?: number) =>
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
-    this.cleanBtn = btn(16, 140, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
-    this.notebookBtn = btn(164, 150, 'Notebook', () => this.showNotebook(), C.plain, C.plainEdge, ICON.notebook);
-    btn(322, 140, 'Catalog', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge);
-    btn(470, 150, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = btn(628, 150, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.cleanBtn = btn(12, 130, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
+    this.notebookBtn = btn(148, 138, 'Notebook', () => this.showNotebook(), C.plain, C.plainEdge, ICON.notebook);
+    btn(292, 116, 'Catalog', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge);
+    // Goals and badges (build brief step 4): a dot shows when a reward is waiting
+    this.goalsBtn = btn(414, 110, 'Goals', () => !this.overlay && showCards(this, 'goals', this.s), C.plain, C.plainEdge);
+    btn(530, 132, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = btn(668, 140, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
-    this.sleepBtn = btn(786, 158, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
+    this.sleepBtn = btn(814, 134, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
+    // Back from the Goals page: the dot may have gone
+    const onClosed = () => this.refresh();
+    this.game.events.on('cards-closed', onClosed);
+    this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
 
     this.refresh();
     if (this.startData.message) this.setFeedback(this.startData.message);
@@ -256,6 +265,7 @@ export class GrowScene extends Phaser.Scene {
       case 'wait': return Phaser.Geom.Rectangle.Union(this.outsideBtn.area(), this.sleepBtn.area());
       case 'daily': return this.sleepBtn.area();
       case 'sell': return this.outsideBtn.area();
+      case 'goals': return this.goalsBtn.area();
       case 'mold': return this.cleanBtn.area();
       default: return undefined;
     }
@@ -400,6 +410,8 @@ export class GrowScene extends Phaser.Scene {
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
     this.sleepBtn.setText(G.sleepLabel(s));
     this.notebookBtn.setText(O.activeOrder(s) ? 'Notebook •' : 'Notebook');
+    this.goalsBtn.setText(Goals.rewardsWaiting(s) ? 'Goals •' : 'Goals');
+    showGoalNews(this, s);
   }
 
   /** Draws the grow space on screen: the room picture, its gear, and every bag with its own controls. */

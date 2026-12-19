@@ -1,10 +1,12 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
 import townsData from '../data/towns.json';
-import { ECON, clockText, log, room, roomOf, speciesLock } from './growLogic';
+import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
 import { speciesName } from './forage';
-import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, wildNote } from './orders';
-import type { BasketLot, GameState, Grade, OrderConfig } from './types';
+import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
+import { addTownXp, demandScale, grocerBonus } from './townLevels';
+import { celebrate, recordOrder, recordSale } from './stats';
+import type { BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
 
 export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend';
 
@@ -36,6 +38,10 @@ interface TownsConfig {
     office: Hours & { name: string; inspector: string; hello: string; pass: string; fail: string };
     certificate: { name: string; price: number; retryDays: number };
     grocer: Hours & { name: string; owner: string; crateGrams: number; priceFactor: number; hello: string; wildNote: string; vendorLines: string[] };
+    contract: {
+      offerWeekday: string; dueWeekday: string; startCrates: number; stepCrates: number; maxCrates: number;
+      payFactor: number; streakBonus: number; maxBonus: number; news: string; ask: string; thanks: string; missed: string; none: string;
+    };
     feedStore: Hours & { name: string; owner: string; hello: string };
   };
 }
@@ -63,8 +69,11 @@ export function hoursOf(h: Hours) {
 
 /** Grams of a mushroom this market still buys at full price today. Undefined = no limit (wild finds). */
 export function demandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
-  const cfg = TOWNS.demand[m]?.[speciesId];
-  if (!cfg) return undefined;
+  const base = TOWNS.demand[m]?.[speciesId];
+  if (!base) return undefined;
+  // A bigger town (town level) takes more at full price
+  const k = demandScale(s, m);
+  const cfg = { max: Math.round(base.max * k), perDay: Math.round(base.perDay * k) };
   const d = s.demand?.[m];
   if (!d || d.left[speciesId] === undefined) return cfg.max;
   return Math.min(cfg.max, d.left[speciesId] + cfg.perDay * Math.max(0, s.day - d.day));
@@ -135,7 +144,7 @@ export function demandLine(s: GameState, m: MarketId): string {
 export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], value: (l: BasketLot) => number, commit = false) {
   // The wholesale grocer: no daily limit and no demand spikes, every crate pays a flat share of the price
   if (m === 'hollisbend') {
-    return { value: Math.round(lots.reduce((n, l) => n + value(l), 0) * HOLLIS.grocer.priceFactor), cheapGrams: 0 };
+    return { value: Math.round(lots.reduce((n, l) => n + value(l), 0) * grocerFactor(s)), cheapGrams: 0 };
   }
   const left = new Map<string, number>();
   let total = 0, cheapGrams = 0;
@@ -190,8 +199,10 @@ export function deliverTrial(s: GameState): string {
   s.money += money;
   s.totalEarned += money;
   town.trial = true;
+  recordOrder(s);
   log(s, `You filled Tess's trial order in Saltmere for $${money}. She'll vouch for you at the market.`);
-  return `${t.thanks} (+$${money})`;
+  const grew = addTownXp(s, 'saltmere', money);
+  return `${t.thanks} (+$${money})${grew ? ' ' + grew : ''}`;
 }
 
 export function buyPermit(s: GameState): string {
@@ -271,8 +282,10 @@ export function deliverWeekly(s: GameState): string {
   const t = saltmere(s);
   t.weeklyDue = undefined;
   t.weeklyDone = (t.weeklyDone ?? 0) + 1;
+  recordOrder(s);
   log(s, `You delivered Tess's weekly chestnuts for $${pay}.`);
-  return `${cfg.thanks} (+$${pay})`;
+  const grew = addTownXp(s, 'saltmere', pay);
+  return `${cfg.thanks} (+$${pay})${grew ? ' ' + grew : ''}`;
 }
 
 // ---------- Fernhollow: Wren's letter and the river co-op ----------
@@ -368,4 +381,137 @@ export function inspectionMorning(s: GameState): string[] {
   const line = o.fail.replace('{room}', where).replace('{day}', String(t.booked));
   log(s, line);
   return [line];
+}
+
+/** The grocer's share of the normal price: 70%, plus a little per town level. */
+export function grocerFactor(s: GameState): number {
+  return HOLLIS.grocer.priceFactor + grocerBonus(s);
+}
+
+// ---------- Hollis Bend: Gus's weekly contracts (build brief step 4) ----------
+
+const CONTRACT = () => HOLLIS.contract;
+
+/** The open contract, if Gus has one waiting. */
+export function contract(s: GameState): GrocerContract | undefined {
+  return s.towns?.hollisbend?.contract;
+}
+
+/** Contracts delivered on time in a row. */
+export function contractStreak(s: GameState): number {
+  return s.towns?.hollisbend?.contractStreak ?? 0;
+}
+
+/** The bonus share for the next contract delivered (0.2 = +20%). */
+export function contractBonus(s: GameState): number {
+  const c = CONTRACT();
+  return Math.min(c.maxBonus, c.streakBonus * contractStreak(s));
+}
+
+/** The contract as an order, so the basket keeps its mushrooms back and the order helpers work with it. */
+export function contractOrder(s: GameState): { from: string; speciesId: string; grams: number; minGrade: Grade } | undefined {
+  const k = contract(s);
+  return k ? { from: HOLLIS.grocer.owner, speciesId: k.speciesId, grams: k.crates * HOLLIS.grocer.crateGrams, minGrade: 'C' } : undefined;
+}
+
+/** What a mushroom lot is worth at the full price (its grade and any extra-blue bonus count). */
+function fullValue(l: BasketLot): number {
+  return (l.grams / 100) * (ECON.prices[l.speciesId]?.perHundredGrams ?? 0) * ECON.gradeMultiplier[l.grade] * (l.priceFactor ?? 1);
+}
+
+/** The basket lots that would go into the contract, best grades first. */
+function contractLots(s: GameState): { lot: BasketLot; take: number }[] {
+  const o = contractOrder(s);
+  if (!o) return [];
+  let need = o.grams;
+  const out: { lot: BasketLot; take: number }[] = [];
+  for (const lot of s.basket.filter((l) => countsForOrder(l, o)).sort((a, b) => a.grade.localeCompare(b.grade))) {
+    if (need <= 0) break;
+    const take = Math.min(need, lot.grams);
+    out.push({ lot, take });
+    need -= take;
+  }
+  return out;
+}
+
+export function contractGramsReady(s: GameState): number {
+  const o = contractOrder(s);
+  return o ? Math.min(o.grams, s.basket.filter((l) => countsForOrder(l, o)).reduce((n, l) => n + l.grams, 0)) : 0;
+}
+
+/** What delivering the contract would pay with the basket as it is (full price plus the streak bonus). */
+export function contractPay(s: GameState): number {
+  const c = CONTRACT();
+  const base = contractLots(s).reduce((n, { lot, take }) => n + fullValue({ ...lot, grams: take }), 0);
+  return Math.round(base * c.payFactor * (1 + contractBonus(s)));
+}
+
+/** "3 crates of cremini by Saturday (day 12)" */
+export function contractText(s: GameState): string {
+  const k = contract(s);
+  if (!k) return '';
+  const left = k.dueDay - s.day;
+  const when = left === 0 ? 'today' : left === 1 ? 'tomorrow' : `${weekday(k.dueDay)} (day ${k.dueDay})`;
+  const bonus = contractBonus(s);
+  return `${k.crates} crate${k.crates === 1 ? '' : 's'} of ${species(k.speciesId).name.toLowerCase()} by ${when}, full price${bonus ? ` +${Math.round(bonus * 100)}% streak bonus` : ''}`;
+}
+
+/** Which mushroom Gus asks for: cremini once you own the barn, otherwise one you have the growing guide for. */
+function contractSpecies(s: GameState): string | undefined {
+  if (s.owned.includes('barn_buy') && ECON.prices.cremini) return 'cremini';
+  const kinds = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('barn'));
+  return kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : undefined;
+}
+
+/** Each morning: a contract past its day is missed (streak back to zero, no cost); on Mondays Gus offers a new one. */
+function contractMorning(s: GameState): string[] {
+  const t = s.towns?.hollisbend;
+  if (!t?.certified) return [];
+  const c = CONTRACT();
+  const lines: string[] = [];
+  if (t.contract && s.day > t.contract.dueDay) {
+    t.contract = undefined;
+    t.contractStreak = 0;
+    log(s, c.missed);
+    lines.push(c.missed);
+  }
+  if (!t.contract && weekday(s.day) === c.offerWeekday) {
+    const speciesId = contractSpecies(s);
+    if (speciesId) {
+      const crates = Math.min(c.maxCrates, c.startCrates + c.stepCrates * (t.contractStreak ?? 0));
+      let dueDay = s.day;
+      while (weekday(dueDay) !== c.dueWeekday) dueDay++;
+      t.contract = { speciesId, crates, dueDay };
+      const line = c.news.replace('{crates}', String(crates)).replace('{mushroom}', species(speciesId).name.toLowerCase());
+      log(s, line);
+      lines.push(line);
+    }
+  }
+  return lines;
+}
+onMorning(contractMorning);
+
+/** Deliver Gus's contract at the grocer. */
+export function deliverContract(s: GameState): string {
+  const k = contract(s);
+  const c = CONTRACT();
+  if (!k) return c.none;
+  if (!isOpenAt(HOLLIS.grocer, s.minutes)) return `The grocer is closed. It's open ${hoursOf(HOLLIS.grocer)}.`;
+  const o = contractOrder(s)!;
+  const have = contractGramsReady(s);
+  if (have < o.grams) return `You need ${kg(o.grams - have)} more ${species(k.speciesId).name.toLowerCase()} you grew for the contract.${wildNote(s, k.speciesId)}`;
+  const pay = contractPay(s);
+  for (const { lot, take } of contractLots(s)) lot.grams -= take;
+  s.basket = s.basket.filter((l) => l.grams > 0);
+  const t = hollisbend(s);
+  t.contract = undefined;
+  t.contractStreak = (t.contractStreak ?? 0) + 1;
+  s.money += pay;
+  s.totalEarned += pay;
+  recordOrder(s);
+  recordSale(s, pay);
+  log(s, `You delivered Gus's contract (${k.crates} crates of ${species(k.speciesId).name.toLowerCase()}) for $${pay}. Contracts in a row: ${t.contractStreak}.`);
+  if (t.contractStreak > 1) celebrate(s, `Contract streak: ${t.contractStreak} in a row!`);
+  const grew = addTownXp(s, 'hollisbend', pay);
+  return `${c.thanks} (+$${pay}) That's ${t.contractStreak} in a row.${grew ? ' ' + grew : ''}`;
 }

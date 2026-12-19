@@ -1,5 +1,6 @@
 // Wandering townsfolk: who is out and about, and what they say when you talk to them.
 // All words and numbers live in src/data/townsfolk.json. Nothing about drawing here.
+import { oakUp } from './oak';
 import data from '../data/townsfolk.json';
 import { speciesName } from './forage';
 import { weekday, activeOrder } from './orders';
@@ -137,6 +138,8 @@ function fittingHints(s: GameState, p: Person): [string, string][] {
 
   const t = s.towns?.hollisbend;
   if (t?.booked !== undefined && !t.certified) add('inspection', H.inspection.lines!);
+
+  if (oakUp(s) && H.oak) add('oak', H.oak.lines!);
 
   const gate = H.nextGate.gates!.find((g) => g.id === nextGateId(s));
   if (gate && gate.town !== p.town) add('nextGate', gate.lines);

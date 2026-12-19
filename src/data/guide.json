@@ -51,6 +51,12 @@
       "gotIt": true
     },
     {
+      "id": "goals",
+      "cabin": "You reached your first goal! Goals are next to the Catalog: tap Goals, then Collect for the reward.",
+      "map": "You reached your first goal! Tap Goals (bottom left), then Collect for the reward.",
+      "gotIt": true
+    },
+    {
       "id": "mold",
       "cabin": "Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads.",
       "gotIt": true
