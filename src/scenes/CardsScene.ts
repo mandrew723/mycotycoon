@@ -46,10 +46,11 @@ export class CardsScene extends Phaser.Scene {
 
   preload() {
     for (const key of K.allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
+    if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, K.allArt());
+    crisp(this, [...K.allArt(), 'ui-ribbons']);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
     this.draw();
     const close = () => this.scene.stop();
