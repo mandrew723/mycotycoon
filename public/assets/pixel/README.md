@@ -43,3 +43,5 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-trays.png | 324x60 | 6 frames of 54x60, same order as grow-bags | barn compost trays |
 | cremini-stages.png / golden-oyster-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late (cremini's last frame also shows the opened portobello caps) | on trays / bags |
 | mush-cremini.png / mush-portobello.png / mush-golden-oyster.png | 48x48 | | catalog, market |
+| chestnut-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on bags (net loft) |
+| mush-chestnut.png | 48x48 | | catalog, market |

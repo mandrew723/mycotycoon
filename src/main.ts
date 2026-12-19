@@ -9,6 +9,7 @@ import { MiniGameScene } from './scenes/MiniGameScene';
 // Pixelify Sans: a free pixel font (SIL Open Font License), bundled with the game.
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
+import './ui/digits.css';
 
 // The game is laid out on a 960x540 landscape canvas and scaled to fit
 // any screen, so it works on a PC window and a phone held sideways.
@@ -16,6 +17,7 @@ import '@fontsource/pixelify-sans/600.css';
 const fontsReady = Promise.all([
   document.fonts.load('20px "Pixelify Sans"'),
   document.fonts.load('600 20px "Pixelify Sans"'),
+  document.fonts.load('20px "Myco Digits"', '0123456789'),
 ]).catch(() => undefined);
 const timeout = new Promise((r) => setTimeout(r, 2000));
 

@@ -46,8 +46,8 @@ interface MapData {
   woodsToX: number;
   areas: Area[];
   start: Record<string, number[]>;
-  places: Record<string, { name: string; tile: number[]; travelMinutes?: number; mini?: number[] }>;
-  miniMap: { route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
+  places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
+  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
   rows: string[];
   objects: MapObject[];
 }
@@ -335,7 +335,8 @@ export class MapScene extends Phaser.Scene {
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
-    const label = list.length === 1 ? list[0].short : `${list.length} things need you at home`;
+    const allHome = list.every((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === 'home');
+    const label = list.length === 1 ? list[0].short : `${list.length} things need you${allHome ? ' at home' : ''}`;
     this.alertChip.setVisible(list.length > 0)
       .setText(`${urgent ? '\u26A0' : '\u2605'} ${label}  (tap)`)
       .setBackgroundColor(hex(urgent ? C.danger : C.button));
@@ -345,11 +346,44 @@ export class MapScene extends Phaser.Scene {
     if (fresh.length) this.say(fresh.map((a) => a.text).join(' '));
   }
 
+  /**
+   * "Your mushrooms need you": what needs attention, grouped by where it is (the cabin, the net loft,
+   * the log yard, the barn), with a button to fast travel to each place (Andrew, 18 Dec).
+   */
   private showAlerts() {
+    if (this.overlay) return;
     const list = G.attentionList(this.s);
     if (!list.length) return;
-    const home = this.s.visited.includes('town') ? 'Walk back to the cabin, or use a signpost to fast travel home.' : 'Walk back to the cabin to take care of it.';
-    showPopup(this, 'Your mushrooms need you', list.map((a) => '\u2022 ' + a.text).join('\n') + '\n\n' + home);
+    // Where each kind of grow space is, as a stop on the map
+    const PLACE: Record<string, { stop: string; label: string }> = {
+      home: { stop: 'cabin', label: 'At your cabin' },
+      saltmere: { stop: 'saltmere', label: 'The net loft in Saltmere' },
+      fernhollow: { stop: 'fernhollow', label: 'The log yard in Fernhollow' },
+      hollisbend: { stop: 'hollisbend', label: 'The barn in Hollis Bend' },
+    };
+    const MAXLINES = 4;
+    const groups = Object.keys(PLACE).map((town) => ({
+      town, ...PLACE[town],
+      items: list.filter((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === town),
+    })).filter((g) => g.items.length);
+    const rows = groups.reduce((n, g) => n + Math.min(g.items.length, MAXLINES) + (g.items.length > MAXLINES ? 1 : 0), 0);
+    const h = Math.min(520, 150 + groups.length * 92 + rows * 24);
+    const { c, close, top } = this.modal('Your mushrooms need you', 'Tap a place to fast travel there.', h);
+    let y = top + 88;
+    for (const g of groups) {
+      this.text(c, 180, y, g.label, 18, C.cream, 600);
+      y += 28;
+      g.items.slice(0, MAXLINES).forEach((a) => { this.text(c, 196, y, '\u2022 ' + a.text, 15, C.tan, 590); y += 24; });
+      if (g.items.length > MAXLINES) { this.text(c, 196, y, `...and ${g.items.length - MAXLINES} more`, 15, C.dim, 590); y += 24; }
+      const here = this.area().id === g.stop;
+      const known = g.stop === 'cabin' || this.s.visited.includes(g.stop);
+      if (here) this.text(c, 196, y, 'You are here. Go inside to take care of it.', 15, C.amber, 590);
+      else if (!known) this.text(c, 196, y, 'Walk there once first, then you can fast travel.', 15, C.amber, 590);
+      else this.button(c, 196, y - 2, 320, 40, `Go to ${MAP.places[g.stop].name} · ${this.travelMinutes(g.stop)} min`, () => { close(); this.fastTravel(g.stop); }, C.button, C.buttonEdge);
+      y += 44;
+    }
+    this.button(c, 480 - 100, top + h - 62, 200, 48, 'Close', close);
+    this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
   private say(text: string) {
@@ -960,6 +994,7 @@ export class MapScene extends Phaser.Scene {
     if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
     const crate = m === 'hollisbend' ? T.HOLLIS.grocer.crateGrams : 0; // the wholesale grocer buys whole crates only
     const groups = E.sellGroups(this.s, m);
+    // (everything in the basket is sellable; orders only trigger a warning, see below)
     for (const k of Object.keys(chosen)) if (!groups.some((g) => g.key === k)) delete chosen[k];
     const PER = 4;
     const pages = Math.max(1, Math.ceil(groups.length / PER));
@@ -979,20 +1014,23 @@ export class MapScene extends Phaser.Scene {
       const art = artFor(g.speciesId);
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
       const left = T.demandLeft(this.s, m, g.speciesId);
-      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 300);
+      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 270);
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
       const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
-      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 300);
+      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 270);
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
-      this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
-      c.add(this.add.text(624, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      // "Full" = the most the market pays full price for today (what's left of its demand), never more than you have
+      const fullPick = crate || left === undefined ? maxPick : Math.min(maxPick, Math.floor(left));
+      this.button(c, 514, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
+      c.add(this.add.text(584, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
       // Steps of 100 g, but the last step takes whatever is left (so 250 g can all be sold)
-      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
-      this.button(c, 706, y + 4, 66, 44, pick >= maxPick && maxPick > 0 ? 'None' : 'All', () => set(pick >= maxPick ? 0 : maxPick)).setEnabled(open && maxPick > 0);
+      this.button(c, 612, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
+      this.button(c, 662, y + 4, 56, 44, 'Full', () => set(fullPick)).setEnabled(open && fullPick > 0 && pick !== fullPick);
+      this.button(c, 724, y + 4, 60, 44, pick >= maxPick && maxPick > 0 ? 'None' : 'All', () => set(pick >= maxPick ? 0 : maxPick)).setEnabled(open && maxPick > 0);
     });
     if (pages > 1) {
       this.text(c, 190, top + 352, `Page ${page + 1} of ${pages}`, 14, C.dim);
@@ -1006,25 +1044,32 @@ export class MapScene extends Phaser.Scene {
     let orderLine: Phaser.GameObjects.Text | undefined;
     const tess = T.weeklyOrder(this.s);
     if (home && a) {
-      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Its share is kept back.`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. You can still sell it, but you'll be warned.`, 14, C.cream, 590);
     } else if (home && this.s.totalEarned === 0) {
       orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
     } else if (a || tess) {
-      orderLine = this.text(c, 190, y, `📋 Orders keep their share back (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}).`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, `📋 Open orders (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}) need some of your mushrooms. You'll be warned if you sell too many.`, 14, C.cream, 590);
     }
     if (orderLine) y += orderLine.height + 6;
     const total = E.priceChoice(this.s, m, groups, chosen);
     const cheap = total.cheapGrams > 0 ? ` (${T.kg(total.cheapGrams)} of it past what this market wants today, at ${Math.round(T.TOWNS.overflowFactor * 100)}%)` : '';
+    // Selling is always allowed, but say so when it leaves too little for an open order
+    const risky = open ? E.orderShortfalls(this.s, m, groups, chosen) : [];
+    const warnText = risky.map((r) => `Careful: if you sell this, you'll be ${r.missing} g short of ${r.from}'s order (${r.needGrams} g of ${G.species(r.speciesId).name.toLowerCase()}).`).join('\n');
     const msg = message || ask || '';
+    if (warnText && !message) {
+      const w = this.text(c, 190, y, warnText, 15, C.red, 590);
+      y += w.height + 4;
+    }
     this.text(c, 190, y, msg || (total.grams ? `Selling ${T.kg(total.grams)} for $${total.value}${cheap}.` : crate ? T.HOLLIS.grocer.wildNote : ""), 14, msg ? C.amber : C.tan, 590).setMaxLines(Math.max(1, Math.floor((top + 446 - y) / 18)));
 
     const bottom = top + 520 - 70;
-    this.button(c, 176, bottom, 220, 54, total.grams ? `Sell for $${total.value}` : 'Sell', () => {
+    this.button(c, 176, bottom, 220, 54, total.grams ? (risky.length ? `Sell anyway $${total.value}` : `Sell for $${total.value}`) : 'Sell', () => {
       const r = E.sellChosen(this.s, m, chosen);
       saveGame(this.s);
       this.refreshHud();
       reopen(0, {}, r);
-    }, C.button, C.buttonEdge).setEnabled(open && total.grams > 0);
+    }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
     if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
     if (home) {
       this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {
@@ -1132,7 +1177,7 @@ export class MapScene extends Phaser.Scene {
       const on = k === tab;
       const b = this.button(c, 190 + k * (tabW + 8), top + 80, tabW, 44, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
-      b.setAlpha(on ? 1 : 0.7);
+      b.setSelected(on);
     });
     // The items on this page
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
@@ -1217,7 +1262,7 @@ export class MapScene extends Phaser.Scene {
       const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
       const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
       const tb = this.button(c, 176 + i * 312, top + 80, 296, 40, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
-      if (r !== tab) tb.setAlpha(0.55); // the open tab stands out
+      tb.setSelected(r === tab); // the open tab looks pushed in; the other stays bright because you can tap it
     });
     Staff.STAFF.people.filter((p) => p.role === tab).forEach((p, k) => {
       const y = top + 130 + k * 70;
@@ -1227,21 +1272,34 @@ export class MapScene extends Phaser.Scene {
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
       if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
-      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 300);
+      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 280);
       const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
-      this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
+      this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).setMaxLines(2);
+      // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
+      const dropdown = (bx: number, bw: number, label: string, current: string | undefined, onPick: (id: string) => void) => {
+        this.button(c, bx, y + 4, bw, 50, `${label} \u25BC`, () => {
+          const mh = places.length * 42 + 10;
+          const my = y + 58 + mh > top + 505 ? y - mh : y + 58; // open upwards when near the bottom of the panel
+          const menu = this.add.container(0, 0);
+          const catcher = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.35).setOrigin(0).setInteractive();
+          catcher.on('pointerup', () => menu.destroy()); // tap anywhere else to close
+          menu.add([catcher, framePanel(this, bx - 20, my, bw + 40, mh)]);
+          places.forEach((pl, i) => {
+            menu.add(new Button(this, bx - 12, my + 6 + i * 42, bw + 24, 38, `${pl.id === current ? '\u2713 ' : ''}${pl.short}`, () => { menu.destroy(); onPick(pl.id); },
+              pl.id === current ? C.plain : C.button, pl.id === current ? C.plainEdge : C.buttonEdge));
+          });
+          c.add(menu);
+        }, C.button, C.buttonEdge);
+      };
       if (h) {
-        // Move them to the next place in the list
-        const at = places.findIndex((pl) => pl.id === h.place);
-        const other = places.length > 1 ? places[(at + 1) % places.length] : undefined;
-        this.button(c, 560, y + 4, 104, 50, other ? `To ${other.short}` : 'Hired', () => { if (other) reopen(Staff.hire(s, p.id, other.id)); }).setEnabled(!!other);
-        this.button(c, 672, y + 4, 104, 50, 'Let go', () => reopen(Staff.letGo(s, p.id)));
+        const here = places.find((pl) => pl.id === h.place);
+        if (places.length > 1) dropdown(540, 150, here?.short ?? 'Move', h.place, (id) => { if (id !== h.place) reopen(Staff.hire(s, p.id, id)); });
+        else this.button(c, 540, y + 4, 150, 50, 'Hired', () => {}).setEnabled(false);
+        this.button(c, 700, y + 4, 76, 50, 'Fire', () => reopen(Staff.letGo(s, p.id)));
+      } else if (places.length > 1) {
+        dropdown(560, 216, 'Hire at', undefined, (id) => reopen(Staff.hire(s, p.id, id)));
       } else {
-        // One button per place they could work (two or three side by side)
-        const bw = Math.floor((216 - (places.length - 1) * 8) / places.length);
-        places.forEach((pl, i) => {
-          this.button(c, 560 + i * (bw + 8), y + 4, bw, 50, places.length > 1 ? pl.short : 'Hire', () => reopen(Staff.hire(s, p.id, pl.id)), C.button, C.buttonEdge);
-        });
+        this.button(c, 560, y + 4, 216, 50, 'Hire', () => reopen(Staff.hire(s, p.id, places[0].id)), C.button, C.buttonEdge);
       }
     });
     const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
@@ -1391,7 +1449,7 @@ export class MapScene extends Phaser.Scene {
   private openTravel() {
     const here = this.area().id;
     const H = 470;
-    const { c, close, top } = this.modal('Signpost', `Tap a place you've walked to before to fast travel there. Trips take ${G.ECON.fastTravelMinutes} minutes, longer to farther towns.`, H);
+    const { c, close, top } = this.modal('Signpost', `Tap a place you've walked to before to fast travel there. Short hops are quick; the farther the town, the longer the trip.`, H);
     // The little map
     const mx = 180, my = top + 92, mw = 600, mh = 270;
     const at = (p: number[]): [number, number] => [mx + (p[0] / 100) * mw, my + (p[1] / 100) * mh];
@@ -1456,25 +1514,52 @@ export class MapScene extends Phaser.Scene {
         continue;
       }
       // The trip takes as long as the farther end needs (Saltmere is a longer ride than cabin to town)
-      const mins = Math.max(G.ECON.fastTravelMinutes, p.travelMinutes ?? 0, MAP.places[here]?.travelMinutes ?? 0);
+      const mins = this.travelMinutes(id);
       const bw = 128;
       const bx = Phaser.Math.Clamp(px - bw / 2, mx + 4, mx + mw - bw - 4);
       this.button(c, bx, py + 16, bw, 44, `Go · ${mins} min`, () => {
         close();
-        const bedtime = G.advanceClock(this.s, mins);
-        if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
-        [this.tx, this.ty] = p.tile;
-        this.facing = 'down';
-        this.path = [];
-        this.placePlayer();
-        this.cameras.main.centerOn(this.player.x, this.player.y);
-        saveGame(this.s);
-        this.refreshHud();
-        this.checkTown();
+        this.fastTravel(id);
       }, C.button, C.buttonEdge);
     }
     this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
+  }
+
+  /** How long a fast trip from here to a place takes: as long as the farther end needs. */
+  private travelMinutes(id: string) {
+    // Add up the road legs between here and there (shortest way), never less than the basic trip time
+    let from = this.area().id;
+    if (!MAP.miniMap.legs.some(([a, b]) => a === from || b === from)) {
+      // Out in the woods or on a road: count from the nearest stop on the map
+      const near = (id: string) => Math.abs(MAP.places[id].tile[0] - this.tx) + Math.abs(MAP.places[id].tile[1] - this.ty);
+      from = Object.keys(MAP.places).sort((a, b) => near(a) - near(b))[0];
+    }
+    const best: Record<string, number> = { [from]: 0 };
+    const todo = [from];
+    while (todo.length) {
+      const at = todo.shift()!;
+      for (const [a, b, mins] of MAP.miniMap.legs) {
+        const next = a === at ? b : b === at ? a : undefined;
+        if (next && (best[next] === undefined || best[at] + mins < best[next])) { best[next] = best[at] + mins; todo.push(next); }
+      }
+    }
+    return Math.max(G.ECON.fastTravelMinutes, best[id] ?? 0);
+  }
+
+  /** Moves the player to a place on the map (the clock runs on the way). The caller closes any menu first. */
+  private fastTravel(id: string) {
+    const p = MAP.places[id];
+    const bedtime = G.advanceClock(this.s, this.travelMinutes(id));
+    if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
+    [this.tx, this.ty] = p.tile;
+    this.facing = 'down';
+    this.path = [];
+    this.placePlayer();
+    this.cameras.main.centerOn(this.player.x, this.player.y);
+    saveGame(this.s);
+    this.refreshHud();
+    this.checkTown();
   }
 
   // ---------- Saltmere, the next town up the coast ----------
