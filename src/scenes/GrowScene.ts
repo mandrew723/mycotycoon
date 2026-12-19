@@ -823,7 +823,18 @@ export class GrowScene extends Phaser.Scene {
       c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
       const art = artFor(k.id);
       const scale = compact ? 1 : 1.5;
-      if (art && this.textures.exists(art)) c.add(this.add.image(x + cw / 2, y + 8, art).setOrigin(0.5, 0).setScale(scale));
+      if (art && this.textures.exists(art)) {
+        const pic = this.add.image(x + cw / 2, y + 8, art).setOrigin(0.5, 0).setScale(scale);
+        // Tap the picture to start that kit: the store kit if you have one, otherwise the home-made bag
+        const tap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+        if (tap) {
+          pic.setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => pic.setTint(0xcccccc))
+            .on('pointerout', () => pic.clearTint())
+            .on('pointerup', () => start(tap));
+        }
+        c.add(pic);
+      }
       const nameY = y + 8 + 48 * scale + 2;
       c.add(this.add.text(x + cw / 2, nameY, sp.name, { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: hex(C.cream), align: 'center', wordWrap: { width: cw - 12 } }).setOrigin(0.5, 0));
       const bh = compact ? 30 : 36;
