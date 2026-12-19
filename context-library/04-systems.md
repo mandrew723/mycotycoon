@@ -94,6 +94,14 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - The kitchen shelf is its own space (not extra spots on the cabin shelf) so the picture and the bag layout stay simple. The cabin humidifier and fan cover it.
 - Home can now show up to nine place buttons stacked down the left edge of the grow screen (cabin, kitchen, tent, tent 2, shed 1 to 5).
 
+## 4.5f The Orders page ✅ (Andrew, 19 Dec; built in game v0.34.0, 🟡 wording)
+Andrew: "a menu that shows outstanding orders that also calculates how many more we need to grow versus how much we have."
+- A new **Orders** tab on the Catalog / Goals / Badges screen (the tab shows how many orders are open), and an **Orders** button on the basket screen.
+- One row per open order (Marge's, Tess's weekly chestnuts, Gus's grocer contract): who, what, grade, due day and days left, what it pays, and a bar. **Green = in your basket** (counted the same way the game keeps mushrooms back: best grades first, shared out between orders in turn); **gold = growing now and ready before it's due** (one pick per bag, using each bag's next flush and current quality); the rest is "still to grow".
+- A one-line tip: deliver now, keep the growing bags healthy, start about N more kits today (a new kit takes about colonize + pin + fruit days), or "too late to start from scratch" when a new kit can't make the due day.
+- Logic only reads the basket and the bags: `src/game/ordersBoard.ts`. It never changes orders or prices.
+- Not counted: Tess's one-off trial order (it takes any mushroom and isn't kept back).
+
 ## 4.4b Weather and forecast (first version built 🟡)
 ✅ **Andrew, 2 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
 🟡 How it works now (numbers in `src/data/weather.json`):

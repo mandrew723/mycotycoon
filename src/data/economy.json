@@ -835,7 +835,7 @@
       "kind": "guide",
       "speciesId": "cremini",
       "requires": "barn_buy",
-      "description": "A grower's notes on compost trays: cremini first, and portobellos if you're brave enough to wait."
+      "description": "A grower's notes on compost trays. Pick cremini the day they're ready, or leave them two more days and they open into bigger, pricier portobellos (at more risk of mold)."
     },
     {
       "id": "cremini_kit",
@@ -844,7 +844,7 @@
       "kind": "kit",
       "speciesId": "cremini",
       "requires": "guide_cremini",
-      "description": "A big tray of compost and cremini spawn for the barn. About 9 days to start, then three harvests of 800 g. Cheap and common: the money is in volume."
+      "description": "A big tray of compost and cremini spawn for the barn. About 9 days to start, then three harvests of 800 g. Leave a ready tray two more days and it opens into portobellos."
     },
     {
       "id": "barn_mister",

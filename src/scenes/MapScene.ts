@@ -1331,7 +1331,7 @@ export class MapScene extends Phaser.Scene {
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
       if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
-      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 280);
+      this.text(c, 250, y, `${p.name} · ${role.name} · $${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
       const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
       this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).setMaxLines(2);
       // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
@@ -1363,7 +1363,12 @@ export class MapScene extends Phaser.Scene {
     });
     const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
     this.text(c, 190, top + 414, info, 15, message ? C.amber : C.tan, 580).setMaxLines(2);
-    this.button(c, 350, top + 458, 260, 52, 'Leave', close);
+    if (tab === 'picker' && s.owned.includes('barn_buy')) {
+      // Cremini left two days open into portobellos; say whether pickers wait for that (Andrew, 19 Dec)
+      const on = Staff.pickPortobellos(s);
+      this.button(c, 190, top + 458, 400, 52, `Cremini: ${on ? `wait for portobellos (+$${Staff.STAFF.portobelloExtra}/day)` : 'pick as cremini'}`, () => reopen(Staff.setPickPortobellos(s, !on)), C.activity, C.activityEdge);
+      this.button(c, 620, top + 458, 150, 52, 'Leave', close);
+    } else this.button(c, 350, top + 458, 260, 52, 'Leave', close);
   }
 
   // ---------- The old cannery and the apothecary (Andrew, 17 Dec) ----------

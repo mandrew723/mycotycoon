@@ -8,6 +8,7 @@ import { FORAGE } from '../game/forage';
 import { hoursText } from '../game/economy';
 import { activeOrder } from '../game/orders';
 import * as Goals from '../game/goals';
+import { noOrdersText, orderRows } from '../game/ordersBoard';
 import type { GameState } from '../game/types';
 import { showPopup } from './PopupScene';
 import { drawBadge, drawRibbon } from '../ui/goalArt';
@@ -17,7 +18,9 @@ import { drawBadge, drawRibbon } from '../ui/goalArt';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'catalog' | 'basket' | 'goals' | 'badges';
+type Mode = 'catalog' | 'basket' | 'goals' | 'badges' | 'orders';
+/** "300 g" or "6 kg" */
+const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down
 const CARD_W = 164;
 const CARD_H = 180;
@@ -64,6 +67,7 @@ export class CardsScene extends Phaser.Scene {
     if (this.mode === 'catalog') this.drawCatalog();
     else if (this.mode === 'goals') this.drawGoals();
     else if (this.mode === 'badges') this.drawBadges();
+    else if (this.mode === 'orders') this.drawOrders();
     else this.drawBasket();
     if (this.mode !== 'basket') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
@@ -72,9 +76,10 @@ export class CardsScene extends Phaser.Scene {
   /** Tabs to flip between the catalog, the goals and the badges. */
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
-    const list: [Mode, string][] = [['catalog', 'Catalog'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges']];
+    const open = orderRows(this.s).length;
+    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges']];
     list.forEach(([mode, label], i) => {
-      const b = new Button(this, 36 + i * 100, 24, 96, 40, label, () => {
+      const b = new Button(this, 36 + i * 104, 24, 100, 40, label, () => {
         if (this.mode === mode) return;
         this.mode = mode;
         this.page = 0;
@@ -136,13 +141,54 @@ export class CardsScene extends Phaser.Scene {
     this.footer('Badges are earned once and kept for good: special finds, new towns, big sales and more.');
   }
 
+  /**
+   * The Orders page (Andrew, 19 Dec): every open order with what you have in the basket, what's on its way from the bags
+   * you're growing, and what's still left to grow. The numbers come from src/game/ordersBoard.ts.
+   */
+  private drawOrders() {
+    const rows = orderRows(this.s);
+    this.heading('Orders', rows.length ? `${rows.length} order${rows.length === 1 ? '' : 's'} waiting. Mushrooms kept back for orders are never sold by accident.` : 'No orders right now.');
+    if (!rows.length) {
+      this.add.text(480, 250, noOrdersText(this.s), { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', wordWrap: { width: 700 }, lineSpacing: 6 }).setOrigin(0.5);
+      this.footer('Orders come from townsfolk. Only mushrooms you grew count, not wild finds.');
+      return;
+    }
+    const W = 864, H = 120;
+    rows.forEach((r, i) => {
+      const x = 48, y = 92 + i * (H + 2);
+      framePanel(this, x, y, W, H, UI.paperPanel);
+      this.add.text(x + 18, y + 14, `${r.from} · ${r.town}`, { fontFamily: SERIF, fontSize: '19px', color: INK });
+      this.add.text(x + W - 18, y + 16, `Pays ${r.payText}`, { fontFamily: SERIF, fontSize: '17px', color: '#6a3f1f' }).setOrigin(1, 0);
+      const urgent = r.daysLeft <= 1;
+      this.add.text(x + 18, y + 38, `${amount(r.grams)} of ${r.speciesName.toLowerCase()}, ${r.gradeText}  ·  due ${r.dueText}`, { fontFamily: SANS, fontSize: '14px', color: urgent ? '#8a4a10' : INK_SOFT, fontStyle: urgent ? 'bold' : '' });
+      // Bar: green = in the basket, gold = on its way from what's growing
+      const bw = 520, by = y + 64;
+      this.add.rectangle(x + 18, by, bw, 14, 0x3a2a20, 0.25).setOrigin(0, 0.5);
+      const haveW = bw * Math.min(1, r.have / r.grams);
+      const wayW = bw * Math.min(1 - Math.min(1, r.have / r.grams), r.onTheWay / r.grams);
+      if (haveW > 0) this.add.rectangle(x + 18, by, Math.max(2, haveW), 14, C.green, 1).setOrigin(0, 0.5);
+      if (wayW > 0) this.add.rectangle(x + 18 + haveW, by, Math.max(2, wayW), 14, C.gold, 1).setOrigin(0, 0.5);
+      this.add.text(x + 18 + bw + 12, by, r.stillToGrow > 0 ? `${amount(r.stillToGrow)} still to grow` : r.have >= r.grams ? 'Ready to deliver' : 'Covered', { fontFamily: SANS, fontSize: '15px', color: r.stillToGrow > 0 ? '#8a4a10' : '#2f6a2f', fontStyle: 'bold' }).setOrigin(0, 0.5);
+      const way = r.onTheWay ? `${amount(r.onTheWay)} growing now and ready in time` : 'nothing growing that will be ready in time';
+      this.add.text(x + 18, y + 73, `In your basket: ${amount(r.have)}  ·  ${way}${r.late ? ` (another ${amount(r.late)} will be late)` : ''}`, { fontFamily: SANS, fontSize: '13px', color: INK });
+      this.add.text(x + 18, y + 88, r.note, { fontFamily: SANS, fontSize: '12px', color: INK_SOFT, wordWrap: { width: W - 36 } });
+    });
+    this.footer('Green is in your basket, gold is growing and ready in time (one pick per bag). Only mushrooms you grew count.', 700);
+  }
+
+  /** From the basket, jump to the Orders page: it's where you work out whether you have enough. */
+  private ordersButton() {
+    const n = orderRows(this.s).length;
+    new Button(this, 616, 462, 150, 50, n ? `Orders (${n})` : 'Orders', () => { this.mode = 'orders'; this.page = 0; this.message = ''; this.draw(); });
+  }
+
   private heading(title: string, sub: string) {
-    this.add.text(480, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    this.add.text(this.mode === 'basket' ? 480 : 590, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 
-  private footer(text: string) {
-    this.add.text(LEFT, 466, text, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 700 }, lineSpacing: 2 });
+  private footer(text: string, width = 700) {
+    this.add.text(LEFT, 466, text, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width }, lineSpacing: 2 });
   }
 
   /** Page buttons, when there are more cards than fit. Returns the cards on this page. */
@@ -205,6 +251,7 @@ export class CardsScene extends Phaser.Scene {
       ? `${grams} g in all, worth about $${value} at the farmers' market (open ${hoursText('market')}).`
       : 'Nothing to sell yet.');
     if (cards.length === 0) {
+      this.ordersButton();
       this.add.text(480, 250, 'Your basket is empty.\nHarvest mushrooms on the shelf, or forage in the woods,\nand they go in here, ready to sell at the farmers\' market in Port Bellows.', {
         fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', lineSpacing: 6,
       }).setOrigin(0.5);
@@ -227,7 +274,8 @@ export class CardsScene extends Phaser.Scene {
     const waiting = cards.filter((c) => c.unconfirmed).length;
     this.footer(waiting
       ? `Cards with a ? are new finds: ${FORAGE.expert.name} in Port Bellows must identify them before you can sell them.`
-      : 'Prices shown are for today\'s grades. Better grades (A) sell for more.');
+      : 'Prices shown are for today\'s grades. Better grades (A) sell for more.', 560);
+    this.ordersButton();
   }
 }
 

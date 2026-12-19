@@ -1,7 +1,7 @@
 // Staff: named townsfolk you hire at the job board once you own a building in a second town.
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
-import { CONTAM, harvest, log, onMorning, roomOf, species, needsCare } from './growLogic';
+import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, species, needsCare } from './growLogic';
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
@@ -9,6 +9,7 @@ interface Person { id: string; frame: number; tint?: string; name: string; role:
 interface StaffConfig {
   unlockedBy: string;
   mistake: { start: number; perDay: number; floor: number };
+  portobelloExtra: number; // extra dollars a day for each barn picker while pickers are set to wait for portobellos
   roles: Record<Role, { name: string; does: string }>;
   places: Record<string, { name: string; short: string; rooms: string[]; needs?: string }>;
   people: Person[];
@@ -37,8 +38,35 @@ export function hiredAs(s: GameState, id: string) {
   return hired(s).find((h) => h.id === id);
 }
 
+/** A picker at the barn, while pickers are set to decide when cremini become portobellos, earns a little extra for that judgement. */
+export function extraPay(s: GameState, h: { id: string; place: string }): number {
+  return person(h.id)?.role === 'picker' && pickPortobellos(s) && STAFF.places[h.place]?.rooms.some((r) => r.startsWith('barn')) ? STAFF.portobelloExtra : 0;
+}
+
+/** What a person is paid each morning: their wage, plus the portobello extra if it applies. */
+export function wageFor(s: GameState, h: { id: string; place: string }): number {
+  return (person(h.id)?.wage ?? 0) + extraPay(s, h);
+}
+
 export function wagesPerDay(s: GameState): number {
-  return hired(s).reduce((n, h) => n + (person(h.id)?.wage ?? 0), 0);
+  return hired(s).reduce((n, h) => n + wageFor(s, h), 0);
+}
+
+/**
+ * Cremini left two days after they're ready open into portobellos: heavier and pricier, but riskier (Andrew, 19 Dec).
+ * Barn pickers pick cremini the morning they're ready, unless you switch this on: then they leave each cremini tray
+ * until its caps have opened, and pick it as a portobello.
+ */
+export function pickPortobellos(s: GameState): boolean {
+  return !!s.staffPortobello;
+}
+export function setPickPortobellos(s: GameState, on: boolean): string {
+  s.staffPortobello = on;
+  const msg = on
+    ? `Your barn pickers will now leave cremini for two days and pick them as portobellos: heavier and worth more, but more mold risk. It costs $${STAFF.portobelloExtra} extra a day for each picker at the barn.`
+    : 'Your pickers will pick cremini as soon as they\'re ready.';
+  log(s, msg);
+  return msg;
 }
 
 export function hire(s: GameState, id: string, place: string): string {
@@ -81,17 +109,20 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
   const place = STAFF.places[h.place];
   if (!p || !place) return undefined;
   const who = `${p.name} (${STAFF.roles[p.role].name.toLowerCase()}, ${place.name})`;
-  h.off = s.money < p.wage;
-  if (h.off) return `${who} took the day off: you couldn't pay the $${p.wage} wage. They'll be back tomorrow.`;
-  s.money -= p.wage;
+  const wage = wageFor(s, h);
+  h.off = s.money < wage;
+  if (h.off) return `${who} took the day off: you couldn't pay the $${wage} wage. They'll be back tomorrow.`;
+  s.money -= wage;
   const spots = s.grows.map((_, i) => i).filter((i) => place.rooms.includes(roomOf(s, i)));
   const slip = mistakeChance(h.daysWorked);
   h.daysWorked++;
   if (p.role === 'picker') {
-    let bags = 0, grams = 0, slips = 0;
+    let bags = 0, grams = 0, slips = 0, waiting = 0;
     for (const i of spots) {
       const g = s.grows[i];
       if (!g || g.stage !== 'ready') continue;
+      // Cremini still waiting to open into portobellos (only when you've asked for that)
+      if (species(g.speciesId).ripens && pickPortobellos(s) && ['perfect', 'old'].includes(readyPhase(g))) { waiting++; continue; }
       const before = s.basket.length;
       harvest(s, i);
       const lot = s.basket[before];
@@ -103,9 +134,10 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
         slips++;
       }
     }
-    if (!bags) return `${who}: nothing was ready to pick. Paid $${p.wage}.`;
+    const wait = waiting ? ` ${waiting} cremini tray${waiting === 1 ? ' is' : 's are'} being left to open into portobellos.` : '';
+    if (!bags) return `${who}: nothing was ready to pick.${wait} Paid $${wage}.`;
     const oops = slips ? ` (bruised ${slips === 1 ? 'one bag' : `${slips} bags`} a little: a grade lower)` : '';
-    return `${who} picked ${bags} bag${bags === 1 ? '' : 's'}, ${grams} g, into your basket${oops}. Paid $${p.wage}.`;
+    return `${who} picked ${bags} bag${bags === 1 ? '' : 's'}, ${grams} g, into your basket${oops}.${wait} Paid $${wage}.`;
   }
   // Keeper: cut out mold spots and wipe down every bag in their place
   let cut = 0, missed = 0;
@@ -125,7 +157,7 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
   }
   const did = cut ? `cut out ${cut} mold spot${cut === 1 ? '' : 's'} and wiped everything down` : 'wiped everything down';
   const oops = missed ? ` They missed ${missed === 1 ? 'a spot' : `${missed} spots`}: check the alerts.` : '';
-  return `${who} ${did}.${oops} Paid $${p.wage}.`;
+  return `${who} ${did}.${oops} Paid $${wage}.`;
 }
 
 // Staff work each morning, after the night's growing, before you wake up.
