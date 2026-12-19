@@ -1,0 +1,9 @@
+/* Pixelify Sans draws its 5 like an S, which is hard to read.
+   So every number (0-9) uses Jersey 10, a matching free pixel font (SIL Open Font License). */
+@font-face {
+  font-family: "Myco Digits";
+  font-weight: 400 700;
+  src: url("@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+  size-adjust: 108%;
+}

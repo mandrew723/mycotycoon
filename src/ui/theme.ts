@@ -53,7 +53,7 @@ export const C = {
 };
 export const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 /** Headings and buttons: the pixel font. (Named SERIF for history; it used to be Georgia.) */
-export const SERIF = '"Pixelify Sans", Georgia, serif';
+export const SERIF = '"Myco Digits", "Pixelify Sans", Georgia, serif';
 export const PIXEL = SERIF;
 export const SANS = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
 
