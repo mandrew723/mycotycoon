@@ -820,6 +820,16 @@ export class GrowScene extends Phaser.Scene {
       const y = top + 52 + Math.floor(n / perRow) * (ch + gap);
       const sp = G.species(k.id);
       c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
+      // The whole tile is tappable (Andrew, 19 Dec): store kit if you have one, otherwise the home-made bag.
+      // Added before the picture and buttons, so they still sit on top and keep their own taps.
+      const wholeTap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+      if (wholeTap) {
+        const zone = this.add.rectangle(x, y, cw, ch, 0xffffff, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+        zone.on('pointerdown', () => zone.setFillStyle(0xffffff, 0.12))
+          .on('pointerout', () => zone.setFillStyle(0xffffff, 0))
+          .on('pointerup', () => start(wholeTap));
+        c.add(zone);
+      }
       const art = artFor(k.id);
       const scale = compact ? 1 : 1.5;
       if (art && this.textures.exists(art)) {
