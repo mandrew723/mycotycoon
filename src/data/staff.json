@@ -7,10 +7,10 @@
     "keeper": { "name": "Cleaner", "does": "Cuts out mold spots and wipes down every bag each morning." }
   },
   "places": {
-    "home": { "name": "your land", "short": "Your land", "rooms": ["shelf", "tent", "shed", "shed2"] },
-    "saltmere": { "name": "the net loft", "short": "Net loft", "rooms": ["loft", "loft2"], "needs": "loft_buy" },
-    "fernhollow": { "name": "the log yard", "short": "Log yard", "rooms": ["logyard", "logyard2"], "needs": "logyard_buy" },
-    "hollisbend": { "name": "the barn", "short": "Barn", "rooms": ["barn", "barn2", "barn3", "barn4", "barn5"], "needs": "barn_buy" }
+    "home": { "name": "your land", "short": "Your land", "rooms": ["shelf", "kitchen", "tent", "tent2", "shed", "shed2", "shed3", "shed4", "shed5"] },
+    "saltmere": { "name": "the net loft", "short": "Net loft", "rooms": ["loft", "loft2", "loft3", "loft4", "loft5"], "needs": "loft_buy" },
+    "fernhollow": { "name": "the log yard", "short": "Log yard", "rooms": ["logyard", "logyard2", "logyard3", "logyard4", "logyard5"], "needs": "logyard_buy" },
+    "hollisbend": { "name": "the barn", "short": "Barn", "rooms": ["barn", "barn2", "barn3", "barn4", "barn5", "barn6", "barn7"], "needs": "barn_buy" }
   },
   "people": [
     { "id": "pip", "frame": 0, "name": "Pip", "role": "picker", "wage": 12, "about": "Wren's grandkid. Eager, a bit clumsy, never late." },

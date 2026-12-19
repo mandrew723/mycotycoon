@@ -6,6 +6,7 @@ import { advanceClock, clockText, log, onMorning } from './growLogic';
 import { speciesName } from './forage';
 import { splitForOrder } from './economy';
 import { today } from './weather';
+import { demandScale } from './townLevels';
 import { kg } from './towns';
 import type { BasketLot, ChoreStep, GameState, Grade } from './types';
 
@@ -31,6 +32,7 @@ interface CanneryConfig {
   stations: Station[];
   recipes: Recipe[];
   loadMinutes: number;
+  ovenDaysSaved: number;
   steps: Record<'dry' | 'tea', ChoreStep[]>;
   apothecary: {
     name: string; owner: string; openHour: number; closeHour: number; overflowFactor: number;
@@ -47,6 +49,18 @@ export function owns(s: GameState) {
 }
 export function licensed(s: GameState) {
   return s.owned.includes('kitchen_licence');
+}
+export function hasOven(s: GameState) {
+  return s.owned.includes('cannery_oven');
+}
+/** Nights a recipe takes to finish: the drying oven saves a night on dried packs (never less than one). */
+export function nightsFor(s: GameState, r: Recipe): number {
+  return r.kind === 'dry' && hasOven(s) ? Math.max(1, r.days - CAN.ovenDaysSaved) : r.days;
+}
+/** Nights a dried pack takes right now (all dried recipes take the same). */
+export function dryNights(s: GameState): number {
+  const r = CAN.recipes.find((x) => x.kind === 'dry');
+  return r ? nightsFor(s, r) : 1;
 }
 export function recipe(id: string): Recipe | undefined {
   return CAN.recipes.find((r) => r.id === id);
@@ -151,9 +165,10 @@ export function load(s: GameState, stationId: string, recipeId: string): { messa
   const grade = takeLowestFirst(s, r, true)!;
   s.money -= r.supplies;
   const damp = r.kind === 'dry' && dampRisk(s);
-  batches(s)[stationId] = { recipeId, grade, readyDay: s.day + r.days, ...(damp ? { damp: true } : {}) };
+  batches(s)[stationId] = { recipeId, grade, readyDay: s.day + nightsFor(s, r), ...(damp ? { damp: true } : {}) };
   const bedtime = advanceClock(s, CAN.loadMinutes);
-  const when = r.days === 1 ? 'tomorrow morning' : `in ${r.days} days`;
+  const nights = nightsFor(s, r);
+  const when = nights === 1 ? 'tomorrow morning' : `in ${nights} days`;
   const warn = damp ? ' It\'s a damp day: the batch might pick up a little mold while it dries. A dehumidifier would stop that.' : '';
   const message = `You load ${kg(r.grams)} of ${speciesName(r.speciesId).toLowerCase()} for ${r.name.toLowerCase()} ($${r.supplies} of supplies, ${CAN.loadMinutes} min). Ready ${when}, about grade ${grade}.${warn}`;
   log(s, message);
@@ -223,7 +238,9 @@ function soldThisWeek(s: GameState) {
 
 /** How many more of a product the apothecary takes at full price this week. */
 export function fullPriceLeft(s: GameState, recipeId: string): number {
-  return Math.max(0, (APO.weeklyMax[recipeId] ?? 0) - (soldThisWeek(s)[recipeId] ?? 0));
+  // Ida takes more as Port Bellows grows: 25% more per town level, the same as the markets
+  const max = Math.round((APO.weeklyMax[recipeId] ?? 0) * demandScale(s, 'port_bellows'));
+  return Math.max(0, max - (soldThisWeek(s)[recipeId] ?? 0));
 }
 
 export function unitPrice(recipeId: string, grade: Grade): number {

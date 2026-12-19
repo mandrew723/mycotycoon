@@ -127,6 +127,7 @@ export interface ShopItem {
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   rooms?: string[]; // every space its effect works in, when that's more than its own room
   soldAt?: string; // a building ('shed', 'loft', 'logyard', 'barn', 'cannery'): bought on the map. Items without it are sold at the store and the co-op
+  townLevel?: number; // the town its building is in must have grown to at least this level before you can buy it (the town comes from its room)
   moldFactor?: number; // multiplies the chance of mold in its spaces
   requiresCertificate?: boolean; // only sold to growers with the Hollis Bend food-safety certificate
   description: string;

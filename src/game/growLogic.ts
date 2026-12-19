@@ -120,6 +120,11 @@ export function spotsIn(s: GameState, roomId: string): number[] {
   return s.grows.map((_, i) => i).filter((i) => roomOf(s, i) === roomId);
 }
 
+/** Spaces inside the cabin (the shelf, the kitchen shelf and the grow tents), as opposed to the shed, loft, log yard and barn racks. */
+export function isCabinRoom(id: string): boolean {
+  return id === 'shelf' || id === 'kitchen' || id.startsWith('tent');
+}
+
 /** The grow spaces you have, in the order they're listed in rooms.json. */
 export function roomsOwned(s: GameState): string[] {
   return Object.keys(ROOMS).filter((r) => spotsIn(s, r).length > 0);

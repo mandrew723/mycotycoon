@@ -1,5 +1,5 @@
 {
-  "_readme": "Grain spawn (18 Dec, guesses): kind 'spawn' items are sold like kits (as many as you like) and are used to start home-made bags; see src/data/homemade.json. Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately. Odd jobs (17 Dec): each job has its own mini-game ('steps'); see the note inside 'oddJobs'. The log yard in Fernhollow (17 Dec, guesses): items with 'soldAt': 'logyard' are bought at the yard from Otis, once you're a co-op member. Shiitake and pioppino logs and their growing notes are sold there too. THE CANNERY (17 Dec, guesses): 'soldAt': 'cannery' items are bought at the old cannery on the Port Bellows dock; it needs the shed's walls sealed first. The kitchen licence is bought at the apothecary. Recipes and product prices are in cannery.json. ONE SHOP RULE (Andrew, 18 Dec): kits, growing guides, equipment and automation are all bought at the general store in Port Bellows or at the Fernhollow river co-op (members), whichever you're nearer. Items WITHOUT 'soldAt' are sold in both. Items WITH 'soldAt' (shed repairs, the loft, the log yard, the cannery itself, and their extra racks) are the buildings: bought at the building on the map. A shop only lists an item once you own the building it needs, so the lists stay short. The log yard now has its own misters, fan and climate system (prices are guesses). THE BARN in Hollis Bend (18 Dec, all guesses): the barn and its levels are the buildings, bought at the barn on the map once you're certified ('soldAt' barn): $1,500 for the barn and one rack of 8 trays, then four more racks. Cremini and portobello (portobello only comes from cremini, see 'ripens' in species.json), and the barn's gear, are sold at the general store, the co-op and the feed & seed once you own the barn. Golden oyster notes 'requiresCertificate': the grocer asked for them.",
+  "_readme": "Grain spawn (18 Dec, guesses): kind 'spawn' items are sold like kits (as many as you like) and are used to start home-made bags; see src/data/homemade.json. Money, prices, the shop and odd jobs. Change numbers here to rebalance; no coding needed. Prices are whole dollars. Hours use a 24-hour clock (16 = 4 PM). Balance rule (Andrew, 1 Dec): mushrooms must pay clearly better than odd jobs. A well-grown kit earns about 3x its cost; odd jobs are a once-a-day safety net. Shop items: 'addsSpots' = shelf spots a slot adds; 'requires' = item you must own first. Gear automation (Andrew, 2 Dec: gear automates early, staff later): 'autoHumidity' keeps humidity at least 'aboveGoodMin' points above the species' good line, every hour. 'autoFreshAir' switches the fan on when fresh air falls within 'turnOnBelow' points of the good line, fills it to 'fillTo' points above the line, and each run dries the air by 'humidityCost'. Both work on every kit that's fruiting. Picking and cleaning always stay by hand. Kits and growing guides (14 Dec): each species has its own kit. A 'guide' is a one-time purchase that teaches you a new mushroom; its kits stay locked in the store until you own the guide. 'requires' works for guides too (the lion's mane guide needs the humidifier first, because lion's mane hates hand misting). New species prices and guide costs are guesses. Grow spaces (14 Dec): 'room' says which space an item belongs to (shelf or tent, see src/data/rooms.json). Gear only works in its own room. The old shed (14 Dec): items with 'soldAt': 'shed' are fixed up at the shed itself (on the map), not bought at the store, and have no opening hours. 'rooms' lists every space an item's effect works in (when it's more than its own 'room'). 'moldFactor' multiplies the chance of mold in those spaces (0.5 = half as likely). Gear works only in the place it's for ('room'/'rooms'): cabin gear stays in the cabin, the shed sells its own (14 Dec, prices are guesses). The net loft in Saltmere (16 Dec, guesses): items with 'soldAt': 'loft' are bought at the loft on the map. The chestnut guide and kits are sold there too, because chestnuts only grow in the loft. Playtest rebalance (16 Dec, guesses): mushroom prices raised (pearl 8 to 11, blue 9 to 12, lion's mane 16 to 20) so a well-grown kit clearly pays for itself, and the shed climate system cut to $95 so it's cheaper than buying the shed humidifier and fan separately. Odd jobs (17 Dec): each job has its own mini-game ('steps'); see the note inside 'oddJobs'. The log yard in Fernhollow (17 Dec, guesses): items with 'soldAt': 'logyard' are bought at the yard from Otis, once you're a co-op member. Shiitake and pioppino logs and their growing notes are sold there too. THE CANNERY (17 Dec, guesses): 'soldAt': 'cannery' items are bought at the old cannery on the Port Bellows dock; it needs the shed's walls sealed first. The kitchen licence is bought at the apothecary. Recipes and product prices are in cannery.json. ONE SHOP RULE (Andrew, 18 Dec): kits, growing guides, equipment and automation are all bought at the general store in Port Bellows or at the Fernhollow river co-op (members), whichever you're nearer. Items WITHOUT 'soldAt' are sold in both. Items WITH 'soldAt' (shed repairs, the loft, the log yard, the cannery itself, and their extra racks) are the buildings: bought at the building on the map. A shop only lists an item once you own the building it needs, so the lists stay short. The log yard now has its own misters, fan and climate system (prices are guesses). THE BARN in Hollis Bend (18 Dec, all guesses): the barn and its levels are the buildings, bought at the barn on the map once you're certified ('soldAt' barn): $1,500 for the barn and one rack of 8 trays, then four more racks. Cremini and portobello (portobello only comes from cremini, see 'ripens' in species.json), and the barn's gear, are sold at the general store, the co-op and the feed & seed once you own the barn. Golden oyster notes 'requiresCertificate': the grocer asked for them. TOWN LEVELS (19 Dec, guesses): an item with 'townLevel': N can only be bought once the town its building is in has reached level N (see 'townLevels' in towns.json). The town comes from the item's 'room' (rooms.json 'town'; the cannery is in Port Bellows). A locked item shows what level it needs and what the town is now. Items you already own stay owned. This ties building growth to town growth: when a town grows and wants more mushrooms, you can add a rack to supply it. More racks (19 Dec): the cabin's kitchen shelf and a second grow tent (store items), a lean-to, loft rack and back room for the shed, racks 3 to 5 for the net loft and log yard, barn levels 6 and 7 (all bought at the building), and for the cannery three more drying and tea stations plus a drying oven.",
   "startingMoney": 5,
   "startingKits": 1,
   "prices": {
@@ -140,7 +140,11 @@
         "aboveGoodMin": 10
       },
       "description": "Hums in the cabin corner and keeps the shelf air damp. No more misting by hand. Works in the cabin only.",
-      "room": "shelf"
+      "room": "shelf",
+      "rooms": [
+        "shelf",
+        "kitchen"
+      ]
     },
     {
       "id": "timer_fan",
@@ -153,7 +157,11 @@
         "humidityCost": 2
       },
       "description": "Clicks on whenever the cabin shelf air gets stuffy. No more fanning there. Works in the cabin only.",
-      "room": "shelf"
+      "room": "shelf",
+      "rooms": [
+        "shelf",
+        "kitchen"
+      ]
     },
     {
       "id": "shelf_rack",
@@ -166,6 +174,17 @@
       "room": "shelf"
     },
     {
+      "id": "kitchen_shelf",
+      "name": "Kitchen shelf",
+      "price": 120,
+      "kind": "slot",
+      "room": "kitchen",
+      "addsSpots": 4,
+      "requires": "shelf_rack",
+      "townLevel": 2,
+      "description": "Room for 4 more kits. Your cabin humidifier and fan cover it."
+    },
+    {
       "id": "grow_tent",
       "name": "Grow tent",
       "price": 150,
@@ -174,6 +193,17 @@
       "addsSpots": 8,
       "requires": "shelf_rack",
       "description": "A zip-up tent for the spare room with two wire shelves: room for 8 more bags. It keeps the air damp, but all 8 bags share it."
+    },
+    {
+      "id": "grow_tent2",
+      "name": "Second grow tent",
+      "price": 300,
+      "kind": "slot",
+      "room": "tent2",
+      "addsSpots": 8,
+      "requires": "grow_tent",
+      "townLevel": 2,
+      "description": "Another zip-up tent: 8 more bags that share their air. The climate controller covers both."
     },
     {
       "id": "climate_controller",
@@ -190,7 +220,11 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Humidifier and fan in one box for the tent. Keeps all 8 bags damp and airy on its own. Picking and mold are still up to you."
+      "description": "Humidifier and fan in one box for the tent. Keeps all 8 bags damp and airy on its own (it covers a second tent too). Picking and mold are still up to you.",
+      "rooms": [
+        "tent",
+        "tent2"
+      ]
     },
     {
       "id": "shed_roof",
@@ -210,7 +244,10 @@
       "room": "shed",
       "rooms": [
         "shed",
-        "shed2"
+        "shed2",
+        "shed3",
+        "shed4",
+        "shed5"
       ],
       "requires": "shed_roof",
       "autoHumidity": {
@@ -226,7 +263,10 @@
       "room": "shed",
       "rooms": [
         "shed",
-        "shed2"
+        "shed2",
+        "shed3",
+        "shed4",
+        "shed5"
       ],
       "requires": "shed_roof",
       "autoFreshAir": {
@@ -244,7 +284,10 @@
       "room": "shed",
       "rooms": [
         "shed",
-        "shed2"
+        "shed2",
+        "shed3",
+        "shed4",
+        "shed5"
       ],
       "requires": "shed_roof",
       "autoHumidity": {
@@ -266,12 +309,51 @@
       "room": "shed2",
       "rooms": [
         "shed",
-        "shed2"
+        "shed2",
+        "shed3",
+        "shed4",
+        "shed5"
       ],
       "addsSpots": 8,
       "requires": "shed_roof",
       "humidityDropFactor": 0.6,
       "description": "Insulation and a second rack of 8 bags. The shed stops being drafty and holds its damp air."
+    },
+    {
+      "id": "shed_rack3",
+      "name": "Lean-to rack",
+      "price": 600,
+      "kind": "slot",
+      "soldAt": "shed",
+      "room": "shed3",
+      "addsSpots": 8,
+      "requires": "shed_walls",
+      "townLevel": 2,
+      "description": "Knock a lean-to onto the side of the shed and put up a third rack of 8 bags."
+    },
+    {
+      "id": "shed_rack4",
+      "name": "Shed loft rack",
+      "price": 1000,
+      "kind": "slot",
+      "soldAt": "shed",
+      "room": "shed4",
+      "addsSpots": 8,
+      "requires": "shed_rack3",
+      "townLevel": 3,
+      "description": "Floor the rafters and hang a fourth rack of 8 bags up in the shed loft."
+    },
+    {
+      "id": "shed_rack5",
+      "name": "Back room",
+      "price": 1600,
+      "kind": "slot",
+      "soldAt": "shed",
+      "room": "shed5",
+      "addsSpots": 8,
+      "requires": "shed_rack4",
+      "townLevel": 4,
+      "description": "Dig out the old back room and fit a fifth rack of 8 bags."
     },
     {
       "id": "shed_cleanroom",
@@ -281,7 +363,10 @@
       "room": "shed",
       "rooms": [
         "shed",
-        "shed2"
+        "shed2",
+        "shed3",
+        "shed4",
+        "shed5"
       ],
       "requires": "shed_walls",
       "moldFactor": 0.5,
@@ -323,7 +408,10 @@
       "room": "loft",
       "rooms": [
         "loft",
-        "loft2"
+        "loft2",
+        "loft3",
+        "loft4",
+        "loft5"
       ],
       "requires": "loft_buy",
       "autoFreshAir": {
@@ -341,7 +429,10 @@
       "room": "loft",
       "rooms": [
         "loft",
-        "loft2"
+        "loft2",
+        "loft3",
+        "loft4",
+        "loft5"
       ],
       "requires": "loft_buy",
       "autoHumidity": {
@@ -363,11 +454,50 @@
       "room": "loft2",
       "rooms": [
         "loft",
-        "loft2"
+        "loft2",
+        "loft3",
+        "loft4",
+        "loft5"
       ],
       "addsSpots": 8,
       "requires": "loft_buy",
       "description": "Haul out the old nets and floats and put up a second rack of 8 bags."
+    },
+    {
+      "id": "loft_rack3",
+      "name": "Loft rack 3",
+      "price": 700,
+      "kind": "slot",
+      "soldAt": "loft",
+      "room": "loft3",
+      "addsSpots": 8,
+      "requires": "loft_rack2",
+      "townLevel": 2,
+      "description": "More space under the rafters: a third rack of 8 bags."
+    },
+    {
+      "id": "loft_rack4",
+      "name": "Loft rack 4",
+      "price": 1100,
+      "kind": "slot",
+      "soldAt": "loft",
+      "room": "loft4",
+      "addsSpots": 8,
+      "requires": "loft_rack3",
+      "townLevel": 3,
+      "description": "A fourth rack of 8 bags along the sea wall."
+    },
+    {
+      "id": "loft_rack5",
+      "name": "Boathouse rack",
+      "price": 1700,
+      "kind": "slot",
+      "soldAt": "loft",
+      "room": "loft5",
+      "addsSpots": 8,
+      "requires": "loft_rack4",
+      "townLevel": 4,
+      "description": "The old boathouse next door, cleared and racked: 8 more bags."
     },
     {
       "id": "logyard_buy",
@@ -389,6 +519,42 @@
       "addsSpots": 8,
       "requires": "logyard_buy",
       "description": "Clear the brambles and build a second two-shelf rack: 8 more logs."
+    },
+    {
+      "id": "logyard_rack3",
+      "name": "Log rack 3",
+      "price": 700,
+      "kind": "slot",
+      "soldAt": "logyard",
+      "room": "logyard3",
+      "addsSpots": 8,
+      "requires": "logyard_rack2",
+      "townLevel": 2,
+      "description": "Clear more brambles and build a third two-shelf rack: 8 more logs."
+    },
+    {
+      "id": "logyard_rack4",
+      "name": "Log rack 4",
+      "price": 1100,
+      "kind": "slot",
+      "soldAt": "logyard",
+      "room": "logyard4",
+      "addsSpots": 8,
+      "requires": "logyard_rack3",
+      "townLevel": 3,
+      "description": "A fourth two-shelf rack under the tarp: 8 more logs."
+    },
+    {
+      "id": "logyard_rack5",
+      "name": "Creekside rack",
+      "price": 1700,
+      "kind": "slot",
+      "soldAt": "logyard",
+      "room": "logyard5",
+      "addsSpots": 8,
+      "requires": "logyard_rack4",
+      "townLevel": 4,
+      "description": "A shady rack down by the creek: 8 more logs."
     },
     {
       "id": "guide_shiitake",
@@ -434,7 +600,10 @@
       "room": "logyard",
       "rooms": [
         "logyard",
-        "logyard2"
+        "logyard2",
+        "logyard3",
+        "logyard4",
+        "logyard5"
       ],
       "requires": "logyard_buy",
       "autoHumidity": {
@@ -450,7 +619,10 @@
       "room": "logyard",
       "rooms": [
         "logyard",
-        "logyard2"
+        "logyard2",
+        "logyard3",
+        "logyard4",
+        "logyard5"
       ],
       "requires": "logyard_buy",
       "autoFreshAir": {
@@ -468,7 +640,10 @@
       "room": "logyard",
       "rooms": [
         "logyard",
-        "logyard2"
+        "logyard2",
+        "logyard3",
+        "logyard4",
+        "logyard5"
       ],
       "requires": "logyard_buy",
       "autoHumidity": {
@@ -500,6 +675,61 @@
       "room": "cannery",
       "requires": "cannery_buy",
       "description": "Dry two batches at once."
+    },
+    {
+      "id": "cannery_dry3",
+      "name": "Third drying rack",
+      "price": 300,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_rack2",
+      "townLevel": 2,
+      "description": "Dry three batches at once."
+    },
+    {
+      "id": "cannery_dry4",
+      "name": "Fourth drying rack",
+      "price": 500,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_dry3",
+      "townLevel": 3,
+      "description": "Dry four batches at once."
+    },
+    {
+      "id": "cannery_oven",
+      "name": "Drying oven",
+      "price": 700,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_rack2",
+      "townLevel": 3,
+      "description": "Dried packs are ready one night sooner (never less than one night)."
+    },
+    {
+      "id": "cannery_tea2",
+      "name": "Second tea table",
+      "price": 350,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_buy",
+      "townLevel": 2,
+      "description": "Make two batches of tea or broth at once."
+    },
+    {
+      "id": "cannery_tea3",
+      "name": "Third tea table",
+      "price": 600,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_tea2",
+      "townLevel": 4,
+      "description": "Make three batches of tea or broth at once."
     },
     {
       "id": "cannery_dehumidifier",
@@ -575,6 +805,30 @@
       "description": "The tiled milking parlour, scrubbed and racked: 8 more trays."
     },
     {
+      "id": "barn_level6",
+      "name": "Barn level 6: the silo room",
+      "price": 3500,
+      "kind": "slot",
+      "soldAt": "barn",
+      "room": "barn6",
+      "addsSpots": 8,
+      "requires": "barn_level5",
+      "townLevel": 3,
+      "description": "Fit out the base of the old silo: a rack of 8 trays in the cool round room."
+    },
+    {
+      "id": "barn_level7",
+      "name": "Barn level 7: the hay barn",
+      "price": 5000,
+      "kind": "slot",
+      "soldAt": "barn",
+      "room": "barn7",
+      "addsSpots": 8,
+      "requires": "barn_level6",
+      "townLevel": 4,
+      "description": "The big hay barn across the yard, cleared and racked: 8 more trays."
+    },
+    {
       "id": "guide_cremini",
       "name": "Cremini growing notes",
       "price": 80,
@@ -603,7 +857,9 @@
         "barn2",
         "barn3",
         "barn4",
-        "barn5"
+        "barn5",
+        "barn6",
+        "barn7"
       ],
       "requires": "barn_buy",
       "autoHumidity": {
@@ -622,7 +878,9 @@
         "barn2",
         "barn3",
         "barn4",
-        "barn5"
+        "barn5",
+        "barn6",
+        "barn7"
       ],
       "requires": "barn_buy",
       "autoFreshAir": {
@@ -643,7 +901,9 @@
         "barn2",
         "barn3",
         "barn4",
-        "barn5"
+        "barn5",
+        "barn6",
+        "barn7"
       ],
       "requires": "barn_buy",
       "autoHumidity": {
@@ -667,7 +927,9 @@
         "barn2",
         "barn3",
         "barn4",
-        "barn5"
+        "barn5",
+        "barn6",
+        "barn7"
       ],
       "requires": "barn_buy",
       "moldFactor": 0.5,

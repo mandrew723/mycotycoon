@@ -1,32 +1,36 @@
 {
-  "_readme": "The old cannery on the Port Bellows dock (Andrew, 17 Dec: teas and dried packs first, tinctures later as the big step). Change numbers here to rebalance; no coding needed. All prices are guesses. BUYING: the cannery and its gear are in economy.json ('soldAt': 'cannery'). 'cannery_buy' opens the drying room with one drying rack and the tea table; 'cannery_rack2' adds a second drying rack; 'cannery_dehumidifier' stops damp days spoiling drying batches. STATIONS: each station holds one batch at a time. 'needs' is the item you must own for the station to exist. RECIPES: a batch takes 'grams' of one mushroom from your basket (lowest grades first, so leftovers and grade C get used; mushrooms kept back for orders are never used) plus 'supplies' dollars of bags or boxes, and makes 'makes' products. It's ready 'days' mornings later. Loading takes 'loadMinutes' of clock time and a short mini-game ('steps', same format as activities.json; the item '{mushroom}' shows the recipe's own mushroom). The product's grade is the average grade of the mushrooms that went in. 'price' is what the apothecary pays for one grade A product; grade B and C get 'gradeMultiplier' of it (products even out grades, which is why grade C mushrooms are worth processing). 'frame' is its picture in public/assets/pixel/products.png (counted from 0). 'lore' is the light-touch line on the label (03c: always 'said to', never medical advice). DAMP DAYS: a drying batch loaded on a day whose weather is in 'dampWeather' has 'dampChance' of dropping one grade, unless you own the dehumidifier. THE APOTHECARY: buys products. Each week (Monday to Sunday) it pays full price for up to 'weeklyMax' of each product; past that, 'overflowFactor' of the price. The kitchen licence (economy.json, 'kitchen_licence', bought at the apothecary) is needed before it will buy anything.",
+  "_readme": "The old cannery on the Port Bellows dock (Andrew, 17 Dec: teas and dried packs first, tinctures later as the big step). Change numbers here to rebalance; no coding needed. All prices are guesses. BUYING: the cannery and its gear are in economy.json ('soldAt': 'cannery'). 'cannery_buy' opens the drying room with one drying rack and the tea table; 'cannery_rack2' adds a second drying rack; 'cannery_dehumidifier' stops damp days spoiling drying batches. STATIONS: each station holds one batch at a time. 'needs' is the item you must own for the station to exist. RECIPES: a batch takes 'grams' of one mushroom from your basket (lowest grades first, so leftovers and grade C get used; mushrooms kept back for orders are never used) plus 'supplies' dollars of bags or boxes, and makes 'makes' products. It's ready 'days' mornings later. Loading takes 'loadMinutes' of clock time and a short mini-game ('steps', same format as activities.json; the item '{mushroom}' shows the recipe's own mushroom). The product's grade is the average grade of the mushrooms that went in. 'price' is what the apothecary pays for one grade A product; grade B and C get 'gradeMultiplier' of it (products even out grades, which is why grade C mushrooms are worth processing). 'frame' is its picture in public/assets/pixel/products.png (counted from 0). 'lore' is the light-touch line on the label (03c: always 'said to', never medical advice). DAMP DAYS: a drying batch loaded on a day whose weather is in 'dampWeather' has 'dampChance' of dropping one grade, unless you own the dehumidifier. THE APOTHECARY: buys products. Each week (Monday to Sunday) it pays full price for up to 'weeklyMax' of each product; past that, 'overflowFactor' of the price. The kitchen licence (economy.json, 'kitchen_licence', bought at the apothecary) is needed before it will buy anything. MORE STATIONS (19 Dec, guesses): 'cannery_dry3', 'cannery_dry4' (drying racks 3 and 4), 'cannery_tea2', 'cannery_tea3' (tea tables 2 and 3) and 'cannery_oven' are bought at the cannery once Port Bellows has grown to the town level written on each item ('townLevel' in economy.json). THE OVEN makes every drying batch ready 'ovenDaysSaved' night sooner, never less than one night; dried packs now take 'days': 2 without it (they took 1 before, which left the oven nothing to save). THE APOTHECARY GROWS with Port Bellows: every 'weeklyMax' is multiplied by the town's demand (25% more per town level, the same as the markets).",
   "gradeMultiplier": { "A": 1, "B": 0.85, "C": 0.7 },
   "dampWeather": ["rainy", "foggy"],
   "dampChance": 0.5,
   "stations": [
     { "id": "dry1", "name": "Drying rack", "kind": "dry", "needs": "cannery_buy" },
     { "id": "dry2", "name": "Second drying rack", "kind": "dry", "needs": "cannery_rack2" },
-    { "id": "tea", "name": "Tea table", "kind": "tea", "needs": "cannery_buy" }
+    { "id": "dry3", "name": "Third drying rack", "kind": "dry", "needs": "cannery_dry3" },
+    { "id": "dry4", "name": "Fourth drying rack", "kind": "dry", "needs": "cannery_dry4" },
+    { "id": "tea", "name": "Tea table", "kind": "tea", "needs": "cannery_buy" },
+    { "id": "tea2", "name": "Second tea table", "kind": "tea", "needs": "cannery_tea2" },
+    { "id": "tea3", "name": "Third tea table", "kind": "tea", "needs": "cannery_tea3" }
   ],
   "recipes": [
     {
       "id": "dried_pearl", "frame": 0, "name": "Dried pearl oyster pack", "short": "Dried pearl", "kind": "dry",
-      "speciesId": "pearl_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 42,
+      "speciesId": "pearl_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 2, "price": 42,
       "lore": "Sun-dried and shelf-stable. Folks say oysters are kind to your heart."
     },
     {
       "id": "dried_blue", "frame": 1, "name": "Dried blue oyster pack", "short": "Dried blue", "kind": "dry",
-      "speciesId": "blue_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 46,
+      "speciesId": "blue_oyster", "grams": 300, "supplies": 2, "makes": 1, "days": 2, "price": 46,
       "lore": "Dried slow so the blue holds. A cook's favourite for broth."
     },
     {
       "id": "dried_lions", "frame": 2, "name": "Dried lion's mane pack", "short": "Dried lion's mane", "kind": "dry",
-      "speciesId": "lions_mane", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 75,
+      "speciesId": "lions_mane", "grams": 300, "supplies": 2, "makes": 1, "days": 2, "price": 75,
       "lore": "Shaggy white chunks, dried. Said to sharpen the mind."
     },
     {
       "id": "dried_chestnut", "frame": 3, "name": "Dried chestnut pack", "short": "Dried chestnut", "kind": "dry",
-      "speciesId": "chestnut", "grams": 300, "supplies": 2, "makes": 1, "days": 1, "price": 53,
+      "speciesId": "chestnut", "grams": 300, "supplies": 2, "makes": 1, "days": 2, "price": 53,
       "lore": "Nutty little caps, dried for winter stews."
     },
     {
@@ -40,6 +44,7 @@
       "lore": "Just add hot water. Folks say it's what you want on a foggy day."
     }
   ],
+  "ovenDaysSaved": 1,
   "loadMinutes": 30,
   "steps": {
     "dry": [

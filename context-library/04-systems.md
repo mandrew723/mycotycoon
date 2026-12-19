@@ -85,6 +85,15 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
+## 4.4a More racks, kept in step with town growth (built 19 Dec, game v0.33.0; all numbers 🟡)
+✅ Decided (Andrew, 19 Dec, Q-61): "If the towns grow with more sales in the markets, we need a few extra expansions for every grow room. And the cannery needs a few more too." Built as `build-brief-expansions.md`.
+- **The rule:** an expansion can only be bought once the town its building is in has reached a set town level (`townLevel` on the shop item in `economy.json`; towns come from `rooms.json`; the cannery is in Port Bellows). A locked item reads "Needs Saltmere town level 3 (you're level 2)". Things you already own stay owned. So when a town grows and its market takes 25% more, you can add a rack to supply it.
+- **Home (Port Bellows):** kitchen shelf $120 (4 kits, a new "Kitchen" tab, level 2), second grow tent $300 (level 2), old shed lean-to $600 (level 2), shed loft rack $1,000 (level 3), back room $1,600 (level 4). The shed has five levels in all.
+- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $1,100 (3), $1,700 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $3,500 (town level 3), level 7 the hay barn $5,000 (level 4).
+- Each new rack needs the one before it. Every building screen shows "level N of M". Gear that says it covers every rack (humidifiers, fans, climate systems, air filters, misting lines, scrubbers), the species room lists and staff places all include the new racks. Bigger rooms spread mold more widely, so risk grows with reward.
+- The kitchen shelf is its own space (not extra spots on the cabin shelf) so the picture and the bag layout stay simple. The cabin humidifier and fan cover it.
+- Home can now show up to nine place buttons stacked down the left edge of the grow screen (cabin, kitchen, tent, tent 2, shed 1 to 5).
+
 ## 4.4b Weather and forecast (first version built 🟡)
 ✅ **Andrew, 2 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
 🟡 How it works now (numbers in `src/data/weather.json`):
