@@ -114,4 +114,4 @@ Cremini picked the day they're ready stay cremini. Left **two more days** (day 2
 4. Labels and brand; Cannery hand and Runner; cordyceps.
 
 ### Wages grow with the place (Andrew, 19 Dec) ✅ idea, 🟡 numbers
-Bigger places cost more to look after. A person is paid their usual wage for the first rack or room you own in their place, plus **$3 a day** for each extra rack or room there (`perExtraRoom` in `staff.json`). Example: someone at your land with 9 racks and rooms earns the base wage + $24. The Hire help screen shows the current wage and how many racks/rooms each person covers. The $3 is a guess: check it against what a building earns (the "about a quarter of earnings" rule above).
+Bigger places cost more to look after. A person is paid their usual wage for the first rack or room you own in their place, plus **$2 a day** for each extra rack or room there (`perExtraRoom` in `staff.json`). Example: someone at your land with 9 racks and rooms earns the base wage + $16. The Hire help screen shows the current wage and how many racks/rooms each person covers. The $2 is a guess: check it against what a building earns (the "about a quarter of earnings" rule above).
