@@ -26,7 +26,6 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
 | mush-*.png | 48x48 | one mushroom each (listed in src/data/catalog.json) | catalog and basket cards; shown as a dark shadow until discovered |
-| (stand-in) | | | `mush-chestnut.png` is not drawn yet (art requests #60 and #61). `crisp()` in src/ui/pixel.ts makes it from the pearl oyster picture tinted with the species.json tint; real art with that file name replaces it automatically |
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
 | ui-icons.png | 12 x 16x16 | mist, fan, clean, harvest, coins, basket, sleep, notebook, drop, thermometer, map, padlock | buttons |
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
@@ -44,3 +43,5 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-trays.png | 324x60 | 6 frames of 54x60, same order as grow-bags | barn compost trays |
 | cremini-stages.png / golden-oyster-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late (cremini's last frame also shows the opened portobello caps) | on trays / bags |
 | mush-cremini.png / mush-portobello.png / mush-golden-oyster.png | 48x48 | | catalog, market |
+| chestnut-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on bags (net loft) |
+| mush-chestnut.png | 48x48 | | catalog, market |
