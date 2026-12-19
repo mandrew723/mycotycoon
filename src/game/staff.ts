@@ -63,7 +63,7 @@ export function hire(s: GameState, id: string, place: string): string {
 export function letGo(s: GameState, id: string): string {
   const p = person(id);
   s.staff = hired(s).filter((h) => h.id !== id);
-  const msg = `You let ${p?.name ?? 'them'} go. No hard feelings: they'll be around town if you need them again.`;
+  const msg = `You fired ${p?.name ?? 'them'}. No hard feelings: they'll be around town if you need them again.`;
   log(s, msg);
   return msg;
 }

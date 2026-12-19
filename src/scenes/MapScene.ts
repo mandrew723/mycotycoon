@@ -1169,7 +1169,7 @@ export class MapScene extends Phaser.Scene {
       const on = k === tab;
       const b = this.button(c, 190 + k * (tabW + 8), top + 80, tabW, 44, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
-      b.setAlpha(on ? 1 : 0.7);
+      b.setSelected(on);
     });
     // The items on this page
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
@@ -1254,7 +1254,7 @@ export class MapScene extends Phaser.Scene {
       const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
       const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
       const tb = this.button(c, 176 + i * 312, top + 80, 296, 40, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
-      if (r !== tab) tb.setAlpha(0.55); // the open tab stands out
+      tb.setSelected(r === tab); // the open tab looks pushed in; the other stays bright because you can tap it
     });
     Staff.STAFF.people.filter((p) => p.role === tab).forEach((p, k) => {
       const y = top + 130 + k * 70;
@@ -1272,7 +1272,7 @@ export class MapScene extends Phaser.Scene {
         const at = places.findIndex((pl) => pl.id === h.place);
         const other = places.length > 1 ? places[(at + 1) % places.length] : undefined;
         this.button(c, 560, y + 4, 104, 50, other ? `To ${other.short}` : 'Hired', () => { if (other) reopen(Staff.hire(s, p.id, other.id)); }).setEnabled(!!other);
-        this.button(c, 672, y + 4, 104, 50, 'Let go', () => reopen(Staff.letGo(s, p.id)));
+        this.button(c, 672, y + 4, 104, 50, 'Fire', () => reopen(Staff.letGo(s, p.id)));
       } else {
         // One button per place they could work (two or three side by side)
         const bw = Math.floor((216 - (places.length - 1) * 8) / places.length);
