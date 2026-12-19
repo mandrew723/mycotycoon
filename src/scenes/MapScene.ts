@@ -979,20 +979,23 @@ export class MapScene extends Phaser.Scene {
       const art = artFor(g.speciesId);
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
       const left = T.demandLeft(this.s, m, g.speciesId);
-      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 300);
+      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 270);
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
       const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
-      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 300);
+      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 270);
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
-      this.button(c, 548, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
-      c.add(this.add.text(624, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      // "Full" = the most the market pays full price for today (what's left of its demand), never more than you have
+      const fullPick = crate || left === undefined ? maxPick : Math.min(maxPick, Math.floor(left));
+      this.button(c, 514, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
+      c.add(this.add.text(584, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
       // Steps of 100 g, but the last step takes whatever is left (so 250 g can all be sold)
-      this.button(c, 656, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
-      this.button(c, 706, y + 4, 66, 44, pick >= maxPick && maxPick > 0 ? 'None' : 'All', () => set(pick >= maxPick ? 0 : maxPick)).setEnabled(open && maxPick > 0);
+      this.button(c, 612, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
+      this.button(c, 662, y + 4, 56, 44, 'Full', () => set(fullPick)).setEnabled(open && fullPick > 0 && pick !== fullPick);
+      this.button(c, 724, y + 4, 60, 44, pick >= maxPick && maxPick > 0 ? 'None' : 'All', () => set(pick >= maxPick ? 0 : maxPick)).setEnabled(open && maxPick > 0);
     });
     if (pages > 1) {
       this.text(c, 190, top + 352, `Page ${page + 1} of ${pages}`, 14, C.dim);
