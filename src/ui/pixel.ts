@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import speciesData from '../data/species.json';
 
 // Shared pixel-art helpers. The art is made by ChatGPT from art-direction/chatgpt-art-brief.md
 // and lives in public/assets/pixel/. Every picture is drawn exactly 2x its real size.
@@ -22,9 +23,33 @@ export function loadSharedArt(scene: Phaser.Scene) {
   scene.load.spritesheet('ui-icons', 'assets/pixel/ui-icons.png', { frameWidth: 16, frameHeight: 16 });
 }
 
-/** Keep pixel art crisp when scaled up (no blurring). */
+/**
+ * Keep pixel art crisp when scaled up (no blurring).
+ * A mushroom picture that hasn't been drawn yet (e.g. mush-chestnut) is made here as a stand-in:
+ * the pearl oyster picture, coloured with the 'tint' set for that mushroom in species.json.
+ */
 export function crisp(scene: Phaser.Scene, keys: string[]) {
-  for (const k of keys) if (scene.textures.exists(k)) scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  for (const k of keys) {
+    if (!scene.textures.exists(k)) makeStandIn(scene, k);
+    if (scene.textures.exists(k)) scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
+}
+
+function makeStandIn(scene: Phaser.Scene, key: string) {
+  const tint = key.startsWith('mush-') ? (speciesData as Record<string, { tint?: string }>)[key.slice(5)]?.tint : undefined;
+  const base = 'mush-pearl-oyster';
+  if (!tint || !scene.textures.exists(base)) return;
+  const src = scene.textures.get(base).getSourceImage() as CanvasImageSource & { width: number; height: number };
+  const tex = scene.textures.createCanvas(key, src.width, src.height);
+  if (!tex) return;
+  const ctx = tex.getContext();
+  ctx.drawImage(src, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, src.width, src.height);
+  ctx.globalCompositeOperation = 'destination-in'; // keep the see-through background see-through
+  ctx.drawImage(src, 0, 0);
+  tex.refresh();
 }
 
 /**
