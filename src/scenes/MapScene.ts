@@ -46,8 +46,8 @@ interface MapData {
   woodsToX: number;
   areas: Area[];
   start: Record<string, number[]>;
-  places: Record<string, { name: string; tile: number[]; travelMinutes?: number; mini?: number[] }>;
-  miniMap: { route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
+  places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
+  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
   rows: string[];
   objects: MapObject[];
 }
@@ -1436,7 +1436,7 @@ export class MapScene extends Phaser.Scene {
   private openTravel() {
     const here = this.area().id;
     const H = 470;
-    const { c, close, top } = this.modal('Signpost', `Tap a place you've walked to before to fast travel there. Trips take ${G.ECON.fastTravelMinutes} minutes, longer to farther towns.`, H);
+    const { c, close, top } = this.modal('Signpost', `Tap a place you've walked to before to fast travel there. Short hops are quick; the farther the town, the longer the trip.`, H);
     // The little map
     const mx = 180, my = top + 92, mw = 600, mh = 270;
     const at = (p: number[]): [number, number] => [mx + (p[0] / 100) * mw, my + (p[1] / 100) * mh];
@@ -1501,7 +1501,7 @@ export class MapScene extends Phaser.Scene {
         continue;
       }
       // The trip takes as long as the farther end needs (Saltmere is a longer ride than cabin to town)
-      const mins = Math.max(G.ECON.fastTravelMinutes, p.travelMinutes ?? 0, MAP.places[here]?.travelMinutes ?? 0);
+      const mins = this.travelMinutes(id);
       const bw = 128;
       const bx = Phaser.Math.Clamp(px - bw / 2, mx + 4, mx + mw - bw - 4);
       this.button(c, bx, py + 16, bw, 44, `Go · ${mins} min`, () => {
@@ -1515,7 +1515,23 @@ export class MapScene extends Phaser.Scene {
 
   /** How long a fast trip from here to a place takes: as long as the farther end needs. */
   private travelMinutes(id: string) {
-    return Math.max(G.ECON.fastTravelMinutes, MAP.places[id]?.travelMinutes ?? 0, MAP.places[this.area().id]?.travelMinutes ?? 0);
+    // Add up the road legs between here and there (shortest way), never less than the basic trip time
+    let from = this.area().id;
+    if (!MAP.miniMap.legs.some(([a, b]) => a === from || b === from)) {
+      // Out in the woods or on a road: count from the nearest stop on the map
+      const near = (id: string) => Math.abs(MAP.places[id].tile[0] - this.tx) + Math.abs(MAP.places[id].tile[1] - this.ty);
+      from = Object.keys(MAP.places).sort((a, b) => near(a) - near(b))[0];
+    }
+    const best: Record<string, number> = { [from]: 0 };
+    const todo = [from];
+    while (todo.length) {
+      const at = todo.shift()!;
+      for (const [a, b, mins] of MAP.miniMap.legs) {
+        const next = a === at ? b : b === at ? a : undefined;
+        if (next && (best[next] === undefined || best[at] + mins < best[next])) { best[next] = best[at] + mins; todo.push(next); }
+      }
+    }
+    return Math.max(G.ECON.fastTravelMinutes, best[id] ?? 0);
   }
 
   /** Moves the player to a place on the map (the clock runs on the way). The caller closes any menu first. */
