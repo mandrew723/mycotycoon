@@ -335,7 +335,8 @@ export class MapScene extends Phaser.Scene {
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
-    const label = list.length === 1 ? list[0].short : `${list.length} things need you at home`;
+    const allHome = list.every((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === 'home');
+    const label = list.length === 1 ? list[0].short : `${list.length} things need you${allHome ? ' at home' : ''}`;
     this.alertChip.setVisible(list.length > 0)
       .setText(`${urgent ? '\u26A0' : '\u2605'} ${label}  (tap)`)
       .setBackgroundColor(hex(urgent ? C.danger : C.button));
@@ -345,11 +346,44 @@ export class MapScene extends Phaser.Scene {
     if (fresh.length) this.say(fresh.map((a) => a.text).join(' '));
   }
 
+  /**
+   * "Your mushrooms need you": what needs attention, grouped by where it is (the cabin, the net loft,
+   * the log yard, the barn), with a button to fast travel to each place (Andrew, 18 Dec).
+   */
   private showAlerts() {
+    if (this.overlay) return;
     const list = G.attentionList(this.s);
     if (!list.length) return;
-    const home = this.s.visited.includes('town') ? 'Walk back to the cabin, or use a signpost to fast travel home.' : 'Walk back to the cabin to take care of it.';
-    showPopup(this, 'Your mushrooms need you', list.map((a) => '\u2022 ' + a.text).join('\n') + '\n\n' + home);
+    // Where each kind of grow space is, as a stop on the map
+    const PLACE: Record<string, { stop: string; label: string }> = {
+      home: { stop: 'cabin', label: 'At your cabin' },
+      saltmere: { stop: 'saltmere', label: 'The net loft in Saltmere' },
+      fernhollow: { stop: 'fernhollow', label: 'The log yard in Fernhollow' },
+      hollisbend: { stop: 'hollisbend', label: 'The barn in Hollis Bend' },
+    };
+    const MAXLINES = 4;
+    const groups = Object.keys(PLACE).map((town) => ({
+      town, ...PLACE[town],
+      items: list.filter((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === town),
+    })).filter((g) => g.items.length);
+    const rows = groups.reduce((n, g) => n + Math.min(g.items.length, MAXLINES) + (g.items.length > MAXLINES ? 1 : 0), 0);
+    const h = Math.min(520, 150 + groups.length * 92 + rows * 24);
+    const { c, close, top } = this.modal('Your mushrooms need you', 'Tap a place to fast travel there.', h);
+    let y = top + 88;
+    for (const g of groups) {
+      this.text(c, 180, y, g.label, 18, C.cream, 600);
+      y += 28;
+      g.items.slice(0, MAXLINES).forEach((a) => { this.text(c, 196, y, '\u2022 ' + a.text, 15, C.tan, 590); y += 24; });
+      if (g.items.length > MAXLINES) { this.text(c, 196, y, `...and ${g.items.length - MAXLINES} more`, 15, C.dim, 590); y += 24; }
+      const here = this.area().id === g.stop;
+      const known = g.stop === 'cabin' || this.s.visited.includes(g.stop);
+      if (here) this.text(c, 196, y, 'You are here. Go inside to take care of it.', 15, C.amber, 590);
+      else if (!known) this.text(c, 196, y, 'Walk there once first, then you can fast travel.', 15, C.amber, 590);
+      else this.button(c, 196, y - 2, 320, 40, `Go to ${MAP.places[g.stop].name} · ${this.travelMinutes(g.stop)} min`, () => { close(); this.fastTravel(g.stop); }, C.button, C.buttonEdge);
+      y += 44;
+    }
+    this.button(c, 480 - 100, top + h - 62, 200, 48, 'Close', close);
+    this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
   private say(text: string) {
@@ -1464,20 +1498,31 @@ export class MapScene extends Phaser.Scene {
       const bx = Phaser.Math.Clamp(px - bw / 2, mx + 4, mx + mw - bw - 4);
       this.button(c, bx, py + 16, bw, 44, `Go · ${mins} min`, () => {
         close();
-        const bedtime = G.advanceClock(this.s, mins);
-        if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
-        [this.tx, this.ty] = p.tile;
-        this.facing = 'down';
-        this.path = [];
-        this.placePlayer();
-        this.cameras.main.centerOn(this.player.x, this.player.y);
-        saveGame(this.s);
-        this.refreshHud();
-        this.checkTown();
+        this.fastTravel(id);
       }, C.button, C.buttonEdge);
     }
     this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
+  }
+
+  /** How long a fast trip from here to a place takes: as long as the farther end needs. */
+  private travelMinutes(id: string) {
+    return Math.max(G.ECON.fastTravelMinutes, MAP.places[id]?.travelMinutes ?? 0, MAP.places[this.area().id]?.travelMinutes ?? 0);
+  }
+
+  /** Moves the player to a place on the map (the clock runs on the way). The caller closes any menu first. */
+  private fastTravel(id: string) {
+    const p = MAP.places[id];
+    const bedtime = G.advanceClock(this.s, this.travelMinutes(id));
+    if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
+    [this.tx, this.ty] = p.tile;
+    this.facing = 'down';
+    this.path = [];
+    this.placePlayer();
+    this.cameras.main.centerOn(this.player.x, this.player.y);
+    saveGame(this.s);
+    this.refreshHud();
+    this.checkTown();
   }
 
   // ---------- Saltmere, the next town up the coast ----------
