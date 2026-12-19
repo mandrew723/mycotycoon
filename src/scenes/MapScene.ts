@@ -1363,7 +1363,12 @@ export class MapScene extends Phaser.Scene {
     });
     const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
     this.text(c, 190, top + 414, info, 15, message ? C.amber : C.tan, 580).setMaxLines(2);
-    this.button(c, 350, top + 458, 260, 52, 'Leave', close);
+    if (tab === 'picker' && s.owned.includes('barn_buy')) {
+      // Cremini left two days open into portobellos; say whether pickers wait for that (Andrew, 19 Dec)
+      const on = Staff.pickPortobellos(s);
+      this.button(c, 190, top + 458, 400, 52, `Cremini: ${on ? 'wait for portobellos' : 'pick as cremini'}`, () => reopen(Staff.setPickPortobellos(s, !on)), C.activity, C.activityEdge);
+      this.button(c, 620, top + 458, 150, 52, 'Leave', close);
+    } else this.button(c, 350, top + 458, 260, 52, 'Leave', close);
   }
 
   // ---------- The old cannery and the apothecary (Andrew, 17 Dec) ----------

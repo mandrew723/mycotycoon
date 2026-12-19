@@ -707,7 +707,7 @@ function morningForGrow(s: GameState, g: Grow, lost: boolean, roomId: string): s
   } else if (g.stage === 'ready') {
     const phase = readyPhase(g);
     report.push(phase === 'old'
-      ? (sp.ripens ? 'The caps are starting to open. Pick now for cremini, or wait for portobellos (and more risk of mold).' : 'The cap edges are starting to curl up. Harvest soon.')
+      ? (sp.ripens ? 'The caps are starting to open. Pick now for cremini, or wait one more day for portobellos (heavier and worth more, with more risk of mold).' : 'The cap edges are starting to curl up. Harvest soon.')
       : phase === 'ripe' ? `${sp.ripens!.text} Pick today: any longer and they go over.`
       : 'White spore dust covers the shelf. They\'re overripe.');
   } else if (g.stage === 'resting' && g.daysInStage >= sp.restDays) {
@@ -738,11 +738,11 @@ export function stageLabel(g: Grow | null): { title: string; detail: string } {
     case 'ready': {
       const phase = readyPhase(g);
       return phase === 'perfect'
-        ? { title: 'Ready!', detail: sp.ripens ? 'Perfect little buttons. Pick now, or wait for portobellos.' : 'Perfect size. Harvest today.' }
+        ? { title: 'Ready!', detail: sp.ripens ? 'Perfect little buttons. Pick now for cremini, or wait 2 more days and they open into portobellos.' : 'Perfect size. Harvest today.' }
         : phase === 'old'
-          ? { title: 'Getting old', detail: sp.ripens ? 'Caps starting to open. Pick for cremini, or wait for portobellos.' : 'Edges curling. Harvest soon.' }
+          ? { title: 'Getting old', detail: sp.ripens ? 'Caps starting to open. Pick for cremini, or wait 1 more day for portobellos.' : 'Edges curling. Harvest soon.' }
           : phase === 'ripe'
-            ? { title: `${sp.ripens!.name}!`, detail: 'Caps wide open: heavier and worth more. Pick today.' }
+            ? { title: `${sp.ripens!.name}!`, detail: 'Caps wide open: heavier and worth more. Pick today, or they go over.' }
             : { title: 'Overripe', detail: 'Dropping spores. Still edible.' };
     }
     case 'resting':

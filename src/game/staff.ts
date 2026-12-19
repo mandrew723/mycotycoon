@@ -1,7 +1,7 @@
 // Staff: named townsfolk you hire at the job board once you own a building in a second town.
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
-import { CONTAM, harvest, log, onMorning, roomOf, species, needsCare } from './growLogic';
+import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, species, needsCare } from './growLogic';
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
@@ -39,6 +39,23 @@ export function hiredAs(s: GameState, id: string) {
 
 export function wagesPerDay(s: GameState): number {
   return hired(s).reduce((n, h) => n + (person(h.id)?.wage ?? 0), 0);
+}
+
+/**
+ * Cremini left two days after they're ready open into portobellos: heavier and pricier, but riskier (Andrew, 19 Dec).
+ * Barn pickers pick cremini the morning they're ready, unless you switch this on: then they leave each cremini tray
+ * until its caps have opened, and pick it as a portobello.
+ */
+export function pickPortobellos(s: GameState): boolean {
+  return !!s.staffPortobello;
+}
+export function setPickPortobellos(s: GameState, on: boolean): string {
+  s.staffPortobello = on;
+  const msg = on
+    ? 'Your pickers will now leave cremini for two days and pick them as portobellos: heavier and worth more, but the longer trays wait the more mold risk.'
+    : 'Your pickers will pick cremini as soon as they\'re ready.';
+  log(s, msg);
+  return msg;
 }
 
 export function hire(s: GameState, id: string, place: string): string {
@@ -88,10 +105,12 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
   const slip = mistakeChance(h.daysWorked);
   h.daysWorked++;
   if (p.role === 'picker') {
-    let bags = 0, grams = 0, slips = 0;
+    let bags = 0, grams = 0, slips = 0, waiting = 0;
     for (const i of spots) {
       const g = s.grows[i];
       if (!g || g.stage !== 'ready') continue;
+      // Cremini still waiting to open into portobellos (only when you've asked for that)
+      if (species(g.speciesId).ripens && pickPortobellos(s) && ['perfect', 'old'].includes(readyPhase(g))) { waiting++; continue; }
       const before = s.basket.length;
       harvest(s, i);
       const lot = s.basket[before];
@@ -103,9 +122,10 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
         slips++;
       }
     }
-    if (!bags) return `${who}: nothing was ready to pick. Paid $${p.wage}.`;
+    const wait = waiting ? ` ${waiting} cremini tray${waiting === 1 ? ' is' : 's are'} being left to open into portobellos.` : '';
+    if (!bags) return `${who}: nothing was ready to pick.${wait} Paid $${p.wage}.`;
     const oops = slips ? ` (bruised ${slips === 1 ? 'one bag' : `${slips} bags`} a little: a grade lower)` : '';
-    return `${who} picked ${bags} bag${bags === 1 ? '' : 's'}, ${grams} g, into your basket${oops}. Paid $${p.wage}.`;
+    return `${who} picked ${bags} bag${bags === 1 ? '' : 's'}, ${grams} g, into your basket${oops}.${wait} Paid $${p.wage}.`;
   }
   // Keeper: cut out mold spots and wipe down every bag in their place
   let cut = 0, missed = 0;

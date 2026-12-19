@@ -103,6 +103,10 @@ Andrew (19 Dec): the cannery needs a few more expansions as towns grow. Each nee
 - The drying room shows three stations a page with arrows.
 - Tinctures stay the later big step (Q-49), not built.
 
+## Barn cremini and pickers ✅ (Andrew, 19 Dec; built in game v0.34.0, wording 🟡)
+Cremini picked the day they're ready stay cremini. Left **two more days** (day 2 after ready) the caps open into portobellos: about 20% heavier and pricier, but more mold risk; day 1 is "getting old" and a day past that they go overripe. The on-screen card, the morning report, the cremini growing notes and kit now all say this in plain words.
+- Concern: a hired picker picks every ready bag the morning it's ready, so it would only ever pick cremini. Fix: a switch on the **Hire help** screen (Pickers tab, once you own the barn): **"Cremini: pick as cremini"** (default, as before) or **"Cremini: wait for portobellos"**. With the second, pickers leave each cremini tray until its caps have opened, then pick it as a portobello, and the morning report says how many trays are still being left. One setting for all pickers.
+
 ## Build order (when Andrew says go) 🟡
 1. Cannery visible on the dock + drying room + dried packs and teas + the apothecary.
 2. Kitchen licence + extraction bench + tinctures + reishi.
