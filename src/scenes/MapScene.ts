@@ -1272,21 +1272,34 @@ export class MapScene extends Phaser.Scene {
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
       if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
-      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 300);
+      this.text(c, 250, y, `${p.name} · ${role.name} · $${p.wage} a day`, 17, C.cream, 280);
       const where = h ? `Works at ${Staff.STAFF.places[h.place]?.name ?? 'your land'}. ` : '';
-      this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 300).setMaxLines(2);
+      this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).setMaxLines(2);
+      // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
+      const dropdown = (bx: number, bw: number, label: string, current: string | undefined, onPick: (id: string) => void) => {
+        this.button(c, bx, y + 4, bw, 50, `${label} \u25BC`, () => {
+          const mh = places.length * 42 + 10;
+          const my = y + 58 + mh > top + 505 ? y - mh : y + 58; // open upwards when near the bottom of the panel
+          const menu = this.add.container(0, 0);
+          const catcher = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.35).setOrigin(0).setInteractive();
+          catcher.on('pointerup', () => menu.destroy()); // tap anywhere else to close
+          menu.add([catcher, framePanel(this, bx - 20, my, bw + 40, mh)]);
+          places.forEach((pl, i) => {
+            menu.add(new Button(this, bx - 12, my + 6 + i * 42, bw + 24, 38, `${pl.id === current ? '\u2713 ' : ''}${pl.short}`, () => { menu.destroy(); onPick(pl.id); },
+              pl.id === current ? C.plain : C.button, pl.id === current ? C.plainEdge : C.buttonEdge));
+          });
+          c.add(menu);
+        }, C.button, C.buttonEdge);
+      };
       if (h) {
-        // Move them to the next place in the list
-        const at = places.findIndex((pl) => pl.id === h.place);
-        const other = places.length > 1 ? places[(at + 1) % places.length] : undefined;
-        this.button(c, 560, y + 4, 104, 50, other ? `To ${other.short}` : 'Hired', () => { if (other) reopen(Staff.hire(s, p.id, other.id)); }).setEnabled(!!other);
-        this.button(c, 672, y + 4, 104, 50, 'Fire', () => reopen(Staff.letGo(s, p.id)));
+        const here = places.find((pl) => pl.id === h.place);
+        if (places.length > 1) dropdown(540, 150, here?.short ?? 'Move', h.place, (id) => { if (id !== h.place) reopen(Staff.hire(s, p.id, id)); });
+        else this.button(c, 540, y + 4, 150, 50, 'Hired', () => {}).setEnabled(false);
+        this.button(c, 700, y + 4, 76, 50, 'Fire', () => reopen(Staff.letGo(s, p.id)));
+      } else if (places.length > 1) {
+        dropdown(560, 216, 'Hire at', undefined, (id) => reopen(Staff.hire(s, p.id, id)));
       } else {
-        // One button per place they could work (two or three side by side)
-        const bw = Math.floor((216 - (places.length - 1) * 8) / places.length);
-        places.forEach((pl, i) => {
-          this.button(c, 560 + i * (bw + 8), y + 4, bw, 50, places.length > 1 ? pl.short : 'Hire', () => reopen(Staff.hire(s, p.id, pl.id)), C.button, C.buttonEdge);
-        });
+        this.button(c, 560, y + 4, 216, 50, 'Hire', () => reopen(Staff.hire(s, p.id, places[0].id)), C.button, C.buttonEdge);
       }
     });
     const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
