@@ -31,6 +31,9 @@ Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to gi
 | `03c-medicinal-lore.md` | Real mushrooms and their supposed health benefits, handled lightly, to use if we want. No magic mushrooms. |
 | `species-roster.csv` | All 65 species in one table. Opens in Excel or Numbers; Claude Code can load it as game data. |
 | `04-systems.md` | How growing, contamination, money, upgrades, skills and customers work. |
+| `milestones.md` | **Running list** of every milestone and town welcome: what sets it off, what it says, what it points at. Add rows whenever a town or building is built. |
+| `build-brief-milestones.md` | Brief: milestones, town welcomes and the Journey tab (Q-63). |
+| `build-brief-your-kits.md` | Brief: the Kits chip as a picture menu with a Kits tab and a Growing tab (Q-62). |
 | `build-brief-expansions.md` | Step 5 brief: more racks for every building and more cannery stations, gated by town level. |
 | `04d-processing-and-staff.md` | Late game: the cannery for dried goods, teas and tinctures, and hiring staff (first proposal). |
 | `05-art-and-audio.md` | Look, feel, and sound direction. |
@@ -118,3 +121,7 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.62 (19 Dec 2026):** Step 5 built (game v0.33.0, Q-61, 🟡 numbers): expansions that need the town to have grown (shed to 5 racks, loft and log yard to 5, barn to 7, kitchen shelf, second tent; cannery gets 2 drying racks, 2 tea tables and an oven; the apothecary takes 25% more per Port Bellows level). Dried packs now take 2 nights without the oven. See `04-systems.md` 4.4a.
 - **v0.63 (19 Dec 2026):** Orders page built (game v0.34.0): a tab on the Catalog screen and a button on the basket screen list every open order with what's in the basket, what's growing in time, and how much is still to grow (`04-systems.md` 4.5f).
 - **v0.64 (19 Dec 2026):** Cremini-to-portobello timing explained in plain words in the game (two more days after ready), and a Hire help switch so barn pickers can wait for portobellos instead of always picking cremini (`04d-processing-and-staff.md`, game v0.34.0, on PR #49).
+- **v0.65 (20 Dec 2026):** Brief for a graphical Your Kits menu: Kits tab and Growing tab, big readable cards (Q-62, `build-brief-your-kits.md`).
+- **v0.66 (20 Dec 2026):** Graphical Your Kits menu built (game v0.34.1, Q-62, PR #51): a Kits tab and a Growing tab of big picture cards, nothing under 16px, building buttons, supplies stand-ins until `ui-supplies` art arrives. The bag-picture rules moved to a shared `src/ui/bagArt.ts` (`04-systems.md` 4.5g).
+- **v0.67 (20 Dec 2026):** Milestones decided (Q-63): a running list in `milestones.md` (well done + next step, and a welcome for each new town), plus `build-brief-milestones.md`. Q-64 and Q-65 open.
+- **v0.35.0 (20 Dec 2026): milestones and town welcomes.** Starter tips and milestones are now one guide (`src/data/milestones.json`; the running list is `milestones.md`). Milestone cards congratulate and point to the next step with a glowing arrow (an edge arrow when the place is off screen); a multi-page welcome shows on the first walk into Port Bellows, Saltmere, Fernhollow and Hollis Bend and pauses the clock; a Journey tab in the Mycopedia keeps the next step and every card shown. Old saves skip what they've passed. S2 no longer mentions sleep; S2b shows at 9 PM on day 1. Goal and badge banners show first. Rule for every build from now on: a new town, building or gate adds its rows to `milestones.md` and `milestones.json`.

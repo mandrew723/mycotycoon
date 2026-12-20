@@ -298,9 +298,14 @@ export class MapScene extends Phaser.Scene {
     showGuide(this, this.s, 'map');
   }
 
-  /** For the new-player guide: outdoors, tips don't point at anything. */
-  guideTarget(): Phaser.Geom.Rectangle | undefined {
-    return undefined;
+  /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
+  guideTarget(_tipId: string, point?: string): Phaser.Geom.Rectangle | undefined {
+    if (!point) return undefined;
+    if (point === 'mycopedia') return this.catalogBtn.getBounds();
+    const o = MAP.objects.find((x) => x.id === point);
+    if (!o) return undefined;
+    const cam = this.cameras.main;
+    return new Phaser.Geom.Rectangle(o.x * TS - cam.scrollX, o.y * TS - cam.scrollY, o.w * TS, o.h * TS);
   }
 
   guideBusy(): boolean {
@@ -338,9 +343,10 @@ export class MapScene extends Phaser.Scene {
       stroke: '#22302b', strokeThickness: 3,
     }).setOrigin(0.5, 1)).setInteractive({ useHandCursor: true }).setVisible(false);
     this.actBtn.on('pointerup', () => this.interactAhead());
-    this.toast = fixed(this.add.text(480, 104, '', {
+    // Kept to the left of the guide card (top right) so the two never cover each other
+    this.toast = fixed(this.add.text(290, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
-      wordWrap: { width: 760 }, align: 'center',
+      wordWrap: { width: 500 }, align: 'center',
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
@@ -437,7 +443,7 @@ export class MapScene extends Phaser.Scene {
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
     this.refreshPrompt();
-    if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
+    if (this.overlay || popupOpen(this) || Guide.clockHeld()) return; // the clock pauses while a shop, menu or town welcome is open
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
@@ -785,11 +791,14 @@ export class MapScene extends Phaser.Scene {
   private checkTown() {
     const a = this.area();
     this.placeText?.setText(a.name);
+    // A town welcome (src/data/milestones.json) shows once per game, even in a save that knew the town before the guide
+    const welcome = Guide.welcomeFor(this.s, a.id);
+    if (welcome) Guide.requestWelcome(welcome.id);
     if (this.s.visited.includes(a.id)) return;
     this.s.visited.push(a.id);
     if (a.id === 'town') {
       G.log(this.s, 'You walked into Port Bellows for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
     } else if (a.id === 'coast') {
       this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
     } else if (a.id === 'headland') {
@@ -797,7 +806,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The headland! Sea grass and wind. Shaggy manes pop up here, more after rain.\nThey melt into ink within hours, so sell them the same day.');
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
     } else if (a.id === 'riverroad') {
       this.say('The river road. Ferns as tall as you, the river talking to itself, and Fernhollow somewhere ahead to the north.');
     } else if (a.id === 'mosswood') {
@@ -805,10 +814,10 @@ export class MapScene extends Phaser.Scene {
       this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
     } else if (a.id === 'hollisbend') {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
     }
     saveGame(this.s);
   }
@@ -1169,6 +1178,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The general store, with its items grouped into tabs by type. */
   private openStore(tab = 0, page = 0, message = '') {
+    Guide.mark(this.s, 'went_store');
     const open = E.isOpen('store', this.s.minutes);
     const stock = E.storeItems(this.s);
     const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
@@ -1715,6 +1725,7 @@ export class MapScene extends Phaser.Scene {
     const cafe = T.SALT.cafe;
     const t = T.saltmere(this.s);
     const open = T.isOpenAt(cafe, this.s.minutes);
+    if (open) Guide.mark(this.s, 'tess_asked'); // Tess has told you about her trial order
     const { c, close, top } = this.modal(cafe.name, open ? 'Warm bread, sea-fog windows, a chalkboard menu.' : `Closed right now. Open ${T.hoursOf(cafe)}.`, 420);
     const bottom = top + 420 - 76;
     if (!open) {

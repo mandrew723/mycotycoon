@@ -1,0 +1,288 @@
+{
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' makes the glowing arrow ('Show me'): a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast'), or 'mycopedia'. Indoors, pointing at a building puts the arrow on Go outside. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "title": "Tip",
+  "milestoneTitle": "Milestone",
+  "skipLabel": "Skip tips",
+  "skipConfirm": "Turn off tips and milestones? Tap again",
+  "gotItLabel": "Got it",
+  "welcomeButtons": { "back": "Back", "next": "Next", "done": "Done", "pageOf": "{n} of {total}", "readAgain": "Read again" },
+  "caughtUp": "You're all caught up! Tend your kits, sell at the market and explore.",
+  "steps": [
+    {
+      "id": "open_kit",
+      "name": "Your first kit",
+      "tip": true,
+      "cabin": "Welcome to your cabin! Your first grow kit is ready. Tap the + on the shelf to open it.",
+      "map": "Your first grow kit is waiting on the cabin shelf. Walk back to the cabin and go inside to start it.",
+      "point": "cabin"
+    },
+    {
+      "id": "wait",
+      "name": "Kit started",
+      "tip": true,
+      "cabin": "Kit started! It stays sealed for a few days while the white fuzz fills the bag. Nothing to do yet, so go outside and explore: the woods have wild mushrooms and Port Bellows is down the road."
+    },
+    {
+      "id": "bedtime",
+      "name": "Bedtime",
+      "tip": true,
+      "cabin": "It's getting late! Tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens.",
+      "map": "It's getting late! Head home and tap the moon to sleep. Your kit keeps growing overnight.",
+      "point": "cabin"
+    },
+    {
+      "id": "care",
+      "name": "The bag opens",
+      "tip": true,
+      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line."
+    },
+    {
+      "id": "daily",
+      "name": "Your daily routine",
+      "tip": true,
+      "cabin": "Mushrooms grow overnight. Each morning: Mist, Fan, then Sleep (the moon). Bags dry out a little at night, so a Mist before bed helps."
+    },
+    {
+      "id": "harvest",
+      "name": "Ready to harvest",
+      "cabin": "Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)",
+      "map": "Your mushrooms are ready to pick! Head home to harvest them.",
+      "point": "cabin"
+    },
+    {
+      "id": "sell",
+      "name": "First harvest",
+      "text": "You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk.",
+      "point": "market"
+    },
+    {
+      "id": "store",
+      "name": "First sale",
+      "text": "First sale, the hobby is earning! Money buys more kits, growing guides and gear at the general store (open {store}). Your bag will rest, then fruit again.",
+      "point": "store",
+      "gotIt": true
+    },
+    {
+      "id": "finale",
+      "name": "The basics",
+      "tip": true,
+      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has odd jobs for spare hours. Happy growing!",
+      "map": "That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "gotIt": true
+    }
+  ],
+  "extras": [
+    {
+      "id": "explore",
+      "name": "Exploring",
+      "tip": true,
+      "map": "Tap where you want to walk (or use the arrow keys). Sparkles in the woods are wild mushrooms you can pick. Follow the road to Port Bellows for the market, the store and odd jobs.",
+      "gotIt": true
+    },
+    {
+      "id": "mold",
+      "name": "First mold",
+      "cabin": "Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away.",
+      "gotIt": true
+    },
+    {
+      "id": "goals",
+      "name": "First goal",
+      "text": "You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward.",
+      "point": "mycopedia",
+      "gotIt": true
+    },
+    {
+      "id": "first_order",
+      "name": "First order",
+      "text": "Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders.",
+      "point": "mycopedia",
+      "gotIt": true
+    },
+    {
+      "id": "order_done",
+      "name": "First order delivered",
+      "text": "Order filled! Orders pay better than the market, so keep an eye out for more.",
+      "gotIt": true
+    },
+    {
+      "id": "first_wild",
+      "name": "First wild find",
+      "text": "A wild find! Wild mushrooms start out \"unconfirmed\". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are.",
+      "point": "house1",
+      "gotIt": true
+    },
+    {
+      "id": "two_kits",
+      "name": "Two kits growing",
+      "text": "Two kits going! A humidifier or a timer fan from the general store does the misting or fanning for you.",
+      "point": "store",
+      "gotIt": true
+    },
+    {
+      "id": "rack",
+      "name": "A shelving rack",
+      "text": "More shelf space! When the shelf is full, a grow tent for the spare room is next, at the general store.",
+      "point": "store",
+      "gotIt": true
+    },
+    {
+      "id": "tent",
+      "name": "A grow tent",
+      "text": "Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
+      "point": "shed",
+      "gotIt": true
+    },
+    {
+      "id": "shed",
+      "name": "The shed is open",
+      "text": "The shed is open for growing! When you're ready to sell more, follow the Coast Road east of Port Bellows to Saltmere.",
+      "point": "sign-coast",
+      "gotIt": true
+    },
+    {
+      "id": "shed_sealed",
+      "name": "Shed walls sealed",
+      "text": "Sealed walls! The old cannery on the Port Bellows dock is for sale. It turns mushrooms into teas and dried packs.",
+      "point": "cannery",
+      "gotIt": true
+    },
+    {
+      "id": "town_level",
+      "name": "A town grows",
+      "text": "{town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there.",
+      "gotIt": true
+    },
+    {
+      "id": "tess_asks",
+      "name": "Tess's trial order",
+      "text": "Tess wants {grams} g of grade {grade} mushrooms you grew. Bring them to her café (open {cafe}).",
+      "point": "salt-cafe"
+    },
+    {
+      "id": "tess_done",
+      "name": "Tess vouched for you",
+      "text": "Tess vouched for you! Buy your stall permit ({permit}) at the Saltmere harbour market (open {saltmere_market}).",
+      "point": "salt-market"
+    },
+    {
+      "id": "permit",
+      "name": "Saltmere stall permit",
+      "text": "You can sell in Saltmere now. Two markets means twice the full-price demand.",
+      "gotIt": true
+    },
+    {
+      "id": "loft",
+      "name": "The net loft",
+      "text": "Your loft is ready. Chestnut notes and kits are sold at the loft. Once you own the chestnut notes, Tess orders chestnuts every {tess_day}.",
+      "point": "salt-loft",
+      "gotIt": true
+    },
+    {
+      "id": "letter",
+      "name": "Wren's letter",
+      "text": "Wren gave you a letter for Otis! Take the River Road north from Port Bellows to Fernhollow.",
+      "point": "sign-river"
+    },
+    {
+      "id": "member",
+      "name": "Co-op member",
+      "text": "You're a co-op member! You can sell here, shop here, and buy the log yard out back.",
+      "point": "fern-logyard",
+      "gotIt": true
+    },
+    {
+      "id": "logyard",
+      "name": "The log yard",
+      "text": "Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard.",
+      "gotIt": true
+    },
+    {
+      "id": "booked",
+      "name": "Inspection booked",
+      "text": "Inspector Maple comes tomorrow morning. Cut out any mold tonight!",
+      "gotIt": true
+    },
+    {
+      "id": "failed",
+      "name": "Inspection failed",
+      "text": "Not this time. Clean up the mold; the inspector will be back on day {day}, no charge.",
+      "gotIt": true
+    },
+    {
+      "id": "certified",
+      "name": "Certified",
+      "text": "Certified! Gus at the grocer will buy from you, and the Pruitts will sell you the barn.",
+      "point": "hollis-grocer",
+      "gotIt": true
+    },
+    {
+      "id": "barn",
+      "name": "The big red barn",
+      "text": "The barn grows cremini in trays. Wait two days past ready and they open into portobellos, which sell for more.",
+      "point": "hollis-barn",
+      "gotIt": true
+    },
+    {
+      "id": "contract",
+      "name": "First grocer contract",
+      "text": "Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row.",
+      "point": "mycopedia",
+      "gotIt": true
+    }
+  ],
+  "welcomes": [
+    {
+      "id": "welcome_town",
+      "area": "town",
+      "name": "Port Bellows",
+      "pages": [
+        { "title": "Port Bellows", "text": "Welcome to town! Here's a quick look at what's here. Tap Next and the arrow will show you each place." },
+        { "title": "Farmers' market", "text": "Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.", "point": "market" },
+        { "title": "General store", "text": "Kits, growing guides and gear. It's open {store}.", "point": "store" },
+        { "title": "Wren's cottage", "text": "Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
+        { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
+        { "title": "Signpost", "text": "You've walked here, so the signposts now let you travel fast between places you know.", "point": "sign-town" },
+        { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later.", "point": "cannery" }
+      ]
+    },
+    {
+      "id": "welcome_saltmere",
+      "area": "saltmere",
+      "name": "Saltmere",
+      "pages": [
+        { "title": "Saltmere", "text": "A harbour town up the coast. Its market buys a lot of blue oyster." },
+        { "title": "Harbour market", "text": "It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.", "point": "salt-market" },
+        { "title": "Tess's café", "text": "Tess can vouch for you. Talk to her (open {cafe}).", "point": "salt-cafe" },
+        { "title": "The net loft", "text": "An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.", "point": "salt-loft" },
+        { "title": "Signpost", "text": "Fast travel to Saltmere is unlocked.", "point": "sign-saltmere" }
+      ]
+    },
+    {
+      "id": "welcome_fernhollow",
+      "area": "fernhollow",
+      "name": "Fernhollow",
+      "pages": [
+        { "title": "Fernhollow", "text": "A mill village on the river, inland from Port Bellows." },
+        { "title": "River co-op", "text": "Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.", "point": "fern-coop" },
+        { "title": "The log yard", "text": "Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
+        { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
+        { "title": "Signpost", "text": "Fast travel to Fernhollow is unlocked.", "point": "sign-fernhollow" }
+      ]
+    },
+    {
+      "id": "welcome_hollisbend",
+      "area": "hollisbend",
+      "name": "Hollis Bend",
+      "pages": [
+        { "title": "Hollis Bend", "text": "A farm valley east of Fernhollow. Big buyers, big rules." },
+        { "title": "County office", "text": "Book a food-safety inspection ({certificate}). If every grow spot is mold-free that morning, you're certified.", "point": "hollis-office" },
+        { "title": "Wholesale grocer", "text": "Gus buys grown mushrooms by the {crate} crate, any amount, at a lower price. Certified growers only. Open {grocer}.", "point": "hollis-grocer" },
+        { "title": "Feed & seed", "text": "The same kits and gear as the general store.", "point": "hollis-feed" },
+        { "title": "The big red barn", "text": "The Pruitts will sell it, but only to a certified grower.", "point": "hollis-barn" },
+        { "title": "The old oak", "text": "Locals say something special grows at its roots now and then.", "point": "hollis-oak" },
+        { "title": "Signpost", "text": "Fast travel to Hollis Bend is unlocked.", "point": "sign-hollis" }
+      ]
+    }
+  ]
+}
