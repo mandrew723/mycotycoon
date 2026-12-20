@@ -157,11 +157,15 @@ export class MapScene extends Phaser.Scene {
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
     // Art still on its way (art requests #62 to #64): flat stand-ins show until these files exist
     if (!this.textures.exists('map-hen')) this.load.image('map-hen', 'assets/pixel/map-hen.png');
+    // Road blockers: two frames each, closed then open (48x48 each, shown 2x)
+    for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
+      if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
+    }
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, ['map-hen', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -803,10 +807,21 @@ export class MapScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(3);
     parts.push(g);
     const fake: MapObject = { id: `block-${id}`, sprite: '', x: 0, y: 0, w: 1, h: 1, label: r.label, note: r.note };
+    const art = { bridge: 'map-bridge-out', toll: 'map-tollgate', farm: 'map-farmgate' }[r.look];
+    const useArt = this.textures.exists(art);
+    if (useArt) {
+      // Painted blocker (closed frame) standing on the blocked tile(s); the farm gate is drawn once, in the middle
+      const at = r.look === 'farm' ? [r.blocks[Math.floor(r.blocks.length / 2)]] : r.blocks;
+      for (const [bx, by] of at) {
+        const sc = r.look === 'farm' ? PX * 1.5 : r.look === 'toll' ? PX * 0.6 : PX;
+        parts.push(this.add.image(bx * TS + TS / 2, by * TS + TS, art, 0).setOrigin(0.5, 1).setScale(sc).setDepth(3));
+      }
+    }
     for (const [bx, by] of r.blocks) {
       this.blocked[by][bx] = true;
       this.objectAt[by][bx] = fake;
       const x = bx * TS, y = by * TS;
+      if (useArt) continue;
       if (r.look === 'bridge') {
         // Broken planks, a rope across and a white board
         g.fillStyle(0x4b3322, 1).fillRect(x, y + 6, TS, TS - 12);
@@ -823,7 +838,8 @@ export class MapScene extends Phaser.Scene {
       }
     }
     const [lx, ly] = r.blocks[0];
-    parts.push(this.add.text(lx * TS + TS / 2, ly * TS - 4, r.label, {
+    // The painted bridge carries its own "Bridge out" board
+    if (!(useArt && r.look === 'bridge')) parts.push(this.add.text(lx * TS + TS / 2, ly * TS - 4, r.label, {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
     }).setOrigin(0.5, 1).setDepth(3));
     this.roadBlocks[id] = parts;
