@@ -1903,28 +1903,24 @@ export class MapScene extends Phaser.Scene {
       + `${tick(t.permit)} 2. Buy a stall permit at the harbour market: $${T.SALT.permit.price}.`;
   }
 
-  /** The signpost at the east edge of Port Bellows: what's up the coast, and what it takes. */
   /** A road sign's words: "Road closed: ..." (or "Road open") first, then what's needed. The flavour paragraph goes to make room. */
-  private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
+  private roadSignBody(id: Roads.RoadId, walk: string): string {
     const open = Roads.roadOpen(this.s, id);
     if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
     else Guide.mark(this.s, `read_${id}`); // reading the open sign clears its "road open" card
     // While the road is shut, only say how to open it. The steps for selling in the town beyond come once it's open
     // (they can't be done from this side: the harbour market, Tess's café and the co-op are all up the road).
     if (!open) return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].meanwhile}`;
-    return `${Roads.signLine(this.s, id)}\n\n${how}\n\n${walk}`;
+    // Once open, the sign just reminds you what's up the road (Andrew, 20 Dec), not how to sell there
+    return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].there}\n\n${walk}`;
   }
 
   private openRoadSign() {
     const t = T.saltmere(this.s);
     const been = this.s.visited.includes('saltmere');
     const { c, close, top } = this.modal('Coast Road  →  Saltmere', 'A harbour town up the coast. Marge\'s sister Tess runs a café there.', 440);
-    const why = `Every market only pays full price for so much of each mushroom a day. Once Port Bellows has plenty, a second market is how a bigger farm keeps paying.`;
-    const how = t.permit
-      ? 'You have a stall in Saltmere. Sell there when Port Bellows is full up.'
-      : `To sell in Saltmere:\n${this.saltmereSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the coast road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('coast', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('coast', walk), 16, C.tan, 580);
     this.button(c, 350, top + 440 - 76, 260, 56, 'Got it', close);
   }
 
@@ -2042,10 +2038,8 @@ export class MapScene extends Phaser.Scene {
     const t = T.fernhollow(this.s);
     const been = this.s.visited.includes('fernhollow');
     const { c, close, top } = this.modal('River Road  →  Fernhollow', 'A mill village up the river, in the old mossy forest. Otis runs the co-op there.', 460);
-    const why = 'The co-op is another market, and lion\'s mane sells especially well up there. Across the river, the mossy woods hide chanterelles.';
-    const how = t.member ? 'You\'re a co-op member. Sell there any day it\'s open.' : `To sell at the co-op:\n${this.fernSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk north up the river road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('river', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('river', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 
@@ -2083,10 +2077,8 @@ export class MapScene extends Phaser.Scene {
   private openValleySign() {
     const been = this.s.visited.includes('hollisbend');
     const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns and a grain elevator.', 460);
-    const why = `The wholesale grocer there buys by the crate, any amount, any day, at ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% of the usual price. It's the first market that never runs out of demand.`;
-    const how = T.hollisbend(this.s).certified ? "You're certified. Sell to the grocer any day it's open." : `To sell to the grocer:\n${T.inspectionSteps(this.s)}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('valley', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('valley', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 
