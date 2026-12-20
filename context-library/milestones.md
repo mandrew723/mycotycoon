@@ -88,7 +88,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 |---|---|---|---|---|---|
 | `letter_ready` | Ready for Wren's letter | ✅ You've identified 3 different wild mushrooms yourself with the field guide (Andrew, 20 Dec), no letter yet | You've named {letter_ids} wild mushrooms yourself! Wren will want to hear about it. Visit her cottage in Port Bellows. | Wren's cottage | You get the letter |
 | `letter` | Wren's letter | You visit Wren after identifying 3 kinds yourself (she writes the letter) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
-| `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open. | Log yard | Log yard bought, or you read the open valley road sign |
+| `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open. | Log yard | Log yard bought, or you read the open valley road sign |
 | `logyard` | The log yard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | – | Only Got it |
 
 ### 2f. Hollis Bend (chapter 4)
@@ -121,7 +121,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 **Fernhollow** (first walk into `fernhollow`, id `welcome_fernhollow`)
 1. **Fernhollow.** A mill village on the river, inland from Port Bellows.
 2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.
-3. **The log yard.** Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
+3. **The log yard.** East of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
 5. **Signpost.** Fast travel to Fernhollow is unlocked.
 
@@ -182,3 +182,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
 - **20 Dec (shed tip):** the `shed` card now points to the general store and the shed automations (humidifier, timer fan, climate system) instead of Saltmere; it closes when you buy one. `coast_open` still tells the Saltmere story.
+- **20 Dec (log yard):** wording fixed: the Fernhollow log yard is east of the co-op (was 'out back'), in the member card, welcome page, Otis's line, shop text and co-op screens.

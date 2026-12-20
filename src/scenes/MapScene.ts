@@ -2277,7 +2277,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard out back, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard east of the co-op, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {
@@ -2400,7 +2400,7 @@ export class MapScene extends Phaser.Scene {
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: bought ? `The log yard · level ${level} of ${items.length}` : 'The log yard',
-      subtitle: (bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
+      subtitle: (bought ? 'Your log yard, east of the mill.' : 'For sale, east of the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
