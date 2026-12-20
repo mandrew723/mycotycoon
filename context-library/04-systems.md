@@ -260,3 +260,14 @@ The road to each next town is blocked just past its signpost until you have its 
 - No tip or milestone mentions sleeping before evening: the only sleep card is the day-1 bedtime tip from 9 PM.
 - Save slots moved out of Activities into a small Menu button (bottom right of the cabin and the map). The menu has Save slots and a Tips and milestones on/off switch.
 - Closed shops are obvious (Andrew, 20 Dec): on the map every shop with opening hours (farmers' market, general store, apothecary, Saltmere market and café, Fernhollow co-op, Hollis Bend grocer, county office, feed & seed) is dimmed with a red "Closed · opens 8:00 AM" sign after hours, and shows an amber "Closes 4:00 PM" sign in its last hour. Tapping a closed door still says when it opens. Hours come from the existing data files.
+
+### 4.5j Co-op ranks 🟡 (Andrew, 20 Dec 2026, Q-67; game v0.38.0)
+- Andrew's problem: the $350 co-op share let you sell at the co-op, but once paid there was little reason to sell there; it was one more market taking about the same amounts as the coast.
+- ✅ Co-op ranks (Andrew picked "ranks" from the coordinator's brainstorm). ✅ Standing must drop if you stop selling at the co-op (Andrew).
+- ✅ Fade speed (Andrew, 20 Dec): points shrink 10% every morning, so a week away loses about half.
+- 🟡 How it works: every dollar you make selling at the co-op is a standing point. Ranks: Member (0), Bronze (300 points), Silver (900), Gold (2,000). Bronze: the co-op pays 5% more and takes 25% more of each mushroom at full price; Silver +10% / +50%; Gold +15% / +75%. Slipping a rank (or gaining one) is a line in the morning report.
+- 🟡 Pacing guess: selling about $30 a day there on average holds Bronze, about $90 holds Silver, about $200 holds Gold (steady points are roughly 10x the daily average).
+- The co-op market shows "Co-op standing: rank · points · next rank at N"; tap it for what each rank gives. Otis's desk lists member perks before you buy the share; the "Co-op member" milestone mentions ranks.
+- Numbers and words: `src/data/towns.json` (`fernhollow.ranks`). Rules: `src/game/coopRank.ts`.
+- Not built (from the brainstorm, ask Andrew first): rank perks like rare spawn, cheaper logs, steady prices, a request board, supply credit.
+- ❌ Otis's consignment shelf (Claude's first idea): Andrew said no for now (20 Dec). 🔒 LATER: consignment is held for the island expansion (see 07-open-questions Q-68).

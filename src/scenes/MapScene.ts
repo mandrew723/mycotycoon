@@ -6,6 +6,7 @@ import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
 import * as T from '../game/towns';
+import * as Rank from '../game/coopRank';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
@@ -176,10 +177,11 @@ export class MapScene extends Phaser.Scene {
     if (!this.textures.exists('ui-flip')) this.load.image('ui-flip', 'assets/pixel/ui-flip.png');
     if (!this.textures.exists('item-field-guide')) this.load.image('item-field-guide', 'assets/pixel/item-field-guide.png');
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
+    if (!this.textures.exists('ui-coop-ranks')) this.load.spritesheet('ui-coop-ranks', 'assets/pixel/ui-coop-ranks.png', { frameWidth: 24, frameHeight: 24 });
   }
 
   create() {
-    crisp(this, ['id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1419,6 +1421,8 @@ export class MapScene extends Phaser.Scene {
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
       orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+    } else if (m === 'fernhollow') {
+      orderLine = this.standingText(c, 190, y);
     } else if (a || tess) {
       orderLine = this.text(c, 190, y, `📋 Open orders (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}) need some of your mushrooms. You'll be warned if you sell too many.`, 14, C.cream, 590);
     }
@@ -1461,6 +1465,22 @@ export class MapScene extends Phaser.Scene {
       }, C.activity, C.activityEdge).setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
     }
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
+  }
+
+  /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
+  private standingText(c: Phaser.GameObjects.Container, x: number, y: number) {
+    // The rank badge (ui-coop-ranks art #69: member, bronze, silver, gold) sits left of the words.
+    // Shown at its real 24px here (not 2x), so the line stays short enough for a full sell screen.
+    const frame = Math.max(0, Rank.RANKS.list.findIndex((r) => r.id === Rank.rank(this.s).id));
+    const badge = this.add.image(x + 12, y, 'ui-coop-ranks', frame).setOrigin(0.5, 0);
+    c.add(badge);
+    const t = this.text(c, x + 30, y, `${Rank.standingLine(this.s)}  ⓘ`, 14, C.gold, 560);
+    // Pad the words so the line is as tall as the badge, centred beside it
+    const pad = Math.max(0, Math.ceil((24 - t.height) / 2));
+    t.setPadding(0, pad, 0, pad);
+    badge.setY(y + Math.max(0, (t.height - 24) / 2));
+    t.setInteractive({ useHandCursor: true }).on('pointerup', () => showPopup(this, 'Co-op standing', `${Rank.RANKS.words.about}\n\n${Rank.ranksTable()}`));
+    return t;
   }
 
   /** The Fernhollow river co-op shop (members): the same kits, guides and gear as the general store. */
@@ -2202,7 +2222,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard out back, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {

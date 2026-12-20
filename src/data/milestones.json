@@ -226,7 +226,7 @@
     {
       "id": "member",
       "name": "Co-op member",
-      "text": "You're a co-op member! You can sell here, shop here, and buy the log yard out back. Members also ride the grain cart: the valley road to Hollis Bend is open.",
+      "text": "You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
       "point": "fern-logyard",
       "gotIt": true
     },

@@ -47,6 +47,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | mush-chestnut.png | 48x48 | | catalog, market |
 | mush-hen-of-the-woods.png | 48x48 | | catalog, market (art request #62) |
 | ui-ribbons.png | 64x16 | 4 frames of 16x16: bronze, silver, gold, gold with a star | Goals page and banners (art request #63) |
+| ui-coop-ranks.png | 96x24 | 4 frames of 24x24: Member, Bronze, Silver, Gold | Co-op standing line at the Fernhollow co-op market (art request #69) |
 | ui-supplies.png | 192x48 | 4 frames of 48x48: straw bundle, straw bag, rich compost, compost heap | Your Kits menu supply cards (art request #65) |
 | ui-pointer.png | 72x24 | 3 frames of 24x24: arrow pointing right, brighter arrow, sparkle ring | The guide's direction arrow (art request #67; acorn and leaves removed by Andrew, 20 Dec) |
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |

@@ -113,7 +113,7 @@ Pages, each with the arrow on that building:
 | ID | Sets it off | Card says | Points at |
 |---|---|---|---|
 | M30 letter | Wren writes the letter (5 wild species) | Wren gave you a letter for Otis! Take the River Road north from Port Bellows to Fernhollow. | River Road sign |
-| M31 member | Co-op share bought | You're a co-op member! You can sell here, shop here, and buy the log yard out back. | Log yard |
+| M31 member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. | Log yard |
 | M32 logyard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | |
 
 ### T4 Hollis Bend (first walk into Hollis Bend)
