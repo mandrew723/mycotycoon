@@ -50,6 +50,8 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-supplies.png | 192x48 | 4 frames of 48x48: straw bundle, straw bag, rich compost, compost heap | Your Kits menu supply cards (art request #65) |
 | ui-pointer.png | 72x24 | 3 frames of 24x24: arrow pointing right, brighter arrow, sparkle ring | The guide's direction arrow (art request #67; acorn and leaves removed by Andrew, 20 Dec) |
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |
+| item-field-guide.png | 48x48 | the Pocket Field Guide book | Store Guides tab (economy.json 'art') and the Field guide tab before you own it (art request #70) |
+| fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
 | map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |

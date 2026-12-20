@@ -116,6 +116,8 @@ export interface ShopItem {
   id: string;
   name: string;
   price: number;
+  icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
+  art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
   kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;

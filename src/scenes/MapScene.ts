@@ -18,7 +18,7 @@ import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
@@ -167,11 +167,12 @@ export class MapScene extends Phaser.Scene {
     for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
       if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
     }
+    if (!this.textures.exists('item-field-guide')) this.load.image('item-field-guide', 'assets/pixel/item-field-guide.png');
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1438,12 +1439,16 @@ export class MapScene extends Phaser.Scene {
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
       const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
       // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
-      const art = item.speciesId ? artFor(item.speciesId) : undefined;
+      const art = item.speciesId ? artFor(item.speciesId) : item.art; // or the item's own picture (the field guide book)
       const pic = art && this.textures.exists(art);
-      const tx = pic ? 252 : 190;
+      const icon = !pic && item.icon ? (ICON as Record<string, number>)[item.icon] : undefined; // e.g. the field guide's book
+      const tx = pic || icon !== undefined ? 252 : 190;
       if (pic) {
         c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
         c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+      } else if (icon !== undefined) {
+        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(217, y + 27, 'ui-icons', icon).setScale(ART_SCALE * 1.5).setAlpha(need && !owned ? 0.5 : 1));
       }
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
