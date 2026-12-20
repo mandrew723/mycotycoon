@@ -554,11 +554,14 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: '#fff6e2', backgroundColor: color, padding: { x: 12, y: 8 }, fixedWidth: w - 20, align: 'center',
     }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerup', go);
     const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => { dismissedOffers.add(find); this.clearToast(); });
-    const ident = mk(bottom - 8 - toWren.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); dismissedOffers.add(find); const i = this.s.finds?.indexOf(find) ?? -1; if (i >= 0) this.openIdentify(i); });
+    const keepOn = mk(bottom - 8 - toWren.height - 6, 'Continue foraging', hex(C.plain), () => {
+      this.offerTimer?.remove(); this.offerMode = 'chip'; this.clearToast(); this.showNextOffer();
+    });
+    const ident = mk(keepOn.y - keepOn.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); dismissedOffers.add(find); const i = this.s.finds?.indexOf(find) ?? -1; if (i >= 0) this.openIdentify(i); });
     label.setY(ident.y - ident.height - 8);
     const h = bottom - (label.y - label.height) + 8;
     const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
-    this.toastPic = [bg, label, ident, toWren];
+    this.toastPic = [bg, label, ident, keepOn, toWren];
   }
 
   /**
