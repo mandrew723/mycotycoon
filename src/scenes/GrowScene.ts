@@ -377,6 +377,8 @@ export class GrowScene extends Phaser.Scene {
       const risk = this.riskText.text.replace(/^\S+ \d+% clean\s+·\s+/, '');
       this.riskText.setText(`Humidity ${g.humidity}% ${hum} · Air ${g.freshAir}% ${air}${auto} · ${risk}`);
     }
+    this.stageTitle.fitLines(1, 13);
+    this.riskText.fitLines(2, 13);
     // The message goes under the details, in whatever room is left (one or two lines)
     this.feedback.setY(this.riskText.y + (this.riskText.text ? this.riskText.height + 2 : 0));
     this.feedbackLines = Math.max(1, Math.min(2, Math.floor((INFO.y + INFO.h - this.feedback.y) / 18)));
