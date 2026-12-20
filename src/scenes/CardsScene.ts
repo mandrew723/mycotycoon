@@ -82,7 +82,7 @@ export class CardsScene extends Phaser.Scene {
     const open = orderRows(this.s).length;
     const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
     list.forEach(([mode, label], i) => {
-      const b = new Button(this, 36 + i * 104, 24, 100, 40, label, () => {
+      const b = new Button(this, 36 + i * 92, 24, 90, 40, label, () => {
         if (this.mode === mode) return;
         this.mode = mode;
         this.page = 0;
@@ -100,12 +100,12 @@ export class CardsScene extends Phaser.Scene {
   private drawJourney() {
     const s = this.s;
     const { next, rows } = Guide.journey(s);
-    this.heading('Journey', 'Where you are, and where you\'ve been.');
-    framePanel(this, 48, 90, 864, 94, UI.paperPanel);
-    this.add.text(70, 104, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
-    const nextT = this.add.text(70, 130, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
+    this.heading('Journey', 'Where you are, and where you\'ve been.', 660);
+    framePanel(this, 48, 88, 864, 90, UI.paperPanel);
+    this.add.text(70, 103, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+    const nextT = this.add.text(70, 128, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
     while (nextT.height > 42 && nextT.style.fontSize !== '12px') nextT.setFontSize(parseInt(String(nextT.style.fontSize), 10) - 1);
-    const PER = 3, ROW = 86;
+    const PER = 3, ROW = 93;
     const pages = Math.max(1, Math.ceil(rows.length / PER));
     this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {
@@ -114,22 +114,22 @@ export class CardsScene extends Phaser.Scene {
     }
     if (!rows.length) this.add.text(480, 300, 'Nothing yet. Milestones you pass will be listed here.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5);
     rows.slice(this.page * PER, (this.page + 1) * PER).forEach((r, i) => {
-      const y = 190 + i * ROW;
+      const y = 182 + i * ROW;
       framePanel(this, 48, y, 864, ROW - 4, UI.paperPanel);
       this.add.text(70, y + 16, `Day ${r.day} · ${r.name}`, { fontFamily: SERIF, fontSize: '17px', color: INK });
       if (r.text) {
-        const t = this.add.text(70, y + 42, r.text, { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: 790 } });
-        while (t.height > 36 && parseInt(String(t.style.fontSize), 10) > 12) t.setFontSize(parseInt(String(t.style.fontSize), 10) - 1);
+        const t = this.add.text(70, y + 40, r.text, { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: 790 } });
+        while (t.height > 40 && parseInt(String(t.style.fontSize), 10) > 12) t.setFontSize(parseInt(String(t.style.fontSize), 10) - 1);
       }
       if (r.welcome) {
-        new Button(this, 912 - 168, y + 14, 144, 48, Guide.GUIDE_TEXT.welcomeButtons.readAgain, () => {
+        new Button(this, 912 - 168, y + 20, 144, 48, Guide.GUIDE_TEXT.welcomeButtons.readAgain, () => {
           // The clock is already stopped while this screen is open
           const w = Guide.welcomeById(s, r.id);
           if (w) showPopup(this, w.name, w.pages.map((p) => `${p.title}\n${p.text}`).join('\n\n'), 17);
         }, C.activity, C.activityEdge);
       }
     });
-    this.footer(s.guide?.off ? 'Tips and milestone cards are turned off for this game, but this page still works.' : 'Milestone cards pop up as you play. They are all kept here.', 700);
+    if (s.guide?.off) this.footer('Tips and milestone cards are turned off for this game, but this page still works.', 700);
   }
 
   /** The notebook page: today's order, the latest news, and the catalog count. */
@@ -235,8 +235,8 @@ export class CardsScene extends Phaser.Scene {
     new Button(this, 616, 462, 150, 50, n ? `Orders (${n})` : 'Orders', () => { this.mode = 'orders'; this.page = 0; this.message = ''; this.draw(); });
   }
 
-  private heading(title: string, sub: string) {
-    this.add.text(this.mode === 'basket' ? 480 : 720, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+  private heading(title: string, sub: string, x = this.mode === 'basket' ? 480 : 720) {
+    this.add.text(x, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 
