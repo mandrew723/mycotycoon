@@ -1282,7 +1282,7 @@ export class MapScene extends Phaser.Scene {
     const r = F.confirmFinds(this.s);
     // Enough wild species in your journal, and Wren writes you a letter for the Fernhollow co-op
     const letter = T.maybeGiveLetter(this.s);
-    if (letter) r.lines.push(letter);
+    if (letter) r.lines.push('', letter);
     saveGame(this.s);
     this.text(c, 180, top + 86, r.lines.join('\n'), waiting || letter ? 15 : 17, C.tan, 600);
     c.add(this.add.image(230, top + 450, 'portrait-wren'));
