@@ -343,9 +343,10 @@ export class MapScene extends Phaser.Scene {
       stroke: '#22302b', strokeThickness: 3,
     }).setOrigin(0.5, 1)).setInteractive({ useHandCursor: true }).setVisible(false);
     this.actBtn.on('pointerup', () => this.interactAhead());
-    this.toast = fixed(this.add.text(480, 104, '', {
+    // Kept to the left of the guide card (top right) so the two never cover each other
+    this.toast = fixed(this.add.text(290, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
-      wordWrap: { width: 760 }, align: 'center',
+      wordWrap: { width: 500 }, align: 'center',
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
