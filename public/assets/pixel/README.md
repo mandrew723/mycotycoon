@@ -47,4 +47,5 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | mush-chestnut.png | 48x48 | | catalog, market |
 | mush-hen-of-the-woods.png | 48x48 | | catalog, market (art request #62) |
 | ui-ribbons.png | 64x16 | 4 frames of 16x16: bronze, silver, gold, gold with a star | Goals page and banners (art request #63) |
+| ui-supplies.png | 192x48 | 4 frames of 48x48: straw bundle, straw bag, rich compost, compost heap | Your Kits menu supply cards (art request #65) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
