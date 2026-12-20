@@ -64,7 +64,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders. | Mycopedia button | That order is delivered or has ended |
 | `order_done` | First order delivered | First order delivered | Order filled! Orders pay better than the market, so keep an eye out for more. | – | Only Got it |
 | `first_wild` | First wild find | First wild mushroom picked (replaces the usual find note) | A wild find! Wild mushrooms start out "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage | Only Got it |
-| `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. | Mycopedia button | Only Got it |
+| `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | Only Got it |
 | `two_kits` | Two kits growing | Two kits growing at once | Two kits going! A humidifier or a timer fan from the general store does the misting or fanning for you. | General store | Only Got it |
 | `rack` | A shelving rack | Shelving rack bought | More shelf space! When the shelf is full, a grow tent for the spare room is next, at the general store. | General store | Grow tent bought |
 | `tent` | A grow tent | Grow tent bought | Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
@@ -85,7 +85,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 ### 2e. Fernhollow (chapter 3)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
-| `letter` | Wren's letter | Wren writes the letter (5 kinds of wild mushroom confirmed) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
+| `letter_ready` | Ready for Wren's letter | ✅ You've identified 3 different wild mushrooms yourself with the field guide (Andrew, 20 Dec), no letter yet | You've named {letter_ids} wild mushrooms yourself! Wren will want to hear about it. Visit her cottage in Port Bellows. | Wren's cottage | You get the letter |
+| `letter` | Wren's letter | You visit Wren after identifying 3 kinds yourself (she writes the letter) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
 | `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open. | Log yard | Log yard bought, or you read the open valley road sign |
 | `logyard` | The log yard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | – | Only Got it |
 
@@ -153,7 +154,7 @@ The main path, then the side roads. Each arrow is one card.
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
 | Turns tips off (Skip tips, or the Menu switch) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
-**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Five wild kinds confirmed: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
+**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
 
 ## 4. Messages that are not cards (so cards don't repeat them)
 | Moment | Other message | Card |
@@ -173,3 +174,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.36.0):** road cards (`road_closed`, `coast_open`; letter and membership cards reworded).
 - **20 Dec (v0.37.x):** Take me there buttons, the day-2 walk-through cards, bedtime tip only from 9 PM on day 1, Got it and Hide on every card, the first wild find shows only the card, the job board mentioned once.
 - **20 Dec (v0.42.1):** full playthrough check. Card on screen stays until closed (cards no longer flash past); bedtime tip not buried; "Kit started" not skipped; new `first_lost` and `field_guide` cards; outdoor version of `care`; no repeated road news; one card for Port Bellows level 2; cabin card keeps clear of kit buttons; wording fixes. This file rewritten as a reference (the earlier plan version is in the repo history).
+- **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.

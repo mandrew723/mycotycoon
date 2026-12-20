@@ -195,6 +195,7 @@ export interface GameState {
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
   wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
+  selfIds?: string[]; // wild species you identified yourself with the field guide (3 earn Wren's letter, Andrew 20 Dec)
   recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
