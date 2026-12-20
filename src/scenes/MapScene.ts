@@ -1060,7 +1060,10 @@ export class MapScene extends Phaser.Scene {
     }
     saveGame(this.s);
     this.refreshHud();
-    this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
+    // The very first wild find: the milestone card ("go see Wren") says it all, so the separate find note stays away
+    // (Andrew, 20 Dec: less to read). With tips off, the note shows as before.
+    const firstFind = (this.s.stats?.wildPicked ?? 0) === 1 && !!this.s.guide && !this.s.guide.off;
+    if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;

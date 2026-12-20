@@ -66,7 +66,7 @@ The starter steps (S) are today's tips, reworded as milestones where they finish
 | M3 first_sale | First sale | First sale, the hobby is earning! The general store sells more kits and gear (open {store}). Your bag rests now, then fruits again. | General store |
 | M4 first_order | Marge places her first order | Marge wants {grams} of grade {grade} {species} by {day}. It pays double. Check it any time in Mycopedia, Orders. | Mycopedia |
 | M5 order_done | First order delivered | Order filled! Marge will be back with more. Orders pay better than the market, so keep an eye out. | |
-| M6 first_wild | First wild mushroom picked | A wild find! Wild mushrooms start "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage |
+| M6 first_wild | First wild mushroom picked | A wild find! Wild mushrooms start "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage (on the very first wild find the milestone replaces the separate find note, Andrew 20 Dec; with tips off the note still shows) |
 | M7 two_kits | Second kit growing at once | Two kits going! A humidifier or timer fan at the store does the misting or fanning for you. | General store |
 | M8 first_mold | First mold spot | Mold! Tap Cut out today, before it spreads. Tap Clean every day or two to keep it away. | Cut out |
 | M9 rack | Shelving rack bought | More shelf space! When the shelf is full, a grow tent for the spare room is next ($150 at the store). | |
