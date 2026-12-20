@@ -399,7 +399,7 @@ export class MapScene extends Phaser.Scene {
     const fixed = (t: Phaser.GameObjects.Text) => t.setScrollFactor(0).setDepth(9);
     this.dayText = fixed(this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }));
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
-    this.status = new StatusBar(this, this.s);
+    this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
     // A warning chip that shows whenever a kit back home needs you; tap it for details
     this.alertChip = fixed(this.add.text(16, 58, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.danger), padding: { x: 10, y: 6 },
