@@ -256,7 +256,7 @@ The road to each next town is blocked just past its signpost until you have its 
 
 
 ### 4.5i Sleep only from 6 PM, and the Menu button ✅ DECIDED (Andrew, 20 Dec 2026; game v0.37.2)
-- The Sleep button (it reads "Skip days" while every kit is sealed and needs no care) does nothing before 6 PM, every day. Until then it is greyed out and says "Sleep from 6 PM". You still fall asleep on your own at midnight. The hour is `sleepFromHour` in `src/data/time.json`.
+- The Sleep button (it reads "Skip days" while every kit is sealed and needs no care) does nothing before 6 PM, every day. Until then it is greyed out and says "Sleep 6 PM". You still fall asleep on your own at midnight. The hour is `sleepFromHour` in `src/data/time.json`.
 - No tip or milestone mentions sleeping before evening: the only sleep card is the day-1 bedtime tip from 9 PM.
 - Save slots moved out of Activities into a small Menu button (bottom right of the cabin and the map). The menu has Save slots and a Tips and milestones on/off switch.
 - Closed shops are obvious (Andrew, 20 Dec): on the map every shop with opening hours (farmers' market, general store, apothecary, Saltmere market and café, Fernhollow co-op, Hollis Bend grocer, county office, feed & seed) is dimmed with a red "Closed · opens 8:00 AM" sign after hours, and shows an amber "Closes 4:00 PM" sign in its last hour. Tapping a closed door still says when it opens. Hours come from the existing data files.
