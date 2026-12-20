@@ -169,12 +169,17 @@ export class MapScene extends Phaser.Scene {
     for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
       if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
     }
+    // ID puzzle pictures: undersides, where it grew, flipped finds (48x48 frames), and the Flip it icon
+    if (!this.textures.exists('id-undersides')) this.load.spritesheet('id-undersides', 'assets/pixel/id-undersides.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('id-habitat')) this.load.spritesheet('id-habitat', 'assets/pixel/id-habitat.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('id-flipside')) this.load.spritesheet('id-flipside', 'assets/pixel/id-flipside.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('ui-flip')) this.load.image('ui-flip', 'assets/pixel/ui-flip.png');
     if (!this.textures.exists('item-field-guide')) this.load.image('item-field-guide', 'assets/pixel/item-field-guide.png');
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, ['item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -557,7 +562,10 @@ export class MapScene extends Phaser.Scene {
     // Your find, big, or its underside
     const cx = 290, cy = top + 190;
     const key = artFor(find.id);
-    if (st.flipped) {
+    if (st.flipped && sp.flipFrame !== undefined && this.textures.exists('id-flipside')) {
+      // The painted underside (id-flipside art #74), the same size as the find
+      c.add(this.add.image(cx, cy, 'id-flipside', sp.flipFrame).setScale(3));
+    } else if (st.flipped) {
       const g = this.add.graphics();
       const base = num(sp.under), dark = Phaser.Display.Color.ValueToColor(base).darken(35).color;
       g.fillStyle(num(sp.cap), 1).fillCircle(cx, cy, 70);
@@ -580,7 +588,7 @@ export class MapScene extends Phaser.Scene {
     } else {
       c.add(this.add.circle(cx, cy, 62, num(sp.cap)));
     }
-    this.button(c, 170, top + 275, 140, 48, st.flipped ? Id.W('flipBack') : Id.W('flip'), () => { close(); this.openIdentify(findIdx, { ...st, flipped: !st.flipped, msg: '' }); });
+    this.button(c, 170, top + 275, 140, 48, st.flipped ? Id.W('flipBack') : Id.W('flip'), () => { close(); this.openIdentify(findIdx, { ...st, flipped: !st.flipped, msg: '' }); }).setIconArt('ui-flip');
     this.button(c, 322, top + 275, 140, 48, Id.W('tapCap'), () => {
       close();
       const knock = !!sp.knock;
@@ -592,6 +600,9 @@ export class MapScene extends Phaser.Scene {
     const left = Id.candidates(st.answers, st.knocked);
     const qx = 470;
     this.text(c, qx, top + 100, st.msg || (q ? q.prompt : Id.W('pickOne')), 18, st.msg ? C.amber : C.cream, 320);
+    // Underside and where-it-grew answers show their picture (id-undersides #72, id-habitat #73) at the button's left
+    const sheet = q?.id === 'underside' ? 'id-undersides' : q?.id === 'grows' ? 'id-habitat' : undefined;
+    const pics = !!sheet && this.textures.exists(sheet);
     if (q) {
       q.options.forEach((o, i) => this.button(c, qx, top + 160 + i * 54, 320, 48, o.label, () => {
         close();
@@ -606,6 +617,9 @@ export class MapScene extends Phaser.Scene {
         }
         this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
       }));
+      if (pics) q.options.forEach((o, i) => {
+        if (o.frame !== undefined) c.add(this.add.image(qx + 8, top + 160 + i * 54, sheet!, o.frame).setOrigin(0, 0));
+      });
     }
     // The book's pictures: each wild mushroom it covers, greyed out once it no longer fits
     const ids = Object.keys(Id.ID.species);

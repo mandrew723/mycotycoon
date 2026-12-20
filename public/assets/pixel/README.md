@@ -52,6 +52,10 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |
 | item-field-guide.png | 48x48 | the Pocket Field Guide book | Store Guides tab (economy.json 'art') and the Field guide tab before you own it (art request #70) |
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
+| id-undersides.png | 192x48 | 4 frames of 48x48: gills, ridges, pores, teeth | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art request #72) |
+| id-habitat.png | 96x48 | 2 frames of 48x48: on wood, on the ground | ID puzzle "Where did it grow?" answers (art request #73) |
+| id-flipside.png | 480x48 | 10 frames of 48x48: shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art request #74) |
+| ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
 | map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |

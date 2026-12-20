@@ -6,12 +6,12 @@ import { findConfig, forageState } from './forage';
 import { stampPicked } from './melt';
 import type { GameState } from './types';
 
-export interface IdRow { underside: string; grows: string; look: string; grewNote: string; cap: string; under: string; knock?: boolean }
+export interface IdRow { underside: string; grows: string; look: string; grewNote: string; cap: string; under: string; knock?: boolean; flipFrame?: number }
 export const ID = idData as unknown as {
   words: Record<string, string | number>;
   questions: Record<string, { prompt: string }>;
-  undersides: { id: string; label: string }[];
-  growsOptions: { id: string; label: string }[];
+  undersides: { id: string; label: string; frame?: number }[];
+  growsOptions: { id: string; label: string; frame?: number }[];
   species: Record<string, IdRow>;
 };
 export const W = (k: string): string => String(ID.words[k]);
@@ -20,7 +20,7 @@ export const MISS_MINUTES = Number(ID.words.missMinutes);
 
 export type QuestionId = 'underside' | 'grows' | 'look';
 export interface Answers { underside?: string; grows?: string; look?: string }
-export interface Question { id: QuestionId; prompt: string; options: { id: string; label: string }[] }
+export interface Question { id: QuestionId; prompt: string; options: { id: string; label: string; frame?: number }[] }
 
 /** Species the book covers that still fit the answers so far. */
 export function candidates(a: Answers, knocked = false): string[] {

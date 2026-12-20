@@ -92,6 +92,18 @@ export class Button extends Phaser.GameObjects.Container {
     this.icon?.setY(this.bh / 2 + sink);
   }
 
+  /** Show a picture from any sprite sheet beside the words (e.g. the Flip it icon, ui-flip). */
+  setIconArt(key: string, frame?: number) {
+    if (!this.scene.textures.exists(key)) return this;
+    this.scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.icon?.destroy();
+    this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(ART_SCALE).setOrigin(0, 0.5);
+    this.addAt(this.icon, this.getIndex(this.hit));
+    this.fit();
+    this.draw(false);
+    return this;
+  }
+
   setText(text: string) {
     if (this.label.text === text) return this;
     this.label.setText(text);
