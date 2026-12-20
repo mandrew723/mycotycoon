@@ -670,7 +670,10 @@ export class MapScene extends Phaser.Scene {
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
     this.refreshPrompt();
-    if (this.overlay || popupOpen(this) || Guide.clockHeld()) return; // the clock pauses while a shop, menu or town welcome is open
+    if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
+    // A town welcome holds the clock while you stand and read, but you can still walk with it open
+    // (Andrew, 20 Dec): the clock runs again while you're on the move, so walking is never free
+    if (Guide.clockHeld() && !(this.path.length > 0 || this.moving || this.heldDir())) return;
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');

@@ -22,7 +22,7 @@ Status: built and playtested through game v0.42.1 (20 Dec 2026). The idea is ✅
 - ✅ **Take me there.** A card about a building or sign has a button that walks you to its door (from the cabin it steps outside first). A card about a button on screen (Mycopedia, Mist) gets a glowing frame instead.
 - 🟡 **Priority.** Milestones ("extras") come before starter steps; among milestones, the first one in the file wins. Starter steps show in order, and a step that is waiting for its moment (bedtime, harvest...) shows nothing in the meantime.
 - 🟡 **Hidden behind menus.** Cards wait while a shop, pop-up, mini-game or goal banner is open.
-- 🟡 **Town welcomes** pause the clock and walking while open, and wait until a Take me there walk has arrived. Each shows once per game.
+- 🟡 **Town welcomes** pause the clock while you stand and read; ✅ you can still walk with one open (Andrew, 20 Dec), and the clock runs while you move. Taps on the card itself go to the card. They wait until a Take me there walk has arrived. Each shows once per game.
 - 🟡 **Say it once.** With tips on, a card replaces a pop-up line that would say the same (first wild find, road opening).
 - 🟡 **Where the card sits.** Cabin: on the left wall, or the right wall if the left would cover a kit's buttons. Outdoors: top right.
 - 🟡 **Only true numbers.** Hours, prices and amounts are filled in from the data files ({market}, {permit}...). If one can't be filled, the card is left out rather than showing a blank.

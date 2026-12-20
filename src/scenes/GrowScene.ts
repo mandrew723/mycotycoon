@@ -364,7 +364,7 @@ export class GrowScene extends Phaser.Scene {
     const name = multi ? `${G.spotName(s, s.selected)} · ` : '';
     if (!g) {
       const kits = G.kitsTotal(s);
-      this.stageTitle.setText(`${name}Empty spot. ${kits > 0 || H.canMakeAny(s) ? 'Tap + to start a kit.' : 'No kits left: buy some in Port Bellows.'}`);
+      this.stageTitle.setText(`${name}${kits > 0 || H.canMakeAny(s) ? 'Empty spot. Tap + to start a kit.' : 'No kits left. Buy more at a store, or make one in Activities.'}`);
     } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {
