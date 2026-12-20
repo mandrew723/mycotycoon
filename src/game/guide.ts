@@ -177,7 +177,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   first_lost: (s) => growing(s) || harvested(s),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
-  shed: (s) => s.visited.includes('coast'),
+  shed: (s) => own(s, 'shed_humidifier') || own(s, 'shed_fan') || own(s, 'shed_climate'),
   shed_sealed: (s) => own(s, 'cannery_buy'),
   coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
   tess_asks: trial,

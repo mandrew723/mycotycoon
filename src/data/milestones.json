@@ -186,8 +186,8 @@
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! When you're ready to sell more, follow the Coast Road east of Port Bellows to Saltmere. {coast_note}",
-      "point": "sign-coast",
+      "text": "The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
+      "point": "store",
       "gotIt": true
     },
     {
