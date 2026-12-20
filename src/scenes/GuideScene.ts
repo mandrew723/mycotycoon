@@ -112,6 +112,8 @@ export class GuideScene extends Phaser.Scene {
         skip.setText(T.skipConfirm).setColor(hex(C.amber));
         // The longer words need the room next to Got it
         skip.setWordWrapWidth(w - pad * 2 - (tip.gotIt ? 130 : 0));
+        // If you change your mind, it goes back to normal after a few seconds
+        this.time.delayedCall(5000, () => skip.active && skip.setText(T.skipLabel).setColor(hex(C.tan)));
         return;
       }
       Guide.skipAll(this.s!);
@@ -219,12 +221,15 @@ export class GuideScene extends Phaser.Scene {
     // Never sit on top of the card's words: slide down to just under it (the arrow still points the right way)
     const cb = this.card?.getBounds();
     if (cb && px > cb.x - 24 && px < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24) py = Math.min(515, cb.bottom + 40 + bob);
-    const tip = { x: px + Math.cos(ang) * 16, y: py + Math.sin(ang) * 16 };
-    const base = (d: number) => ({ x: px - Math.cos(ang) * 14 + Math.cos(ang + d) * 0, y: py - Math.sin(ang) * 14 });
-    const b = base(0);
-    const nx = -Math.sin(ang) * 16, ny = Math.cos(ang) * 16;
+    // A stem and a pointed head, so it reads as an arrow whichever way it points
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const nx = -dy * 13, ny = dx * 13;
+    const tip = { x: px + dx * 20, y: py + dy * 20 };
+    const stemEnd = { x: px - dx * 22, y: py - dy * 22 };
+    g.lineStyle(9, 0x3a2414, 1).lineBetween(stemEnd.x, stemEnd.y, px, py);
+    g.lineStyle(5, C.amber, 1).lineBetween(stemEnd.x, stemEnd.y, px, py);
     g.fillStyle(C.amber, 1).lineStyle(3, 0x3a2414, 1);
-    g.fillTriangle(tip.x, tip.y, b.x + nx, b.y + ny, b.x - nx, b.y - ny).strokeTriangle(tip.x, tip.y, b.x + nx, b.y + ny, b.x - nx, b.y - ny);
+    g.fillTriangle(tip.x, tip.y, px + nx, py + ny, px - nx, py - ny).strokeTriangle(tip.x, tip.y, px + nx, py + ny, px - nx, py - ny);
   }
 }
 
