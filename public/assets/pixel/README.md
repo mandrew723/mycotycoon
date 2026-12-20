@@ -31,13 +31,13 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
 | map-cannery.png / map-cannery-fixed.png 96x72, map-apothecary.png 48x48 | | | map (cannery fixed once bought) |
 | map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48, map-feedstore.png 72x48 | | | map: Hollis Bend farm valley |
-| map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are stand-in hue-shifted copies); each row same order as map-player | map: wandering townsfolk |
+| map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are art #86); each row same order as map-player | map: wandering townsfolk |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
-| portraits-staff.png | 4 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick reuse frames 0-3 with tints until art #86) | Hire help |
-| map-lodge.png | 96x72 | Cinder Ridge lodge (stand-in) | map |
-| map-tradingpost.png | 72x48 | Cinder Ridge trading post (stand-in) | map |
-| map-mine.png | 72x72 | old mine entrance (stand-in) | map |
-| map-rockslide.png | 2 frames of 48x48 (96x48) | rockslide blocker on the ridge road (stand-in) | map |
+| portraits-staff.png | 8 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87)) | Hire help |
+| map-lodge.png | 96x72 | Cinder Ridge lodge | map |
+| map-tradingpost.png | 72x48 | Cinder Ridge trading post | map |
+| map-mine.png | 72x72 | old mine entrance | map |
+| map-rockslide.png | 2 frames of 48x48 (96x48) | rockslide blocker on the ridge road | map |
 | portrait-ida.png / portrait-wren.png / portrait-player.png | 64x64 | | apothecary, Wren's cottage; player portrait not used yet |
 | chore-items.png | 11 x 36x36 | straw bundle, chopped straw, jar, labelled jar, kitchen scraps, fish crate, log, compost lump, faded patch, fresh paint, crumbs | chore mini-games |
 | chore-targets.png | 5 x 140x115 | soak bucket, shelf, dock cart, woodpile, compost heap | chore mini-games (carry) |
@@ -57,11 +57,14 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |
 | item-field-guide.png | 48x48 | the Pocket Field Guide book | Store Guides tab (economy.json 'art') and the Field guide tab before you own it (art request #70) |
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
-| id-undersides.png | 192x48 | 4 frames of 48x48: gills, ridges, pores, teeth | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art request #72) |
+| id-undersides.png | 240x48 | 5 frames of 48x48: gills, ridges, pores, teeth, smooth (art #80) | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art request #72) |
 | id-habitat.png | 96x48 | 2 frames of 48x48: on wood, on the ground | ID puzzle "Where did it grow?" answers (art request #73) |
-| id-flipside.png | 480x48 | 10 frames of 48x48: shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art request #74) |
+| id-flipside.png | 1056x48 | 22 frames of 48x48 (frames 10-21 are the inland ones, art #79: amethyst deceiver, lobster, bitter oyster, black trumpet, bleeding tooth, cauliflower, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee); first 10: shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art request #74) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
 | map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |
 | map-farmgate.png | 96x48 | 2 frames of 48x48: shut gate, swung open | road lock, valley road to Hollis Bend (art request #66) |
+
+| portrait-bea.png | 64x64 | Bea, the Cinder Ridge lodge chef (art #88), shown on her desk | map |
+| mush-*.png (11 inland cards) | 48x48 | amethyst deceiver, bitter oyster, black trumpet, bleeding tooth, cauliflower, devil's fingers, giant puffball, Grumpus, lobster, phoenix oyster, wine cap (art #76-78) | everywhere |

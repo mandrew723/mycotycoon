@@ -81,7 +81,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine'];
-const PORTRAITS = ['portrait-ida', 'portrait-wren'];
+const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
@@ -644,14 +644,18 @@ export class MapScene extends Phaser.Scene {
         this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
       };
       if (pics) {
-        const TW = 156, TH = 110, PIC = 78; // starts low enough for a two-line "look again" message above
+        // Five answers (the 'smooth' one) make three rows, so the tiles shrink to clear the book's pictures below
+        const five = q.options.length > 4;
+        const TW = 156, TH = five ? 70 : 110, PIC = five ? 44 : 78; // starts low enough for a two-line "look again" message above
         q.options.forEach((o, i) => {
-          const x = qx + (i % 2) * (TW + 8), y = top + 150 + Math.floor(i / 2) * (TH + 8);
+          const x = qx + (i % 2) * (TW + 8), y = top + 150 + Math.floor(i / 2) * (TH + (five ? 4 : 8));
           this.button(c, x, y, TW, TH, '', () => answer(o));
-          c.add(this.add.image(x + TW / 2, y + 6 + PIC / 2, sheet!, o.frame).setScale(PIC / 192));
-          c.add(this.add.text(x + TW / 2, y + TH - 16, o.label, {
-            fontFamily: SANS, fontSize: '17px', color: '#fff6e2', fontStyle: 'bold', stroke: '#4a2814', strokeThickness: 4,
-          }).setOrigin(0.5));
+          c.add(this.add.image(x + TW / 2, y + 4 + PIC / 2, sheet!, o.frame).setScale(PIC / 192));
+          const label = this.add.text(x + TW / 2, y + TH - (five ? 11 : 16), o.label, {
+            fontFamily: SANS, fontSize: five ? '15px' : '17px', color: '#fff6e2', fontStyle: 'bold', stroke: '#4a2814', strokeThickness: 4,
+          }).setOrigin(0.5);
+          if (label.width > TW - 8) label.setScale((TW - 8) / label.width);
+          c.add(label);
         });
       } else {
         // Five answers (the 'smooth' one) sit a little tighter so they clear the book's pictures below
@@ -2475,6 +2479,7 @@ export class MapScene extends Phaser.Scene {
     }, C.activity, C.activityEdge);
     give.setEnabled(open && certified && ready);
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
+    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 238, 'portrait-bea').setDisplaySize(112, 112));
   }
 
   /** Bea's thank-you after the tasting, then on to the lodge market. */
@@ -2482,6 +2487,7 @@ export class MapScene extends Phaser.Scene {
     const l = T.RIDGE.lodge;
     const { c, close, top } = this.modal(l.name, 'A tasting to remember.', 360);
     this.text(c, 190, top + 96, text, 16, C.tan, 580);
+    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 215, 'portrait-bea').setDisplaySize(112, 112));
     this.button(c, 350, top + 360 - 76, 260, 56, 'To the lodge market', () => { close(); this.openMarket('cinderridge'); });
   }
 
