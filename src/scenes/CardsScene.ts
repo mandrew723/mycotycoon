@@ -192,9 +192,9 @@ export class CardsScene extends Phaser.Scene {
     const { next, rows } = Guide.journey(s);
     this.heading('Journey', 'Where you are, and where you\'ve been.', 660);
     framePanel(this, 48, 88, 864, 90, UI.paperPanel);
-    this.add.text(70, 98, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
-    const nextT = this.add.text(70, 122, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
-    while (nextT.height > 44 && nextT.style.fontSize !== '12px') nextT.setFontSize(parseInt(String(nextT.style.fontSize), 10) - 1);
+    this.add.text(70, 103, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+    const nextT = this.add.text(70, 125, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
+    while (nextT.height > 42 && nextT.style.fontSize !== '12px') nextT.setFontSize(parseInt(String(nextT.style.fontSize), 10) - 1);
     const PER = 3, ROW = 93;
     const pages = Math.max(1, Math.ceil(rows.length / PER));
     this.page = Math.min(this.page, pages - 1);
