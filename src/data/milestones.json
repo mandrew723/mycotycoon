@@ -313,7 +313,7 @@
         { "title": "Wren's cottage", "text": "Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
         { "title": "Marge's cottage", "text": "Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.", "point": "house2" },
         { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
-        { "title": "Signpost", "text": "You've walked here, so the signposts now let you travel fast between places you know.", "point": "sign-town" },
+        { "title": "Town sign", "text": "You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.", "point": "sign-town" },
         { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later.", "point": "cannery" }
       ]
     },
@@ -326,7 +326,7 @@
         { "title": "Harbour market", "text": "It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.", "point": "salt-market" },
         { "title": "Tess's café", "text": "Tess can vouch for you. Talk to her (open {cafe}).", "point": "salt-cafe" },
         { "title": "The net loft", "text": "An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.", "point": "salt-loft" },
-        { "title": "Signpost", "text": "Fast travel to Saltmere is unlocked.", "point": "sign-saltmere" }
+        { "title": "Town sign", "text": "Fast travel to Saltmere is unlocked: use this town sign.", "point": "sign-saltmere" }
       ]
     },
     {
@@ -338,7 +338,7 @@
         { "title": "River co-op", "text": "Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.", "point": "fern-coop" },
         { "title": "The log yard", "text": "Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
-        { "title": "Signpost", "text": "Fast travel to Fernhollow is unlocked.", "point": "sign-fernhollow" }
+        { "title": "Town sign", "text": "Fast travel to Fernhollow is unlocked: use this town sign.", "point": "sign-fernhollow" }
       ]
     },
     {
@@ -352,7 +352,7 @@
         { "title": "Feed & seed", "text": "The same kits and gear as the general store.", "point": "hollis-feed" },
         { "title": "The big red barn", "text": "The Pruitts will sell it, but only to a certified grower.", "point": "hollis-barn" },
         { "title": "The old oak", "text": "Locals say something special grows at its roots now and then.", "point": "hollis-oak" },
-        { "title": "Signpost", "text": "Fast travel to Hollis Bend is unlocked.", "point": "sign-hollis" }
+        { "title": "Town sign", "text": "Fast travel to Hollis Bend is unlocked: use this town sign.", "point": "sign-hollis" }
       ]
     }
   ]
