@@ -102,7 +102,7 @@ export class GuideScene extends Phaser.Scene {
     const rowY = 38 + body.height + 12;
     const h = rowY + 44 + 10;
     // The card itself catches taps, so tapping it doesn't walk you somewhere on the map
-    const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
+    const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9);
     const skip = this.add.text(pad, rowY + 22, T.skipLabel, {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan), padding: { x: 0, y: 10 },
     }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
