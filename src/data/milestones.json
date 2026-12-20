@@ -242,6 +242,13 @@
       "gotIt": true
     },
     {
+      "id": "hire_help",
+      "name": "Hire help",
+      "map": "With buildings in two towns, you can hire help now! Townsfolk will pick or clean for you every morning, for a daily wage. See who's free at the job board in Port Bellows.",
+      "point": "jobs",
+      "gotIt": true
+    },
+    {
       "id": "letter",
       "name": "Wren's letter",
       "text": "Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow.",
