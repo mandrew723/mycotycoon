@@ -169,10 +169,11 @@ export class MapScene extends Phaser.Scene {
       if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
     }
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
+    if (!this.textures.exists('ui-coop-ranks')) this.load.spritesheet('ui-coop-ranks', 'assets/pixel/ui-coop-ranks.png', { frameWidth: 24, frameHeight: 24 });
   }
 
   create() {
-    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1320,7 +1321,16 @@ export class MapScene extends Phaser.Scene {
 
   /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
   private standingText(c: Phaser.GameObjects.Container, x: number, y: number) {
-    const t = this.text(c, x, y, `🏅 ${Rank.standingLine(this.s)}  ⓘ`, 14, C.gold, 590);
+    // The rank badge (ui-coop-ranks art #69: member, bronze, silver, gold) sits left of the words.
+    // Shown at its real 24px here (not 2x), so the line stays short enough for a full sell screen.
+    const frame = Math.max(0, Rank.RANKS.list.findIndex((r) => r.id === Rank.rank(this.s).id));
+    const badge = this.add.image(x + 12, y, 'ui-coop-ranks', frame).setOrigin(0.5, 0);
+    c.add(badge);
+    const t = this.text(c, x + 30, y, `${Rank.standingLine(this.s)}  ⓘ`, 14, C.gold, 560);
+    // Pad the words so the line is as tall as the badge, centred beside it
+    const pad = Math.max(0, Math.ceil((24 - t.height) / 2));
+    t.setPadding(0, pad, 0, pad);
+    badge.setY(y + Math.max(0, (t.height - 24) / 2));
     t.setInteractive({ useHandCursor: true }).on('pointerup', () => showPopup(this, 'Co-op standing', `${Rank.RANKS.words.about}\n\n${Rank.ranksTable()}`));
     return t;
   }
