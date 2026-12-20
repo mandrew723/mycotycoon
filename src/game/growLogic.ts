@@ -89,13 +89,13 @@ export function kitsText(s: GameState): string {
 }
 
 export function newGame(): GameState {
-  // The cabin shelf starts with all its spots open (Andrew, 20 Dec) but only one starter kit. The old shelf-spot
-  // purchases count as owned, so things that needed them (the tent) still work and they leave the shop.
+  // The cabin shelf starts with 2 spots and one starter kit (Andrew, 20 Dec: 4 was too many). The old "Second shelf
+  // spot" purchase counts as owned so it never shows in the shop; the shelving rack ($60) adds the other 2.
   const spots = room('shelf').baseSpots;
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
-    money: ECON.startingMoney, basket: [], owned: ['second_spot', 'shelf_rack'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: ['rack'], log: [] }, // 'rack' = the shelving-rack card, no use when you start with the full shelf
+    money: ECON.startingMoney, basket: [], owned: ['second_spot'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
+    guide: { done: [], log: [] },
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);
@@ -286,7 +286,7 @@ export function canHarvest(g: Grow | null): boolean {
 
 export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   if (cur(s)) return 'That shelf spot is already in use.';
-  if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy one at the general store in Port Bellows.';
+  if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy more at a store, or make your own in Activities.';
   const sp = species(speciesId);
   // Some mushrooms only grow in one place (chestnuts need the net loft's sea air)
   if (!growsIn(speciesId, roomOf(s, s.selected))) {

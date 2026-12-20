@@ -10,7 +10,7 @@ import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
-import { showCards } from './CardsScene';
+import { showCards, showMycopedia } from './CardsScene';
 import * as Goals from '../game/goals';
 import { showGoalNews } from '../ui/goalArt';
 import { artFor, allArt } from '../game/catalog';
@@ -207,7 +207,7 @@ export class GrowScene extends Phaser.Scene {
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
     this.cleanBtn = btn(12, 130, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
     // One book for the notebook, catalog, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
-    this.goalsBtn = btn(148, 260, 'Mycopedia', () => !this.overlay && showCards(this, 'catalog', this.s), C.plain, C.plainEdge, ICON.notebook);
+    this.goalsBtn = btn(148, 260, 'Mycopedia', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge, ICON.notebook);
     btn(414, 248, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
     this.outsideBtn = btn(668, 140, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
@@ -364,7 +364,7 @@ export class GrowScene extends Phaser.Scene {
     const name = multi ? `${G.spotName(s, s.selected)} · ` : '';
     if (!g) {
       const kits = G.kitsTotal(s);
-      this.stageTitle.setText(`${name}Empty spot. ${kits > 0 || H.canMakeAny(s) ? 'Tap + to start a kit.' : 'No kits left: buy some in Port Bellows.'}`);
+      this.stageTitle.setText(`${name}${kits > 0 || H.canMakeAny(s) ? 'Empty spot. Tap + to start a kit.' : 'No kits left. Buy more at a store, or make one in Activities.'}`);
     } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {

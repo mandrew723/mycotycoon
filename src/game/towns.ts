@@ -29,7 +29,7 @@ interface TownsConfig {
   };
   fernhollow: {
     market: Hours & { name: string; vendorLines: string[] };
-    letter: { species: number; give: string; hint: string };
+    letter: { selfIds: number; give: string; hint: string };
     membership: { name: string; price: number };
     owner: string;
     hello: string;
@@ -304,13 +304,18 @@ export function speciesFound(s: GameState): number {
   return Object.values(s.found ?? {}).filter((n) => n > 0).length;
 }
 
+/** Different wild mushrooms you've identified yourself with the field guide (what Wren's letter asks for, Andrew 20 Dec). */
+export function selfIdCount(s: GameState): number {
+  return s.selfIds?.length ?? 0;
+}
+
 /**
  * At Wren's cottage: once your journal has enough wild species, she writes you a letter for Otis.
  * Returns what she says when she hands it over, if she does it now.
  */
 export function maybeGiveLetter(s: GameState): string | undefined {
   const t = fernhollow(s);
-  if (t.letter || speciesFound(s) < FERN.letter.species) return undefined;
+  if (t.letter || selfIdCount(s) < FERN.letter.selfIds) return undefined;
   t.letter = true;
   log(s, "Wren wrote you a letter of introduction for Otis at the Fernhollow river co-op.");
   return FERN.letter.give;
@@ -318,7 +323,7 @@ export function maybeGiveLetter(s: GameState): string | undefined {
 
 /** The letter's progress line ("You have 3 of 5"). */
 export function letterHint(s: GameState): string {
-  return FERN.letter.hint.replace('{need}', String(FERN.letter.species)).replace('{have}', String(speciesFound(s)));
+  return FERN.letter.hint.replace('{need}', String(FERN.letter.selfIds)).replace('{have}', String(selfIdCount(s)));
 }
 
 /** Join the co-op: needs Wren's letter and the membership share. */

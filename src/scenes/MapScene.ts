@@ -24,7 +24,7 @@ import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
-import { showCards } from './CardsScene';
+import { showCards, showMycopedia } from './CardsScene';
 import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
@@ -44,7 +44,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Read the signpost"
@@ -670,7 +670,10 @@ export class MapScene extends Phaser.Scene {
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
     this.refreshPrompt();
-    if (this.overlay || popupOpen(this) || Guide.clockHeld()) return; // the clock pauses while a shop, menu or town welcome is open
+    if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
+    // A town welcome holds the clock while you stand and read, but you can still walk with it open
+    // (Andrew, 20 Dec): the clock runs again while you're on the move, so walking is never free
+    if (Guide.clockHeld() && !(this.path.length > 0 || this.moving || this.heldDir())) return;
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
@@ -914,7 +917,7 @@ export class MapScene extends Phaser.Scene {
 
   private openCatalog() {
     if (this.overlay || popupOpen(this)) return;
-    showCards(this, 'catalog', this.s);
+    showMycopedia(this, this.s);
   }
 
   // ---------- Tap to walk ----------
@@ -1189,6 +1192,8 @@ export class MapScene extends Phaser.Scene {
         return this.openTravel();
       case 'expert':
         return this.openExpert();
+      case 'marge':
+        return this.openMarge();
       case 'shed':
         return this.openShed();
       case 'cannery':
@@ -1279,7 +1284,7 @@ export class MapScene extends Phaser.Scene {
     const r = F.confirmFinds(this.s);
     // Enough wild species in your journal, and Wren writes you a letter for the Fernhollow co-op
     const letter = T.maybeGiveLetter(this.s);
-    if (letter) r.lines.push(letter);
+    if (letter) r.lines.push('', letter);
     saveGame(this.s);
     this.text(c, 180, top + 86, r.lines.join('\n'), waiting || letter ? 15 : 17, C.tan, 600);
     c.add(this.add.image(230, top + 450, 'portrait-wren'));
@@ -1288,6 +1293,30 @@ export class MapScene extends Phaser.Scene {
       if (r.bedtime) this.goToBed(`Midnight. You walk home from ${f.name}'s and fall into bed.`);
     });
     this.refreshHud();
+  }
+
+  /** Marge's cottage: where her orders are handed in (Andrew, 20 Dec: not at the market). */
+  private openMarge() {
+    const w = O.ORDERS.cottage;
+    const a = O.activeOrder(this.s);
+    const { c, close, top } = this.modal(w.name, w.subtitle, 400);
+    const bottom = top + 400 - 76;
+    if (!a) {
+      this.text(c, 190, top + 96, this.s.totalEarned > 0 ? w.noOrder : w.firstSale, 16, C.tan, 580);
+      this.button(c, 350, bottom, 260, 56, 'Leave', close);
+      return;
+    }
+    const have = O.gramsReady(this.s, a.cfg);
+    this.text(c, 190, top + 96, w.hasOrder, 16, C.tan, 580);
+    const status = this.text(c, 190, top + 170, `Order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts (grown by you, at the right grade).`, 15, C.cream, 580);
+    const deliver = this.button(c, 200, bottom, 300, 56, `Hand over ${a.cfg.grams} g`, () => {
+      status.setText(O.deliverOrder(this.s)).setColor(hex(C.amber));
+      saveGame(this.s);
+      this.refreshHud();
+      deliver.setEnabled(false);
+    }, C.activity, C.activityEdge);
+    deliver.setEnabled(have >= a.cfg.grams);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
   }
 
   private goToBed(reason: string) {
@@ -1338,7 +1367,7 @@ export class MapScene extends Phaser.Scene {
   /**
    * A farmers' market. You see each mushroom you can sell with its picture and how much you have,
    * pick how much of each to sell, and the weight and price add up before you tap Sell
-   * (Andrew, 16 Dec). Port Bellows also has Marge's orders.
+   * (Andrew, 16 Dec). Marge asks for orders at the Port Bellows market; you hand them in at her cottage (openMarge).
    */
   private openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
     const h = T.marketHours(m);
@@ -1416,7 +1445,7 @@ export class MapScene extends Phaser.Scene {
     let orderLine: Phaser.GameObjects.Text | undefined;
     const tess = T.weeklyOrder(this.s);
     if (home && a) {
-      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. You can still sell it, but you'll be warned.`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Take it to her cottage by the harbour. You can still sell it here, but you'll be warned.`, 14, C.cream, 590);
     } else if (home && this.s.totalEarned === 0) {
       orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
     } else if (m === 'hollisbend') {
@@ -1457,14 +1486,6 @@ export class MapScene extends Phaser.Scene {
       }, C.activity, C.activityEdge).setEnabled(open && !!k && T.contractGramsReady(this.s) >= k.crates * crate);
     }
     if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
-    if (home) {
-      this.button(c, 404, bottom, 216, 54, 'Deliver order', () => {
-        const r = O.deliverOrder(this.s);
-        saveGame(this.s);
-        this.refreshHud();
-        reopen(0, {}, r);
-      }, C.activity, C.activityEdge).setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
-    }
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
   }
 

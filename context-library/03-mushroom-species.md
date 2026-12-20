@@ -78,7 +78,7 @@ Each species pays out at several moments, so there's always a next goal (retenti
 
 | Moment | 🟡 Reward |
 |---|---|
-| **First find** in the wild | Journal page unlocks, cash bonus, a chance to take a culture or spores home |
+| **First find** in the wild | Journal page unlocks (✅ no cash bonus, Andrew 20 Dec), a chance to take a culture or spores home |
 | **First grow** | Bigger payout than the find, a "first harvest" celebration, a new customer contract |
 | **Clean streak** (e.g. 5 batches with no contamination) | Mastery star on the journal page, better price from chefs |
 | **Collection sets** | Bonus for completing groups ("Oyster family", "Forest treasures", "Silly six") |

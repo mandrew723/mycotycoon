@@ -118,6 +118,7 @@ export interface ShopItem {
   price: number;
   icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
   art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
+  hideWhenOwned?: boolean; // leaves the shop lists once owned (the second shelf spot, which new games start with)
   kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;
@@ -195,6 +196,7 @@ export interface GameState {
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
   wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
+  selfIds?: string[]; // wild species you identified yourself with the field guide (3 earn Wren's letter, Andrew 20 Dec)
   recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;

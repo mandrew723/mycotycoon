@@ -4,7 +4,7 @@
 import townsData from '../data/towns.json';
 import { log, onMorning } from './growLogic';
 import { townLevel, townProgress, type TownId } from './townLevels';
-import { FERN, fernhollow, speciesFound } from './towns';
+import { FERN, fernhollow, selfIdCount } from './towns';
 import type { GameState } from './types';
 
 export type RoadId = 'coast' | 'river' | 'valley';
@@ -54,7 +54,7 @@ function progress(s: GameState, id: RoadId): { need: string; now: string } {
     const p = townProgress(s, n.townLevel[0]);
     return { need: String(n.townLevel[1]), now: `now level ${p.level}${p.to !== undefined ? `, $${p.xp} of $${p.to}` : ''}` };
   }
-  if (n.letter) return { need: String(FERN.letter.species), now: `${speciesFound(s)} so far` };
+  if (n.letter) return { need: String(FERN.letter.selfIds), now: `${selfIdCount(s)} so far` };
   return { need: '', now: `a share costs $${FERN.membership.price}` };
 }
 

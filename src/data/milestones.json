@@ -1,5 +1,5 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {coast_note} says whether the coast road bridge is fixed yet. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
@@ -108,6 +108,14 @@
       "gotIt": true
     },
     {
+      "id": "need_spawn",
+      "name": "Grain spawn",
+      "tip": true,
+      "text": "Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot.",
+      "point": "store",
+      "gotIt": true
+    },
+    {
       "id": "mold",
       "name": "First mold",
       "cabin": "Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away.",
@@ -130,8 +138,8 @@
     {
       "id": "first_order",
       "name": "First order",
-      "text": "Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders.",
-      "point": "mycopedia",
+      "text": "Marge wants {grams} g of grade {grade} {species} by {day}. Bring it to her cottage by the harbour: it pays better than the market. Check it any time in the Mycopedia, under Orders.",
+      "point": "house2",
       "gotIt": true
     },
     {
@@ -150,7 +158,7 @@
     {
       "id": "field_guide",
       "name": "The field guide",
-      "text": "Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself.",
+      "text": "Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter.",
       "point": "mycopedia",
       "gotIt": true
     },
@@ -240,6 +248,13 @@
       "point": "sign-river"
     },
     {
+      "id": "letter_ready",
+      "name": "Ready for Wren's letter",
+      "text": "You've named {letter_ids} wild mushrooms yourself! Wren will want to hear about it. Visit her cottage in Port Bellows.",
+      "point": "house1",
+      "gotIt": true
+    },
+    {
       "id": "member",
       "name": "Co-op member",
       "text": "You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
@@ -296,6 +311,7 @@
         { "title": "Farmers' market", "text": "Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.", "point": "market" },
         { "title": "General store", "text": "Kits, growing guides and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
+        { "title": "Marge's cottage", "text": "Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.", "point": "house2" },
         { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
         { "title": "Signpost", "text": "You've walked here, so the signposts now let you travel fast between places you know.", "point": "sign-town" },
         { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later.", "point": "cannery" }

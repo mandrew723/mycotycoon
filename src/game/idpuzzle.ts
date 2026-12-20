@@ -79,6 +79,7 @@ export function solve(s: GameState, findIdx: number): string {
   }
   s.finds = s.finds!.filter((x) => x.id !== id);
   s.recognized![id] = true;
+  if (!(s.selfIds ??= []).includes(id)) s.selfIds.push(id);
   log(s, `You identified ${name} yourself with the field guide.`);
   return W('right').replace('{name}', name);
 }

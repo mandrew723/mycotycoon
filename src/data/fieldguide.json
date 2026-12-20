@@ -8,9 +8,13 @@
     "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nThe general store in Port Bellows sells it for ${price}."
   },
   "sections": { "look": "How to know it", "find": "Where to look", "lookalikes": "Look-alikes", "grow": "Growing it" },
-  "foundYes": "In your catalog: found {n}×",
-  "foundGrown": "In your catalog",
+  "foundYes": "Found {n}×",
+  "foundGrown": "Known: you've grown it",
+  "summary": "📖 Wild mushrooms you know: {have} of {total}.",
   "foundNo": "Not found yet",
+  "canIdTag": "★ ID it yourself",
+  "canIdLine": "Wren has checked this one twice: next time you find it, you can identify it yourself.",
+  "knowItLine": "You know this one on sight.",
   "weatherTip": "Rainy and foggy mornings bring more forage spots everywhere.",
   "pages": [
     {

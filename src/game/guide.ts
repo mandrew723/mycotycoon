@@ -92,6 +92,8 @@ const bedtimePending = (s: GameState) => bedtimeNow(s) && !DONE.bedtime(s) && !h
 // The first kit is gone (lost to mold) before it was ever picked, and nothing new is growing yet
 const firstLost = (s: GameState) => !harvested(s) && anyGrow(s) && !growing(s);
 const wildInBasket = (s: GameState) => s.basket.some((l) => l.wild);
+// Any grain spawn on hand (a straw bag needs one to become a home-made grow bag)
+const hasSpawn = (s: GameState) => Object.values(s.supplies?.spawn ?? {}).some((n) => n > 0);
 const strawLeft = (s: GameState) => (s.supplies?.straw ?? 0) + (s.supplies?.strawBags ?? 0);
 const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
 const booked = (s: GameState) => s.towns?.hollisbend?.booked;
@@ -134,6 +136,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   d2_jobs: (s) => sealedFirst(s) && s.visited.includes('town'),
   d2_straw: (s) => sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
+  need_spawn: (s) => (s.supplies?.strawBags ?? 0) > 0 && !hasSpawn(s),
   goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
   first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
   order_done: (s) => (s.stats?.ordersFilled ?? 0) > 0 && (s.ordersDone?.length ?? 0) > 0,
@@ -153,6 +156,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   permit: (s) => !!s.towns?.saltmere?.permit,
   loft: (s) => own(s, 'loft_buy'),
   letter: (s) => !!s.towns?.fernhollow?.letter,
+  letter_ready: (s) => T.selfIdCount(s) >= T.FERN.letter.selfIds && !s.towns?.fernhollow?.letter,
   member: (s) => !!s.towns?.fernhollow?.member,
   logyard: (s) => own(s, 'logyard_buy'),
   booked: (s) => booked(s) !== undefined && !inspectionFailed(s),
@@ -168,6 +172,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_market: (s) => !wildInBasket(s),
   d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
   d2_straw: (s) => strawLeft(s) > 0,
+  need_spawn: (s) => hasSpawn(s) || (s.supplies?.strawBags ?? 0) === 0,
   first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
   first_lost: (s) => growing(s) || harvested(s),
   rack: (s) => own(s, 'grow_tent'),
@@ -178,6 +183,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   tess_asks: trial,
   tess_done: (s) => !!s.towns?.saltmere?.permit,
   letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
+  letter_ready: (s) => !!s.towns?.fernhollow?.letter,
   member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
@@ -204,6 +210,7 @@ function fill(text: string, s: GameState, id: string): string | null {
     permit: () => `$${T.SALT.permit.price}`,
     loft: () => { const p = ECON.shop.find((i) => i.id === 'loft_buy')?.price; return p === undefined ? undefined : `$${p}`; },
     membership: () => `$${T.FERN.membership.price}`,
+    letter_ids: () => String(T.FERN.letter.selfIds),
     certificate: () => `$${T.HOLLIS.certificate.price}`,
     crate: () => `${T.HOLLIS.grocer.crateGrams / 1000} kg`,
     due: () => T.HOLLIS.contract.dueWeekday,

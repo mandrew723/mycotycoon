@@ -22,7 +22,7 @@ Status: built and playtested through game v0.42.1 (20 Dec 2026). The idea is ✅
 - ✅ **Take me there.** A card about a building or sign has a button that walks you to its door (from the cabin it steps outside first). A card about a button on screen (Mycopedia, Mist) gets a glowing frame instead.
 - 🟡 **Priority.** Milestones ("extras") come before starter steps; among milestones, the first one in the file wins. Starter steps show in order, and a step that is waiting for its moment (bedtime, harvest...) shows nothing in the meantime.
 - 🟡 **Hidden behind menus.** Cards wait while a shop, pop-up, mini-game or goal banner is open.
-- 🟡 **Town welcomes** pause the clock and walking while open, and wait until a Take me there walk has arrived. Each shows once per game.
+- 🟡 **Town welcomes** pause the clock while you stand and read; ✅ you can still walk with one open (Andrew, 20 Dec), and the clock runs while you move. Taps on the card itself go to the card. They wait until a Take me there walk has arrived. Each shows once per game.
 - 🟡 **Say it once.** With tips on, a card replaces a pop-up line that would say the same (first wild find, road opening).
 - 🟡 **Where the card sits.** Cabin: on the left wall, or the right wall if the left would cover a kit's buttons. Outdoors: top right.
 - 🟡 **Only true numbers.** Hours, prices and amounts are filled in from the data files ({market}, {permit}...). If one can't be filled, the card is left out rather than showing a blank.
@@ -58,13 +58,14 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 ### 2c. Home and Port Bellows (chapter 1)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
+| `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
 | `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away. *(cabin only)* | – | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
-| `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders. | Mycopedia button | That order is delivered or has ended |
+| `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. Bring it to her cottage by the harbour: it pays better than the market. Check it any time in the Mycopedia, under Orders. | Marge's cottage (Take me there) | That order is delivered or has ended |
 | `order_done` | First order delivered | First order delivered | Order filled! Orders pay better than the market, so keep an eye out for more. | – | Only Got it |
 | `first_wild` | First wild find | First wild mushroom picked (replaces the usual find note) | A wild find! Wild mushrooms start out "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage | Only Got it |
-| `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. | Mycopedia button | Only Got it |
+| `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | Only Got it |
 | `two_kits` | Two kits growing | Two kits growing at once | Two kits going! A humidifier or a timer fan from the general store does the misting or fanning for you. | General store | Only Got it |
 | `rack` | A shelving rack | Shelving rack bought | More shelf space! When the shelf is full, a grow tent for the spare room is next, at the general store. | General store | Grow tent bought |
 | `tent` | A grow tent | Grow tent bought | Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
@@ -85,7 +86,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 ### 2e. Fernhollow (chapter 3)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
-| `letter` | Wren's letter | Wren writes the letter (5 kinds of wild mushroom confirmed) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
+| `letter_ready` | Ready for Wren's letter | ✅ You've identified 3 different wild mushrooms yourself with the field guide (Andrew, 20 Dec), no letter yet | You've named {letter_ids} wild mushrooms yourself! Wren will want to hear about it. Visit her cottage in Port Bellows. | Wren's cottage | You get the letter |
+| `letter` | Wren's letter | You visit Wren after identifying 3 kinds yourself (she writes the letter) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
 | `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open. | Log yard | Log yard bought, or you read the open valley road sign |
 | `logyard` | The log yard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | – | Only Got it |
 
@@ -104,9 +106,10 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 2. **Farmers' market.** Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.
 3. **General store.** Kits, growing guides and gear. It's open {store}.
 4. **Wren's cottage.** Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.
-5. **Job board.** One odd job a day for a little cash, if you're ever short.
-6. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
-7. **The dock.** The old cannery is boarded up and for sale. Something for later.
+5. **Marge's cottage.** Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.
+6. **Job board.** One odd job a day for a little cash, if you're ever short.
+7. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
+8. **The dock.** The old cannery is boarded up and for sale. Something for later.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
 1. **Saltmere.** A harbour town up the coast. Its market buys a lot of blue oyster.
@@ -151,9 +154,10 @@ The main path, then the side roads. Each arrow is one card.
 | The bag becomes ready while outdoors | `harvest` outdoors says head home to pick; then `sell` points to the market. |
 | Sells to Marge's order instead of the market | `sell` closes (basket empty), then `store`. |
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
+| Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
-**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Five wild kinds confirmed: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
+**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
 
 ## 4. Messages that are not cards (so cards don't repeat them)
 | Moment | Other message | Card |
@@ -173,3 +177,6 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.36.0):** road cards (`road_closed`, `coast_open`; letter and membership cards reworded).
 - **20 Dec (v0.37.x):** Take me there buttons, the day-2 walk-through cards, bedtime tip only from 9 PM on day 1, Got it and Hide on every card, the first wild find shows only the card, the job board mentioned once.
 - **20 Dec (v0.42.1):** full playthrough check. Card on screen stays until closed (cards no longer flash past); bedtime tip not buried; "Kit started" not skipped; new `first_lost` and `field_guide` cards; outdoor version of `care`; no repeated road news; one card for Port Bellows level 2; cabin card keeps clear of kit buttons; wording fixes. This file rewritten as a reference (the earlier plan version is in the repo history).
+- **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
+- **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
+- **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.

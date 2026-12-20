@@ -128,7 +128,7 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  * you don't own yet stays off the shelf.
  */
 export function storeItems(s: GameState): ShopItem[] {
-  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i));
+  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id)));
 }
 
 export function shopItem(id: string): ShopItem | undefined {
