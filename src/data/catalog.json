@@ -1,5 +1,5 @@
 {
-  "_readme": "The mushroom catalog (the journal): which mushrooms have a page, in what order, and which picture each one uses (a 48x48 PNG in public/assets/pixel/). Fantastical mushrooms sit next to their real parent. To add a page, add a line here with the species id from species.json or forage.json. 'recognizeAfterConfirmed': once Wren has confirmed a species (or you have grown it), later finds of it are recognized on the spot and go straight to your basket; set it to false to send every find to Wren again.",
+  "_readme": "The mushroom catalog (the journal): which mushrooms have a page, in what order, and which picture each one uses (a 48x48 PNG in public/assets/pixel/). Fantastical mushrooms sit next to their real parent. To add a page, add a line here with the species id from species.json or forage.json. 'recognizeAfterConfirmed': once you have identified a species yourself with the field guide puzzle (or grown it), later finds of it are recognized on the spot and go straight to your basket (Wren's checks no longer do this: Andrew, 20 Dec); set it to false to send every find to Wren again.",
   "recognizeAfterConfirmed": true,
   "pages": [
     {

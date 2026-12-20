@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import { C, PIXEL } from './theme';
 import { ART_SCALE, UI, framePanel } from './pixel';
 
+/** Frames in ui-arrows.png (16x16 each): left, right. */
+const ARROW_FRAME: Record<string, number> = { '◀': 0, '▶': 1 };
+
 // A big, touch-friendly button that works with mouse and finger.
 // Drawn with the wooden button frames from ui-kit.png, with an optional icon from ui-icons.png.
 export class Button extends Phaser.GameObjects.Container {
@@ -16,6 +19,8 @@ export class Button extends Phaser.GameObjects.Container {
   private tint?: number;
   private lastPress = -Infinity;
   private hit: Phaser.GameObjects.Zone;
+  /** True when the button shows only a centred picture (the page arrows), no words. */
+  private centredArt = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -44,6 +49,15 @@ export class Button extends Phaser.GameObjects.Container {
     this.add([this.bg, this.label, this.mark]);
     if (iconFrame !== undefined) {
       this.icon = scene.add.image(0, h / 2, 'ui-icons', iconFrame).setScale(ART_SCALE).setOrigin(0, 0.5);
+      this.add(this.icon);
+    }
+    // A plain ◀ or ▶ button shows the painted page arrows (ui-arrows art #68) instead of the text arrow.
+    const arrow = ARROW_FRAME[text];
+    if (arrow !== undefined && scene.textures.exists('ui-arrows')) {
+      scene.textures.get('ui-arrows').setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.label.setText('');
+      this.icon = scene.add.image(0, h / 2, 'ui-arrows', arrow).setScale(ART_SCALE).setOrigin(0.5);
+      this.centredArt = true;
       this.add(this.icon);
     }
     this.fit();
@@ -78,6 +92,18 @@ export class Button extends Phaser.GameObjects.Container {
     this.icon?.setY(this.bh / 2 + sink);
   }
 
+  /** Show a picture from any sprite sheet beside the words (e.g. the Flip it icon, ui-flip). */
+  setIconArt(key: string, frame?: number) {
+    if (!this.scene.textures.exists(key)) return this;
+    this.scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    this.icon?.destroy();
+    this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(ART_SCALE).setOrigin(0, 0.5);
+    this.addAt(this.icon, this.getIndex(this.hit));
+    this.fit();
+    this.draw(false);
+    return this;
+  }
+
   setText(text: string) {
     if (this.label.text === text) return this;
     this.label.setText(text);
@@ -87,6 +113,10 @@ export class Button extends Phaser.GameObjects.Container {
 
   /** Shrink the label until it fits inside the button, next to its icon if it has one. */
   private fit() {
+    if (this.centredArt) {
+      this.icon?.setX(this.bw / 2);
+      return;
+    }
     const iconW = this.icon ? this.icon.displayWidth + 4 : 0;
     let size = 20;
     this.label.setFontSize(size);

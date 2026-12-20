@@ -1,0 +1,56 @@
+{
+  "_readme": "The ID puzzle (Andrew, 20 Dec, Q-70): from the third find of a wild mushroom you can identify it yourself with the Pocket Field Guide. Only solving the puzzle teaches the game to recognise the mushroom on sight; it pays nothing. The find is shown big; 'Flip it' shows its underside; up to three picture questions narrow the shortlist; then 'That's it!'. A wrong answer costs 'missMinutes' game minutes, and after 'maxMisses' misses on one find it must go to Wren. THE KEY: one row per wild species in 'species' (all my first guesses, check them against the field guide pages). 'underside' is one of the ids in 'undersides'; 'grows' is 'wood' or 'ground' ('any' = matches both: Doorbell Doug); 'look' is the colour and shape line shown as a choice when more than one species is still left; 'grewNote' is the one-liner on where it grew; 'under' is the colour of the flipped cap picture and 'cap' the colour of its top. 'knock' is the extra Tap-the-cap clue (only Doug knocks back). PICTURES (art #72-75): 'flipFrame' is the species' picture in id-flipside.png (shown by Flip it; without one, a simple drawing from 'cap' and 'under' is used); each underside and where-it-grew answer has a 'frame' in id-undersides.png / id-habitat.png. A new species needs a new id-flipside frame from ChatGPT (or leave 'flipFrame' out). To add a species, add a row here and a page in fieldguide.json: no code needed.",
+  "words": {
+    "findNote": "You've taken this one to Wren twice before. Do you know what it is?",
+    "identify": "Identify it yourself",
+    "toWren": "Take to Wren",
+    "noBook": "Identifying a mushroom yourself needs the Pocket Field Guide. It's sold at {where} for ${price}. Until then, this one can go to Wren.",
+    "whereStore": "the general store in Port Bellows",
+    "whereCoop": "the river co-op shop in Fernhollow",
+    "takeMe": "Take me there",
+    "title": "Identify it yourself",
+    "subtitle": "Look closely, then answer the questions. The book's pictures grey out as you narrow it down.",
+    "flip": "Flip it",
+    "flipBack": "Flip back",
+    "tapCap": "Tap the cap",
+    "knockYes": "Something taps back! Knock knock.",
+    "knockNo": "Nothing. Just a mushroom.",
+    "safety": "Game IDs are simplified for fun. In real life, never eat a wild mushroom unless an expert has identified it in person.",
+    "wrong": "Doesn't match. Look again. ({n} minutes pass.)",
+    "wrongLast": "Doesn't match. That's {max} misses: this one has to go to Wren. ({n} minutes pass.)",
+    "right": "That's it! {name}. You'll know it on sight from now on.",
+    "toWrenNote": "Wren will check this one. Take it to her cottage in Port Bellows.",
+    "thatsIt": "That's it! {name}",
+    "pickOne": "Narrow it down to one, then tap That's it!",
+    "close": "Not now",
+    "missMinutes": 10,
+    "maxMisses": 3
+  },
+  "questions": {
+    "underside": { "prompt": "What is under the cap?" },
+    "grows": { "prompt": "Where did it grow?" },
+    "look": { "prompt": "Which one does it look like?" }
+  },
+  "undersides": [
+    { "id": "gills", "label": "Gills", "frame": 0 },
+    { "id": "ridges", "label": "Ridges", "frame": 1 },
+    { "id": "pores", "label": "Pores", "frame": 2 },
+    { "id": "teeth", "label": "Teeth", "frame": 3 }
+  ],
+  "growsOptions": [
+    { "id": "wood", "label": "On wood", "frame": 0 },
+    { "id": "ground", "label": "On the ground", "frame": 1 }
+  ],
+  "species": {
+    "shaggy_mane": { "flipFrame": 0, "underside": "gills", "grows": "ground", "look": "White, tall and shaggy", "grewNote": "Growing beside the path, in the grass.", "cap": "#efe9dc", "under": "#d9cdb8" },
+    "pearl_oyster": { "flipFrame": 1, "underside": "gills", "grows": "wood", "look": "Grey-white shelf", "grewNote": "Growing on a fallen log.", "cap": "#b9b5ad", "under": "#e8e2d4" },
+    "jack_o_lantern": { "flipFrame": 2, "underside": "gills", "grows": "wood", "look": "Orange cluster", "grewNote": "Growing in a cluster at the base of an old tree.", "cap": "#e0791f", "under": "#f0a64a" },
+    "doorbell_doug": { "flipFrame": 3, "underside": "gills", "grows": "any", "look": "Small, round and pale", "grewNote": "Sitting quietly by itself. It seems to be listening.", "cap": "#ece6d2", "under": "#d9d2bc", "knock": true },
+    "chanterelle": { "flipFrame": 4, "underside": "ridges", "grows": "ground", "look": "Golden trumpet", "grewNote": "Growing in the moss.", "cap": "#e6a92e", "under": "#f0c15a" },
+    "turkey_tail": { "flipFrame": 5, "underside": "pores", "grows": "wood", "look": "Thin, striped bracket", "grewNote": "Growing in rows on a stump.", "cap": "#7a6a58", "under": "#efe6cf" },
+    "chicken_of_the_woods": { "flipFrame": 6, "underside": "pores", "grows": "wood", "look": "Bright orange-yellow shelves", "grewNote": "Growing in shelves on an old oak.", "cap": "#f0a020", "under": "#f6d36a" },
+    "hen_of_the_woods": { "flipFrame": 7, "underside": "pores", "grows": "wood", "look": "Grey-brown frilly clump", "grewNote": "Growing in a big clump at the roots of an oak.", "cap": "#8a7a68", "under": "#e8dfcb" },
+    "hedgehog": { "flipFrame": 8, "underside": "teeth", "grows": "ground", "look": "Pale orange cap", "grewNote": "Growing in the moss.", "cap": "#e8b27a", "under": "#f3d9b8" },
+    "lions_mane": { "flipFrame": 9, "underside": "teeth", "grows": "wood", "look": "White, shaggy ball", "grewNote": "Growing high on a hardwood log.", "cap": "#f4f1ea", "under": "#e3ded2" }
+  }
+}

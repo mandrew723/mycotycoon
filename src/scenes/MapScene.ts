@@ -6,6 +6,7 @@ import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
 import * as T from '../game/towns';
+import * as Rank from '../game/coopRank';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
@@ -18,7 +19,7 @@ import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
@@ -27,6 +28,8 @@ import { showCards } from './CardsScene';
 import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
+import * as Id from '../game/idpuzzle';
+import * as FG from '../game/fieldguide';
 import { showGoalNews } from '../ui/goalArt';
 import { townProgress } from '../game/townLevels';
 
@@ -167,11 +170,18 @@ export class MapScene extends Phaser.Scene {
     for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
       if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
     }
+    // ID puzzle pictures: undersides, where it grew, flipped finds (48x48 frames), and the Flip it icon
+    if (!this.textures.exists('id-undersides')) this.load.spritesheet('id-undersides', 'assets/pixel/id-undersides.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('id-habitat')) this.load.spritesheet('id-habitat', 'assets/pixel/id-habitat.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('id-flipside')) this.load.spritesheet('id-flipside', 'assets/pixel/id-flipside.png', { frameWidth: 48, frameHeight: 48 });
+    if (!this.textures.exists('ui-flip')) this.load.image('ui-flip', 'assets/pixel/ui-flip.png');
+    if (!this.textures.exists('item-field-guide')) this.load.image('item-field-guide', 'assets/pixel/item-field-guide.png');
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
+    if (!this.textures.exists('ui-coop-ranks')) this.load.spritesheet('ui-coop-ranks', 'assets/pixel/ui-coop-ranks.png', { frameWidth: 24, frameHeight: 24 });
   }
 
   create() {
-    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -500,6 +510,145 @@ export class MapScene extends Phaser.Scene {
     this.toastPic = [bg, label];
     if (pic) this.toastPic.push(this.add.image(left + 40, bottom - h / 2, pic).setScale(1.3).setScrollFactor(0).setDepth(10));
     this.tweens.add({ targets: this.toastPic, alpha: 0, delay: 5000, duration: 600, onComplete: () => { for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
+  }
+
+
+  // ---------- The ID puzzle (Q-70): identify a find yourself with the field guide ----------
+
+  /** The find note for a third-or-later find: it stays until you choose Identify it yourself or Take to Wren. */
+  private identifyNote(text: string, findIdx: number) {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+    const left = 12, bottom = 470, w = 330;
+    const label = this.add.text(left + 10, bottom - 10, text, {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.cream), wordWrap: { width: w - 20 },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10);
+    const mk = (y: number, s: string, color: string, go: () => void) => this.add.text(left + 10, y, s, {
+      fontFamily: SANS, fontSize: '18px', color: '#fff6e2', backgroundColor: color, padding: { x: 12, y: 8 }, fixedWidth: w - 20, align: 'center',
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerup', go);
+    const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => this.clearToast());
+    const ident = mk(bottom - 8 - toWren.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); this.openIdentify(findIdx); });
+    label.setY(ident.y - ident.height - 8);
+    const h = bottom - (label.y - label.height) + 8;
+    const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
+    this.toastPic = [bg, label, ident, toWren];
+  }
+
+  private clearToast() {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+  }
+
+  /** Identify it yourself: needs the Pocket Field Guide. Without it, says where it's sold and walks you there. */
+  private openIdentify(findIdx: number, st: { answers: Id.Answers; flipped: boolean; knocked: boolean; msg: string } = { answers: {}, flipped: false, knocked: false, msg: '' }) {
+    if (this.overlay) return;
+    const s = this.s;
+    const find = s.finds?.[findIdx];
+    if (!find) return;
+    if (!FG.hasFieldGuide(s)) {
+      const inFern = this.area().id === 'fernhollow' && !!T.fernhollow(s).member;
+      const where = inFern ? Id.W('whereCoop') : Id.W('whereStore');
+      const { c, close, top } = this.modal(Id.W('title'), '', 330);
+      this.text(c, 190, top + 80, Id.W('noBook').replace('{where}', where).replace('{price}', String(FG.fieldGuidePrice())), 18, C.tan, 580);
+      this.button(c, 190, top + 240, 280, 52, Id.W('takeMe'), () => { close(); this.guideWalk(inFern ? 'fern-coop' : 'store'); }, C.button, C.buttonEdge);
+      this.button(c, 500, top + 240, 270, 52, Id.W('toWren'), close);
+      return;
+    }
+    const sp = Id.ID.species[find.id];
+    if (!sp) return;
+    const top0 = 0;
+    const { c, close, top } = this.modal(Id.W('title'), Id.W('safety'), 540);
+    void top0;
+    const cfg = F.findConfig(find.id);
+    const num = (h: string) => parseInt(h.slice(1), 16);
+    // Your find, big, or its underside
+    const cx = 290, cy = top + 190;
+    const key = artFor(find.id);
+    if (st.flipped && sp.flipFrame !== undefined && this.textures.exists('id-flipside')) {
+      // The painted underside (id-flipside art #74), the same size as the find
+      c.add(this.add.image(cx, cy, 'id-flipside', sp.flipFrame).setScale(3));
+    } else if (st.flipped) {
+      const g = this.add.graphics();
+      const base = num(sp.under), dark = Phaser.Display.Color.ValueToColor(base).darken(35).color;
+      g.fillStyle(num(sp.cap), 1).fillCircle(cx, cy, 70);
+      g.fillStyle(base, 1).fillCircle(cx, cy, 62);
+      g.lineStyle(3, dark, 1);
+      if (sp.underside === 'gills' || sp.underside === 'ridges') {
+        const n = sp.underside === 'gills' ? 40 : 9;
+        g.lineStyle(sp.underside === 'gills' ? 2 : 9, dark, 0.9);
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.lineBetween(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12, cx + Math.cos(a) * 60, cy + Math.sin(a) * 60); }
+      } else if (sp.underside === 'pores') {
+        g.fillStyle(dark, 1);
+        for (let x = -56; x <= 56; x += 10) for (let y = -56; y <= 56; y += 10) if (x * x + y * y < 58 * 58) g.fillCircle(cx + x, cy + y, 2.5);
+      } else {
+        g.fillStyle(dark, 1);
+        for (let x = -52; x <= 52; x += 14) for (let y = -52; y <= 52; y += 14) if (x * x + y * y < 56 * 56) g.fillTriangle(cx + x - 4, cy + y - 5, cx + x + 4, cy + y - 5, cx + x, cy + y + 6);
+      }
+      c.add(g);
+    } else if (key && this.textures.exists(key)) {
+      c.add(this.add.image(cx, cy, key).setScale(144 / this.textures.get(key).getSourceImage().width));
+    } else {
+      c.add(this.add.circle(cx, cy, 62, num(sp.cap)));
+    }
+    this.button(c, 170, top + 275, 140, 48, st.flipped ? Id.W('flipBack') : Id.W('flip'), () => { close(); this.openIdentify(findIdx, { ...st, flipped: !st.flipped, msg: '' }); }).setIconArt('ui-flip');
+    this.button(c, 322, top + 275, 140, 48, Id.W('tapCap'), () => {
+      close();
+      const knock = !!sp.knock;
+      this.openIdentify(findIdx, { ...st, knocked: st.knocked || knock, msg: knock ? Id.W('knockYes') : Id.W('knockNo') });
+    });
+    this.text(c, 170, top + 335, `${sp.grewNote}`, 17, C.cream, 250);
+    // The questions
+    const q = Id.nextQuestion(st.answers, st.knocked);
+    const left = Id.candidates(st.answers, st.knocked);
+    const qx = 470;
+    this.text(c, qx, top + 100, st.msg || (q ? q.prompt : Id.W('pickOne')), 18, st.msg ? C.amber : C.cream, 320);
+    // Underside and where-it-grew answers show their picture (id-undersides #72, id-habitat #73) at the button's left
+    const sheet = q?.id === 'underside' ? 'id-undersides' : q?.id === 'grows' ? 'id-habitat' : undefined;
+    const pics = !!sheet && this.textures.exists(sheet);
+    if (q) {
+      q.options.forEach((o, i) => this.button(c, qx, top + 160 + i * 54, 320, 48, o.label, () => {
+        close();
+        if (Id.isRight(find.id, q.id, o.id)) { this.openIdentify(findIdx, { ...st, answers: { ...st.answers, [q.id]: o.id }, msg: '' }); return; }
+        const m = Id.recordMiss(s, findIdx);
+        saveGame(s);
+        this.refreshHud();
+        if (m.bedtime) { this.goToBed('Midnight. You trudge home from the woods and fall into bed.'); return; }
+        if (m.mustWren) {
+          this.forageNote(`${Id.W('wrongLast').replace('{max}', String(Id.MAX_MISSES)).replace('{n}', String(Id.MISS_MINUTES))} ${Id.W('toWrenNote')}`);
+          return;
+        }
+        this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
+      }));
+      if (pics) q.options.forEach((o, i) => {
+        if (o.frame !== undefined) c.add(this.add.image(qx + 8, top + 160 + i * 54, sheet!, o.frame).setOrigin(0, 0));
+      });
+    }
+    // The book's pictures: each wild mushroom it covers, greyed out once it no longer fits
+    const ids = Object.keys(Id.ID.species);
+    const gap = 58, x0 = 480 - ((ids.length - 1) * gap) / 2;
+    ids.forEach((id, i) => {
+      const k = artFor(id);
+      const fits = left.includes(id);
+      const x = x0 + i * gap, y = top + 410;
+      c.add(this.add.rectangle(x, y, 54, 54, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
+      if (k && this.textures.exists(k)) {
+        const img = this.add.image(x, y, k).setScale(48 / this.textures.get(k).getSourceImage().width);
+        if (fits) img.setTintFill(0x2f3b36).setAlpha(left.length === 1 ? 1 : 0.85); else img.setTintFill(0x888888).setAlpha(0.3);
+        c.add(img);
+      }
+    });
+    const last = left.length === 1 ? left[0] : undefined;
+    if (last && !q) {
+      this.button(c, 400, top + 465, 360, 52, Id.W('thatsIt').replace('{name}', F.findConfig(last)?.name ?? last), () => {
+        close();
+        const msg = Id.solve(s, findIdx);
+        saveGame(s);
+        this.refreshHud();
+        this.forageNote(msg, artFor(last));
+      }, C.button, C.buttonEdge);
+    }
+    this.button(c, 170, top + 465, 200, 52, Id.W('toWren'), close);
+    void cfg;
   }
 
   // ---------- Every frame ----------
@@ -1099,7 +1248,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Standing on a forage spot picks it. Returns true if bedtime was reached. */
   private tryPick(): boolean {
-    const r = Oak.isOakTile(this.tx, this.ty) ? Oak.pickOak(this.s) : F.pick(this.s, this.tx, this.ty);
+    const r: { message: string; bedtime: boolean; speciesId: string; identify?: number } | undefined = Oak.isOakTile(this.tx, this.ty) ? Oak.pickOak(this.s) : F.pick(this.s, this.tx, this.ty);
     if (!r) return false;
     const key = `${this.tx},${this.ty}`;
     const c = this.sparkles.get(key);
@@ -1113,7 +1262,8 @@ export class MapScene extends Phaser.Scene {
     // The very first wild find: the milestone card ("go see Wren") says it all, so the separate find note stays away
     // (Andrew, 20 Dec: less to read). With tips off, the note shows as before.
     const firstFind = (this.s.stats?.wildPicked ?? 0) === 1 && !!this.s.guide && !this.s.guide.off;
-    if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
+    if (r.identify !== undefined && !r.bedtime) this.identifyNote(r.message, r.identify);
+    else if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
@@ -1271,6 +1421,8 @@ export class MapScene extends Phaser.Scene {
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
       orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+    } else if (m === 'fernhollow') {
+      orderLine = this.standingText(c, 190, y);
     } else if (a || tess) {
       orderLine = this.text(c, 190, y, `📋 Open orders (${[a ? `${a.cfg.from} in Port Bellows` : '', tess ? 'Tess at the café' : ''].filter(Boolean).join(', ')}) need some of your mushrooms. You'll be warned if you sell too many.`, 14, C.cream, 590);
     }
@@ -1313,6 +1465,22 @@ export class MapScene extends Phaser.Scene {
       }, C.activity, C.activityEdge).setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
     }
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
+  }
+
+  /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
+  private standingText(c: Phaser.GameObjects.Container, x: number, y: number) {
+    // The rank badge (ui-coop-ranks art #69: member, bronze, silver, gold) sits left of the words.
+    // Shown at its real 24px here (not 2x), so the line stays short enough for a full sell screen.
+    const frame = Math.max(0, Rank.RANKS.list.findIndex((r) => r.id === Rank.rank(this.s).id));
+    const badge = this.add.image(x + 12, y, 'ui-coop-ranks', frame).setOrigin(0.5, 0);
+    c.add(badge);
+    const t = this.text(c, x + 30, y, `${Rank.standingLine(this.s)}  ⓘ`, 14, C.gold, 560);
+    // Pad the words so the line is as tall as the badge, centred beside it
+    const pad = Math.max(0, Math.ceil((24 - t.height) / 2));
+    t.setPadding(0, pad, 0, pad);
+    badge.setY(y + Math.max(0, (t.height - 24) / 2));
+    t.setInteractive({ useHandCursor: true }).on('pointerup', () => showPopup(this, 'Co-op standing', `${Rank.RANKS.words.about}\n\n${Rank.ranksTable()}`));
+    return t;
   }
 
   /** The Fernhollow river co-op shop (members): the same kits, guides and gear as the general store. */
@@ -1438,12 +1606,16 @@ export class MapScene extends Phaser.Scene {
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
       const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
       // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
-      const art = item.speciesId ? artFor(item.speciesId) : undefined;
+      const art = item.speciesId ? artFor(item.speciesId) : item.art; // or the item's own picture (the field guide book)
       const pic = art && this.textures.exists(art);
-      const tx = pic ? 252 : 190;
+      const icon = !pic && item.icon ? (ICON as Record<string, number>)[item.icon] : undefined; // e.g. the field guide's book
+      const tx = pic || icon !== undefined ? 252 : 190;
       if (pic) {
         c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
         c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+      } else if (icon !== undefined) {
+        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(217, y + 27, 'ui-icons', icon).setScale(ART_SCALE * 1.5).setAlpha(need && !owned ? 0.5 : 1));
       }
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
@@ -1903,28 +2075,24 @@ export class MapScene extends Phaser.Scene {
       + `${tick(t.permit)} 2. Buy a stall permit at the harbour market: $${T.SALT.permit.price}.`;
   }
 
-  /** The signpost at the east edge of Port Bellows: what's up the coast, and what it takes. */
   /** A road sign's words: "Road closed: ..." (or "Road open") first, then what's needed. The flavour paragraph goes to make room. */
-  private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
+  private roadSignBody(id: Roads.RoadId, walk: string): string {
     const open = Roads.roadOpen(this.s, id);
     if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
     else Guide.mark(this.s, `read_${id}`); // reading the open sign clears its "road open" card
     // While the road is shut, only say how to open it. The steps for selling in the town beyond come once it's open
     // (they can't be done from this side: the harbour market, Tess's café and the co-op are all up the road).
     if (!open) return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].meanwhile}`;
-    return `${Roads.signLine(this.s, id)}\n\n${how}\n\n${walk}`;
+    // Once open, the sign just reminds you what's up the road (Andrew, 20 Dec), not how to sell there
+    return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].there}\n\n${walk}`;
   }
 
   private openRoadSign() {
     const t = T.saltmere(this.s);
     const been = this.s.visited.includes('saltmere');
     const { c, close, top } = this.modal('Coast Road  →  Saltmere', 'A harbour town up the coast. Marge\'s sister Tess runs a café there.', 440);
-    const why = `Every market only pays full price for so much of each mushroom a day. Once Port Bellows has plenty, a second market is how a bigger farm keeps paying.`;
-    const how = t.permit
-      ? 'You have a stall in Saltmere. Sell there when Port Bellows is full up.'
-      : `To sell in Saltmere:\n${this.saltmereSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the coast road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('coast', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('coast', walk), 16, C.tan, 580);
     this.button(c, 350, top + 440 - 76, 260, 56, 'Got it', close);
   }
 
@@ -2042,10 +2210,8 @@ export class MapScene extends Phaser.Scene {
     const t = T.fernhollow(this.s);
     const been = this.s.visited.includes('fernhollow');
     const { c, close, top } = this.modal('River Road  →  Fernhollow', 'A mill village up the river, in the old mossy forest. Otis runs the co-op there.', 460);
-    const why = 'The co-op is another market, and lion\'s mane sells especially well up there. Across the river, the mossy woods hide chanterelles.';
-    const how = t.member ? 'You\'re a co-op member. Sell there any day it\'s open.' : `To sell at the co-op:\n${this.fernSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk north up the river road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('river', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('river', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 
@@ -2056,7 +2222,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard out back, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {
@@ -2083,10 +2249,8 @@ export class MapScene extends Phaser.Scene {
   private openValleySign() {
     const been = this.s.visited.includes('hollisbend');
     const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns and a grain elevator.', 460);
-    const why = `The wholesale grocer there buys by the crate, any amount, any day, at ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% of the usual price. It's the first market that never runs out of demand.`;
-    const how = T.hollisbend(this.s).certified ? "You're certified. Sell to the grocer any day it's open." : `To sell to the grocer:\n${T.inspectionSteps(this.s)}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, this.roadSignBody('valley', why, how, walk), 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('valley', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 

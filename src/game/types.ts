@@ -116,6 +116,8 @@ export interface ShopItem {
   id: string;
   name: string;
   price: number;
+  icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
+  art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
   kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;
@@ -189,9 +191,11 @@ export interface GameState {
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
   forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
-  finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
+  finds?: { id: string; grams: number; day: number; misses?: number }[]; // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
+  wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
+  recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
   ordersDone?: string[]; // ids of orders delivered or missed, in order
@@ -199,7 +203,7 @@ export interface GameState {
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend'; speciesId: string; factor: number }; // today's demand spike, if any
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number } }; // fernhollow: Wren's letter, co-op membership. weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
