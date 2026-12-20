@@ -215,7 +215,10 @@ export class GuideScene extends Phaser.Scene {
     const hx = 450, hy = 205; // stays clear of the top bar and the bottom buttons
     const k = Math.min(hx / Math.max(Math.abs(Math.cos(ang)), 0.001), hy / Math.max(Math.abs(Math.sin(ang)), 0.001));
     const bob = Math.sin(this.time.now / 200) * 4;
-    const px = cx + Math.cos(ang) * (k + bob), py = cy + Math.sin(ang) * (k + bob);
+    let px = cx + Math.cos(ang) * (k + bob), py = cy + Math.sin(ang) * (k + bob);
+    // Never sit on top of the card's words: slide down to just under it (the arrow still points the right way)
+    const cb = this.card?.getBounds();
+    if (cb && px > cb.x - 24 && px < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24) py = Math.min(515, cb.bottom + 40 + bob);
     const tip = { x: px + Math.cos(ang) * 16, y: py + Math.sin(ang) * 16 };
     const base = (d: number) => ({ x: px - Math.cos(ang) * 14 + Math.cos(ang + d) * 0, y: py - Math.sin(ang) * 14 });
     const b = base(0);
