@@ -148,6 +148,7 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 - ✅ (Andrew, 2 Dec) While out on the map, a warning chip and a pop-up notice say when a kit needs attention (drying out, stuffy, mold spot, ready to pick, spent, ruined). Tap it for details.
 - ✅ (Andrew, 2 Dec) The basket and kits counters at the top are tappable and list what you have to sell and what kits are in stock.
 - ✅ **More map areas (unlocked by Andrew, 16 Dec):** the coast road east of Port Bellows leads to Saltmere (see 4.5c). Other areas with different climates come with later towns.
+- ✅ **Locked roads (Andrew, 20 Dec, Q-66; not built yet):** the road to each next town is blocked until a key: the coast road bridge is rebuilt when Port Bellows reaches town level 2, the River Road toll gate opens with Wren's letter, the valley road to Hollis Bend opens with Fernhollow co-op membership. See `build-brief-road-locks.md`.
 - 🟡 Evenings tint the map plum (night look B) from 6 PM; midnight on the map sends you home to bed.
 
 ## 4.5c Coast towns and market demand (built 16 Dec, game v0.16.0 🟡)
@@ -248,3 +249,7 @@ Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, p
 
 ## Milestones, tips and town welcomes 🟡 (v0.35.0, 20 Dec)
 One guide runs the whole game: starter tips, milestone cards ("well done, here's the next step") and a welcome the first time you enter each town. The list, triggers and words are in `milestones.md`; the words themselves are in `src/data/milestones.json`, the rules in `src/game/guide.ts`. Cards never stack (one at a time), wait behind menus and goal/badge banners, point at the building with a glowing arrow, and can be turned off with Skip tips. Town welcomes pause the clock. The Mycopedia's Journey tab keeps the next step and everything shown so far.
+
+## 4.5h Locked roads to the next town ✅ idea (Andrew, 20 Dec, Q-66; built v0.36.0, 🟡 details)
+The road to each next town is blocked just past its signpost until you have its key: the coast bridge (Port Bellows reaches town level 2), the River Road toll gate (Wren's letter), the valley farm gate (Fernhollow co-op membership). The signposts say "Road closed: ..." with how far along you are, the headland and mossy woods are behind the locks too, the signpost map shows a padlock and "Road closed", townsfolk hint at each lock, and each opening gives a milestone card. A town you have already walked to keeps its road open, so old saves are never locked out. Keys, tiles and words are in `src/data/towns.json` under `roads`; rules in `src/game/roads.ts`. Blockers are drawn in code until the art arrives (`map-bridge-out`, `map-tollgate`, `map-farmgate`, art-brief request 66).
+

@@ -133,5 +133,16 @@ Pages, each with the arrow on that building:
 | M43 barn | Barn bought | The barn grows cremini in trays. Wait two days past ready and they open into portobellos, which sell for more. | Barn |
 | M44 contract | First grocer contract (Monday) | Gus wants {crates} crates of {species} by Saturday. Contracts pay full price, and more for each one in a row. | Mycopedia |
 
+## 4b. Roads opening (Q-66, ✅ Andrew 20 Dec; words 🟡; built v0.36.0)
+Built as: R0 = `road_closed` (shows after you read a closed road's sign; Got it), R1 = `coast_open`, R2 = the `letter` card reworded to mention the toll gate (one card), R3 = the `member` card with a line about the grain cart (one card). `coast_open` closes when you first walk into Saltmere.
+| ID | Sets it off | Card says | Points at |
+|---|---|---|---|
+| R0 road_closed | First time reading a closed road's sign | The road ahead is closed. The sign says what opens it, and the Journey tab keeps track. | |
+| R1 coast_open | Port Bellows reaches level 2 | Port Bellows is growing, and the town fixed the coast road bridge! Saltmere is up the coast to the east. | Coast Road sign |
+| R2 river_open | Wren's letter | With Wren's letter, the gatekeeper will let you up the River Road to Fernhollow. | River Road sign |
+| R3 valley_open | Co-op membership | Members ride the grain cart: the valley road to Hollis Bend is open. | Hollis Bend sign |
+
+R2 replaces M30 (the letter) and R3 adds to M31 (membership): show one card, not two.
+
 ## 5. Not decided yet
 See `07-open-questions.md` Q-63 to Q-65. Cinder Ridge (chapter 5) gets its town welcome when it is built.
