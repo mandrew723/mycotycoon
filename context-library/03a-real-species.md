@@ -28,6 +28,7 @@ How to read a card: **FIND / GROW / SELL** are rated 1 (easy) to 5 (hard). **✕
 - **Real:** The "summer oyster". Like pearl, but handles heat.
 - **Hook:** The answer to "my room is too hot in summer". A seasonal swap.
 - **Flavor:** "Rises when the weather turns."
+- **In the game:** Hollis Bend sunny stumps, common (v0.43). Wild find only for now; a kit is still to come.
 
 ### 4. Golden oyster
 *Pleurotus citrinopileatus* · FIND 2 · GROW 1 · SELL 2
@@ -46,18 +47,21 @@ How to read a card: **FIND / GROW / SELL** are rated 1 (easy) to 5 (hard). **✕
 - **Real:** Grown outdoors in wood-chip garden beds. Can get very large. Burgundy caps.
 - **Hook:** The outdoor option. A garden bed that keeps giving for seasons with little work (great idle mechanic).
 - **Flavor:** "The garden giant."
+- **In the game:** Hollis Bend orchard mulch, common (v0.43). Wild find only for now; a growing kit is still to come.
 
 ### 7. Shaggy mane
 *Coprinus comatus* · FIND 1 · GROW 3 · SELL 1
 - **Real:** Common in lawns and roadsides. Within hours of picking, it melts into black ink. That ink was once used for writing.
 - **Hook:** A ticking clock. Sell it within hours or it's gone. Late-game twist: sell the ink to a calligrapher instead.
 - **Flavor:** "Pick it now. Not in a minute. Now."
+- **In the game:** Port Bellows headland, and Saltmere sea grass (v0.43), common.
 
 ### 8. Giant puffball
 *Calvatia gigantea* · FIND 2 · GROW ✕ · SELL 1
 - **Real:** A white ball that can grow to football size overnight in summer fields. Edible only while pure white inside. A big one releases trillions of spores.
 - **Hook:** A comedy find. Fun to haul home. Wait too long and it turns to dust.
 - **Flavor:** "You will not believe the size of this thing."
+- **In the game:** Hollis Bend meadows, common (v0.43). Edible, $5 per 100 g, 400 to 1,500 g.
 
 ---
 
@@ -150,6 +154,7 @@ How to read a card: **FIND / GROW / SELL** are rated 1 (easy) to 5 (hard). **✕
 - **Real:** Looks like a brain or a sea sponge, at the base of conifers. Rarely farmed.
 - **Hook:** One find can weigh several kilos. A jackpot moment.
 - **Flavor:** "Is that... a brain?"
+- **In the game:** Fernhollow, around the mill, rare (v0.43). Edible, $18 per 100 g, 500 to 1,200 g.
 
 ### 23. Porcini
 *Boletus edulis* · FIND 3 · GROW ✕ · SELL 4
@@ -168,12 +173,14 @@ How to read a card: **FIND / GROW / SELL** are rated 1 (easy) to 5 (hard). **✕
 - **Real:** Dark, thin trumpets nearly invisible on fallen leaves. The French call it "trumpet of death" for its color, though it's a delicious edible.
 - **Hook:** A "spot the difference" find. Forager skill or better light makes them visible.
 - **Flavor:** "You've stepped on three already."
+- **In the game:** Fernhollow, in the leaf litter around the mill, rare (v0.43). Edible, $26 per 100 g.
 
 ### 26. Lobster mushroom
 *Hypomyces lactifluorum* · FIND 3 · GROW ✕ · SELL 4
 - **Real:** Not really a mushroom. It's a mold that takes over another mushroom and turns it bright orange-red, with a seafood smell.
 - **Hook:** A journal surprise: "this mushroom is actually two". Inspires the fantastical Captain Pinchworth.
 - **Flavor:** "A mushroom wearing a mushroom."
+- **In the game:** Saltmere sea grass, rare (v0.43). Edible, $24 per 100 g.
 
 ### 27. Orange cordyceps
 *Cordyceps militaris* · FIND 5 · GROW 4 · SELL 4
@@ -233,5 +240,7 @@ These are real, popular and could be added later if they earn a hook: **Wood ear
 | C4 | **Bitter oyster** (*Panellus stipticus*) | 3 | Tiny, glows in the dark ("foxfire"). | Artists, night-photo tours |
 | C5 | **Amethyst deceiver** (*Laccaria amethystina*) | 3 | Vivid purple, but the color fades as it dries, so it "deceives" foragers. | Artists, dye makers |
 | C6 | **Turkey tail** (*Trametes versicolor*) | 1 | Striped like a turkey's tail, very common, lasts for years dried. | Crafts and decor shops |
+
+**Placed in the game (v0.43, 20 Dec):** bleeding tooth (C1) and bitter oyster (C4) in Fernhollow, devil's fingers (C3) in Hollis Bend, amethyst deceiver (C5) in Saltmere. Turkey tail (C6) is in the cabin woods. Jack-o'-lantern is in the cabin and mossy woods. All are collection-only: they are never sold.
 
 **Hook for the set:** a "Wonders of the Woods" collection with a museum exhibit as the reward for completing it.

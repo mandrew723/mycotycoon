@@ -124,7 +124,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.
 3. **The log yard.** Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
-5. **Signpost.** Fast travel to Fernhollow is unlocked.
+5. **Forage around the mill.** Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky. (v0.43.0)
+6. **Signpost.** Fast travel to Fernhollow is unlocked.
 
 **Hollis Bend** (first walk into `hollisbend`, id `welcome_hollisbend`)
 1. **Hollis Bend.** A farm valley east of Fernhollow. Big buyers, big rules.
@@ -133,7 +134,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 4. **Feed & seed.** The same kits and gear as the general store.
 5. **The big red barn.** The Pruitts will sell it, but only to a certified grower.
 6. **The old oak.** Locals say something special grows at its roots now and then.
-7. **Signpost.** Fast travel to Hollis Bend is unlocked.
+7. **Forage in the fields.** Sparkles in the meadows and orchard edges are wild mushrooms: giant puffballs, wine caps, phoenix oysters, and some odd things too. (v0.43.0)
+8. **Signpost.** Fast travel to Hollis Bend is unlocked.
 
 ## 3. Paths through the first days
 
@@ -181,5 +183,5 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
-- **20 Dec (v0.43.0):** Saltmere welcome gets a "Sea grass" page (page 5 of 6) pointing at the new wild mushrooms there; the plain-text welcome for a save with no card says so too. No other card changed.
+- **20 Dec (v0.43.0):** the Saltmere, Fernhollow and Hollis Bend welcomes each gain a forage page just before the Signpost page (Saltmere "Sea grass", Fernhollow "Forage around the mill", Hollis Bend "Forage in the fields"), so the Saltmere welcome is 6 pages and the other two have one more page. No other card changed.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).

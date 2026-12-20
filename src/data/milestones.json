@@ -339,6 +339,7 @@
         { "title": "River co-op", "text": "Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.", "point": "fern-coop" },
         { "title": "The log yard", "text": "Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
+        { "title": "Forage around the mill", "text": "Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky." },
         { "title": "Signpost", "text": "Fast travel to Fernhollow is unlocked.", "point": "sign-fernhollow" }
       ]
     },
@@ -353,6 +354,7 @@
         { "title": "Feed & seed", "text": "The same kits and gear as the general store.", "point": "hollis-feed" },
         { "title": "The big red barn", "text": "The Pruitts will sell it, but only to a certified grower.", "point": "hollis-barn" },
         { "title": "The old oak", "text": "Locals say something special grows at its roots now and then.", "point": "hollis-oak" },
+        { "title": "Forage in the fields", "text": "Sparkles in the meadows and orchard edges are wild mushrooms: giant puffballs, wine caps, phoenix oysters, and some odd things too." },
         { "title": "Signpost", "text": "Fast travel to Hollis Bend is unlocked.", "point": "sign-hollis" }
       ]
     }

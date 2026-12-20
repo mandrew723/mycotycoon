@@ -52,7 +52,7 @@ interface MapData {
   tileSize: number;
   stepMs: number;
   woodsToX: number;
-  saltmereForage: { fromX: number; toX: number; fromY: number; toY: number };
+  forageBoxes: Record<string, { fromX: number; toX: number; fromY: number; toY: number; skip: string }>;
   areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
@@ -264,7 +264,7 @@ export class MapScene extends Phaser.Scene {
       F.forageState(this.s).day = -1;
       this.s.mapRows = ROWS;
     }
-    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'), this.saltTiles());
+    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'), this.zoneTiles());
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
     // Hen of the woods at the old oak's roots, every 28 days
@@ -603,7 +603,7 @@ export class MapScene extends Phaser.Scene {
       } else if (sp.underside === 'pores') {
         g.fillStyle(dark, 1);
         for (let x = -56; x <= 56; x += 10) for (let y = -56; y <= 56; y += 10) if (x * x + y * y < 58 * 58) g.fillCircle(cx + x, cy + y, 2.5);
-      } else {
+      } else if (sp.underside === 'teeth') {
         g.fillStyle(dark, 1);
         for (let x = -52; x <= 52; x += 14) for (let y = -52; y <= 52; y += 14) if (x * x + y * y < 56 * 56) g.fillTriangle(cx + x - 4, cy + y - 5, cx + x + 4, cy + y - 5, cx + x, cy + y + 6);
       }
@@ -653,19 +653,24 @@ export class MapScene extends Phaser.Scene {
           }).setOrigin(0.5));
         });
       } else {
-        q.options.forEach((o, i) => this.button(c, qx, top + 160 + i * 54, 320, 48, o.label, () => answer(o)));
+        // Five answers (the 'smooth' one) sit a little tighter so they clear the book's pictures below
+        const tight = q.options.length > 4;
+        q.options.forEach((o, i) => this.button(c, qx, top + (tight ? 148 + i * 46 : 160 + i * 54), 320, tight ? 42 : 48, o.label, () => answer(o)));
       }
     }
     // The book's pictures: each wild mushroom it covers, greyed out once it no longer fits
     const ids = Object.keys(Id.ID.species);
-    const gap = 58, x0 = 480 - ((ids.length - 1) * gap) / 2;
+    // Up to 12 fit in one big row; with more kinds in the book they wrap into two rows of small tiles
+    const many = ids.length > 12;
+    const cols = many ? Math.ceil(ids.length / 2) : ids.length;
+    const gap = many ? 38 : 58, tile = many ? 34 : 54, x0 = 480 - ((cols - 1) * gap) / 2;
     ids.forEach((id, i) => {
       const k = artFor(id);
       const fits = left.includes(id);
-      const x = x0 + i * gap, y = top + 410;
-      c.add(this.add.rectangle(x, y, 54, 54, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
+      const x = x0 + (i % cols) * gap, y = many ? top + 396 + Math.floor(i / cols) * 38 : top + 410;
+      c.add(this.add.rectangle(x, y, tile, tile, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
       if (k && this.textures.exists(k)) {
-        const img = this.add.image(x, y, k).setScale(48 / this.textures.get(k).getSourceImage().width);
+        const img = this.add.image(x, y, k).setScale((tile - 6) / this.textures.get(k).getSourceImage().width);
         if (fits) img.setTintFill(0x2f3b36).setAlpha(left.length === 1 ? 1 : 0.85); else img.setTintFill(0x888888).setAlpha(0.3);
         c.add(img);
       }
@@ -1251,14 +1256,15 @@ export class MapScene extends Phaser.Scene {
     return out;
   }
 
-  /** Saltmere's sea grass and flowers (the 'saltmereForage' box in map.json): walkable tiles off the cobbles, paths, sand and doors. */
-  private saltTiles(): [number, number][] {
-    const b = MAP.saltmereForage;
+  /** Each town's own forage patch (the 'forageBoxes' in map.json): walkable tiles inside its box, off the tile letters it says to skip and off doors. */
+  private zoneTiles(): Record<string, [number, number][]> {
     const doors = new Set(MAP.objects.filter((o) => o.door).map((o) => `${o.door![0]},${o.door![1]}`));
-    const out: [number, number][] = [];
-    for (let y = b.fromY; y <= Math.min(ROWS - 1, b.toY); y++) for (let x = b.fromX; x <= b.toX; x++) {
-      const ch = MAP.rows[y][x];
-      if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b' && ch !== 'c' && ch !== 'd' && !doors.has(`${x},${y}`)) out.push([x, y]);
+    const out: Record<string, [number, number][]> = {};
+    for (const [id, b] of Object.entries(MAP.forageBoxes)) {
+      out[id] = [];
+      for (let y = b.fromY; y <= Math.min(ROWS - 1, b.toY); y++) for (let x = b.fromX; x <= b.toX; x++) {
+        if (this.isFree(x, y) && !b.skip.includes(MAP.rows[y][x]) && !doors.has(`${x},${y}`)) out[id].push([x, y]);
+      }
     }
     return out;
   }

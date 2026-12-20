@@ -35,7 +35,8 @@
     { "id": "gills", "label": "Gills", "frame": 0 },
     { "id": "ridges", "label": "Ridges", "frame": 1 },
     { "id": "pores", "label": "Pores", "frame": 2 },
-    { "id": "teeth", "label": "Teeth", "frame": 3 }
+    { "id": "teeth", "label": "Teeth", "frame": 3 },
+    { "id": "smooth", "label": "Smooth: nothing underneath" }
   ],
   "growsOptions": [
     { "id": "wood", "label": "On wood", "frame": 0 },
@@ -53,6 +54,16 @@
     "hedgehog": { "flipFrame": 8, "underside": "teeth", "grows": "ground", "look": "Pale orange cap", "grewNote": "Growing in the moss.", "cap": "#e8b27a", "under": "#f3d9b8" },
     "amethyst_deceiver": { "underside": "gills", "grows": "ground", "look": "Small and bright purple", "grewNote": "Growing in the dune grass, bright purple.", "cap": "#9b5fc0", "under": "#b98ad6" },
     "lobster": { "underside": "ridges", "grows": "ground", "look": "Lumpy red-orange", "grewNote": "Half buried in the sea grass.", "cap": "#d9552b", "under": "#ee8a58" },
+    "bitter_oyster": { "underside": "gills", "grows": "wood", "look": "Tiny tan fan", "grewNote": "Growing in small fans on a rotting log. It glows in the dark.", "cap": "#c9a66b", "under": "#e4d2a8" },
+    "black_trumpet": { "underside": "ridges", "grows": "ground", "look": "Dark grey-black trumpet", "grewNote": "Hiding in the dead leaves.", "cap": "#4b4a50", "under": "#77767c" },
+    "bleeding_tooth": { "underside": "teeth", "grows": "ground", "look": "White lump with red drops", "grewNote": "Growing among the ferns, oozing red drops.", "cap": "#e8b9b9", "under": "#f2dede" },
+    "cauliflower": { "underside": "smooth", "grows": "ground", "look": "Creamy curly ball", "grewNote": "Growing at the foot of an old tree.", "cap": "#ecdca4", "under": "#f4ead0" },
+    "grumpus": { "underside": "teeth", "grows": "wood", "look": "Shaggy ball with a scowl", "grewNote": "On an old log, glaring at you.", "cap": "#e9e4d8", "under": "#d8d0bc" },
+    "giant_puffball": { "underside": "smooth", "grows": "ground", "look": "Big white ball", "grewNote": "Sitting in the grass like a football.", "cap": "#f1ecdf", "under": "#e6dfcb" },
+    "puffball_mcgee": { "underside": "smooth", "grows": "ground", "look": "Wobbly white ball", "grewNote": "In the grass. It seems bigger than a moment ago.", "cap": "#f3efe6", "under": "#e6dfcb" },
+    "wine_cap": { "underside": "gills", "grows": "ground", "look": "Burgundy-brown cap", "grewNote": "Growing in orchard mulch.", "cap": "#9a4e4a", "under": "#8d7a8c" },
+    "phoenix_oyster": { "underside": "gills", "grows": "wood", "look": "Pale cream shelf", "grewNote": "Growing on a sunny stump.", "cap": "#e6d6b8", "under": "#f2ead8" },
+    "devils_fingers": { "underside": "smooth", "grows": "ground", "look": "Red tentacles from an egg", "grewNote": "Bursting from a white egg in the grass. It stinks.", "cap": "#c8301f", "under": "#e07a60" },
     "lions_mane": { "flipFrame": 9, "underside": "teeth", "grows": "wood", "look": "White, shaggy ball", "grewNote": "Growing high on a hardwood log.", "cap": "#f4f1ea", "under": "#e3ded2" }
   }
 }

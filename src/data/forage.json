@@ -1,11 +1,15 @@
 {
-  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. Wren identifies finds for free and pays nothing (Andrew, 20 Dec: her old $5 finder's fee gave too much money early and pushed buying kits over making your own; identifying with the field guide pays nothing either). The first two finds of a species always go to Wren (several taken in one visit count as one); from the third, with the field guide you can identify it yourself (see idkey.json). Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec). Playtest rebalance (16 Dec): 3 spots a day instead of 4, smaller and cheaper chicken of the woods, smaller wild lion's mane, so foraging is a nice daily bonus and growing becomes the main income. Headland (17 Dec, all guesses): 'headland' spots appear each morning on the grassy point south of the coast road, with bigger clumps of shaggy mane. 'melting': these mushrooms melt into ink. In your basket they sell at full price for 'freshHours' after picking, then slide down to 'lowestPrice' (0.3 = 30%) and melt away at 'inkHours'; any left at bedtime melt overnight. Finds still waiting for Wren don't melt until she confirms them. Shaggy mane price raised from $5 to $8 per 100 g for the rush. SALTMERE DUNES (20 Dec, Andrew: nothing to forage in Saltmere; all guesses): 'saltmere' spots appear each morning in the sea grass and flowers around the town (the box in map.json 'saltmereForage'), with shaggy mane (common), amethyst deceiver (uncommon, a purple collection piece) and, rarely, a lobster mushroom (a rare edible; in real life a mould that turns a mushroom orange-red, and a Pacific coast favourite). 'tint' is the colour of the stand-in picture until real art arrives. Mossy woods (17 Dec, all guesses): 'mosswood' spots appear each morning in the mossy woods by Fernhollow, up the river road. Golden oysters (18 Dec, grown, not wild) use the same rules but last longer: full price for 24 hours, down to 40% at 48 hours, and they do NOT melt overnight ('overnight': false), so you can sell them the next morning. Each spot is one of its 'finds', picked by 'weight' (bigger = more likely): mostly chanterelles, but poisonous jack-o'-lanterns look just like them. HEN OF THE WOODS (19 Dec, Andrew: every 28 days, no seasons): 'oak' is the big old oak in Hollis Bend. Once you've been to Hollis Bend, a hen of the woods clump (real name maitake) shows up at the oak's roots ('tile' on the map) on every day number divisible by 'everyDays', and stays 'staysDays' days or until you pick it. The first one comes on the first such day after your first visit. Finds with 'onlyAt' never show up at ordinary forage spots. Price and size are guesses.",
+  "_readme": "Foraging in the woods by the cabin. Change numbers here to rebalance; no coding needed. Each morning some forage spots (sparkles) appear on woods tiles; walk onto one to pick what's there. 'rarityWeights' are the odds of each rarity per pick (they don't need to add to 100). Bad-luck protection: after 'uncommonEvery' picks with nothing uncommon or better, the next is guaranteed uncommon or better; after 'rareEvery' picks with nothing rare or better, the next is guaranteed rare or better. Wren identifies finds for free and pays nothing (Andrew, 20 Dec: her old $5 finder's fee gave too much money early and pushed buying kits over making your own; identifying with the field guide pays nothing either). The first two finds of a species always go to Wren (several taken in one visit count as one); from the third, with the field guide you can identify it yourself (see idkey.json). Finds: 'edible' ones are sold at the market once confirmed (price per 100 g, grade A); curiosities are never eaten, they go in the journal only. 'grams' is [smallest, biggest]. Everything here is a first guess (2 Dec). Playtest rebalance (16 Dec): 3 spots a day instead of 4, smaller and cheaper chicken of the woods, smaller wild lion's mane, so foraging is a nice daily bonus and growing becomes the main income. Headland (17 Dec, all guesses): 'headland' spots appear each morning on the grassy point south of the coast road, with bigger clumps of shaggy mane. 'melting': these mushrooms melt into ink. In your basket they sell at full price for 'freshHours' after picking, then slide down to 'lowestPrice' (0.3 = 30%) and melt away at 'inkHours'; any left at bedtime melt overnight. Finds still waiting for Wren don't melt until she confirms them. Shaggy mane price raised from $5 to $8 per 100 g for the rush. TOWN PATCHES ('zones', 20 Dec, Andrew: Saltmere, Fernhollow village and Hollis Bend had nothing to forage; all guesses). Each town has its own patch (the 'forageBoxes' in map.json) with 'spotsPerDay' spots each morning, more in rain and fog; a find marked 'zoneOnly' comes up only there, never at the cabin woods' spots. SALTMERE: spots appear each morning in the sea grass and flowers around the town (the box in map.json 'saltmereForage'), with shaggy mane (common), amethyst deceiver (uncommon, a purple collection piece) and, rarely, a lobster mushroom (a rare edible; in real life a mould that turns a mushroom orange-red, and a Pacific coast favourite). FERNHOLLOW (the ferns and old forest around the mill): bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, and very rarely Grumpus. HOLLIS BEND (meadows, orchard edges, oak groves): giant puffball, wine cap, phoenix oyster, devil's fingers, and very rarely Puffball McGee. Held back for later towns: morel, enoki, nameko, porcini (Cinder Ridge), matsutake, truffles, cordyceps, reishi. 'tint' is the colour of the stand-in picture until real art arrives. Mossy woods (17 Dec, all guesses): 'mosswood' spots appear each morning in the mossy woods by Fernhollow, up the river road. Golden oysters (18 Dec, grown, not wild) use the same rules but last longer: full price for 24 hours, down to 40% at 48 hours, and they do NOT melt overnight ('overnight': false), so you can sell them the next morning. Each spot is one of its 'finds', picked by 'weight' (bigger = more likely): mostly chanterelles, but poisonous jack-o'-lanterns look just like them. HEN OF THE WOODS (19 Dec, Andrew: every 28 days, no seasons): 'oak' is the big old oak in Hollis Bend. Once you've been to Hollis Bend, a hen of the woods clump (real name maitake) shows up at the oak's roots ('tile' on the map) on every day number divisible by 'everyDays', and stays 'staysDays' days or until you pick it. The first one comes on the first such day after your first visit. Finds with 'onlyAt' never show up at ordinary forage spots. Price and size are guesses.",
   "spotsPerDay": 3,
   "extraSpotsWhen": { "rainy": 2, "foggy": 1 },
   "pickMinutes": 10,
   "headland": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "shaggy_mane", "grams": [150, 300] }] },
   "mosswood": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "chanterelle", "grams": [80, 200], "weight": 60 }, { "id": "jack_o_lantern", "grams": [80, 160], "weight": 25 }, { "id": "hedgehog", "grams": [60, 140], "weight": 15 }] },
-  "saltmere": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "shaggy_mane", "grams": [100, 250], "weight": 55 }, { "id": "amethyst_deceiver", "grams": [20, 50], "weight": 33 }, { "id": "lobster", "grams": [150, 350], "weight": 12 }] },
+  "zones": {
+    "saltmere": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "shaggy_mane", "grams": [100, 250], "weight": 55 }, { "id": "amethyst_deceiver", "grams": [20, 50], "weight": 33 }, { "id": "lobster", "grams": [150, 350], "weight": 12 }] },
+    "fernhollow": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "bitter_oyster", "grams": [20, 60], "weight": 40 }, { "id": "black_trumpet", "grams": [40, 110], "weight": 25 }, { "id": "bleeding_tooth", "grams": [40, 100], "weight": 18 }, { "id": "cauliflower", "grams": [500, 1200], "weight": 12 }, { "id": "grumpus", "grams": [60, 140], "weight": 5 }] },
+    "hollisbend": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "giant_puffball", "grams": [400, 1500], "weight": 30 }, { "id": "wine_cap", "grams": [100, 300], "weight": 28 }, { "id": "phoenix_oyster", "grams": [100, 250], "weight": 27 }, { "id": "devils_fingers", "grams": [40, 90], "weight": 12 }, { "id": "puffball_mcgee", "grams": [60, 160], "weight": 3 }] }
+  },
   "melting": {
     "shaggy_mane": { "freshHours": 4, "inkHours": 8, "lowestPrice": 0.3 },
     "golden_oyster": { "freshHours": 24, "inkHours": 48, "lowestPrice": 0.4, "overnight": false, "goneText": "Your golden oysters ({grams} g) have turned to mush. Sell them within a day of picking." }
@@ -77,16 +81,76 @@
       "expertLine": "Lion's mane, wild! Nothing else looks like it. Tastes a bit like crab."
     },
     {
-      "id": "amethyst_deceiver", "name": "Amethyst deceiver", "rarity": "uncommon", "kind": "curiosity", "tint": "#b07ad0",
+      "id": "amethyst_deceiver", "name": "Amethyst deceiver", "rarity": "uncommon", "kind": "curiosity", "zoneOnly": true, "tint": "#b07ad0",
       "grams": [20, 50],
       "found": "A little bright purple mushroom in the dune grass. Even the stem is purple.",
       "expertLine": "Amethyst deceiver! A pretty one, and it 'deceives' by fading to a dull tan in the sun. Small and not worth cooking: one for the collection."
     },
     {
-      "id": "lobster", "name": "Lobster mushroom", "rarity": "rare", "kind": "edible", "tint": "#d9552b",
+      "id": "lobster", "name": "Lobster mushroom", "rarity": "rare", "kind": "edible", "zoneOnly": true, "tint": "#d9552b",
       "grams": [150, 350], "perHundredGrams": 24,
       "found": "A lumpy, red-orange mushroom, hard as a rock, half buried in the sea grass.",
       "expertLine": "A lobster mushroom! Strictly it's a mould that has taken over another mushroom and turned it bright red-orange, and chefs love the seafood taste. Rare, and it fetches a fine price."
+    },
+    {
+      "id": "bitter_oyster", "name": "Bitter oyster", "rarity": "uncommon", "kind": "curiosity", "zoneOnly": true, "tint": "#c9a66b",
+      "grams": [20, 60],
+      "found": "Small tan fans on a rotting mill log. After dark they give off a faint green glow.",
+      "expertLine": "Bitter oyster, and the name tells you how it tastes: don't eat it. But it glows in the dark, which makes it a fine find. Collection only."
+    },
+    {
+      "id": "black_trumpet", "name": "Black trumpet", "rarity": "rare", "kind": "edible", "zoneOnly": true, "tint": "#4b4a50",
+      "grams": [40, 110], "perHundredGrams": 26,
+      "found": "Dark grey-black trumpets, nearly invisible in the leaf litter. You almost stepped on them.",
+      "expertLine": "Black trumpets! Hard to spot against the dead leaves, which is why chefs pay so well for them. Dry them and they keep."
+    },
+    {
+      "id": "bleeding_tooth", "name": "Bleeding tooth", "rarity": "rare", "kind": "curiosity", "zoneOnly": true, "tint": "#e8b9b9",
+      "grams": [40, 100],
+      "found": "A white, lumpy mushroom that looks like strawberries and cream, with red droplets oozing from the top.",
+      "expertLine": "Bleeding tooth! Those red drops are only sap, not blood. Bitter as can be, so it's one for the collection."
+    },
+    {
+      "id": "cauliflower", "name": "Cauliflower mushroom", "rarity": "rare", "kind": "edible", "zoneOnly": true, "tint": "#ecdca4",
+      "grams": [500, 1200], "perHundredGrams": 18,
+      "found": "A huge, creamy frilled ball at the foot of an old tree, like a giant cauliflower.",
+      "expertLine": "A cauliflower mushroom, and a big one! Frilly like lasagne noodles. Chefs love the nutty taste. Check it over for bugs."
+    },
+    {
+      "id": "grumpus", "name": "Grumpus", "rarity": "special", "kind": "fantastical", "zoneOnly": true, "tint": "#e9e4d8",
+      "grams": [60, 140],
+      "found": "A shaggy white ball with spines like lion's mane, and a very grumpy look. It seems to be scowling at you.",
+      "expertLine": "Well I never. A Grumpus, a cousin of the lion's mane, and the grumpiest mushroom around. They say it gives more if you leave it alone. One for your journal."
+    },
+    {
+      "id": "giant_puffball", "name": "Giant puffball", "rarity": "common", "kind": "edible", "zoneOnly": true, "tint": "#f1ecdf",
+      "grams": [400, 1500], "perHundredGrams": 5,
+      "found": "A big white ball sitting in the grass, about the size of a football. Solid white inside.",
+      "expertLine": "Giant puffball! Only eat them while the inside is pure white and firm. Cut one in half to check: any yellow or brown and it's past it."
+    },
+    {
+      "id": "wine_cap", "name": "Wine cap", "rarity": "common", "kind": "edible", "zoneOnly": true, "tint": "#9a4e4a",
+      "grams": [100, 300], "perHundredGrams": 9,
+      "found": "A burgundy-brown cap on a thick stem, growing out of orchard mulch.",
+      "expertLine": "Wine cap! It loves wood chips and garden mulch, which is why you find it by the orchard. Easy to grow in a garden bed, too."
+    },
+    {
+      "id": "phoenix_oyster", "name": "Phoenix oyster", "rarity": "common", "kind": "edible", "zoneOnly": true, "tint": "#e6d6b8",
+      "grams": [100, 250], "perHundredGrams": 9,
+      "found": "Pale cream oyster shelves with a curled edge, on a sun-baked stump in the valley.",
+      "expertLine": "A phoenix oyster, the summer oyster. It rises when the weather turns hot, when pearl oysters give up."
+    },
+    {
+      "id": "devils_fingers", "name": "Devil's fingers", "rarity": "rare", "kind": "curiosity", "zoneOnly": true, "tint": "#c8301f",
+      "grams": [40, 90],
+      "found": "Red tentacles bursting out of a white egg, and a smell like something died nearby.",
+      "expertLine": "Devil's fingers! It hatches out of an egg and smells of rotten meat to attract flies. Not for eating, but unforgettable. Collection only."
+    },
+    {
+      "id": "puffball_mcgee", "name": "Puffball McGee", "rarity": "special", "kind": "fantastical", "zoneOnly": true, "tint": "#f3efe6",
+      "grams": [60, 160],
+      "found": "A puffball that wobbles. Every time you look away it seems a little bigger.",
+      "expertLine": "A Puffball McGee! It doubles in size every hour and then POPS. Stand back. One for your journal."
     },
     {
       "id": "doorbell_doug", "name": "Doorbell Doug", "rarity": "special", "kind": "fantastical",
