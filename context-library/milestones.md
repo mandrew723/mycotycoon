@@ -190,3 +190,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (Activities menu):** removed the line about foraging and Port Bellows at the bottom of the Activities menu; the cards cover it.
 - **20 Dec (cabin wording):** cards and warnings now say the cabin, not home (bedtime, bag opens, ready to harvest, basics, straw, dry/stuffy warnings).
 - **20 Dec (Mycopedia):** always opens on the Field guide tab; without the book it says "Buy the Pocket Field Guide". The `field_guide` card closes only once you own the book and open the Mycopedia.
+- **20 Dec (Menu):** the Menu button "Save slots" is now "Home screen", and the line under the title reads "Your game saves automatically."
