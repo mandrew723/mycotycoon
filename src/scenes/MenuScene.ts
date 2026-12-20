@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { framePanel } from '../ui/pixel';
 
-// The game menu (Andrew, 20 Dec): save slots and tips on/off, from a small Menu button in the corner of the cabin and map.
+// The game menu (Andrew, 20 Dec): save slots and tips on/off, from the Menu button at the right end of the top bar (cabin and map).
 // It runs as its own scene on top, so it lines up on the scrolling map too. The clock pauses while it's open (see popupOpen).
 export class MenuScene extends Phaser.Scene {
   private from!: Phaser.Scene;
@@ -47,6 +47,13 @@ export class MenuScene extends Phaser.Scene {
 }
 
 /** A small Menu button in a screen corner. `x`, `y` is its bottom right corner. */
+/** Opens the Menu (save slots, tips switch) over a scene, unless it is already open. */
+export function openMenu(scene: Phaser.Scene, s: GameState) {
+  if (scene.scene.isActive('Menu')) return;
+  scene.scene.launch('Menu', { from: scene, s });
+  scene.scene.bringToTop('Menu');
+}
+
 export function addMenuButton(scene: Phaser.Scene, s: GameState, x: number, y: number, depth: number, canOpen: () => boolean) {
   const b = scene.add.text(x, y, 'Menu', {
     fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },

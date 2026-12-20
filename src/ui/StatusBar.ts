@@ -4,26 +4,30 @@ import { kitsTotal } from '../game/growLogic';
 import type { GameState } from '../game/types';
 import { showPopup } from '../scenes/PopupScene';
 import { showCards } from '../scenes/CardsScene';
+import { openMenu } from '../scenes/MenuScene';
 import * as Wx from '../game/weather';
 import { C, SANS, hex } from './theme';
 
-// Money, basket and kits in the top-right corner. Basket and kits are tappable chips
-// that open a panel listing what you have.
+// Weather, money, basket, kits and the Menu in the top-right corner. Basket, kits and weather open a panel when tapped.
+// Plain words on the wooden bar, no grey boxes behind them (Andrew, 20 Dec: the boxes spoiled the look); the ▾ marks the tappable ones.
 export class StatusBar {
   private money: Phaser.GameObjects.Text;
   private basket: Phaser.GameObjects.Text;
   private kits: Phaser.GameObjects.Text;
   private weather: Phaser.GameObjects.Text;
+  private menu?: Phaser.GameObjects.Text;
 
-  constructor(private scene: Phaser.Scene, private s: GameState) {
+  /** canOpenMenu: when given, a Menu button (save slots, tips switch) sits at the right end of the bar (Andrew, 20 Dec). */
+  constructor(private scene: Phaser.Scene, private s: GameState, canOpenMenu?: () => boolean) {
     const chip = (onTap?: () => void) => {
       const t = scene.add.text(0, 10, '', {
         fontFamily: SANS, fontSize: '17px', color: hex(C.cream),
-        backgroundColor: onTap ? hex(C.plain) : undefined, padding: { x: 10, y: 9 },
+        padding: { x: 6, y: 9 },
       }).setOrigin(1, 0).setScrollFactor(0).setDepth(9);
       if (onTap) t.setInteractive({ useHandCursor: true }).on('pointerup', onTap);
       return t;
     };
+    if (canOpenMenu) this.menu = chip(() => canOpenMenu() && openMenu(scene, s)).setColor(hex(C.gold));
     this.kits = chip(() => this.showKits());
     this.basket = chip(() => this.showBasket());
     this.money = chip();
@@ -38,8 +42,9 @@ export class StatusBar {
     this.money.setText(`$${s.money}`);
     const wx = Wx.today(s);
     this.weather.setText(`${Wx.label(wx).icon} ${wx.tempF}\u00b0F \u25BE`);
+    this.menu?.setText('Menu \u25BE');
     // Big numbers make the chips wider: shrink them a little rather than run into the place name in the middle of the bar.
-    const chips = [this.kits, this.basket, this.money, this.weather];
+    const chips = [...(this.menu ? [this.menu] : []), this.kits, this.basket, this.money, this.weather];
     let size = 17;
     let x = 944;
     for (;;) {
@@ -47,7 +52,7 @@ export class StatusBar {
       for (const t of chips) {
         t.setFontSize(size);
         t.setX(x);
-        x -= t.width + 8;
+        x -= t.width + 10;
       }
       if (x >= 575 || size <= 12) break;
       size--;

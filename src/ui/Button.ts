@@ -8,6 +8,8 @@ const ARROW_FRAME: Record<string, number> = { '◀': 0, '▶': 1 };
 // A big, touch-friendly button that works with mouse and finger.
 // Drawn with the wooden button frames from ui-kit.png, with an optional icon from ui-icons.png.
 export class Button extends Phaser.GameObjects.Container {
+  /** Runs when a greyed (disabled) button is tapped, e.g. Sleep before 6 PM says why (Andrew, 20 Dec). */
+  onDisabledPress?: () => void;
   private bg: Phaser.GameObjects.NineSlice;
   private label: Phaser.GameObjects.Text;
   private icon?: Phaser.GameObjects.Image;
@@ -77,6 +79,7 @@ export class Button extends Phaser.GameObjects.Container {
       if (now - this.lastPress < 250) return;
       this.lastPress = now;
       if (this.enabledState) onPress();
+      else this.onDisabledPress?.();
     });
     scene.add.existing(this);
   }

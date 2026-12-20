@@ -30,7 +30,7 @@ export function supplies(s: GameState): NonNullable<GameState['supplies']> {
   return s.supplies;
 }
 
-export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number; sleepFromHour: number };
+export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number; sleepFromHour: number; tooEarly: string };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
 
@@ -779,8 +779,14 @@ export const canSleepNow = (s: GameState): boolean => s.minutes >= TIME.sleepFro
 
 /** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
 export function sleepLabel(s: GameState): string {
-  if (!canSleepNow(s)) return `Sleep ${TIME.sleepFromHour - 12} PM`;
-  return 'Sleep'; // when nothing needs care, one tap still sleeps until something changes
+  void s;
+  return 'Sleep'; // greyed before sleepFromHour, with no time on it (Andrew, 20 Dec); a tap then says tooEarlyText()
+}
+
+/** What a tap on the greyed Sleep button says: go explore, come back around 6 PM. */
+export function tooEarlyText(): string {
+  const h = TIME.sleepFromHour;
+  return TIME.tooEarly.replace('{hour}', `${h > 12 ? h - 12 : h} ${h >= 12 ? 'PM' : 'AM'}`);
 }
 
 /**

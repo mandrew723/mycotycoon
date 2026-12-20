@@ -6,7 +6,6 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
@@ -96,7 +95,7 @@ export class GrowScene extends Phaser.Scene {
   private riskText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
 
-  private cleanBtn!: Button;
+  private activitiesBtn!: Button;
   private sleepBtn!: Button;
   private outsideBtn!: Button;
   private goalsBtn!: Button;
@@ -178,7 +177,7 @@ export class GrowScene extends Phaser.Scene {
     framePanel(this, -8, -8, 976, 62).setDepth(5);
     this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setDepth(6);
     this.placeText = this.add.text(360, 15, 'Your cabin', { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0).setDepth(6);
-    this.status = new StatusBar(this, this.s);
+    this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
     // Tabs to switch between grow spaces, once you have more than one
     this.roomTabs = [];
     Object.keys(G.ROOMS).forEach((id) => {
@@ -205,15 +204,14 @@ export class GrowScene extends Phaser.Scene {
     const by = BAR_Y + 8, bh = 60;
     const btn = (x: number, w: number, label: string, fn: () => void, color: number, edge: number, icon?: number) =>
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
-    this.cleanBtn = btn(12, 130, 'Clean', () => this.doClean(), C.care, C.careEdge, ICON.clean);
-    // One book for the notebook, catalog, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
-    this.goalsBtn = btn(148, 260, 'Mycopedia', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge, ICON.notebook);
-    btn(414, 248, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = btn(668, 140, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    // Clean moved into Activities (Andrew, 20 Dec: fewer buttons along the bottom)
+    // One book for the notebook, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
+    this.goalsBtn = btn(12, 290, 'Mycopedia', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge, ICON.notebook);
+    this.activitiesBtn = btn(310, 290, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = btn(608, 196, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
-    this.sleepBtn = btn(814, 134, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
-    // Save slots and the tips switch (Andrew, 20 Dec): a small Menu button above Sleep
-    addMenuButton(this, this.s, 948, BAR_Y - 6, 6, () => !this.overlay);
+    this.sleepBtn = btn(812, 136, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
+    this.sleepBtn.onDisabledPress = () => !this.overlay && this.setFeedback(G.tooEarlyText());
     // Back from the Goals page: the dot may have gone
     const onClosed = () => this.refresh();
     this.game.events.on('cards-closed', onClosed);
@@ -246,7 +244,7 @@ export class GrowScene extends Phaser.Scene {
       case 'bedtime': return this.sleepBtn.area(); // (only in the evening of day 1; the daily-routine tip never points at the moon)
       case 'sell': return this.outsideBtn.area();
       case 'goals': return this.goalsBtn.area();
-      case 'mold': return this.cleanBtn.area();
+      case 'mold': return this.activitiesBtn.area(); // Clean / Cut out lives in Activities now
       default:
         // A milestone about somewhere outdoors points at the door; Mycopedia is its own button here
         if (!point) return undefined;
@@ -386,9 +384,8 @@ export class GrowScene extends Phaser.Scene {
     if (this.feedbackFull) this.setFeedback(this.feedbackFull);
     this.drawArt();
 
-    const live = G.spotsIn(s, G.currentRoom(s)).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
-    const anySpot = live.some((k) => k.contamination);
-    this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
+    // A mold spot to cut out puts a dot on Activities, where Clean / Cut out lives now
+    this.activitiesBtn.setText(this.cleanState().spot ? 'Activities •' : 'Activities');
     this.sleepBtn.setText(G.sleepLabel(s)).setEnabled(G.canSleepNow(s));
     this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, s);
@@ -654,6 +651,21 @@ export class GrowScene extends Phaser.Scene {
     this.scene.start('Map', { state: this.s, at });
   }
 
+  /** The room you're looking at: is there a mold spot to cut out, is it less than spotless, and what to say about it. */
+  private cleanState(): { spot: boolean; dirty: boolean; where: string; note: string } {
+    const s = this.s;
+    const r = G.currentRoom(s);
+    const where = r === 'shelf' ? 'shelf' : G.room(r).name.toLowerCase();
+    const live = G.spotsIn(s, r).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
+    const spot = live.some((k) => k.contamination);
+    const dirty = live.some((k) => k.cleanliness < 100);
+    const worst = live.length ? Math.min(...live.map((k) => k.cleanliness)) : 100;
+    const note = spot ? 'A mold spot! Cut it out today or it can spread tonight.'
+      : !live.length ? `Nothing growing ${where === 'shelf' ? 'on' : 'in'} the ${where} to keep clean yet.`
+      : dirty ? `The ${where} is ${worst}% clean. A clean space means less mold.` : `The ${where} is spotless.`;
+    return { spot, dirty, where, note };
+  }
+
   private doClean() {
     const { message, bedtime } = G.clean(this.s);
     this.act(message);
@@ -849,7 +861,7 @@ export class GrowScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
     const ROW = 86;
-    const townNote = this.add.text(480, 106 + G.ACTIVITIES.length * ROW + 4, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
+    const townNote = this.add.text(480, 106 + (G.ACTIVITIES.length + 1) * ROW + 12, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 540 }, align: 'center',
     }).setOrigin(0.5, 0);
     c.add([dim, box, title, sub, townNote]);
@@ -857,7 +869,20 @@ export class GrowScene extends Phaser.Scene {
       c.destroy();
       this.overlay = undefined;
     };
-    G.ACTIVITIES.forEach((a, i) => {
+    // Row 1: clean (or cut out mold in) the room you're looking at (Andrew, 20 Dec: moved here from the bottom bar)
+    const cs = this.cleanState();
+    const mins = G.room(G.currentRoom(this.s)).cleanMinutes ?? 30;
+    c.add(this.add.text(204, 106 + 55, cs.note, {
+      fontFamily: SANS, fontSize: '14px', color: hex(cs.spot ? C.amber : C.tan), wordWrap: { width: 552 }, maxLines: 2,
+    }));
+    const cleanRow = new Button(this, 200, 106, 560, 52, `${cs.spot ? 'Cut out the mold' : `Clean the ${cs.where}`}  ·  ${mins} min`, () => {
+      close();
+      this.doClean();
+    }, cs.spot ? C.danger : C.care, cs.spot ? C.dangerEdge : C.careEdge);
+    cleanRow.setEnabled(cs.spot || cs.dirty);
+    c.add(cleanRow);
+    G.ACTIVITIES.forEach((a, j) => {
+      const i = j + 1;
       const blocked = G.activityBlocked(this.s, a.id);
       const label = `${a.name}  ·  ${a.hours} h${blocked ? `  (${blocked})` : a.status === 'placeholder' ? '  (preview)' : ''}`;
       // What it needs and what you have, e.g. "You have 2 straw bundles and 1 straw bag ready."
