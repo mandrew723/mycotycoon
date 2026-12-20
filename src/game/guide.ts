@@ -145,12 +145,12 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   field_guide: (s) => own(s, 'field_guide'),
   first_lost: firstLost,
   two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
-  rack: (s) => own(s, 'shelf_rack'),
+  rack: () => false, // retired (Andrew, 20 Dec): right after buying a rack, a card about buying more space only repeated the purchase
   tent: (s) => own(s, 'grow_tent'),
   shed: (s) => own(s, 'shed_roof'),
   shed_sealed: (s) => own(s, 'shed_walls'),
   town_level: (s) => !!grownTown(s),
-  road_closed: (s) => has(s, 'road_seen'),
+  road_closed: () => false, // retired (Andrew, 20 Dec): the sign panel already says what opens the road, so the card only repeated it
   coast_open: (s) => !!s.roadsOpened?.includes('coast'),
   tess_asks: (s) => has(s, 'tess_asked') && !trial(s),
   tess_done: trial,
@@ -174,7 +174,10 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
   d2_straw: (s) => strawLeft(s) > 0,
   need_spawn: (s) => hasSpawn(s) || (s.supplies?.strawBags ?? 0) === 0,
-  first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
+  first_order: (s) => (!s.order && (s.ordersDone?.length ?? 0) > 0) || has(s, 'went_marge'),
+  field_guide: (s) => has(s, 'opened_guide'),
+  goals: (s) => has(s, 'opened_cards'), // you've opened the Mycopedia
+  first_wild: (s) => Object.keys(s.found ?? {}).length > 0, // Wren has confirmed a find
   first_lost: (s) => growing(s) || harvested(s),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),

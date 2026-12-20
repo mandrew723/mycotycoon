@@ -85,6 +85,8 @@ export class CardsScene extends Phaser.Scene {
   create() {
     crisp(this, [...K.allArt(), 'ui-ribbons', 'item-field-guide', 'fieldguide-page', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
+    Guide.mark(this.s, 'opened_cards');
+    if (FG.hasFieldGuide(this.s)) Guide.mark(this.s, 'opened_guide'); // closes the "Your own field guide" card
     this.draw();
     // Swipe or drag the tab row sideways (phone and mouse)
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {

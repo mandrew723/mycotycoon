@@ -1330,6 +1330,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Marge's cottage: where her orders are handed in (Andrew, 20 Dec: not at the market). */
   private openMarge() {
+    if (O.activeOrder(this.s)) Guide.mark(this.s, 'went_marge'); // the order card has done its job once you've been to her cottage
     const w = O.ORDERS.cottage;
     const a = O.activeOrder(this.s);
     const { c, close, top } = this.modal(w.name, w.subtitle, 400);
