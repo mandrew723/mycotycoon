@@ -20,11 +20,11 @@ import { MOLD, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
 import menu from '../data/kitsMenu.json';
 
 // Two picture-card screens shown on top of whichever screen is open:
-//  - the mushroom catalog: undiscovered mushrooms are dark shadows, discovered ones show their art and usual price;
+//  - the Pocket Field Guide (it replaced the mushroom catalog, Andrew 20 Dec);
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'catalog' | 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide';
+type Mode = 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down (the Kits menu has its own: KM.perPage)
@@ -49,7 +49,7 @@ const KM = {
 type KitsTab = 'kits' | 'growing';
 
 export class CardsScene extends Phaser.Scene {
-  private mode: Mode = 'catalog';
+  private mode: Mode = 'fieldguide';
   private s!: GameState;
   private page = 0;
   private kitsTab: KitsTab = 'kits';
@@ -113,8 +113,7 @@ export class CardsScene extends Phaser.Scene {
     const book = this.bookOpen();
     if (book) this.add.image(0, 0, 'fieldguide-page').setOrigin(0).setScale(ART_SCALE);
     else framePanel(this, 24, 16, 912, 508);
-    if (this.mode === 'catalog') this.drawCatalog();
-    else if (this.mode === 'goals') this.drawGoals();
+    if (this.mode === 'goals') this.drawGoals();
     else if (this.mode === 'badges') this.drawBadges();
     else if (this.mode === 'orders') this.drawOrders();
     else if (this.mode === 'notebook') this.drawNotebook();
@@ -132,11 +131,11 @@ export class CardsScene extends Phaser.Scene {
     return this.mode === 'fieldguide' && this.guidePage !== undefined && FG.hasFieldGuide(this.s) && this.textures.exists('fieldguide-page');
   }
 
-  /** Tabs to flip between the catalog, the goals and the badges. */
+  /** Tabs to flip between the Mycopedia's pages (the Catalog tab was folded into the Field guide, Andrew 20 Dec). */
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
-    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook'], ['fieldguide', 'Field guide']];
+    const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
     // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
     const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
     const total = list.length * STEP - (STEP - TAB_W);
@@ -222,7 +221,7 @@ export class CardsScene extends Phaser.Scene {
     if (s.guide?.off) this.footer('Tips and milestone cards are turned off for this game, but this page still works.', 700);
   }
 
-  /** The notebook page: today's order, the latest news, and the catalog count. */
+  /** The notebook page: today's order, the latest news, and the field guide count. */
   private drawNotebook() {
     const s = this.s;
     this.heading('Notebook', 'Your news, your orders and your finds.');
@@ -233,7 +232,7 @@ export class CardsScene extends Phaser.Scene {
     });
     let size = 15;
     while (text.height > 350 && size > 11) text.setFontSize(--size);
-    this.footer(K.catalogSummary(s).replace('  Tap to open.', ''), 700);
+    this.footer(FG.findsSummary(s), 700);
   }
 
   /** The Goals page: one row per track with its next target, a progress bar, its ribbon and a Collect button. */
@@ -368,26 +367,6 @@ export class CardsScene extends Phaser.Scene {
     return t;
   }
 
-  private drawCatalog() {
-    const cards = K.catalogCards(this.s);
-    const have = cards.filter((c) => c.known).length;
-    this.heading('Mushroom catalog', `${have} of ${cards.length} discovered.  Tap a page to read it.`);
-    this.paged(cards).forEach((c, i) => {
-      const { x, y, img } = this.card(i, c.art, c.known ? () => showPopup(this, c.name, `${c.tag}\n${c.price.startsWith('$') ? `Usually sells for ${c.price}` : c.price}\n${c.status}\n\n${c.about ?? ''}`, 16) : undefined);
-      if (!c.known && img instanceof Phaser.GameObjects.Image) img.setTintFill(SHADOW).setAlpha(0.8);
-      this.line(x, y + 100, c.name, 17, INK, SERIF);
-      this.line(x, y + 121, c.tag, 12, INK_SOFT);
-      this.line(x, y + 136, c.price, 13, c.known ? '#6a3f1f' : INK_SOFT);
-      this.line(x, y + 152, c.status, 12, INK_SOFT);
-    });
-    const waiting = this.s.finds?.length ?? 0;
-    this.footer(
-      (waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.\n` : '')
-      + FORAGE.safetyNote,
-    );
-  }
-
-
   // ---------- The Pocket Field Guide (words in src/data/fieldguide.json) ----------
 
   private drawFieldGuide() {
@@ -401,6 +380,7 @@ export class CardsScene extends Phaser.Scene {
       this.add.text(480, 250, F.locked.text.replace('{price}', String(FG.fieldGuidePrice())), {
         fontFamily: SANS, fontSize: '18px', color: INK_SOFT, align: 'center', wordWrap: { width: 480 }, lineSpacing: 6,
       }).setOrigin(0.5, 0);
+      this.footer(FG.findsSummary(s), 700);
       return;
     }
     const pages = FG.fieldGuidePages(s);
@@ -408,7 +388,9 @@ export class CardsScene extends Phaser.Scene {
       this.drawGuidePage(pages, Math.min(this.guidePage, pages.length - 1));
       return;
     }
-    this.heading(F.title, F.intro);
+    // Finds still waiting for Wren are named up top (this tab replaced the Catalog, which used to say so)
+    const waiting = s.finds?.length ?? 0;
+    this.heading(F.title, waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.` : F.intro);
     this.paged(pages).forEach((p, i) => {
       const n = this.page * PER_PAGE + i;
       const { x, y, img } = this.card(i, p.art, () => { this.guidePage = n; this.draw(); });
@@ -850,7 +832,12 @@ export class CardsScene extends Phaser.Scene {
   }
 }
 
-/** Opens the catalog or the basket over the given scene. */
+/** Opens the Mycopedia: the Field guide once you own the book, otherwise the Notebook (🟡 guess, 20 Dec). */
+export function showMycopedia(scene: Phaser.Scene, s: GameState) {
+  showCards(scene, FG.hasFieldGuide(s) ? 'fieldguide' : 'notebook', s);
+}
+
+/** Opens a Mycopedia page or the basket over the given scene. */
 export function showCards(scene: Phaser.Scene, mode: Mode, s: GameState) {
   if (scene.scene.isActive('Cards') || scene.scene.isActive('Popup')) return;
   scene.scene.launch('Cards', { mode, s });

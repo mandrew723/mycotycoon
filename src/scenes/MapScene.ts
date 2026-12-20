@@ -24,7 +24,7 @@ import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
-import { showCards } from './CardsScene';
+import { showCards, showMycopedia } from './CardsScene';
 import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
@@ -917,7 +917,7 @@ export class MapScene extends Phaser.Scene {
 
   private openCatalog() {
     if (this.overlay || popupOpen(this)) return;
-    showCards(this, 'catalog', this.s);
+    showMycopedia(this, this.s);
   }
 
   // ---------- Tap to walk ----------

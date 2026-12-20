@@ -180,16 +180,16 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
   const [lo, hi] = size;
   const grams = Math.round((lo + Math.random() * (hi - lo)) / 5) * 5;
   const wow = rank >= 3 ? 'Whoa! ' : rank === 2 ? 'A rare find! ' : rank === 1 ? 'Ooh, something different. ' : '';
-  // Already in your catalog (Wren confirmed one before, or you've grown it)? You know it on sight.
+  // Already known (Wren confirmed one before, or you've grown it)? You know it on sight.
   if (recognizes(s, find.id)) {
     s.found![find.id] = (s.found![find.id] ?? 0) + 1;
     const edible = find.kind === 'edible';
     if (edible) s.basket.push(stampPicked(s, { day: s.day, speciesId: find.id, grams, grade: 'A', wild: true }));
     const melting = melts(find.id);
-    const where = edible && melting ? `Into your basket. Sell it today: it melts into ink in ${melting.inkHours} hours.` : edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
+    const where = edible && melting ? `Into your basket. Sell it today: it melts into ink in ${melting.inkHours} hours.` : edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your journal.';
     log(s, `Foraged: ${find.name}, ${grams} g. You knew it on sight.`);
     const bedtime = advanceClock(s, FORAGE.pickMinutes);
-    return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime, speciesId: find.id };
+    return { message: `${wow}${find.name}! You know this one on sight. ${grams} g. ${where}`, rarity: find.rarity, bedtime, speciesId: find.id };
   }
   const idx = addUnknownFind(s, find.id, grams);
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
