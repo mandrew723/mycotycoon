@@ -8,6 +8,7 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 - Only build what is marked ✅ DECIDED. Ask before building anything marked 🟡 GUESS, and never build 🔒 LATER items.
 - If code needs a design answer that isn't in the library, stop and ask. Add the question to `context-library/07-open-questions.md`.
 - The project owner (Andrew) is not a programmer. Explain choices in plain language, avoid jargon, and say what he needs to do (if anything) in simple steps.
+- Tips, milestones and town welcomes: read `context-library/milestones.md` (the reference of every card and its paths) before changing them, and update it in the same pull request whenever a card, town, building or gate is added or changed.
 - Keep game data (species stats, prices, timers) in data files, separate from code, so it can be tuned without coding.
 - Andrew is the director only (about 5 to 8 hours a week): Claude Code does all the building. Prefer free tools and assets. Goal for now: a learning project friends can play.
 - Platform: PC first, mobile alongside. Prototype as a web page so it runs on PC and phone browsers; design for touch and mouse. First build is a flat-UI prototype for testing gameplay; final art will be pixel art, so keep visuals separate from game logic.

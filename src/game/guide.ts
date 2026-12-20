@@ -9,6 +9,7 @@ import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
+import { roadOpen } from './roads';
 import type { GameState } from './types';
 
 export type GuidePlace = 'cabin' | 'map';
@@ -47,6 +48,11 @@ function has(s: GameState, flag: string): boolean {
   return !!s.guide?.done.includes(flag);
 }
 
+/** The player stepped outside. Only counts once the first kit is started, so the "Kit started" tip isn't skipped. */
+export function wentOutside(s: GameState) {
+  if (anyGrow(s) || harvested(s)) mark(s, 'went_outside');
+}
+
 /** Remembers something the player did (a step finished, Mist tapped, went outside...). */
 export function mark(s: GameState, flag: string) {
   if (s.guide && !s.guide.done.includes(flag)) s.guide.done.push(flag);
@@ -81,6 +87,10 @@ const pastSealed = (s: GameState) => s.grows.some((g) => g && g.stage !== 'colon
 const bedtimeNow = (s: GameState) => s.day === 1 && s.minutes >= 21 * 60;
 // The first kit is still sealed and nothing has been grown yet: the time when there's little else to do (Andrew, 20 Dec). Not tied to day 2: sleeping skips the sealed days when there's nothing to do, so day 2 may never come.
 const sealedFirst = (s: GameState) => has(s, 'went_outside') && anyGrow(s) && !pastSealed(s) && !harvested(s);
+// The bedtime tip is waiting to show (day 1, 9 PM, not slept yet): the "while you wait" cards hold back so it isn't buried under them
+const bedtimePending = (s: GameState) => bedtimeNow(s) && !DONE.bedtime(s) && !has(s, 'bedtime');
+// The first kit is gone (lost to mold) before it was ever picked, and nothing new is growing yet
+const firstLost = (s: GameState) => !harvested(s) && anyGrow(s) && !growing(s);
 const wildInBasket = (s: GameState) => s.basket.some((l) => l.wild);
 const strawLeft = (s: GameState) => (s.supplies?.straw ?? 0) + (s.supplies?.strawBags ?? 0);
 const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
@@ -88,7 +98,12 @@ const booked = (s: GameState) => s.towns?.hollisbend?.booked;
 const certified = (s: GameState) => !!s.towns?.hollisbend?.certified;
 // A failed inspection books itself a week ahead; a fresh booking is for tomorrow
 const inspectionFailed = (s: GameState) => { const b = booked(s); return b !== undefined && b > s.day + 1; };
-const grownTown = (s: GameState): TownId | undefined => (Object.keys(LEVELS.names) as TownId[]).find((t) => townLevel(s, t) >= 2);
+// Port Bellows reaching level 2 also fixes the coast bridge: that one card (coast_open) says both, so the
+// "a town grows" card waits for the next town instead of saying the same thing twice
+const coastCovers = (s: GameState) => !!s.guide?.log?.some((l) => l.id === 'coast_open')
+  || (!!s.roadsOpened?.includes('coast') && !has(s, 'coast_open') && !CLOSE.coast_open(s));
+const grownTown = (s: GameState): TownId | undefined => (Object.keys(LEVELS.names) as TownId[])
+  .find((t) => townLevel(s, t) >= 2 && !(t === 'port_bellows' && coastCovers(s)));
 
 /** When each starter step counts as done. Later steps also finish earlier ones, so nobody gets stuck. */
 const DONE: Record<string, (s: GameState) => boolean> = {
@@ -108,6 +123,7 @@ const READY: Record<string, (s: GameState) => boolean> = {
   care: anyOpen,
   harvest: anyReady,
   sell: harvested, // tapping Got it on the harvest card early must not bring up "You've harvested your first bag!"
+  store: harvested, // "First sale!" only once something has been picked (a first kit lost to mold gets the first_lost card instead)
 };
 
 /** When milestones show (besides not being closed yet). */
@@ -122,6 +138,8 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
   order_done: (s) => (s.stats?.ordersFilled ?? 0) > 0 && (s.ordersDone?.length ?? 0) > 0,
   first_wild: (s) => (s.stats?.wildPicked ?? 0) > 0,
+  field_guide: (s) => own(s, 'field_guide'),
+  first_lost: firstLost,
   two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
   rack: (s) => own(s, 'shelf_rack'),
   tent: (s) => own(s, 'grow_tent'),
@@ -151,6 +169,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
   d2_straw: (s) => strawLeft(s) > 0,
   first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
+  first_lost: (s) => growing(s) || harvested(s),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => s.visited.includes('coast'),
@@ -202,6 +221,7 @@ function fill(text: string, s: GameState, id: string): string | null {
       if (id === 'failed') { const b = booked(s); return b === undefined ? undefined : String(b); }
       return undefined;
     },
+    coast_note: () => (roadOpen(s, 'coast') ? 'The bridge is fixed, so the road is open.' : 'Its bridge is out until Port Bellows reaches town level 2, and every sale in town helps.'),
     crates: () => { const k = T.contract(s); return id === 'contract' && k ? String(k.crates) : undefined; },
   };
   let ok = true;
@@ -224,15 +244,26 @@ function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | nu
   return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point } : null;
 }
 
-/** The card to show in this place right now, or null for none. With ignoreOff it also answers while cards are turned off (for the Journey tab). */
-function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false): Tip | null {
+const dueHere = (e: GuideEntry, s: GameState, place: GuidePlace | 'any') =>
+  !has(s, e.id) && !CLOSE[e.id]?.(s) && (place === 'any' ? DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map') : DUE[e.id]?.(s, place));
+
+/**
+ * The card to show in this place right now, or null for none. With ignoreOff it also answers while cards are turned off (for the Journey tab).
+ * 'current' is the milestone already on screen: it stays until it's closed (Got it, or its next step done), so a card
+ * that comes due meanwhile waits its turn instead of pushing it off the screen half-read.
+ */
+function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false, current = ''): Tip | null {
   const g = s.guide;
   if (!g || (g.off && !ignoreOff)) return null;
+  const cur = current ? GUIDE_TEXT.extras.find((e) => e.id === current) : undefined;
+  if (cur && dueHere(cur, s, place)) {
+    const tip = toTip(cur, s, place);
+    if (tip) return tip;
+  }
   // Milestones for special moments come first, in file order
   for (const e of GUIDE_TEXT.extras) {
-    if (has(s, e.id) || CLOSE[e.id]?.(s)) continue;
-    const due = place === 'any' ? DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map') : DUE[e.id]?.(s, place);
-    if (!due) continue;
+    if (!dueHere(e, s, place)) continue;
+    if (e.id.startsWith('d2_') && bedtimePending(s)) continue;
     const tip = toTip(e, s, place);
     if (tip) return tip;
   }
@@ -246,8 +277,8 @@ function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false): Tip |
 }
 
 /** The card to show in this place right now, or null for none. */
-export function currentTip(s: GameState, place: GuidePlace): Tip | null {
-  return pick(s, place);
+export function currentTip(s: GameState, place: GuidePlace, current = ''): Tip | null {
+  return pick(s, place, false, current);
 }
 
 /** The player tapped Got it on a card. */

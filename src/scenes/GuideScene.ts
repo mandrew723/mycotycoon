@@ -16,6 +16,8 @@ export interface GuideHost extends Phaser.Scene {
   guideWalk(point: string): void;
   /** True while a "Take me there" walk is under way: a town welcome waits until it ends. */
   guideWalking?(): boolean;
+  /** Buttons on screen the card should keep clear of (the cabin's bag buttons). */
+  guideAvoid?(): Phaser.Geom.Rectangle[];
 }
 
 // Where the card sits: on the cabin's left wall, and at the top right outdoors (town welcomes are a bit wider).
@@ -83,16 +85,36 @@ export class GuideScene extends Phaser.Scene {
         const w = !hidden && this.place === 'map' && !host.guideWalking?.() ? Guide.takeWelcomeRequest(s) : null;
         if (w) this.openWelcome(w);
         else {
-          const tip = hidden ? null : Guide.currentTip(s, this.place);
+          const tip = hidden ? null : Guide.currentTip(s, this.place, this.lastTip);
           if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
         }
       }
     }
     this.card?.setVisible(!hidden);
-    this.drawPoint(hidden || !this.card || (this.walkable && this.collapsed !== this.tipId) ? undefined : host.guideTarget(this.tipId, this.point));
+    const target = hidden || !this.card || (this.walkable && this.collapsed !== this.tipId) ? undefined : host.guideTarget(this.tipId, this.point);
+    // In the cabin the card sits on the left wall, which can cover kit 1's buttons (Mist, Fan, Harvest, Cut out):
+    // then it moves to the right wall instead (once per card, so it never hops back and forth)
+    if (this.card && !hidden && this.place === 'cabin' && !this.moved && !this.welcome) {
+      const box = this.card.getBounds();
+      const keepClear = [...(target ? [target] : []), ...(host.guideAvoid?.() ?? [])];
+      const hits = (b: Phaser.Geom.Rectangle) => keepClear.filter((r) => Phaser.Geom.Rectangle.Overlaps(b, r)).length;
+      const here = hits(box);
+      if (here > 0) {
+        this.moved = true; // decided for this card (it stays put after this)
+        const right = new Phaser.Geom.Rectangle(960 - CARD.cabin.x - CARD.cabin.w, box.y, box.width, box.height);
+        // The card being about something on screen (the target) counts most; otherwise go where fewer buttons are covered
+        const coversTarget = (b: Phaser.Geom.Rectangle) => !!target && Phaser.Geom.Rectangle.Overlaps(b, target);
+        const better = coversTarget(box) ? !coversTarget(right) : (!coversTarget(right) && hits(right) < here);
+        if (better) this.card.x = right.x;
+      }
+    }
+    this.drawPoint(target);
   }
 
+  private moved = false; // the cabin card moved to the right wall to keep its button in view
+
   private clearCard() {
+    this.moved = false;
     this.card?.destroy();
     this.card = undefined;
     this.tipId = '';
