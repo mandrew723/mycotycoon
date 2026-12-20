@@ -27,6 +27,8 @@ import { showCards } from './CardsScene';
 import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
+import * as Id from '../game/idpuzzle';
+import * as FG from '../game/fieldguide';
 import { showGoalNews } from '../ui/goalArt';
 import { townProgress } from '../game/townLevels';
 
@@ -500,6 +502,136 @@ export class MapScene extends Phaser.Scene {
     this.toastPic = [bg, label];
     if (pic) this.toastPic.push(this.add.image(left + 40, bottom - h / 2, pic).setScale(1.3).setScrollFactor(0).setDepth(10));
     this.tweens.add({ targets: this.toastPic, alpha: 0, delay: 5000, duration: 600, onComplete: () => { for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
+  }
+
+
+  // ---------- The ID puzzle (Q-70): identify a find yourself with the field guide ----------
+
+  /** The find note for a third-or-later find: it stays until you choose Identify it yourself or Take to Wren. */
+  private identifyNote(text: string, findIdx: number) {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+    const left = 12, bottom = 470, w = 330;
+    const label = this.add.text(left + 10, bottom - 10, text, {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.cream), wordWrap: { width: w - 20 },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10);
+    const mk = (y: number, s: string, color: string, go: () => void) => this.add.text(left + 10, y, s, {
+      fontFamily: SANS, fontSize: '18px', color: '#fff6e2', backgroundColor: color, padding: { x: 12, y: 8 }, fixedWidth: w - 20, align: 'center',
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerup', go);
+    const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => this.clearToast());
+    const ident = mk(bottom - 8 - toWren.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); this.openIdentify(findIdx); });
+    label.setY(ident.y - ident.height - 8);
+    const h = bottom - (label.y - label.height) + 8;
+    const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
+    this.toastPic = [bg, label, ident, toWren];
+  }
+
+  private clearToast() {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+  }
+
+  /** Identify it yourself: needs the Pocket Field Guide. Without it, says where it's sold and walks you there. */
+  private openIdentify(findIdx: number, st: { answers: Id.Answers; flipped: boolean; knocked: boolean; msg: string } = { answers: {}, flipped: false, knocked: false, msg: '' }) {
+    if (this.overlay) return;
+    const s = this.s;
+    const find = s.finds?.[findIdx];
+    if (!find) return;
+    if (!FG.hasFieldGuide(s)) {
+      const inFern = this.area().id === 'fernhollow' && !!T.fernhollow(s).member;
+      const where = inFern ? Id.W('whereCoop') : Id.W('whereStore');
+      const { c, close, top } = this.modal(Id.W('title'), '', 330);
+      this.text(c, 190, top + 80, Id.W('noBook').replace('{where}', where).replace('{price}', String(FG.fieldGuidePrice())), 18, C.tan, 580);
+      this.button(c, 190, top + 240, 280, 52, Id.W('takeMe'), () => { close(); this.guideWalk(inFern ? 'fern-coop' : 'store'); }, C.button, C.buttonEdge);
+      this.button(c, 500, top + 240, 270, 52, Id.W('toWren'), close);
+      return;
+    }
+    const sp = Id.ID.species[find.id];
+    if (!sp) return;
+    const top0 = 0;
+    const { c, close, top } = this.modal(Id.W('title'), Id.W('safety'), 540);
+    void top0;
+    const cfg = F.findConfig(find.id);
+    const num = (h: string) => parseInt(h.slice(1), 16);
+    // Your find, big, or its underside
+    const cx = 290, cy = top + 190;
+    const key = artFor(find.id);
+    if (st.flipped) {
+      const g = this.add.graphics();
+      const base = num(sp.under), dark = Phaser.Display.Color.ValueToColor(base).darken(35).color;
+      g.fillStyle(num(sp.cap), 1).fillCircle(cx, cy, 70);
+      g.fillStyle(base, 1).fillCircle(cx, cy, 62);
+      g.lineStyle(3, dark, 1);
+      if (sp.underside === 'gills' || sp.underside === 'ridges') {
+        const n = sp.underside === 'gills' ? 40 : 9;
+        g.lineStyle(sp.underside === 'gills' ? 2 : 9, dark, 0.9);
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.lineBetween(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12, cx + Math.cos(a) * 60, cy + Math.sin(a) * 60); }
+      } else if (sp.underside === 'pores') {
+        g.fillStyle(dark, 1);
+        for (let x = -56; x <= 56; x += 10) for (let y = -56; y <= 56; y += 10) if (x * x + y * y < 58 * 58) g.fillCircle(cx + x, cy + y, 2.5);
+      } else {
+        g.fillStyle(dark, 1);
+        for (let x = -52; x <= 52; x += 14) for (let y = -52; y <= 52; y += 14) if (x * x + y * y < 56 * 56) g.fillTriangle(cx + x - 4, cy + y - 5, cx + x + 4, cy + y - 5, cx + x, cy + y + 6);
+      }
+      c.add(g);
+    } else if (key && this.textures.exists(key)) {
+      c.add(this.add.image(cx, cy, key).setScale(144 / this.textures.get(key).getSourceImage().width));
+    } else {
+      c.add(this.add.circle(cx, cy, 62, num(sp.cap)));
+    }
+    this.button(c, 170, top + 275, 140, 48, st.flipped ? Id.W('flipBack') : Id.W('flip'), () => { close(); this.openIdentify(findIdx, { ...st, flipped: !st.flipped, msg: '' }); });
+    this.button(c, 322, top + 275, 140, 48, Id.W('tapCap'), () => {
+      close();
+      const knock = !!sp.knock;
+      this.openIdentify(findIdx, { ...st, knocked: st.knocked || knock, msg: knock ? Id.W('knockYes') : Id.W('knockNo') });
+    });
+    this.text(c, 170, top + 335, `${sp.grewNote}`, 17, C.cream, 250);
+    // The questions
+    const q = Id.nextQuestion(st.answers, st.knocked);
+    const left = Id.candidates(st.answers, st.knocked);
+    const qx = 470;
+    this.text(c, qx, top + 100, st.msg || (q ? q.prompt : Id.W('pickOne')), 18, st.msg ? C.amber : C.cream, 320);
+    if (q) {
+      q.options.forEach((o, i) => this.button(c, qx, top + 160 + i * 54, 320, 48, o.label, () => {
+        close();
+        if (Id.isRight(find.id, q.id, o.id)) { this.openIdentify(findIdx, { ...st, answers: { ...st.answers, [q.id]: o.id }, msg: '' }); return; }
+        const m = Id.recordMiss(s, findIdx);
+        saveGame(s);
+        this.refreshHud();
+        if (m.bedtime) { this.goToBed('Midnight. You trudge home from the woods and fall into bed.'); return; }
+        if (m.mustWren) {
+          this.forageNote(`${Id.W('wrongLast').replace('{max}', String(Id.MAX_MISSES)).replace('{n}', String(Id.MISS_MINUTES))} ${Id.W('toWrenNote')}`);
+          return;
+        }
+        this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
+      }));
+    }
+    // The book's pictures: each wild mushroom it covers, greyed out once it no longer fits
+    const ids = Object.keys(Id.ID.species);
+    const gap = 58, x0 = 480 - ((ids.length - 1) * gap) / 2;
+    ids.forEach((id, i) => {
+      const k = artFor(id);
+      const fits = left.includes(id);
+      const x = x0 + i * gap, y = top + 410;
+      c.add(this.add.rectangle(x, y, 54, 54, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
+      if (k && this.textures.exists(k)) {
+        const img = this.add.image(x, y, k).setScale(48 / this.textures.get(k).getSourceImage().width);
+        if (fits) img.setTintFill(0x2f3b36).setAlpha(left.length === 1 ? 1 : 0.85); else img.setTintFill(0x888888).setAlpha(0.3);
+        c.add(img);
+      }
+    });
+    const last = left.length === 1 ? left[0] : undefined;
+    if (last && !q) {
+      this.button(c, 400, top + 465, 360, 52, Id.W('thatsIt').replace('{name}', F.findConfig(last)?.name ?? last), () => {
+        close();
+        const msg = Id.solve(s, findIdx);
+        saveGame(s);
+        this.refreshHud();
+        this.forageNote(msg, artFor(last));
+      }, C.button, C.buttonEdge);
+    }
+    this.button(c, 170, top + 465, 200, 52, Id.W('toWren'), close);
+    void cfg;
   }
 
   // ---------- Every frame ----------
@@ -1099,7 +1231,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Standing on a forage spot picks it. Returns true if bedtime was reached. */
   private tryPick(): boolean {
-    const r = Oak.isOakTile(this.tx, this.ty) ? Oak.pickOak(this.s) : F.pick(this.s, this.tx, this.ty);
+    const r: { message: string; bedtime: boolean; speciesId: string; identify?: number } | undefined = Oak.isOakTile(this.tx, this.ty) ? Oak.pickOak(this.s) : F.pick(this.s, this.tx, this.ty);
     if (!r) return false;
     const key = `${this.tx},${this.ty}`;
     const c = this.sparkles.get(key);
@@ -1113,7 +1245,8 @@ export class MapScene extends Phaser.Scene {
     // The very first wild find: the milestone card ("go see Wren") says it all, so the separate find note stays away
     // (Andrew, 20 Dec: less to read). With tips off, the note shows as before.
     const firstFind = (this.s.stats?.wildPicked ?? 0) === 1 && !!this.s.guide && !this.s.guide.off;
-    if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
+    if (r.identify !== undefined && !r.bedtime) this.identifyNote(r.message, r.identify);
+    else if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
