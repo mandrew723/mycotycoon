@@ -62,6 +62,8 @@ export class CardsScene extends Phaser.Scene {
     this.mode = data.mode;
     this.s = data.s;
     this.page = 0;
+    this.tabScroll = 0;
+    this.tabDrag = undefined;
     this.kitsTab = 'kits'; // the menu always opens on the Kits tab
     this.building = this.s.inside ?? 'cabin'; // opens on the building you're standing in
     this.message = '';
@@ -78,6 +80,22 @@ export class CardsScene extends Phaser.Scene {
     crisp(this, [...K.allArt(), 'ui-ribbons', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
     this.draw();
+    // Swipe or drag the tab row sideways (phone and mouse)
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      const d = this.tabDrag;
+      if (!d || p.y < 14 || p.y > 74 || p.x < d.viewX || p.x > d.viewX + d.viewW) return;
+      this.swipe = { down: true, startX: p.x, startScroll: d.scroll() };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      const d = this.tabDrag;
+      if (!d || !this.swipe.down) return;
+      if (Math.abs(p.x - this.swipe.startX) > 8) d.setDragged();
+      if (d.isDragged()) d.move(this.swipe.startScroll - (p.x - this.swipe.startX));
+    });
+    this.input.on('pointerup', () => {
+      this.swipe.down = false;
+      this.time.delayedCall(0, () => this.tabDrag?.clear());
+    });
     const close = () => this.scene.stop();
     this.input.keyboard?.once('keydown-ESC', close);
   }
@@ -103,19 +121,52 @@ export class CardsScene extends Phaser.Scene {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
     const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
+    // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
+    const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
+    const total = list.length * STEP - (STEP - TAB_W);
+    const scrolls = total > FULL_W;
+    const viewX = scrolls ? FULL_X + 40 : FULL_X;
+    const viewW = scrolls ? FULL_W - 80 : FULL_W;
+    const maxScroll = Math.max(0, total - viewW);
+    // Keep the open tab in view
+    const at = list.findIndex(([m]) => m === this.mode) * STEP;
+    if (at < this.tabScroll) this.tabScroll = at;
+    else if (at + TAB_W > this.tabScroll + viewW) this.tabScroll = at + TAB_W - viewW;
+    this.tabScroll = Phaser.Math.Clamp(this.tabScroll, 0, maxScroll);
+
+    const strip = this.add.container(viewX - this.tabScroll, 0);
+    const maskG = this.make.graphics({ x: 0, y: 0 }, false);
+    maskG.fillStyle(0xffffff).fillRect(viewX - 2, 0, viewW + 4, 80);
+    strip.setMask(maskG.createGeometryMask());
+    let dragged = false;
+    this.tabDrag = undefined;
+    strip.once('destroy', () => maskG.destroy());
+    const inView = (i: number) => i * STEP - this.tabScroll >= -4 && i * STEP + TAB_W - this.tabScroll <= viewW + 4 + 2;
     list.forEach(([mode, label], i) => {
-      const b = new Button(this, 36 + i * 92, 24, 90, 40, label, () => {
+      const b = new Button(this, i * STEP, 24, TAB_W, 40, label, () => {
+        if (dragged || !inView(i) && scrolls) return; // a swipe isn't a tap, and half-hidden tabs stay shut
         if (this.mode === mode) return;
         this.mode = mode;
         this.page = 0;
         this.message = '';
         this.draw();
       }, mode === this.mode ? C.button : C.plain, C.plainEdge);
-      if (mode === this.mode) b.setAlpha(1);
-      else b.setAlpha(0.75);
+      b.setAlpha(mode === this.mode ? 1 : 0.75);
+      strip.add(b);
     });
+    if (!scrolls) return;
+    const move = (to: number) => { this.tabScroll = Phaser.Math.Clamp(to, 0, maxScroll); strip.x = viewX - this.tabScroll; refresh(); };
+    const left = new Button(this, FULL_X, 24, 36, 40, '◀', () => move(this.tabScroll - STEP * 2), C.plain, C.plainEdge);
+    const right = new Button(this, FULL_X + FULL_W - 36, 24, 36, 40, '▶', () => move(this.tabScroll + STEP * 2), C.plain, C.plainEdge);
+    const refresh = () => { left.setEnabled(this.tabScroll > 0); right.setEnabled(this.tabScroll < maxScroll); };
+    refresh();
+    this.tabDrag = { viewX, viewW, move, isDragged: () => dragged, clear: () => { dragged = false; }, setDragged: () => { dragged = true; }, scroll: () => this.tabScroll };
   }
 
+  private tabScroll = 0;
+  /** Set while the tab row is wide enough to scroll; the swipe handlers in create() use it. */
+  private tabDrag?: { viewX: number; viewW: number; move: (to: number) => void; isDragged: () => boolean; clear: () => void; setDragged: () => void; scroll: () => number };
+  private swipe = { down: false, startX: 0, startScroll: 0 };
   private message = '';
 
   /** The Journey page: the next step to take, then every milestone and town welcome so far (newest first). Works with tips turned off. */
