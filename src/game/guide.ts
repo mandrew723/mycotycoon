@@ -79,6 +79,10 @@ const grownInBasket = (s: GameState) => s.basket.some((l) => !l.wild);
 const pastSealed = (s: GameState) => s.grows.some((g) => g && g.stage !== 'colonizing') || harvested(s);
 // First day only: once the clock reaches 9 PM (Andrew, 20 Dec) the guide suggests sleeping, never before
 const bedtimeNow = (s: GameState) => s.day === 1 && s.minutes >= 21 * 60;
+// The first kit is still sealed and nothing has been grown yet: the time when there's little else to do (Andrew, 20 Dec)
+const sealedFirst = (s: GameState) => s.day >= 2 && anyGrow(s) && !pastSealed(s) && !harvested(s);
+const wildInBasket = (s: GameState) => s.basket.some((l) => l.wild);
+const strawLeft = (s: GameState) => (s.supplies?.straw ?? 0) + (s.supplies?.strawBags ?? 0);
 const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
 const booked = (s: GameState) => s.towns?.hollisbend?.booked;
 const certified = (s: GameState) => !!s.towns?.hollisbend?.certified;
@@ -108,6 +112,11 @@ const READY: Record<string, (s: GameState) => boolean> = {
 /** When milestones show (besides not being closed yet). */
 const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   explore: (s, place) => place === 'map' && !has(s, 'finale'),
+  // Day 2 onwards while the first kit is sealed: a walk through what else there is to do (one card at a time, in this order)
+  d2_forage: (s) => sealedFirst(s) && (s.stats?.wildPicked ?? 0) === 0,
+  d2_market: (s) => sealedFirst(s) && wildInBasket(s) && has(s, 'first_wild'), // after Wren's card
+  d2_jobs: (s) => sealedFirst(s) && s.visited.includes('town'),
+  d2_straw: (s) => sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
   goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
   first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
@@ -137,6 +146,10 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
 
 /** Milestones that close by themselves once their "next step" is done, even if the player never tapped Got it. */
 const CLOSE: Record<string, (s: GameState) => boolean> = {
+  d2_forage: (s) => (s.stats?.wildPicked ?? 0) > 0,
+  d2_market: (s) => !wildInBasket(s),
+  d2_jobs: (s) => has(s, 'did_job'),
+  d2_straw: (s) => strawLeft(s) > 0,
   first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),

@@ -6,6 +6,7 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import { playChore } from './MiniGameScene';
@@ -211,6 +212,8 @@ export class GrowScene extends Phaser.Scene {
     this.outsideBtn = btn(668, 140, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(814, 134, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
+    // Save slots and the tips switch (Andrew, 20 Dec): a small Menu button above Sleep
+    addMenuButton(this, this.s, 948, BAR_Y - 6, 6, () => !this.overlay);
     // Back from the Goals page: the dot may have gone
     const onClosed = () => this.refresh();
     this.game.events.on('cards-closed', onClosed);
@@ -240,8 +243,7 @@ export class GrowScene extends Phaser.Scene {
         return b ? new Phaser.Geom.Rectangle(b.x - 58, b.baseY - 128, 116, 132) : undefined;
       }
       case 'wait': return this.outsideBtn.area();
-      case 'daily':
-      case 'bedtime': return this.sleepBtn.area();
+      case 'bedtime': return this.sleepBtn.area(); // (only in the evening of day 1; the daily-routine tip never points at the moon)
       case 'sell': return this.outsideBtn.area();
       case 'goals': return this.goalsBtn.area();
       case 'mold': return this.cleanBtn.area();
@@ -869,12 +871,7 @@ export class GrowScene extends Phaser.Scene {
       b.setEnabled(a.hours <= left && !blocked);
       c.add(b);
     });
-    c.add(new Button(this, 230, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
-    // Back to the title screen, to switch to another save slot or restart one (Andrew, 17 Dec)
-    c.add(new Button(this, 530, 432, 200, 52, 'Save slots', () => {
-      saveGame(this.s);
-      this.scene.start('Title');
-    }, C.plain, C.plainEdge));
+    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
   }
 

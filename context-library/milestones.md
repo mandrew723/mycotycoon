@@ -60,7 +60,7 @@ The starter steps (S) are today's tips, reworded as milestones where they finish
 | S2 wait | Kit opened | Kit started! It stays sealed for a few days while white fuzz fills the bag. Nothing to do yet, so go outside and explore: the woods have wild mushrooms and Port Bellows is down the road. ✅ No mention of sleeping here (Andrew, 20 Dec). | Go outside |
 | S2b bedtime | ✅ First day only, when the clock reaches 9 PM (Andrew, 20 Dec), while the kit is still sealed | It's getting late! Head home and tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens. | Moon (in the cabin), Go home (on the map) |
 | S3 care | Bag opens | The bag is open and tiny mushrooms are on the way! Tap Mist and Fan to keep both bars past the white line. | Mist, Fan |
-| S4 daily | Mist and Fan used | Each morning: Mist, Fan, then sleep. A Mist before bed helps. | Moon |
+| S4 daily | Mist and Fan used | Each morning, give them a Mist and a Fan. Another Mist in the evening helps. (No sleep nudge: Andrew, 20 Dec, no tip may ask you to sleep before 9 PM on day 1.) | none |
 | M1 first_ready | First bag Ready! | Your mushrooms are ready! Tap the bag, then Harvest. | Bag |
 | **M2 first_harvest** | First harvest | **You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk.** (Andrew's example) | Go outside, then the market |
 | M3 first_sale | First sale | First sale, the hobby is earning! The general store sells more kits and gear (open {store}). Your bag rests now, then fruits again. | General store |
@@ -146,3 +146,16 @@ R2 replaces M30 (the letter) and R3 adds to M31 (membership): show one card, not
 
 ## 5. Not decided yet
 See `07-open-questions.md` Q-63 to Q-65. Cinder Ridge (chapter 5) gets its town welcome when it is built.
+
+
+**Day 2 walk-through (Andrew, 20 Dec): while the first kit is still sealed and nothing has been grown yet (day 2 on), one card at a time, each with Take me there where it names a place.**
+
+| Id | Sets it off | Says | Takes you to |
+|---|---|---|---|
+| D2a d2_forage | Day 2+, first kit sealed, no wild mushroom picked yet | The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms. | (none: the woods) |
+| (first_wild, M6 above) | First wild pick | Show unconfirmed finds to Wren | Wren's cottage |
+| D2b d2_market | After the Wren card, wild finds in the basket | Wild finds sell at the farmers' market ({market}); grown mushrooms pay better and only they count for orders. | Farmers' market |
+| D2c d2_jobs | Day 2+, first kit sealed, you've been to town | The job board has one odd job a day for a little pay. | Job board |
+| D2d d2_straw | Same, and no straw yet | A farmer sells straw at the market. Back home: Activities, Prep the next batch. | Farmers' market |
+
+Old saves that have ever harvested never see these.

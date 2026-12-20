@@ -41,7 +41,7 @@
       "id": "daily",
       "name": "Your daily routine",
       "tip": true,
-      "cabin": "Mushrooms grow overnight. Each morning: Mist, Fan, then Sleep (the moon). Bags dry out a little at night, so a Mist before bed helps."
+      "cabin": "Mushrooms grow overnight. Each morning, give them a Mist and a Fan. Bags dry out a little at night, so another Mist in the evening helps."
     },
     {
       "id": "harvest",
@@ -78,6 +78,38 @@
       "name": "Exploring",
       "tip": true,
       "map": "Tap where you want to walk (or use the arrow keys). Sparkles in the woods are wild mushrooms you can pick. Follow the road to Port Bellows for the market, the store and odd jobs.",
+      "gotIt": true
+    },
+    {
+      "id": "d2_forage",
+      "name": "Forage while you wait",
+      "tip": true,
+      "cabin": "The kit is still sealed, so now's a good time to forage. Tap Go outside, then look for sparkles in the woods. They're wild mushrooms.",
+      "map": "The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms: walk to one and tap it to pick it.",
+      "gotIt": true
+    },
+    {
+      "id": "d2_market",
+      "name": "Selling wild finds",
+      "tip": true,
+      "text": "Wild finds sell at the farmers' market, open {market}. Mushrooms you grow pay better, and only those count for orders.",
+      "point": "market",
+      "gotIt": true
+    },
+    {
+      "id": "d2_jobs",
+      "name": "Odd jobs",
+      "tip": true,
+      "text": "Need cash while you wait? The job board in Port Bellows has one odd job a day for a little pay.",
+      "point": "jobs",
+      "gotIt": true
+    },
+    {
+      "id": "d2_straw",
+      "name": "Make your own bags",
+      "tip": true,
+      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}). Back home, tap Activities, then Prep the next batch, to make a grow bag of your own.",
+      "point": "market",
       "gotIt": true
     },
     {

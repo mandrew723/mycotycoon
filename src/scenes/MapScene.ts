@@ -12,6 +12,7 @@ import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
@@ -371,6 +372,7 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
+    addMenuButton(this, this.s, 948, 530, 9, () => !this.overlay);
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -1471,6 +1473,7 @@ export class MapScene extends Phaser.Scene {
       // Do the job as a short mini-game (Andrew, 17 Dec); pay and hours only come once it's finished.
       playChore(this, job.title, job.steps, () => {
         const r = E.oddJob(this.s);
+        Guide.mark(this.s, 'did_job');
         saveGame(this.s);
         if (r.bedtime) {
           close();
