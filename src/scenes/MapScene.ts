@@ -1139,7 +1139,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: `${h.name}: shop`,
       subtitle: open ? `"${T.FERN.owner} has it all in the back."` : `Closed right now. Open ${T.hoursOf(h)}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openCoopShop(t, p, m),
     });
   }
@@ -1175,7 +1175,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: G.ECON.store.name,
       subtitle: open ? '"Morning! What can I get you?"' : `Closed right now. Open ${E.hoursText('store')}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', cart: true,
       reopen: (t, p, m) => this.openStore(t, p, m),
     });
   }
@@ -1207,10 +1207,13 @@ export class MapScene extends Phaser.Scene {
    * A shop menu: tabs along the top (one per type of thing), four items per page,
    * Back and More to page through, and Leave. Buying reopens it so new unlocks show.
    */
+  /** What's in the shopping basket at the general store or co-op: item id to how many (Andrew, 20 Dec). Emptied on leaving. */
+  private cart: Record<string, number> = {};
+
   private shopPanel(o: {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
     canBuy: boolean; buyWord: (item: ShopItem) => string; ownedWord: (item: ShopItem) => string; reopen: (tab: number, page: number, message?: string) => void;
-    extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop';
+    extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop'; cart?: boolean;
   }) {
     const s = this.s;
     // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
@@ -1219,6 +1222,12 @@ export class MapScene extends Phaser.Scene {
       const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i)));
       if (!anything) { o.extra.onPress(); return; }
     }
+    if (!o.cart) this.cart = {};
+    const cart = this.cart;
+    const cartLines = () => Object.entries(cart).filter(([, n]) => n > 0).map(([id, n]) => ({ item: E.shopItem(id)!, n })).filter((l) => l.item);
+    const cartTotal = () => cartLines().reduce((sum, l) => sum + l.item.price * l.n, 0);
+    const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn';
+    const haveOf = (i: ShopItem) => (i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
     const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
     const perPage = 4;
     const items = o.groups[tab]?.items ?? [];
@@ -1250,8 +1259,20 @@ export class MapScene extends Phaser.Scene {
         c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
         c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
       }
-      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420 - (tx - 190));
+      const inCart = cart[item.id] ?? 0;
+      const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
+      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 17, need ? C.dim : C.cream, 420 - (tx - 190));
       this.text(c, tx, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410 - (tx - 190)).setMaxLines(2);
+      if (o.cart && !owned && !need) {
+        const full = !repeatable(item) && inCart > 0;
+        const ab = this.button(c, 620, y, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {
+          cart[item.id] = inCart + 1;
+          close();
+          o.reopen(tab, page, `${item.name} added to your basket.`);
+        }, C.button, C.buttonEdge);
+        ab.setEnabled(o.canBuy && !full && s.money >= cartTotal() + item.price);
+        return;
+      }
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
@@ -1261,21 +1282,49 @@ export class MapScene extends Phaser.Scene {
       }, C.button, C.buttonEdge);
       b.setEnabled(o.canBuy && !owned && !need && s.money >= item.price);
     });
-    this.text(c, 190, top + 386, o.message, 15, C.amber, 580).setMaxLines(3);
+    this.text(c, 190, top + 384, o.message, 15, C.amber, 580).setMaxLines(2);
+    if (o.cart) {
+      const lines = cartLines();
+      const words = lines.length ? lines.map((l) => `${l.n} × ${l.item.name.toLowerCase()}`).join(', ') : 'empty';
+      this.text(c, 190, top + 422, `Basket: ${words}${lines.length ? `  ·  $${cartTotal()}` : ''}`, 15, lines.length ? C.cream : C.dim, 500).setMaxLines(1);
+      if (lines.length) this.button(c, 700, top + 416, 70, 32, 'Clear', () => { this.cart = {}; close(); o.reopen(tab, page, 'Basket emptied.'); }, C.plain, C.plainEdge);
+    }
     // Bottom row: page buttons (when needed), an optional extra button, and Leave
     const y = top + 452;
     let x = 190;
     if (pages > 1) {
-      this.button(c, x, y, 112, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
-      this.button(c, x + 120, y, 112, 52, 'More ▶', () => { close(); o.reopen(tab, page + 1); }).setEnabled(page < pages - 1);
-      this.text(c, x + 242, y + 16, `${page + 1} of ${pages}`, 15, C.dim);
-      x += 310;
+      const bw = o.cart ? 92 : 112;
+      this.button(c, x, y, bw, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
+      this.button(c, x + bw + 8, y, bw, 52, 'More ▶', () => { close(); o.reopen(tab, page + 1); }).setEnabled(page < pages - 1);
+      this.text(c, x + 2 * bw + 18, y + 16, `${page + 1} of ${pages}`, 15, C.dim);
+      x += o.cart ? 2 * bw + 80 : 310;
+    }
+    if (o.cart) {
+      const total = cartTotal();
+      this.button(c, x, y, Math.min(200, 608 - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
+        const done: string[] = [];
+        const extras: string[] = [];
+        for (const l of cartLines()) {
+          for (let k = 0; k < l.n; k++) {
+            const msg = E.buy(s, l.item.id, o.where ?? 'store');
+            if (!msg.startsWith('You buy') && !msg.includes('done!')) { extras.push(msg); break; }
+            if (!repeatable(l.item)) extras.push(msg);
+            done.push(l.item.name.toLowerCase());
+          }
+        }
+        this.cart = {};
+        saveGame(s);
+        this.refreshHud();
+        close();
+        const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
+        o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
+      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy);
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', close);
+    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); });
   }
 
   private openJobs() {
@@ -1876,7 +1925,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: h.name,
       subtitle: open ? h.hello : `Closed right now. Open ${T.hoursOf(h)}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openFeedStore(t, p, m),
     });
   }
