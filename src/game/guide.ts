@@ -152,7 +152,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   town_level: (s) => !!grownTown(s),
   road_closed: () => false, // retired (Andrew, 20 Dec): the sign panel already says what opens the road, so the card only repeated it
   coast_open: (s) => !!s.roadsOpened?.includes('coast'),
-  tess_asks: (s) => has(s, 'tess_asked') && !trial(s),
+  tess_asks: () => false, // retired (Andrew, 20 Dec): Tess has just said it herself in the café, so the card only repeated her
   tess_done: trial,
   permit: (s) => !!s.towns?.saltmere?.permit,
   loft: (s) => own(s, 'loft_buy'),

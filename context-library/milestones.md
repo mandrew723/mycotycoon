@@ -78,7 +78,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
 | `coast_open` | The coast road opens | Port Bellows reaches level 2 (the bridge is fixed) | Port Bellows is growing! Its market wants more now, and the town has fixed the coast road bridge. Saltmere is up the coast to the east, with a second market to sell at. | Coast Road sign | You walk into Saltmere, or read the open Coast Road sign |
-| `tess_asks` | Tess's trial order | You talk to Tess while the café is open | Tess wants {grams} g of grade {grade} mushrooms you grew. Bring them to her café (open {cafe}). | Tess's café | Trial order delivered |
+| `tess_asks` | Tess's trial order | Retired (20 Dec): never shows. Tess has just told you the order herself in the café. | Tess wants {grams} g of grade {grade} mushrooms you grew. Bring them to her café (open {cafe}). | Tess's café | Trial order delivered |
 | `tess_done` | Tess vouched for you | Trial order delivered | Tess vouched for you! Buy your stall permit ({permit}) at the Saltmere harbour market (open {saltmere_market}). | Harbour market | Stall permit bought |
 | `permit` | Saltmere stall permit | Stall permit bought | You can sell in Saltmere now. Two markets means twice the full-price demand. | – | Only Got it |
 | `loft` | The net loft | Net loft bought | Your loft is ready. Chestnut notes and kits are sold at the loft. Once you own the chestnut notes, Tess orders chestnuts every {tess_day}. | Net loft | Only Got it |
@@ -186,3 +186,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (Kit started):** `wait` now only shows once a kit is really started; tapping Got it on `open_kit` first no longer brings up "Kit started!".
 - **20 Dec (writing rule):** Oxford comma in every list of three or more (rule added to CLAUDE.md); existing card, welcome, and menu text swept.
 - **20 Dec (redundant cards):** `rack` and `road_closed` retired; `field_guide`, `goals`, `first_wild` and `first_order` now close once their step is done (opening the Mycopedia, Wren confirming a find, visiting Marge's cottage with an order).
+- **20 Dec (Tess):** `tess_asks` retired (it repeated what Tess said when you left the café).
