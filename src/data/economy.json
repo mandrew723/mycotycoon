@@ -201,7 +201,7 @@
       "addsSpots": 4,
       "requires": "shelf_rack",
       "townLevel": 2,
-      "description": "Room for 4 more kits. Your cabin humidifier and fan cover it."
+      "description": "Room for 4 more kits. Your cabin humidifier and fan need an add-on to reach it."
     },
     {
       "id": "grow_tent",
@@ -222,7 +222,7 @@
       "addsSpots": 8,
       "requires": "grow_tent",
       "townLevel": 2,
-      "description": "Another zip-up tent: 8 more bags that share their air. The climate controller covers both."
+      "description": "Another zip-up tent: 8 more bags that share their air. The climate controller needs an add-on to reach it."
     },
     {
       "id": "climate_controller",
