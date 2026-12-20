@@ -124,6 +124,9 @@ export interface ShopItem {
   humidityDropFactor?: number;
   addsSpots?: number; // shelf spots a 'slot' item adds
   requires?: string; // id of an item you must own before you can buy this one
+  alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
+  perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
+  addOnFor?: string; // set by the game on those add-ons: the space (room id) it fits the gear to
   // Gear that does a care job by itself: keeps the meter this far above the species' good line.
   autoHumidity?: { aboveGoodMin: number };
   autoFreshAir?: { turnOnBelow: number; fillTo: number; humidityCost: number };
@@ -152,6 +155,7 @@ export interface RoomConfig {
 export interface EconomyConfig {
   startingMoney: number;
   startingKits: number;
+  storeKitsAfterHomemade?: number; // store kits open once you've started this many home-made bags (20 Dec)
   prices: Record<string, { perHundredGrams: number }>;
   gradeMultiplier: Record<Grade, number>;
   market: { name: string; openHour: number; closeHour: number; vendorLines: string[] };
@@ -221,6 +225,8 @@ export interface GameState {
   supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number> };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
   stats?: Stats;
+  homemadeStarted?: number; // home-made bags started so far; store kits open after a few (20 Dec). Missing in older saves = kits already open
+  gearPerRoom?: boolean; // automation is bought per space (20 Dec); older saves get add-ons for the spaces they already had
   // Hen of the woods at the Hollis Bend oak (see src/game/oak.ts): the first 28-day cycle it can show up in, and the last cycle you picked it.
   oak?: { firstCycle?: number; pickedCycle?: number };
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once

@@ -61,7 +61,7 @@
     {
       "id": "store",
       "name": "First sale",
-      "text": "First sale, the hobby is earning! Money buys more kits, growing guides and gear at the general store (open {store}). Your bag will rest, then fruit again.",
+      "text": "First sale, the hobby is earning! Spend it on straw and grain spawn to make more bags of your own. The general store (open {store}) sells ready-made kits once you've made {own_bags}. Your bag will rest, then fruit again.",
       "point": "store",
       "gotIt": true
     },
@@ -124,7 +124,7 @@
     {
       "id": "first_lost",
       "name": "A lost kit",
-      "text": "Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}).",
+      "text": "Your first kit was lost to mold. It happens to every grower! Make a fresh bag of your own: straw from the farmers' market, grain spawn from the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
@@ -165,8 +165,8 @@
     {
       "id": "two_kits",
       "name": "Two kits growing",
-      "text": "Two kits going! A humidifier or a timer fan from the general store does the misting or fanning for you.",
-      "point": "store",
+      "text": "Two kits going! Mist and fan each one by hand for now. Humidifiers and fans that do it for you come once the old shed is fixed up.",
+      "point": "shed",
       "gotIt": true
     },
     {

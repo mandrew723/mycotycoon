@@ -1628,7 +1628,7 @@ export class MapScene extends Phaser.Scene {
     // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
     // Items still locked behind a town level or another item count as nothing available; fresh visits only, so a purchase message is never skipped.
     if (o.extra?.enabled && !o.message) {
-      const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i)));
+      const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i) && !E.kitLock(s, i)));
       if (!anything) { o.extra.onPress(); return; }
     }
     if (!o.cart) this.cart = {};
@@ -1659,7 +1659,8 @@ export class MapScene extends Phaser.Scene {
       const needItem = E.missingRequirement(s, item);
       const needCert = !needItem && !owned && E.needsCertificate(s, item);
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
-      const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
+      const kitLock = !needItem && !needCert && !townLock ? E.kitLock(s, item) : undefined;
+      const need = needItem || needCert || townLock || kitLock; // something is still missing: an item to own first, the certificate, a bigger town, or your own bags first
       // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
       const art = item.speciesId ? artFor(item.speciesId) : item.art; // or the item's own picture (the field guide book)
       const pic = art && this.textures.exists(art);
@@ -1675,7 +1676,7 @@ export class MapScene extends Phaser.Scene {
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
       this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
-      this.text(c, tx, y + 26, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
+      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
       if (o.cart && !owned && !need) {
         const full = !repeatable(item) && inCart > 0;
         const ab = this.button(c, 620, y + 8, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {

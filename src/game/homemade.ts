@@ -3,7 +3,7 @@
 // turns spent kits into rich compost. A straw bag plus a bag of grain spawn makes a home-made bag:
 // cheaper than a store kit, a little more likely to get mold, and bigger harvests with compost mixed in.
 // Numbers live in src/data/homemade.json.
-import { HOMEMADE, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
+import { ECON, HOMEMADE, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
 import { isOpenAt, marketHours } from './towns';
 import type { GameState } from './types';
 
@@ -37,8 +37,12 @@ export function startHomemade(s: GameState, speciesId: string): string {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null, homemade: true, ...(rich ? { rich: true } : {}),
   };
+  // Counts toward opening the store's kits (older saves have them open already)
+  const need = ECON.storeKitsAfterHomemade ?? 0;
+  const opens = s.homemadeStarted !== undefined && s.homemadeStarted + 1 === need;
+  if (s.homemadeStarted !== undefined) s.homemadeStarted++;
   const boost = Math.round((HOMEMADE.compostYieldFactor - 1) * 100);
-  const msg = `You mix ${sp.name.toLowerCase()} spawn into a straw bag${rich ? ` with a scoop of rich compost (about ${boost}% more mushrooms)` : ''} and tie it shut. Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
+  const msg = `You mix ${sp.name.toLowerCase()} spawn into a straw bag${rich ? ` with a scoop of rich compost (about ${boost}% more mushrooms)` : ''} and tie it shut. Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.${opens ? ` That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now.` : ''}`;
   log(s, msg);
   return msg;
 }

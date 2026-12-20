@@ -1,6 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
-import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies } from './growLogic';
+import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
@@ -128,7 +128,27 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  * you don't own yet stays off the shelf.
  */
 export function storeItems(s: GameState): ShopItem[] {
-  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id)));
+  const have = roomsOwned(s);
+  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id))
+    // An automation add-on only shows once you own both the gear and the space it fits it to
+    && !(i.addOnFor && (!have.includes(i.addOnFor) || !s.owned.includes(i.requires ?? ''))));
+}
+
+/** How many home-made bags open the store's kits (economy.json 'storeKitsAfterHomemade'). */
+export function homemadeNeeded(): number {
+  return ECON.storeKitsAfterHomemade ?? 0;
+}
+
+/** True while store kits are still locked because you haven't made enough bags of your own (Andrew, 20 Dec). */
+export function storeKitsLocked(s: GameState): boolean {
+  return s.homemadeStarted !== undefined && s.homemadeStarted < homemadeNeeded();
+}
+
+/** Why a kit can't be bought yet, or undefined: "Make 3 grow bags of your own first (1 of 3 made)." */
+export function kitLock(s: GameState, item: ShopItem): string | undefined {
+  if (item.kind !== 'kit' || !storeKitsLocked(s)) return undefined;
+  const n = homemadeNeeded();
+  return `Make ${n} grow bags of your own first (${s.homemadeStarted ?? 0} of ${n} made).`;
 }
 
 export function shopItem(id: string): ShopItem | undefined {
@@ -142,8 +162,13 @@ export function alreadyOwned(s: GameState, item: ShopItem): boolean {
 
 /** The item you still need to own before you can buy this one (e.g. the second spot before the rack). */
 export function missingRequirement(s: GameState, item: ShopItem): ShopItem | undefined {
-  if (!item.requires || s.owned.includes(item.requires)) return undefined;
-  return shopItem(item.requires);
+  const need = [item.requires, ...(item.alsoRequires ?? [])].find((id) => id && !s.owned.includes(id));
+  return need ? shopItem(need) : undefined;
+}
+
+/** "First you need: grow tent ($150)", or for a building repair "First fix up the old shed: patch the roof and hang a new door ($150)". */
+export function needText(need: ShopItem): string {
+  return need.soldAt === 'shed' ? `First fix up the old shed: ${need.name.toLowerCase()} ($${need.price})` : `First you need: ${need.name.toLowerCase()} ($${need.price})`;
 }
 
 const TOWN_OF_PLACE: Record<string, TownId> = { home: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
@@ -177,9 +202,11 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
   if (!item.soldAt && where === 'store' && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
-  if (need) return `You need the ${need.name.toLowerCase()} first.`;
+  if (need) return `${needText(need)}.`;
   const lock = townLevelLock(s, item);
   if (lock) return `Not yet: ${townLevelText(lock)} Selling there makes it grow.`;
+  const kits = kitLock(s, item);
+  if (kits) return `Not yet: ${kits} Straw comes from the farmer at the market, spawn from here, then Prep the next batch in Activities.`;
   if (needsCertificate(s, item)) return `Not yet: the ${item.name.toLowerCase()} is for certified growers. You need ${CERTIFICATE_LOCK}.`;
   if (s.money < item.price) return `You need $${item.price - s.money} more for the ${item.name.toLowerCase()}.`;
   s.money -= item.price;
