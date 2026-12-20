@@ -112,7 +112,7 @@ export class MapScene extends Phaser.Scene {
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
-  /** A picture of the mushroom you just foraged, shown above the toast (Andrew, 20 Dec). */
+  /** The foraging note (and its picture), bottom left. */
   private toastPic: Phaser.GameObjects.GameObject[] = [];
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
@@ -414,18 +414,30 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
-  private say(text: string, art?: string) {
+  private say(text: string) {
+    this.toast.setText(text).setVisible(true).setAlpha(1);
+    this.tweens.killTweensOf(this.toast);
+    this.tweens.add({ targets: this.toast, alpha: 0, delay: 3800, duration: 600, onComplete: () => this.toast.setVisible(false) });
+  }
+
+  /**
+   * What you just foraged, in the bottom left above the Mycopedia button so it stays out of the way (Andrew, 20 Dec).
+   * The picture only shows once the mushroom is identified (Wren has confirmed one, or you've grown it).
+   */
+  private forageNote(text: string, art?: string) {
     for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
     this.toastPic = [];
     const pic = art && this.textures.exists(art) ? art : undefined;
-    this.toast.setY(pic ? 190 : 104).setText(text).setVisible(true).setAlpha(1);
-    this.tweens.killTweensOf(this.toast);
-    if (pic) {
-      const bg = this.add.rectangle(480, 148, 84, 84, 0x22302b, 0.93).setStrokeStyle(3, C.amber).setScrollFactor(0).setDepth(9);
-      const img = this.add.image(480, 148, pic).setScale(1.5).setScrollFactor(0).setDepth(9);
-      this.toastPic = [bg, img];
-    }
-    this.tweens.add({ targets: [this.toast, ...this.toastPic], alpha: 0, delay: 3800, duration: 600, onComplete: () => { this.toast.setVisible(false); for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
+    const left = 12, bottom = 470, w = 330, px = pic ? 78 : 0;
+    const label = this.add.text(left + 10 + px, bottom - 8, text, {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.cream), wordWrap: { width: w - 20 - px },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10);
+    const h = Math.max(label.height + 16, pic ? 76 : 0);
+    const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
+    label.setY(bottom - (h - label.height) / 2);
+    this.toastPic = [bg, label];
+    if (pic) this.toastPic.push(this.add.image(left + 40, bottom - h / 2, pic).setScale(1.3).setScrollFactor(0).setDepth(10));
+    this.tweens.add({ targets: this.toastPic, alpha: 0, delay: 5000, duration: 600, onComplete: () => { for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
   }
 
   // ---------- Every frame ----------
@@ -938,7 +950,7 @@ export class MapScene extends Phaser.Scene {
     }
     saveGame(this.s);
     this.refreshHud();
-    this.say(r.message, artFor(r.speciesId));
+    this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
