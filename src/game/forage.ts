@@ -6,6 +6,8 @@ import { advanceClock, derivedName, log, species } from './growLogic';
 import * as Wx from './weather';
 import { melts, stampPicked } from './melt';
 import { recordWildPick } from './stats';
+import idData from '../data/idkey.json';
+const ID = idData.words;
 import type { GameState } from './types';
 
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'special';
@@ -27,7 +29,7 @@ interface ForageConfig {
   uncommonEvery: number;
   rareEvery: number;
   rarityWeights: Record<Rarity, number>;
-  finderBonus: Record<Rarity, number>;
+  wrenBonus: number;
   expert: { name: string; title: string; minutes: number; hello: string; nothing: string };
   safetyNote: string;
   finds: FindConfig[];
@@ -58,6 +60,9 @@ export function forageState(s: GameState) {
   s.forage.mossSpots ??= [];
   s.finds ??= [];
   s.found ??= {};
+  // Saves from before the ID puzzle: what you'd already found stays recognized, and Wren won't pay you again
+  if (!s.wrenVisits) s.wrenVisits = { ...s.found };
+  if (!s.recognized) s.recognized = Object.fromEntries(Object.keys(s.found).filter((k) => s.found![k] > 0).map((k) => [k, true]));
   return s.forage;
 }
 
@@ -126,15 +131,27 @@ function rollZone(z: Zone) {
   return z.finds[z.finds.length - 1];
 }
 
-/** True when you'd know this mushroom on sight: Wren has confirmed one before, or you've grown it. */
+/** True when you'd know this mushroom on sight: you solved its ID puzzle, or you've grown it. (Wren's checks no longer teach it: Andrew, 20 Dec.) */
 export function recognizes(s: GameState, id: string): boolean {
   if (!catalogData.recognizeAfterConfirmed) return false;
   forageState(s);
-  return !!s.found![id] || !!s.journal[id];
+  return !!s.recognized![id] || !!s.journal[id];
+}
+
+/** From the third find you can try to identify it yourself: you've taken this species to Wren on two separate visits. */
+export function canTryId(s: GameState, id: string): boolean {
+  forageState(s);
+  return (s.wrenVisits![id] ?? 0) >= 2 && !recognizes(s, id);
+}
+
+/** A find you can't name yet: it waits for Wren (or for you to identify it). */
+export function addUnknownFind(s: GameState, id: string, grams: number) {
+  s.finds!.push({ id, grams, day: s.day });
+  return s.finds!.length - 1;
 }
 
 /** Picks the mushroom at a forage spot. Returns what to show, or undefined if there's no spot here. */
-export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean; speciesId: string } | undefined {
+export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean; speciesId: string; identify?: number } | undefined {
   const f = forageState(s);
   const same = ([sx, sy]: [number, number]) => sx === x && sy === y;
   let find: FindConfig;
@@ -175,11 +192,12 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
     const bedtime = advanceClock(s, FORAGE.pickMinutes);
     return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime, speciesId: find.id };
   }
-  s.finds!.push({ id: find.id, grams, day: s.day });
+  const idx = addUnknownFind(s, find.id, grams);
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
-  const message = `${wow}${find.found} (${grams} g. Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.)`;
-  log(s, `Foraged: ${find.found} Unconfirmed until ${FORAGE.expert.name} checks it.`);
-  return { message, rarity: find.rarity, bedtime, speciesId: find.id };
+  const tryId = canTryId(s, find.id);
+  const message = `${wow}${find.found} (${grams} g. ${tryId ? ID.findNote : `Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.`})`;
+  log(s, `Foraged: ${find.found} Unconfirmed until ${tryId ? 'identified' : `${FORAGE.expert.name} checks it`}.`);
+  return { message, rarity: find.rarity, bedtime, speciesId: find.id, identify: tryId ? idx : undefined };
 }
 
 /**
@@ -196,18 +214,19 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
   for (const item of finds) {
     const cfg = findConfig(item.id);
     if (!cfg) continue;
-    const first = !s.found![item.id];
     s.found![item.id] = (s.found![item.id] ?? 0) + 1;
     // A melting mushroom's clock starts once Wren hands it back
     if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A', wild: true }));
     if (seen.has(item.id)) continue; // say each species once
     seen.add(item.id);
+    // Several of one species in one visit count as ONE find toward the "third find" (Andrew, 20 Dec)
+    const first = !(s.wrenVisits![item.id] > 0);
+    s.wrenVisits![item.id] = (s.wrenVisits![item.id] ?? 0) + 1;
     const count = finds.filter((x) => x.id === item.id).length;
     let line = first ? `• ${cfg.expertLine}` : `• ${cfg.name}${count > 1 ? ` ×${count}` : ''}, no doubt about it.`;
     if (first) {
-      const b = FORAGE.finderBonus[cfg.rarity];
-      bonus += b;
-      line += ` New journal page! (+$${b} finder's bonus)`;
+      bonus += FORAGE.wrenBonus;
+      line += ` New journal page! (+$${FORAGE.wrenBonus} from ${FORAGE.expert.name})`;
     }
     lines.push(line);
   }
@@ -218,7 +237,7 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     s.totalEarned += bonus;
   }
   s.finds = [];
-  log(s, `${FORAGE.expert.name} identified your finds.${bonus ? ` Finder's bonus: $${bonus}.` : ''}`);
+  log(s, `${FORAGE.expert.name} identified your finds.${bonus ? ` ${FORAGE.expert.name} paid $${bonus}.` : ''}`);
   const bedtime = advanceClock(s, FORAGE.expert.minutes);
   return { lines, bedtime };
 }

@@ -116,6 +116,8 @@ export interface ShopItem {
   id: string;
   name: string;
   price: number;
+  icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
+  art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
   kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;
@@ -189,9 +191,11 @@ export interface GameState {
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
   forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
-  finds?: { id: string; grams: number; day: number }[]; // picked in the woods, waiting for the expert
+  finds?: { id: string; grams: number; day: number; misses?: number }[]; // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
+  wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
+  recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
   ordersDone?: string[]; // ids of orders delivered or missed, in order
