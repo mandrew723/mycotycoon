@@ -1676,7 +1676,7 @@ export class MapScene extends Phaser.Scene {
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
       this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
-      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
+      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
       if (o.cart && !owned && !need) {
         const full = !repeatable(item) && inCart > 0;
         const ab = this.button(c, 620, y + 8, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {

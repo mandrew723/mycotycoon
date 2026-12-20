@@ -166,9 +166,9 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
   return need ? shopItem(need) : undefined;
 }
 
-/** "First you need: grow tent ($150)", or for a building repair "First fix up the old shed: patch the roof and hang a new door ($150)". */
-export function needText(need: ShopItem): string {
-  return need.soldAt === 'shed' ? `First fix up the old shed: ${need.name.toLowerCase()} ($${need.price})` : `First you need: ${need.name.toLowerCase()} ($${need.price})`;
+/** "First you need: grow tent ($150)", or (for store gear that needs a shed repair) "First fix up the old shed (roof $150)". */
+export function needText(need: ShopItem, item?: ShopItem): string {
+  return need.soldAt === 'shed' && item?.soldAt !== 'shed' ? `First fix up the old shed (roof $${need.price})` : `First you need: ${need.name.toLowerCase()} ($${need.price})`;
 }
 
 const TOWN_OF_PLACE: Record<string, TownId> = { home: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
@@ -202,7 +202,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
   if (!item.soldAt && where === 'store' && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
-  if (need) return `${needText(need)}.`;
+  if (need) return `${needText(need, item)}.`;
   const lock = townLevelLock(s, item);
   if (lock) return `Not yet: ${townLevelText(lock)} Selling there makes it grow.`;
   const kits = kitLock(s, item);

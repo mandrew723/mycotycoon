@@ -37,7 +37,7 @@ for (const item of [...ECON.shop]) {
       id: addOnId(item.id, r), name: `${base}: add ${ROOMS[r]?.short ?? r}`, price: item.perExtraRoom, kind: 'gear',
       room: r, rooms: [r], requires: item.id, addOnFor: r,
       ...(item.autoHumidity ? { autoHumidity: item.autoHumidity } : {}), ...(item.autoFreshAir ? { autoFreshAir: item.autoFreshAir } : {}),
-      description: `Fits your ${base.toLowerCase()} to ${ROOMS[r]?.name.toLowerCase() ?? r} too, so it works there as well.`,
+      description: `Fits your ${base.toLowerCase()} to ${ROOMS[r]?.name.toLowerCase() ?? r} too.`,
     });
   }
 }

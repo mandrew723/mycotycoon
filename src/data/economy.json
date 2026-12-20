@@ -154,7 +154,7 @@
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "Hums in the cabin corner and keeps the shelf air damp. No more misting by hand. Covers the cabin shelf; the kitchen shelf needs its own add-on.",
+      "description": "Keeps the cabin shelf air damp, so no misting by hand. The kitchen shelf needs an add-on.",
       "room": "shelf",
       "rooms": [
         "shelf",
@@ -175,7 +175,7 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "Clicks on whenever the cabin shelf air gets stuffy. No more fanning there. Covers the cabin shelf; the kitchen shelf needs its own add-on.",
+      "description": "Clicks on when the cabin shelf air gets stuffy, so no fanning by hand. The kitchen shelf needs an add-on.",
       "room": "shelf",
       "rooms": [
         "shelf",
@@ -243,7 +243,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Humidifier and fan in one box for the tent. Keeps all 8 bags damp and airy on its own. A second tent needs its own add-on. Picking and mold are still up to you.",
+      "description": "Humidifier and fan in one box for the tent's 8 bags. A second tent needs an add-on. Picking and mold stay with you.",
       "rooms": [
         "tent",
         "tent2"
@@ -278,7 +278,7 @@
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "A bigger humidifier for the shed's first rack. Each extra rack needs its own add-on. Your cabin humidifier stays in the cabin."
+      "description": "A bigger humidifier for the shed's first rack. Each extra rack needs an add-on."
     },
     {
       "id": "shed_fan",
@@ -300,7 +300,7 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "Clicks on whenever the air on the shed's first rack gets stuffy. Each extra rack needs its own add-on."
+      "description": "Clicks on when the air on the shed's first rack gets stuffy. Each extra rack needs an add-on."
     },
     {
       "id": "shed_climate",
@@ -325,7 +325,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Humidifier and extractor fan on one controller, for the shed's first rack. Does both jobs at once. Each extra rack needs its own add-on."
+      "description": "Humidifier and extractor fan in one, for the shed's first rack. Each extra rack needs an add-on."
     },
     {
       "id": "shed_walls",
@@ -447,7 +447,7 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "Clicks on whenever the air on the loft's first rack gets stuffy. Each extra rack needs its own add-on."
+      "description": "Clicks on when the air on the loft's first rack gets stuffy. Each extra rack needs an add-on."
     },
     {
       "id": "loft_climate",
@@ -475,7 +475,7 @@
         "fillTo": 30,
         "humidityCost": 0
       },
-      "description": "Keeps the loft's first rack damp and fresh, day and night. Each extra rack needs its own add-on."
+      "description": "Keeps the loft's first rack damp and fresh, day and night. Each extra rack needs an add-on."
     },
     {
       "id": "loft_rack2",
@@ -642,7 +642,7 @@
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "A line of drip misters along the first rack keeps every log damp. No more spraying logs by hand. Each extra rack needs its own add-on."
+      "description": "Drip misters keep the logs on the first rack damp. Each extra rack needs an add-on."
     },
     {
       "id": "yard_fan",
@@ -664,7 +664,7 @@
         "fillTo": 30,
         "humidityCost": 2
       },
-      "description": "A timer fan that stirs the air under the tarp over the first rack. Each extra rack needs its own add-on."
+      "description": "Stirs the air under the tarp over the first rack. Each extra rack needs an add-on."
     },
     {
       "id": "yard_climate",
@@ -692,7 +692,7 @@
         "fillTo": 30,
         "humidityCost": 0
       },
-      "description": "Misters and a fan on one controller for the first log rack. Does both jobs at once, day and night. Each extra rack needs its own add-on."
+      "description": "Misters and a fan in one, for the first log rack. Each extra rack needs an add-on."
     },
     {
       "id": "cannery_buy",
@@ -904,7 +904,7 @@
       "autoHumidity": {
         "aboveGoodMin": 10
       },
-      "description": "A line of misting nozzles along the barn's first rack. Keeps humidity up in the dry valley air. Each extra rack needs its own add-on."
+      "description": "Misting nozzles along the barn's first rack, for the dry valley air. Each extra rack needs an add-on."
     },
     {
       "id": "barn_fans",
@@ -928,7 +928,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Big slow fans that keep the air moving over the barn's first rack. Each extra rack needs its own add-on."
+      "description": "Big slow fans over the barn's first rack. Each extra rack needs an add-on."
     },
     {
       "id": "barn_climate",
@@ -958,7 +958,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Misting and fans on one controller, for the barn's first rack. Does both jobs at once. Each extra rack needs its own add-on."
+      "description": "Misting and fans in one, for the barn's first rack. Each extra rack needs an add-on."
     },
     {
       "id": "barn_scrubber",
