@@ -14,6 +14,7 @@ import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
+import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
@@ -103,6 +104,8 @@ export class MapScene extends Phaser.Scene {
   private path: [number, number][] = [];
   private pathGoal?: MapObject;
   private blocked: boolean[][] = [];
+  private roadBlocks: Partial<Record<Roads.RoadId, Phaser.GameObjects.GameObject[]>> = {};
+  private roadTimer = 0;
   private objectAt: (MapObject | undefined)[][] = [];
 
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -156,11 +159,15 @@ export class MapScene extends Phaser.Scene {
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
     // Art still on its way (art requests #62 to #64): flat stand-ins show until these files exist
     if (!this.textures.exists('map-hen')) this.load.image('map-hen', 'assets/pixel/map-hen.png');
+    // Road blockers: two frames each, closed then open (48x48 each, shown 2x)
+    for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
+      if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
+    }
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, ['map-hen', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, ['map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -207,6 +214,10 @@ export class MapScene extends Phaser.Scene {
         }).setOrigin(0.5, 1).setDepth(3);
       }
     }
+
+    // Locked roads: a gate, bridge or barrier across the road until you have what it needs (src/game/roads.ts)
+    this.roadBlocks = {};
+    for (const id of Roads.ROAD_IDS) if (!Roads.roadOpen(this.s, id)) this.addRoadBlock(id);
 
     // Where townsfolk may stroll: open ground inside a town, never on a door or signpost tile
     this.folkTiles = new Set();
@@ -300,9 +311,14 @@ export class MapScene extends Phaser.Scene {
     showGuide(this, this.s, 'map');
   }
 
-  /** For the new-player guide: outdoors, tips don't point at anything. */
-  guideTarget(): Phaser.Geom.Rectangle | undefined {
-    return undefined;
+  /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
+  guideTarget(_tipId: string, point?: string): Phaser.Geom.Rectangle | undefined {
+    if (!point) return undefined;
+    if (point === 'mycopedia') return this.catalogBtn.getBounds();
+    const o = MAP.objects.find((x) => x.id === point);
+    if (!o) return undefined;
+    const cam = this.cameras.main;
+    return new Phaser.Geom.Rectangle(o.x * TS - cam.scrollX, o.y * TS - cam.scrollY, o.w * TS, o.h * TS);
   }
 
   guideBusy(): boolean {
@@ -340,9 +356,10 @@ export class MapScene extends Phaser.Scene {
       stroke: '#22302b', strokeThickness: 3,
     }).setOrigin(0.5, 1)).setInteractive({ useHandCursor: true }).setVisible(false);
     this.actBtn.on('pointerup', () => this.interactAhead());
-    this.toast = fixed(this.add.text(480, 104, '', {
+    // Kept to the left of the guide card (top right) so the two never cover each other
+    this.toast = fixed(this.add.text(290, 104, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 8 },
-      wordWrap: { width: 760 }, align: 'center',
+      wordWrap: { width: 500 }, align: 'center',
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
@@ -459,7 +476,7 @@ export class MapScene extends Phaser.Scene {
       if (f.x - f.width / 2 > 960) f.x = -f.width / 2;
     }
     this.refreshPrompt();
-    if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
+    if (this.overlay || popupOpen(this) || Guide.clockHeld()) return; // the clock pauses while a shop, menu or town welcome is open
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
@@ -475,6 +492,8 @@ export class MapScene extends Phaser.Scene {
     }
     if (t.moved && G.clockText(this.s.minutes) !== this.lastShownClock) this.refreshHud();
     this.updateFolk(delta);
+    this.roadTimer += delta;
+    if (this.roadTimer > 800) { this.roadTimer = 0; this.refreshRoads(); }
     if (!this.moving) this.nextStep();
   }
 
@@ -734,7 +753,7 @@ export class MapScene extends Phaser.Scene {
     let useIt: MapObject | undefined;
     if (o) {
       if (!o.action || !o.door) {
-        this.say(o.id === 'hollis-oak' ? Oak.oakNote(this.s) : o.note ?? (o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label));
+        this.say(o.id.startsWith('block-') ? Roads.signLine(this.s, o.id.slice(6) as Roads.RoadId) : o.id === 'hollis-oak' ? Oak.oakNote(this.s) : o.note ?? (o.label === 'A cottage' ? 'A neighbour\'s cottage. Nobody seems to be home.' : o.label));
         return;
       }
       goal = [o.door[0], o.door[1]];
@@ -803,15 +822,80 @@ export class MapScene extends Phaser.Scene {
     return a;
   }
 
+  /** Puts a road's blocker on the map: stops walking on its tiles, and draws it (stand-ins drawn in code until art arrives). */
+  private addRoadBlock(id: Roads.RoadId) {
+    const r = Roads.ROADS[id];
+    const parts: Phaser.GameObjects.GameObject[] = [];
+    const g = this.add.graphics().setDepth(3);
+    parts.push(g);
+    const fake: MapObject = { id: `block-${id}`, sprite: '', x: 0, y: 0, w: 1, h: 1, label: r.label, note: r.note };
+    const art = { bridge: 'map-bridge-out', toll: 'map-tollgate', farm: 'map-farmgate' }[r.look];
+    const useArt = this.textures.exists(art);
+    if (useArt) {
+      // Painted blocker (closed frame) standing on the blocked tile(s); the farm gate is drawn once, in the middle
+      const at = r.look === 'farm' ? [r.blocks[Math.floor(r.blocks.length / 2)]] : r.blocks;
+      for (const [bx, by] of at) {
+        const sc = r.look === 'farm' ? PX * 1.5 : r.look === 'toll' ? PX * 0.6 : PX;
+        parts.push(this.add.image(bx * TS + TS / 2, by * TS + TS, art, 0).setOrigin(0.5, 1).setScale(sc).setDepth(3));
+      }
+    }
+    for (const [bx, by] of r.blocks) {
+      this.blocked[by][bx] = true;
+      this.objectAt[by][bx] = fake;
+      const x = bx * TS, y = by * TS;
+      if (useArt) continue;
+      if (r.look === 'bridge') {
+        // Broken planks, a rope across and a white board
+        g.fillStyle(0x4b3322, 1).fillRect(x, y + 6, TS, TS - 12);
+        g.fillStyle(0x7a5a3a, 1).fillRect(x + 2, y + 10, 18, 8).fillRect(x + 26, y + 24, 20, 8);
+        g.lineStyle(3, 0xd8c79a, 1).lineBetween(x, y + 12, x + TS, y + 16);
+        g.fillStyle(0x3a2a20, 1).fillRect(x + 2, y + 4, 4, TS - 8).fillRect(x + TS - 6, y + 4, 4, TS - 8);
+      } else if (r.look === 'toll') {
+        g.fillStyle(0x3a2a20, 1).fillRect(x + 2, y + 2, 6, TS - 4).fillRect(x + TS - 8, y + 2, 6, TS - 4);
+        for (let i = 0; i < 4; i++) g.fillStyle(i % 2 ? 0xf2ead8 : 0xb8412e, 1).fillRect(x + 8 + i * 8, y + 16, 8, 10);
+      } else {
+        g.fillStyle(0x3a2a20, 1).fillRect(x + 2, y, 6, TS).fillRect(x + TS - 8, y, 6, TS);
+        g.fillStyle(0x9a6a3a, 1).fillRect(x + 8, y + 8, TS - 16, 5).fillRect(x + 8, y + 22, TS - 16, 5).fillRect(x + 8, y + 36, TS - 16, 5);
+        g.lineStyle(3, 0x9a6a3a, 1).lineBetween(x + 8, y + 40, x + TS - 8, y + 8);
+      }
+    }
+    const [lx, ly] = r.blocks[0];
+    // The painted bridge carries its own "Bridge out" board
+    if (!(useArt && r.look === 'bridge')) parts.push(this.add.text(lx * TS + TS / 2, ly * TS - 4, r.label, {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
+    }).setOrigin(0.5, 1).setDepth(3));
+    this.roadBlocks[id] = parts;
+  }
+
+  /** Every so often: a road whose key you now have opens (and tells you), right where you stand. */
+  private refreshRoads() {
+    const news = Roads.checkOpenings(this.s);
+    if (news.length) this.say(news.join('\n'));
+    for (const id of Roads.ROAD_IDS) {
+      const parts = this.roadBlocks[id];
+      if (!parts || !Roads.roadOpen(this.s, id)) continue;
+      for (const [bx, by] of Roads.ROADS[id].blocks) {
+        this.blocked[by][bx] = !WALKABLE.has(MAP.rows[by][bx] ?? '.');
+        this.objectAt[by][bx] = undefined;
+      }
+      for (const p of parts) p.destroy();
+      delete this.roadBlocks[id];
+      saveGame(this.s);
+    }
+  }
+
   /** The first time you walk into a town, fast travel to it unlocks. */
   private checkTown() {
     const a = this.area();
     this.placeText?.setText(a.name);
+    // A town welcome (src/data/milestones.json) shows once per game, even in a save that knew the town before the guide
+    const welcome = Guide.welcomeFor(this.s, a.id);
+    if (welcome) Guide.requestWelcome(welcome.id);
     if (this.s.visited.includes(a.id)) return;
     this.s.visited.push(a.id);
     if (a.id === 'town') {
       G.log(this.s, 'You walked into Port Bellows for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
     } else if (a.id === 'coast') {
       this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
     } else if (a.id === 'headland') {
@@ -819,7 +903,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The headland! Sea grass and wind. Shaggy manes pop up here, more after rain.\nThey melt into ink within hours, so sell them the same day.');
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
     } else if (a.id === 'riverroad') {
       this.say('The river road. Ferns as tall as you, the river talking to itself, and Fernhollow somewhere ahead to the north.');
     } else if (a.id === 'mosswood') {
@@ -827,10 +911,10 @@ export class MapScene extends Phaser.Scene {
       this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
     } else if (a.id === 'hollisbend') {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the signposts.');
-      this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
     }
     saveGame(this.s);
   }
@@ -1191,6 +1275,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The general store, with its items grouped into tabs by type. */
   private openStore(tab = 0, page = 0, message = '') {
+    Guide.mark(this.s, 'went_store');
     const open = E.isOpen('store', this.s.minutes);
     const stock = E.storeItems(this.s);
     const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
@@ -1666,6 +1751,13 @@ export class MapScene extends Phaser.Scene {
         c.add(this.add.text(px, py + 18, 'You are here', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
         continue;
       }
+      const road = Roads.roadTo(id);
+      if (!known && road && !Roads.roadOpen(this.s, road)) {
+        c.add(this.add.text(px, py + 18, 'Road closed', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
+        // A little padlock on the stop
+        g.fillStyle(0x3a2a20, 1).fillRoundedRect(px - 7, py - 3, 14, 11, 2).lineStyle(3, 0x3a2a20, 1).strokeRoundedRect(px - 5, py - 11, 10, 10, 4);
+        continue;
+      }
       if (!known) {
         c.add(this.add.text(px, py + 18, 'Walk there\nonce first', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan), align: 'center', backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
         continue;
@@ -1732,6 +1824,13 @@ export class MapScene extends Phaser.Scene {
   }
 
   /** The signpost at the east edge of Port Bellows: what's up the coast, and what it takes. */
+  /** A road sign's words: "Road closed: ..." (or "Road open") first, then what's needed. The flavour paragraph goes to make room. */
+  private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
+    const open = Roads.roadOpen(this.s, id);
+    if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
+    return `${Roads.signLine(this.s, id)}\n\n${how}${open ? `\n\n${walk}` : ''}`;
+  }
+
   private openRoadSign() {
     const t = T.saltmere(this.s);
     const been = this.s.visited.includes('saltmere');
@@ -1741,7 +1840,7 @@ export class MapScene extends Phaser.Scene {
       ? 'You have a stall in Saltmere. Sell there when Port Bellows is full up.'
       : `To sell in Saltmere:\n${this.saltmereSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the coast road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('coast', why, how, walk), 16, C.tan, 580);
     this.button(c, 350, top + 440 - 76, 260, 56, 'Got it', close);
   }
 
@@ -1801,6 +1900,7 @@ export class MapScene extends Phaser.Scene {
     const cafe = T.SALT.cafe;
     const t = T.saltmere(this.s);
     const open = T.isOpenAt(cafe, this.s.minutes);
+    if (open) Guide.mark(this.s, 'tess_asked'); // Tess has told you about her trial order
     const { c, close, top } = this.modal(cafe.name, open ? 'Warm bread, sea-fog windows, a chalkboard menu.' : `Closed right now. Open ${T.hoursOf(cafe)}.`, 420);
     const bottom = top + 420 - 76;
     if (!open) {
@@ -1861,7 +1961,7 @@ export class MapScene extends Phaser.Scene {
     const why = 'The co-op is another market, and lion\'s mane sells especially well up there. Across the river, the mossy woods hide chanterelles.';
     const how = t.member ? 'You\'re a co-op member. Sell there any day it\'s open.' : `To sell at the co-op:\n${this.fernSteps()}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk north up the river road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('river', why, how, walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 
@@ -1902,7 +2002,7 @@ export class MapScene extends Phaser.Scene {
     const why = `The wholesale grocer there buys by the crate, any amount, any day, at ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% of the usual price. It's the first market that never runs out of demand.`;
     const how = T.hollisbend(this.s).certified ? "You're certified. Sell to the grocer any day it's open." : `To sell to the grocer:\n${T.inspectionSteps(this.s)}`;
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the road. Your first trip is on foot; after that, the signposts can take you.';
-    this.text(c, 190, top + 96, `${why}\n\n${how}\n\n${walk}`, 16, C.tan, 580);
+    this.text(c, 190, top + 96, this.roadSignBody('valley', why, how, walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 

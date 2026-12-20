@@ -283,7 +283,8 @@
      "town": "saltmere",
      "lines": [
       "Tess up in Saltmere is always hunting for good local mushrooms.",
-      "They say the café in Saltmere will try anything once, if it's fresh and local."
+      "They say the café in Saltmere will try anything once, if it's fresh and local.",
+          "The bridge on the coast road washed out in the last big storm. The town says it will fix it once the market gets busy enough."
      ]
     },
     {
@@ -291,7 +292,8 @@
      "town": "fernhollow",
      "lines": [
       "Wren says a real forager knows five wild ones by heart.",
-      "The old river co-op only deals with folks someone has vouched for. Wren vouches for the careful ones."
+      "The old river co-op only deals with folks someone has vouched for. Wren vouches for the careful ones.",
+          "The gatekeeper up the river road only waves through foragers with a letter from Wren."
      ]
     },
     {
@@ -299,7 +301,8 @@
      "town": "hollisbend",
      "lines": [
       "The grocer in Hollis Bend only buys from certified growers. My brother passed his inspection on the second try.",
-      "Down in Hollis Bend, the grocer buys by the crate. They just want to see a clean record first."
+      "Down in Hollis Bend, the grocer buys by the crate. They just want to see a clean record first.",
+          "The grain cart rides down to Hollis Bend every morning. The co-op members get a seat."
      ]
     }
    ]

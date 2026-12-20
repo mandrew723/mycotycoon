@@ -92,7 +92,7 @@ export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: [null], spotRooms: ['shelf'], room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: [] },
+    guide: { done: [], log: [] },
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);

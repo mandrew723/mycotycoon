@@ -83,6 +83,12 @@ export function playChime(scene: Phaser.Scene) {
 
 const queue = new WeakMap<Phaser.Scene, { lines: string[]; showing: boolean }>();
 
+/** True while a goal/badge banner is on screen or waiting, so the guide can let it go first. */
+export function bannerBusy(scene: Phaser.Scene): boolean {
+  const q = queue.get(scene);
+  return !!q && (q.showing || q.lines.length > 0);
+}
+
 /**
  * Checks for goals reached, badges earned and towns grown, and shows each as a banner at the top of the screen
  * with a chime, one after another. Tap a banner to dismiss it. Returns true if there was news.
