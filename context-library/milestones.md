@@ -179,5 +179,5 @@ Old saves that have ever harvested never see these.
 
 | ID | Sets it off | Card says | Points at |
 |---|---|---|---|
-| first_lost | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit on the shelf, or buy one at the general store (open {store}). Cut out mold the day you see it. | General store |
+| first_lost | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store |
 | field_guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. | Mycopedia |

@@ -116,7 +116,7 @@
     {
       "id": "first_lost",
       "name": "A lost kit",
-      "text": "Your first kit was lost to mold. It happens to every grower! Start a fresh kit on the shelf, or buy one at the general store (open {store}). Cut out mold the day you see it.",
+      "text": "Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
