@@ -101,7 +101,7 @@
       "price": 25,
       "kind": "guide",
       "icon": "notebook",
-      "description": "How to know every wild mushroom around here, where to look, and its look-alikes. Read it in the Mycopedia."
+      "description": "How to know every wild mushroom, where to look, and its look-alikes. Opens in the Mycopedia."
     },
     {
       "id": "lions_kit",
