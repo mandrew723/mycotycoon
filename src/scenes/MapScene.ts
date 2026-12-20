@@ -107,6 +107,8 @@ export class MapScene extends Phaser.Scene {
   private blocked: boolean[][] = [];
   private roadBlocks: Partial<Record<Roads.RoadId, Phaser.GameObjects.GameObject[]>> = {};
   private roadTimer = 0;
+  // Opening-hours badges on shops (Andrew, 20 Dec: make it clear when things are closed for the night)
+  private hoursBadges: { o: MapObject; img: Phaser.GameObjects.Image; text: Phaser.GameObjects.Text }[] = [];
   private objectAt: (MapObject | undefined)[][] = [];
 
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -200,11 +202,18 @@ export class MapScene extends Phaser.Scene {
     map.createLayer(0, tileset, 0, 0)!.setScale(PX);
 
     // Buildings and signs
+    this.hoursBadges = [];
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
       const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
       const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
-      this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      if (this.hoursFor(o)) {
+        const text = this.add.text(o.x * TS + (o.w * TS) / 2, (o.y + o.h) * TS - 6, '', {
+          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#8a2f2fe6', padding: { x: 6, y: 3 },
+        }).setOrigin(0.5, 1).setDepth(3).setVisible(false);
+        this.hoursBadges.push({ o, img, text });
+      }
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;
@@ -307,6 +316,7 @@ export class MapScene extends Phaser.Scene {
     });
 
     this.refreshHud();
+    this.refreshHoursBadges();
     this.checkTown();
     Guide.mark(this.s, 'went_outside');
     showGuide(this, this.s, 'map');
@@ -519,7 +529,7 @@ export class MapScene extends Phaser.Scene {
     if (t.moved && G.clockText(this.s.minutes) !== this.lastShownClock) this.refreshHud();
     this.updateFolk(delta);
     this.roadTimer += delta;
-    if (this.roadTimer > 800) { this.roadTimer = 0; this.refreshRoads(); }
+    if (this.roadTimer > 800) { this.roadTimer = 0; this.refreshRoads(); this.refreshHoursBadges(); }
     if (!this.moving) this.nextStep();
   }
 
@@ -846,6 +856,36 @@ export class MapScene extends Phaser.Scene {
     let a = MAP.areas[0];
     for (const x of MAP.areas) if (x.toX === undefined && px >= x.fromX) a = x;
     return a;
+  }
+
+  /** When a shop on the map opens and closes (undefined for buildings with no hours). */
+  private hoursFor(o: MapObject): { openHour: number; closeHour: number } | undefined {
+    switch (o.action) {
+      case 'market': return G.ECON.market;
+      case 'store': return G.ECON.store;
+      case 'saltmarket': return T.SALT.market;
+      case 'cafe': return T.SALT.cafe;
+      case 'coop': return T.FERN.market;
+      case 'inspector': return T.HOLLIS.office;
+      case 'grocer': return T.HOLLIS.grocer;
+      case 'feedstore': return T.HOLLIS.feedStore;
+      case 'apothecary': return Can.APO;
+      default: return undefined;
+    }
+  }
+
+  /** A red "Closed, opens 8 AM" sign and a dimmed building after hours; an amber "Closes 4 PM" in the last hour. */
+  private refreshHoursBadges() {
+    const now = this.s.minutes;
+    for (const b of this.hoursBadges) {
+      const h = this.hoursFor(b.o)!;
+      const open = now >= h.openHour * 60 && now < h.closeHour * 60;
+      const soon = open && h.closeHour * 60 - now <= 60;
+      if (open) b.img.clearTint(); else b.img.setTint(0x8a8fa0);
+      if (!open) b.text.setText(`Closed · opens ${G.clockText(h.openHour * 60)}`).setBackgroundColor('#8a2f2fe6').setVisible(true);
+      else if (soon) b.text.setText(`Closes ${G.clockText(h.closeHour * 60)}`).setBackgroundColor('#a8721ee6').setVisible(true);
+      else b.text.setVisible(false);
+    }
   }
 
   /** Puts a road's blocker on the map: stops walking on its tiles, and draws it (stand-ins drawn in code until art arrives). */
