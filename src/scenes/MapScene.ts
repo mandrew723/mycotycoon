@@ -107,6 +107,7 @@ export class MapScene extends Phaser.Scene {
   private blocked: boolean[][] = [];
   private roadBlocks: Partial<Record<Roads.RoadId, Phaser.GameObjects.GameObject[]>> = {};
   private roadTimer = 0;
+  private guidedWalk = false; // a Take me there walk is under way
   // Opening-hours badges on shops (Andrew, 20 Dec: make it clear when things are closed for the night)
   private hoursBadges: { o: MapObject; img: Phaser.GameObjects.Image; text: Phaser.GameObjects.Text }[] = [];
   private objectAt: (MapObject | undefined)[][] = [];
@@ -339,6 +340,13 @@ export class MapScene extends Phaser.Scene {
     return !!this.overlay;
   }
 
+  /** A "Take me there" walk is under way (so the guide holds back a town welcome until you arrive or walk off yourself). */
+  guideWalking(): boolean {
+    if (this.guidedWalk && (this.path.length > 0 || this.moving)) return true;
+    this.guidedWalk = false;
+    return false;
+  }
+
   /** "Take me there": walk to the door of a building or sign. You stop in front of it, and tap its button to go in. */
   guideWalk(point: string) {
     if (this.overlay || popupOpen(this)) return;
@@ -357,6 +365,7 @@ export class MapScene extends Phaser.Scene {
     this.path = route;
     this.pathGoal = o.action ? o : undefined;
     this.pathFolk = undefined;
+    this.guidedWalk = true;
     this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(goal[0] * TS + 6, goal[1] * TS + 6, TS - 12, TS - 12);
   }
 
@@ -762,6 +771,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Tap to walk ----------
 
   private tapAt(wx: number, wy: number) {
+    this.guidedWalk = false; // your own tap takes over from a guided walk
     const x = Math.floor(wx / TS), y = Math.floor(wy / TS);
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
     const o = this.objectAt[y][x];

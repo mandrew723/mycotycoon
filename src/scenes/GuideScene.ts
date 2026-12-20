@@ -13,6 +13,8 @@ export interface GuideHost extends Phaser.Scene {
   guideBusy(): boolean;
   /** "Take me there": walk the player to a building or sign (from the cabin: go outside first). */
   guideWalk(point: string): void;
+  /** True while a "Take me there" walk is under way: a town welcome waits until it ends. */
+  guideWalking?(): boolean;
 }
 
 // Where the card sits: on the cabin's left wall, and at the top right outdoors (town welcomes are a bit wider).
@@ -69,7 +71,7 @@ export class GuideScene extends Phaser.Scene {
       Guide.tidy(s);
       if (!this.welcome) {
         // A town welcome the map asked for goes first, once nothing is in the way
-        const w = !hidden && this.place === 'map' ? Guide.takeWelcomeRequest(s) : null;
+        const w = !hidden && this.place === 'map' && !host.guideWalking?.() ? Guide.takeWelcomeRequest(s) : null;
         if (w) this.openWelcome(w);
         else {
           const tip = hidden ? null : Guide.currentTip(s, this.place);
