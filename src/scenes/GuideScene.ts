@@ -28,7 +28,8 @@ export class GuideScene extends Phaser.Scene {
   private tipId = '';
   private point?: string;
   private welcome?: { w: Guide.Welcome; page: number };
-  private outline!: Phaser.GameObjects.Graphics;
+  private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
+  private edge!: Phaser.GameObjects.Graphics; // the screen-edge arrow (over the card)
   private since = 0;
   private skipArmed = -Infinity;
 
@@ -37,7 +38,8 @@ export class GuideScene extends Phaser.Scene {
   }
 
   create() {
-    this.outline = this.add.graphics().setDepth(3);
+    this.outline = this.add.graphics().setDepth(1);
+    this.edge = this.add.graphics().setDepth(3);
     this.tipId = '';
     this.card = undefined;
     this.welcome = undefined;
@@ -186,10 +188,13 @@ export class GuideScene extends Phaser.Scene {
   /** "Show me": a glowing frame and bobbing arrow on the thing the card is about, or an arrow at the screen edge if it's off screen. */
   private drawPoint(r?: Phaser.Geom.Rectangle) {
     const g = this.outline.clear();
+    const e = this.edge.clear();
     if (!r) return;
+    // Frame it only if most of it is on screen (not tucked under the top bar); otherwise point to it from the edge
     const screen = new Phaser.Geom.Rectangle(0, 56, 960, 484);
-    if (Phaser.Geom.Rectangle.Overlaps(screen, r)) this.drawOutline(g, r);
-    else this.drawEdgeArrow(g, r);
+    const seen = Phaser.Geom.Rectangle.Intersection(screen, r);
+    if (seen.width * seen.height >= 0.6 * r.width * r.height) this.drawOutline(g, r);
+    else this.drawEdgeArrow(e, r);
   }
 
   private drawOutline(g: Phaser.GameObjects.Graphics, r: Phaser.Geom.Rectangle) {
