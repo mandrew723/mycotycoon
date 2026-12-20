@@ -3,6 +3,7 @@ import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, UI, crisp, framePanel } from '../ui/pixel';
 import { saveGame } from '../game/save';
+import { kitsInStock, species, spotName, stageLabel, supplies } from '../game/growLogic';
 import * as K from '../game/catalog';
 import { FORAGE } from '../game/forage';
 import { hoursText } from '../game/economy';
@@ -18,7 +19,7 @@ import { drawBadge, drawRibbon } from '../ui/goalArt';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'catalog' | 'basket' | 'goals' | 'badges' | 'orders' | 'notebook';
+type Mode = 'catalog' | 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down
@@ -69,8 +70,9 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'badges') this.drawBadges();
     else if (this.mode === 'orders') this.drawOrders();
     else if (this.mode === 'notebook') this.drawNotebook();
+    else if (this.mode === 'kits') this.drawKits();
     else this.drawBasket();
-    if (this.mode !== 'basket') this.tabs();
+    if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
   }
 
@@ -198,7 +200,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private heading(title: string, sub: string) {
-    this.add.text(this.mode === 'basket' ? 480 : 720, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    this.add.text(this.mode === 'basket' || this.mode === 'kits' ? 480 : 720, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 
@@ -255,6 +257,42 @@ export class CardsScene extends Phaser.Scene {
       (waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows. ` : '')
       + `Once ${FORAGE.expert.name} confirms a mushroom, you know it on sight. ${FORAGE.safetyNote}`,
     );
+  }
+
+  /** Your kits (Andrew, 19 Dec): a picture card for each kit and bag of spawn you own, with what's growing underneath. */
+  private drawKits() {
+    const s = this.s;
+    const sup = supplies(s);
+    const kits = kitsInStock(s).map((id) => ({ id, name: species(id).name, n: s.kitStock[id], spawn: false }));
+    const spawn = Object.entries(sup.spawn).filter(([, n]) => n > 0).map(([id, n]) => ({ id, name: species(id).name, n, spawn: true }));
+    const cards = [...kits, ...spawn];
+    const total = kits.reduce((n, c) => n + c.n, 0);
+    this.heading('Your kits', total ? `${total} kit${total === 1 ? '' : 's'} in the cupboard, ready to start.` : 'No kits in the cupboard.');
+    if (!cards.length) {
+      this.add.text(480, 220, 'No kits right now.\nThe general store in Port Bellows sells them.', {
+        fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', lineSpacing: 6,
+      }).setOrigin(0.5);
+    }
+    this.paged(cards).forEach((c, i) => {
+      const { x, y, img } = this.card(i, K.artFor(c.id));
+      if (c.spawn && img instanceof Phaser.GameObjects.Image) img.setAlpha(0.8);
+      this.line(x, y + 100, c.name, 16, INK, SERIF);
+      this.line(x, y + 124, `× ${c.n}`, 22, INK).setFontStyle('bold');
+      this.line(x, y + 154, c.spawn ? 'spawn, for home-made bags' : 'grow kit, ready to start', 12, INK_SOFT);
+    });
+    const bits = [
+      sup.straw ? `straw bundles × ${sup.straw}` : '', sup.strawBags ? `straw bags × ${sup.strawBags}` : '',
+      sup.compost ? `rich compost × ${sup.compost}` : '', sup.heap ? `compost heap: ${sup.heap} scoop${sup.heap === 1 ? '' : 's'}` : '',
+    ].filter(Boolean);
+    const growing = s.grows.map((g, i) => {
+      const where = s.grows.length > 1 ? spotName(s, i) : 'Shelf';
+      return g ? `${where}: ${species(g.speciesId).name}, ${stageLabel(g).title.toLowerCase()}` : `${where}: empty`;
+    }).join('  ·  ');
+    const t = this.add.text(LEFT, 440, `${bits.length ? `Supplies: ${bits.join(', ')}\n` : ''}Growing: ${growing}`, {
+      fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 700 }, lineSpacing: 2,
+    });
+    let size = 14;
+    while (t.height > 70 && size > 10) t.setFontSize(--size);
   }
 
   private drawBasket() {
