@@ -118,6 +118,7 @@ export interface ShopItem {
   price: number;
   icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
   art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
+  hideWhenOwned?: boolean; // leaves the shop lists once owned (the second shelf spot, which new games start with)
   kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;

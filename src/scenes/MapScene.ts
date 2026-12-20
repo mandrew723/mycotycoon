@@ -1308,7 +1308,7 @@ export class MapScene extends Phaser.Scene {
     }
     const have = O.gramsReady(this.s, a.cfg);
     this.text(c, 190, top + 96, w.hasOrder, 16, C.tan, 580);
-    const status = this.text(c, 190, top + 170, `📋 ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts (grown by you, at the right grade).`, 15, C.cream, 580);
+    const status = this.text(c, 190, top + 170, `Order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}.\nYou have ${have} g that counts (grown by you, at the right grade).`, 15, C.cream, 580);
     const deliver = this.button(c, 200, bottom, 300, 56, `Hand over ${a.cfg.grams} g`, () => {
       status.setText(O.deliverOrder(this.s)).setColor(hex(C.amber));
       saveGame(this.s);
