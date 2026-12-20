@@ -18,7 +18,7 @@ import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { ART_SCALE, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Staff from '../game/staff';
@@ -1440,10 +1440,14 @@ export class MapScene extends Phaser.Scene {
       // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
       const art = item.speciesId ? artFor(item.speciesId) : undefined;
       const pic = art && this.textures.exists(art);
-      const tx = pic ? 252 : 190;
+      const icon = !pic && item.icon ? (ICON as Record<string, number>)[item.icon] : undefined; // e.g. the field guide's book
+      const tx = pic || icon !== undefined ? 252 : 190;
       if (pic) {
         c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
         c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+      } else if (icon !== undefined) {
+        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(217, y + 27, 'ui-icons', icon).setScale(ART_SCALE * 1.5).setAlpha(need && !owned ? 0.5 : 1));
       }
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';

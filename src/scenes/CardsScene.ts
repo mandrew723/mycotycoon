@@ -351,16 +351,22 @@ export class CardsScene extends Phaser.Scene {
       if (p.hidden && img instanceof Phaser.GameObjects.Image) img.setTintFill(SHADOW).setAlpha(0.8);
       this.line(x, y + 100, p.hidden ? '???' : p.name, 17, INK, SERIF);
       this.line(x, y + 122, p.hidden ? 'A rumour' : p.where, 14, INK_SOFT);
-      this.line(x, y + 142, p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 14, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
+      this.line(x, y + 142, p.rarity, 14, INK_SOFT);
+      // Poisonous ones get a red tag in the other corner, so the danger shows before you open the page
+      if (p.kind === 'Poisonous' && !p.hidden) this.cornerTag(x + 16, y + 12, '☠ Poisonous', 0x9a2f1f, false);
       // Found ones get a green tick in the corner (a mark plus a word, so it never relies on colour alone)
-      if (p.known) {
-        const tick = this.add.text(x + CARD_W - 16, y + 12, '✓ Found', { fontFamily: SANS, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(1, 0);
-        const g = this.add.graphics();
-        g.fillStyle(0x2f6a2f, 0.95).fillRoundedRect(tick.x - tick.width - 6, tick.y - 2, tick.width + 12, tick.height + 4, 7);
-        this.children.moveBelow(g, tick);
-      }
+      if (p.known) this.cornerTag(x + CARD_W - 16, y + 12, '✓ Found', 0x2f6a2f, true);
     });
     this.footer(`${F.weatherTip} ${FORAGE.safetyNote}`);
+  }
+
+  /** A small coloured tag with white words in a card's corner (right = anchored on its right edge). */
+  private cornerTag(x: number, y: number, text: string, color: number, right: boolean) {
+    const t = this.add.text(x, y, text, { fontFamily: SANS, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(right ? 1 : 0, 0);
+    const left = right ? x - t.width : x;
+    const g = this.add.graphics();
+    g.fillStyle(color, 0.95).fillRoundedRect(left - 6, y - 2, t.width + 12, t.height + 4, 7);
+    this.children.moveBelow(g, t);
   }
 
   /** One page of the field guide: picture and name on the left, the four sections on the right. */
