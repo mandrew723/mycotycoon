@@ -129,6 +129,10 @@ export class MapScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Text;
   /** The foraging note (and its picture), bottom left. */
   private toastPic: Phaser.GameObjects.GameObject[] = [];
+  /** Identify offers show as a card first, then fold into a small chip (Andrew, 20 Dec). */
+  private offerMode: 'card' | 'chip' = 'card';
+  private offerChipCount = 0;
+  private offerTimer?: Phaser.Time.TimerEvent;
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
@@ -561,15 +565,38 @@ export class MapScene extends Phaser.Scene {
    * Identify-it-yourself offers live in your finds, not in a pop-up, so a newer find (or a find note) never wipes an older one
    * (Andrew, 20 Dec). Each offer stays until you pick Identify it yourself or Take to Wren; the next one shows after that.
    */
-  private showNextOffer(replace = false) {
+  private showNextOffer(fresh = false) {
     const finds = this.s.finds ?? [];
     const offers = finds.filter((f) => !dismissedOffers.has(f) && F.canTryId(this.s, f.id));
-    if (!offers.length) return;
-    if (!replace && this.toastPic.length) return;
+    if (!offers.length) {
+      if (this.offerChipCount) { this.offerChipCount = 0; this.clearToast(); }
+      return;
+    }
+    if (fresh) this.offerMode = 'card';
+    else if (this.toastPic.length && !(this.offerChipCount && this.offerChipCount !== offers.length)) return;
+    this.offerTimer?.remove();
+    this.offerChipCount = 0;
+    if (this.offerMode === 'chip') { this.offerChip(offers.length); return; }
     const f = offers[0];
     const cfg = F.findConfig(f.id);
     const more = offers.length > 1 ? `\n${offers.length - 1} more to identify after this one.` : '';
     this.identifyNote(`${cfg?.found ?? `A wild ${F.speciesName(f.id)}`} (${f.grams} g. ${Id.W('findNote')})${more}`, f);
+    // The card folds away after a few seconds; the chip keeps the offer alive
+    this.offerTimer = this.time.delayedCall(8000, () => {
+      if (this.offerChipCount === 0 && !this.overlay) { this.offerMode = 'chip'; this.clearToast(); this.showNextOffer(); }
+    });
+  }
+
+  /** Small bottom-left chip: how many finds you can identify yourself. Tap it to bring the offer back. */
+  private offerChip(n: number) {
+    this.clearToast();
+    this.offerChipCount = n;
+    const txt = this.add.text(12, 470, `${n} ${n === 1 ? 'mushroom' : 'mushrooms'} to identify`, {
+      fontFamily: SANS, fontSize: '16px', color: '#fff6e2', backgroundColor: '#22302b', padding: { x: 12, y: 8 },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true });
+    txt.setStroke('#e0a63a', 0);
+    txt.on('pointerup', () => { this.offerMode = 'card'; this.offerChipCount = 0; this.clearToast(); this.showNextOffer(true); });
+    this.toastPic = [txt];
   }
 
   private clearToast() {
@@ -705,7 +732,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Every frame ----------
 
   update(_time: number, delta: number) {
-    if (!this.overlay && this.toastPic.length === 0) this.showNextOffer();
+    if (!this.overlay && (this.toastPic.length === 0 || this.offerChipCount)) this.showNextOffer();
     if (this.rain) {
       const g = this.rain.clear().lineStyle(2, 0xc9dadd, 0.45);
       const windy = Wx.today(this.s).wind === 'windy' ? 6 : 2;
