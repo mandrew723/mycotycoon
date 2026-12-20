@@ -83,7 +83,7 @@ export class GuideScene extends Phaser.Scene {
       }
     }
     this.card?.setVisible(!hidden);
-    this.drawPoint(hidden || !this.card || this.walkable ? undefined : host.guideTarget(this.tipId, this.point));
+    this.drawPoint(hidden || !this.card || (this.walkable && this.collapsed !== this.tipId) ? undefined : host.guideTarget(this.tipId, this.point));
   }
 
   private clearCard() {
@@ -205,7 +205,7 @@ export class GuideScene extends Phaser.Scene {
       Guide.setClockHeld(false);
       this.card = c;
       this.tipId = wel.w.id;
-      this.point = undefined;
+      this.point = wel.w.pages[wel.page].point; // the arrow stays so you can still find the way
       return;
     }
     const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } });
