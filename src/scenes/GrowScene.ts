@@ -258,6 +258,11 @@ export class GrowScene extends Phaser.Scene {
     return !!this.overlay;
   }
 
+  /** For the guide: the bag buttons on screen (Mist, Fan, Harvest...), which its card must not cover. */
+  guideAvoid(): Phaser.Geom.Rectangle[] {
+    return this.slots.filter((sl) => sl.bag.visible).flatMap((sl) => [sl.mist, sl.fan, sl.action]).filter((b) => b.visible).map((b) => b.area());
+  }
+
   /** Which spot (index into grows) the k-th bag on screen is. */
   private spotAt(k: number): number | undefined {
     return G.spotsIn(this.s, G.currentRoom(this.s))[k];
