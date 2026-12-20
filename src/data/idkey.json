@@ -51,6 +51,8 @@
     "chicken_of_the_woods": { "flipFrame": 6, "underside": "pores", "grows": "wood", "look": "Bright orange-yellow shelves", "grewNote": "Growing in shelves on an old oak.", "cap": "#f0a020", "under": "#f6d36a" },
     "hen_of_the_woods": { "flipFrame": 7, "underside": "pores", "grows": "wood", "look": "Grey-brown frilly clump", "grewNote": "Growing in a big clump at the roots of an oak.", "cap": "#8a7a68", "under": "#e8dfcb" },
     "hedgehog": { "flipFrame": 8, "underside": "teeth", "grows": "ground", "look": "Pale orange cap", "grewNote": "Growing in the moss.", "cap": "#e8b27a", "under": "#f3d9b8" },
+    "amethyst_deceiver": { "underside": "gills", "grows": "ground", "look": "Small and bright purple", "grewNote": "Growing in the dune grass, bright purple.", "cap": "#9b5fc0", "under": "#b98ad6" },
+    "lobster": { "underside": "ridges", "grows": "ground", "look": "Lumpy red-orange", "grewNote": "Half buried in the sea grass.", "cap": "#d9552b", "under": "#ee8a58" },
     "lions_mane": { "flipFrame": 9, "underside": "teeth", "grows": "wood", "look": "White, shaggy ball", "grewNote": "Growing high on a hardwood log.", "cap": "#f4f1ea", "under": "#e3ded2" }
   }
 }

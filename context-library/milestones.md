@@ -116,7 +116,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 2. **Harbour market.** It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.
 3. **Tess's café.** Tess can vouch for you. Talk to her (open {cafe}).
 4. **The net loft.** An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
-5. **Signpost.** Fast travel to Saltmere is unlocked.
+5. **Sea grass.** Sparkles in the sea grass and flowers around town are wild mushrooms: shaggy mane, a purple little amethyst deceiver, and, if you're lucky, a lobster mushroom. More after rain. (v0.43.0)
+6. **Signpost.** Fast travel to Saltmere is unlocked.
 
 **Fernhollow** (first walk into `fernhollow`, id `welcome_fernhollow`)
 1. **Fernhollow.** A mill village on the river, inland from Port Bellows.
@@ -180,4 +181,5 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
+- **20 Dec (v0.43.0):** Saltmere welcome gets a "Sea grass" page (page 5 of 6) pointing at the new wild mushrooms there; the plain-text welcome for a save with no card says so too. No other card changed.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).

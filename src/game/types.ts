@@ -191,7 +191,7 @@ export interface GameState {
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
-  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
+  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; saltSpots?: [number, number][]; sinceUncommon: number; sinceRare: number };
   finds?: { id: string; grams: number; day: number; misses?: number }[]; // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)

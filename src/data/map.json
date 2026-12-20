@@ -748,5 +748,6 @@
    "name": "Saltmere"
   }
  ],
- "woodsToX": 28
+ "woodsToX": 28,
+ "saltmereForage": { "fromX": 80, "toX": 108, "fromY": 22, "toY": 37 }
 }

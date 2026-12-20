@@ -326,6 +326,7 @@
         { "title": "Harbour market", "text": "It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.", "point": "salt-market" },
         { "title": "Tess's café", "text": "Tess can vouch for you. Talk to her (open {cafe}).", "point": "salt-cafe" },
         { "title": "The net loft", "text": "An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.", "point": "salt-loft" },
+        { "title": "Sea grass", "text": "Sparkles in the sea grass and flowers around town are wild mushrooms: shaggy mane, a purple little amethyst deceiver, and, if you're lucky, a lobster mushroom. More after rain." },
         { "title": "Signpost", "text": "Fast travel to Saltmere is unlocked.", "point": "sign-saltmere" }
       ]
     },

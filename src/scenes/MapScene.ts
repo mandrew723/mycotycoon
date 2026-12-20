@@ -52,6 +52,7 @@ interface MapData {
   tileSize: number;
   stepMs: number;
   woodsToX: number;
+  saltmereForage: { fromX: number; toX: number; fromY: number; toY: number };
   areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
@@ -263,7 +264,7 @@ export class MapScene extends Phaser.Scene {
       F.forageState(this.s).day = -1;
       this.s.mapRows = ROWS;
     }
-    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'));
+    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'), this.saltTiles());
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
     // Hen of the woods at the old oak's roots, every 28 days
@@ -1164,7 +1165,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The headland! Sea grass and wind. Shaggy manes pop up here, more after rain.\nThey melt into ink within hours, so sell them the same day.');
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the signposts.');
-      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks. Look for sparkles in the sea grass: mushrooms grow here too.\nFast travel is now open at the signposts.');
     } else if (a.id === 'riverroad') {
       this.say('The river road. Ferns as tall as you, the river talking to itself, and Fernhollow somewhere ahead to the north.');
     } else if (a.id === 'mosswood') {
@@ -1246,6 +1247,18 @@ export class MapScene extends Phaser.Scene {
     for (let y = a.fromY ?? 0; y <= Math.min(ROWS - 1, a.toY ?? ROWS); y++) for (let x = a.fromX; x <= a.toX; x++) {
       const ch = MAP.rows[y][x];
       if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b') out.push([x, y]);
+    }
+    return out;
+  }
+
+  /** Saltmere's sea grass and flowers (the 'saltmereForage' box in map.json): walkable tiles off the cobbles, paths, sand and doors. */
+  private saltTiles(): [number, number][] {
+    const b = MAP.saltmereForage;
+    const doors = new Set(MAP.objects.filter((o) => o.door).map((o) => `${o.door![0]},${o.door![1]}`));
+    const out: [number, number][] = [];
+    for (let y = b.fromY; y <= Math.min(ROWS - 1, b.toY); y++) for (let x = b.fromX; x <= b.toX; x++) {
+      const ch = MAP.rows[y][x];
+      if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b' && ch !== 'c' && ch !== 'd' && !doors.has(`${x},${y}`)) out.push([x, y]);
     }
     return out;
   }
