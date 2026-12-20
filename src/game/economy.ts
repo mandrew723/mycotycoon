@@ -128,7 +128,9 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  * you don't own yet stays off the shelf.
  */
 export function storeItems(s: GameState): ShopItem[] {
-  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id)));
+  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id)));
+  // The Pocket field guide leads the list until it's bought, then leaves the shop (Andrew, 20 Dec)
+  return [...list.filter((i) => i.id === 'field_guide'), ...list.filter((i) => i.id !== 'field_guide')];
 }
 
 export function shopItem(id: string): ShopItem | undefined {

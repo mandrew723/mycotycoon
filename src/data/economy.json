@@ -97,6 +97,7 @@
     },
     {
       "id": "field_guide",
+      "hideWhenOwned": true,
       "name": "Pocket field guide",
       "price": 25,
       "kind": "guide",
