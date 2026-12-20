@@ -7,6 +7,7 @@ import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, TOWNS, contractOrder, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
+import { addStanding } from './coopRank';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -107,7 +108,8 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
     : `You sell ${grams} g of mushrooms for $${value}.${held}${glut} ${chat}`;
   log(s, msg);
   const grew = addTownXp(s, m, value);
-  return grew ? `${msg} ${grew}` : msg;
+  const up = m === 'fernhollow' ? addStanding(s, value) : undefined;
+  return [msg, grew, up].filter(Boolean).join(' ');
 }
 
 /** True when an item needs a building (shed, loft, log yard, cannery) you don't own yet, so shops keep it off the shelf. */
@@ -367,5 +369,6 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
     : `You sell ${grams} g of mushrooms for $${value}.${glut} ${chat}`;
   log(s, msg);
   const grew = addTownXp(s, m, value);
-  return grew ? `${msg} ${grew}` : msg;
+  const up = m === 'fernhollow' ? addStanding(s, value) : undefined;
+  return [msg, grew, up].filter(Boolean).join(' ');
 }

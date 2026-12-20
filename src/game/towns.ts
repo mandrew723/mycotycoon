@@ -6,6 +6,7 @@ import { speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
 import { addTownXp, demandScale, grocerBonus } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
+import { coopDemandBonus, coopPriceBonus } from './coopRank';
 import type { BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
 
 export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend';
@@ -72,7 +73,8 @@ export function demandLeft(s: GameState, m: MarketId, speciesId: string): number
   const base = TOWNS.demand[m]?.[speciesId];
   if (!base) return undefined;
   // A bigger town (town level) takes more at full price
-  const k = demandScale(s, m);
+  // Co-op rank (Q-67): Otis takes more from members in good standing
+  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : 0);
   const cfg = { max: Math.round(base.max * k), perDay: Math.round(base.perDay * k) };
   const d = s.demand?.[m];
   if (!d || d.left[speciesId] === undefined) return cfg.max;
@@ -159,6 +161,8 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);
   }
+  // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
+  if (m === 'fernhollow') total *= 1 + coopPriceBonus(s);
   return { value: Math.round(total), cheapGrams };
 }
 

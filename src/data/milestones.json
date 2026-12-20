@@ -233,7 +233,7 @@
     {
       "id": "member",
       "name": "Co-op member",
-      "text": "You're a co-op member! Sell here, shop here, and leave mushrooms on Otis's shelf: he sells them for you every morning, even when you're far away. Members also get the log yard out back and a seat on the grain cart to Hollis Bend.",
+      "text": "You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
       "point": "fern-logyard",
       "gotIt": true
     },
@@ -310,7 +310,7 @@
       "name": "Fernhollow",
       "pages": [
         { "title": "Fernhollow", "text": "A mill village on the river, inland from Port Bellows." },
-        { "title": "River co-op", "text": "Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members can leave mushrooms on Otis's shelf and he sells them for you. A share costs {membership}.", "point": "fern-coop" },
+        { "title": "River co-op", "text": "Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.", "point": "fern-coop" },
         { "title": "The log yard", "text": "Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
         { "title": "Signpost", "text": "Fast travel to Fernhollow is unlocked.", "point": "sign-fernhollow" }

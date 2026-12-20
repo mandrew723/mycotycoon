@@ -105,7 +105,7 @@ Pages, each with the arrow on that building:
 
 ### T3 Fernhollow (first walk into Fernhollow)
 1. **Fernhollow.** A mill village on the river, inland from Port Bellows.
-2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members can leave mushrooms on Otis's shelf and he sells them for you. A share costs {membership}.
+2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.
 3. **The log yard.** Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
 5. **Signpost.** Fast travel to Fernhollow is unlocked.
@@ -113,7 +113,7 @@ Pages, each with the arrow on that building:
 | ID | Sets it off | Card says | Points at |
 |---|---|---|---|
 | M30 letter | Wren writes the letter (5 wild species) | Wren gave you a letter for Otis! Take the River Road north from Port Bellows to Fernhollow. | River Road sign |
-| M31 member | Co-op share bought | You're a co-op member! Sell here, shop here, and leave mushrooms on Otis's shelf: he sells them for you every morning, even when you're far away. Members also get the log yard out back and a seat on the grain cart to Hollis Bend. | Log yard |
+| M31 member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. | Log yard |
 | M32 logyard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | |
 
 ### T4 Hollis Bend (first walk into Hollis Bend)
