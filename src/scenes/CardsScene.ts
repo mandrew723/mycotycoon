@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { ART_SCALE, UI, crisp, framePanel } from '../ui/pixel';
+import { ART_SCALE, ICON, UI, crisp, framePanel } from '../ui/pixel';
 import { saveGame } from '../game/save';
-import { kitsInStock, species, spotName, stageLabel, supplies } from '../game/growLogic';
+import { attentionList, isCabinRoom, kitsInStock, roomsOwned, species, spotTag, spotsIn, stageLabel, supplies } from '../game/growLogic';
+import type { Attention } from '../game/growLogic';
 import * as K from '../game/catalog';
 import { FORAGE } from '../game/forage';
 import { hoursText } from '../game/economy';
@@ -13,6 +14,8 @@ import { noOrdersText, orderRows } from '../game/ordersBoard';
 import type { GameState } from '../game/types';
 import { showPopup } from './PopupScene';
 import { drawBadge, drawRibbon } from '../ui/goalArt';
+import { MOLD, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
+import menu from '../data/kitsMenu.json';
 
 // Two picture-card screens shown on top of whichever screen is open:
 //  - the mushroom catalog: undiscovered mushrooms are dark shadows, discovered ones show their art and usual price;
@@ -22,7 +25,7 @@ import { drawBadge, drawRibbon } from '../ui/goalArt';
 type Mode = 'catalog' | 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
-const PER_PAGE = 10; // 5 across, 2 down
+const PER_PAGE = 10; // 5 across, 2 down (the Kits menu has its own: KM.perPage)
 const CARD_W = 164;
 const CARD_H = 180;
 const GAP = 10;
@@ -32,10 +35,23 @@ const INK = '#4a2f1f';
 const INK_SOFT = '#7a5a40';
 const SHADOW = 0x3a2a20;
 
+// The Your Kits menu (Kits tab and Growing tab). Words and numbers are in src/data/kitsMenu.json.
+// The game is 960x540 and shrinks to fit a phone (about 0.7x sideways), so in this menu NOTHING may be under 16px:
+// if a line doesn't fit, shorten the words in the data file, don't shrink the text.
+const KM = {
+  cols: 4, perPage: 8, cardW: 204, cardH: 170, gapX: 16, gapY: 8, left: 48, top: 108, // 4 across, 2 down; ends at y 456, above Close (462)
+  nameSize: 18, lineSize: 16, countSize: 24, minSize: 16,
+  artSize: 96, // a 48px mushroom picture drawn at 2x
+  green: '#2f6a2f', red: '#9a2f1f', chip: 0x2a1a12,
+};
+type KitsTab = 'kits' | 'growing';
+
 export class CardsScene extends Phaser.Scene {
   private mode: Mode = 'catalog';
   private s!: GameState;
   private page = 0;
+  private kitsTab: KitsTab = 'kits';
+  private building = 'cabin';
 
   constructor() {
     super('Cards');
@@ -45,16 +61,20 @@ export class CardsScene extends Phaser.Scene {
     this.mode = data.mode;
     this.s = data.s;
     this.page = 0;
+    this.kitsTab = 'kits'; // the menu always opens on the Kits tab
+    this.building = this.s.inside ?? 'cabin'; // opens on the building you're standing in
     this.message = '';
   }
 
   preload() {
     for (const key of K.allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
+    loadBagSheets(this);
+    if (!this.textures.exists('ui-supplies')) this.load.spritesheet('ui-supplies', 'assets/pixel/ui-supplies.png', { frameWidth: 48, frameHeight: 48 });
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create() {
-    crisp(this, [...K.allArt(), 'ui-ribbons']);
+    crisp(this, [...K.allArt(), 'ui-ribbons', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
     this.draw();
     const close = () => this.scene.stop();
@@ -210,7 +230,8 @@ export class CardsScene extends Phaser.Scene {
 
   /** Page buttons, when there are more cards than fit. Returns the cards on this page. */
   private paged<T>(cards: T[]): T[] {
-    const pages = Math.max(1, Math.ceil(cards.length / PER_PAGE));
+    const per = this.mode === 'kits' ? KM.perPage : PER_PAGE;
+    const pages = Math.max(1, Math.ceil(cards.length / per));
     this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {
       const prev = new Button(this, 740, 28, 80, 46, '◀', () => { this.page--; this.draw(); });
@@ -218,7 +239,7 @@ export class CardsScene extends Phaser.Scene {
       prev.setEnabled(this.page > 0);
       next.setEnabled(this.page < pages - 1);
     }
-    return cards.slice(this.page * PER_PAGE, (this.page + 1) * PER_PAGE);
+    return cards.slice(this.page * per, (this.page + 1) * per);
   }
 
   /** A paper card with the mushroom's picture at the top. Returns its top-left corner and the picture. */
@@ -259,40 +280,270 @@ export class CardsScene extends Phaser.Scene {
     );
   }
 
-  /** Your kits (Andrew, 19 Dec): a picture card for each kit and bag of spawn you own, with what's growing underneath. */
+  // ---------- Your kits menu: the Kits tab and the Growing tab ----------
+
   private drawKits() {
+    const attention = attentionList(this.s);
+    ([['kits', menu.tabs.kits], ['growing', menu.tabs.growing]] as [KitsTab, string][]).forEach(([tab, label], i) => {
+      const b = new Button(this, 36 + i * 128, 24, 120, 40, label, () => {
+        if (this.kitsTab === tab) return;
+        this.kitsTab = tab;
+        this.page = 0;
+        this.draw();
+      }, tab === this.kitsTab ? C.button : C.plain, C.plainEdge);
+      b.setAlpha(tab === this.kitsTab ? 1 : 0.75);
+      if (tab === 'growing' && attention.length) this.alertBadge(36 + i * 128 + 116, 28);
+    });
+    if (this.kitsTab === 'kits') this.drawKitsTab();
+    else this.drawGrowingTab(attention);
+  }
+
+  /** A little red circle with a "!" (so it never relies on colour alone). */
+  private alertBadge(x: number, y: number) {
+    this.add.circle(x, y, 13, 0x2a1a12).setStrokeStyle(2, 0xeef2e6);
+    this.add.circle(x, y, 10, C.red);
+    this.add.text(x, y, '!', { fontFamily: SANS, fontSize: '18px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5);
+  }
+
+  /** The popup's own heading: title in the middle, a 16px line under it. */
+  private kitsHeading(title: string, sub?: string) {
+    this.add.text(480, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    if (sub !== undefined) this.add.text(480, 66, sub, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, color: hex(C.tan) }).setOrigin(0.5, 0);
+  }
+
+  private kitsTip(text: string) {
+    this.add.text(LEFT, 464, text, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, color: hex(C.tan), wordWrap: { width: 600 } });
+  }
+
+  private plural(pair: string[], n: number) {
+    return pair[n === 1 ? 0 : 1].replace('{n}', String(n));
+  }
+
+  /** Where card number i (on this page) goes. */
+  private kitsCardPos(i: number) {
+    return { x: KM.left + (i % KM.cols) * (KM.cardW + KM.gapX), y: KM.top + Math.floor(i / KM.cols) * (KM.cardH + KM.gapY) };
+  }
+
+  /** Shrink a line to fit, but never below 16px (shorten the words in the data file instead). */
+  private fitLine(t: Phaser.GameObjects.Text, width: number) {
+    let size = parseInt(String(t.style.fontSize), 10);
+    while (t.width > width && size > KM.minSize) t.setFontSize(--size);
+    return t;
+  }
+
+  /** A dark rounded chip with text (the count badge, the spot tag, the "spawn" tag). */
+  private chip(x: number, y: number, text: string, size: number, opts: { right?: boolean; bold?: boolean; cream?: boolean } = {}) {
+    const t = this.add.text(0, 0, text, {
+      fontFamily: SANS, fontSize: `${size}px`, fontStyle: opts.bold ? 'bold' : '', color: opts.cream ? '#2a1a12' : hex(C.cream),
+    });
+    const padX = 8, padY = 2;
+    const w = t.width + padX * 2, h = t.height + padY * 2;
+    const left = opts.right ? x - w : x;
+    const g = this.add.graphics();
+    g.fillStyle(opts.cream ? 0xf3e8cc : KM.chip, 0.94).fillRoundedRect(left, y, w, h, 8);
+    if (opts.cream) g.lineStyle(2, 0x6a3f1f, 1).strokeRoundedRect(left, y, w, h, 8);
+    this.children.moveBelow(g, t);
+    t.setPosition(left + padX, y + padY);
+    return { w, h };
+  }
+
+  /** The Kits tab: what you can start (store kits, grain spawn, supplies). */
+  private drawKitsTab() {
     const s = this.s;
+    const M = menu.kits;
     const sup = supplies(s);
-    const kits = kitsInStock(s).map((id) => ({ id, name: species(id).name, n: s.kitStock[id], spawn: false }));
-    const spawn = Object.entries(sup.spawn).filter(([, n]) => n > 0).map(([id, n]) => ({ id, name: species(id).name, n, spawn: true }));
-    const cards = [...kits, ...spawn];
-    const total = kits.reduce((n, c) => n + c.n, 0);
-    this.heading('Your kits', total ? `${total} kit${total === 1 ? '' : 's'} in the cupboard, ready to start.` : 'No kits in the cupboard.');
+    interface KitCard { name: string; kind: string; n: number; tap: string; art?: string; spawn?: boolean; supply?: number }
+    const cards: KitCard[] = [];
+    const kitCount = kitsInStock(s).reduce((n, id) => n + s.kitStock[id], 0);
+    for (const id of kitsInStock(s)) cards.push({ name: species(id).name, kind: M.kitKind, n: s.kitStock[id], tap: M.kitTap, art: K.artFor(id) });
+    let spawnCount = 0;
+    for (const [id, n] of Object.entries(sup.spawn)) {
+      if (n <= 0) continue;
+      spawnCount += n;
+      cards.push({ name: species(id).name, kind: M.spawnKind, n, tap: M.spawnTap, art: K.artFor(id), spawn: true });
+    }
+    M.supplies.forEach((d, k) => {
+      const n = (sup as unknown as Record<string, number>)[d.key] ?? 0;
+      if (n > 0) cards.push({ name: d.name, kind: d.kind, n, tap: d.tap, supply: k });
+    });
+    const parts = [kitCount ? this.plural(M.summaryKits, kitCount) : '', spawnCount ? this.plural(M.summarySpawn, spawnCount) : ''].filter(Boolean);
+    this.kitsHeading(M.heading, parts.length ? M.summary.replace('{parts}', parts.join(M.summaryJoin)) : M.summaryNone);
     if (!cards.length) {
-      this.add.text(480, 220, 'No kits right now.\nThe general store in Port Bellows sells them.', {
-        fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', lineSpacing: 6,
-      }).setOrigin(0.5);
+      this.add.text(480, 270, M.empty, { fontFamily: SANS, fontSize: '18px', color: hex(C.tan), align: 'center', wordWrap: { width: 640 }, lineSpacing: 6 }).setOrigin(0.5);
     }
     this.paged(cards).forEach((c, i) => {
-      const { x, y, img } = this.card(i, K.artFor(c.id));
-      if (c.spawn && img instanceof Phaser.GameObjects.Image) img.setAlpha(0.8);
-      this.line(x, y + 100, c.name, 16, INK, SERIF);
-      this.line(x, y + 124, `× ${c.n}`, 22, INK).setFontStyle('bold');
-      this.line(x, y + 154, c.spawn ? 'spawn, for home-made bags' : 'grow kit, ready to start', 12, INK_SOFT);
+      const { x, y } = this.kitsCardPos(i);
+      const cx = x + KM.cardW / 2;
+      framePanel(this, x, y, KM.cardW, KM.cardH, UI.paperPanel);
+      const picTop = y + 8;
+      if (c.supply !== undefined) this.supplyPicture(M.supplies[c.supply].frame, cx, picTop);
+      else if (c.art && this.textures.exists(c.art)) {
+        const img = this.add.image(cx, picTop, c.art).setOrigin(0.5, 0).setScale(ART_SCALE);
+        if (c.spawn) img.setAlpha(0.85);
+      }
+      if (c.spawn) this.chip(cx - KM.artSize / 2 - 4, picTop + KM.artSize - 28, M.spawnTag, KM.lineSize, { cream: true });
+      this.chip(x + KM.cardW - 14, y + 10, `×${c.n}`, KM.countSize, { right: true, bold: true });
+      this.fitLine(this.add.text(cx, y + 106, c.name, { fontFamily: SERIF, fontSize: `${KM.nameSize}px`, color: INK }).setOrigin(0.5, 0), KM.cardW - 28);
+      this.fitLine(this.add.text(cx, y + 130, c.kind, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, color: INK_SOFT }).setOrigin(0.5, 0), KM.cardW - 28);
+      this.add.zone(x, y, KM.cardW, KM.cardH).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => showPopup(this, c.name, c.tap, 17));
     });
-    const bits = [
-      sup.straw ? `straw bundles × ${sup.straw}` : '', sup.strawBags ? `straw bags × ${sup.strawBags}` : '',
-      sup.compost ? `rich compost × ${sup.compost}` : '', sup.heap ? `compost heap: ${sup.heap} scoop${sup.heap === 1 ? '' : 's'}` : '',
-    ].filter(Boolean);
-    const growing = s.grows.map((g, i) => {
-      const where = s.grows.length > 1 ? spotName(s, i) : 'Shelf';
-      return g ? `${where}: ${species(g.speciesId).name}, ${stageLabel(g).title.toLowerCase()}` : `${where}: empty`;
-    }).join('  ·  ');
-    const t = this.add.text(LEFT, 440, `${bits.length ? `Supplies: ${bits.join(', ')}\n` : ''}Growing: ${growing}`, {
-      fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 700 }, lineSpacing: 2,
+    this.kitsTip(M.tip);
+  }
+
+  /** The picture for a supply card: ui-supplies.png when it exists, otherwise flat stand-ins (delete standIn() once the art lands). */
+  private supplyPicture(frame: number, cx: number, top: number) {
+    if (this.textures.exists('ui-supplies')) {
+      this.add.image(cx, top, 'ui-supplies', frame).setOrigin(0.5, 0).setScale(ART_SCALE);
+      return;
+    }
+    const g = this.add.graphics();
+    const c = cx, t = top; // the 96x96 picture area
+    const line = 0x4a2f1f;
+    if (frame === 0) {
+      // Straw bundle: a tied yellow sheaf
+      for (let k = -4; k <= 4; k++) g.fillStyle(k % 2 ? 0xe2bf5a : 0xefd27a, 1).fillTriangle(c + k * 3, t + 54, c + k * 9, t + 8, c + k * 9 + 8, t + 10);
+      g.fillStyle(0xe8c869, 1).fillRoundedRect(c - 20, t + 44, 40, 40, 8);
+      g.fillStyle(0xcfa84a, 1).fillRect(c - 20, t + 62, 40, 3);
+      g.fillStyle(0x8a5a30, 1).fillRoundedRect(c - 22, t + 52, 44, 8, 3);
+    } else if (frame === 1) {
+      // Straw bag: a cream bag with yellow showing at the top, tied
+      g.fillStyle(0xefd27a, 1).fillRect(c - 24, t + 8, 48, 18);
+      g.fillStyle(0xf1e8d0, 1).fillRoundedRect(c - 30, t + 22, 60, 66, 10);
+      g.lineStyle(3, line, 1).strokeRoundedRect(c - 30, t + 22, 60, 66, 10);
+      g.fillStyle(0x8a5a30, 1).fillRoundedRect(c - 22, t + 20, 44, 7, 3);
+    } else if (frame === 2) {
+      // Rich compost: a dark brown sack, tied at the neck
+      g.fillStyle(0x4a2f1f, 1).fillRoundedRect(c - 30, t + 28, 60, 60, 14);
+      g.fillRect(c - 13, t + 14, 26, 18);
+      g.fillTriangle(c - 13, t + 14, c - 22, t + 6, c - 6, t + 14).fillTriangle(c + 13, t + 14, c + 22, t + 6, c + 6, t + 14);
+      g.fillStyle(0xb8873c, 1).fillRoundedRect(c - 16, t + 24, 32, 7, 3);
+      g.fillStyle(0x6a4a30, 1).fillCircle(c - 12, t + 54, 4).fillCircle(c + 10, t + 64, 5).fillCircle(c - 2, t + 78, 3);
+    } else {
+      // Compost heap: a wide, low dark brown mound with a few bits of straw
+      g.fillStyle(0x4a2f1f, 1).beginPath().arc(c, t + 80, 46, Math.PI, 0).closePath().fillPath();
+      g.fillStyle(0x3a2418, 1).fillRoundedRect(c - 46, t + 78, 92, 8, 4);
+      g.fillStyle(0x6a4a30, 1).fillCircle(c - 18, t + 66, 4).fillCircle(c + 14, t + 60, 5).fillCircle(c + 2, t + 74, 4);
+      g.lineStyle(3, 0xe2bf5a, 1).lineBetween(c - 30, t + 76, c - 20, t + 70).lineBetween(c + 20, t + 72, c + 32, t + 77).lineBetween(c - 6, t + 52, c + 2, t + 50);
+    }
+  }
+
+  /** Which building button a grow space belongs to. */
+  private buildingOf(roomId: string): string {
+    if (isCabinRoom(roomId)) return 'cabin';
+    return menu.growing.buildings.find((b) => b.prefixes.some((p) => roomId.startsWith(p)))?.id ?? 'cabin';
+  }
+
+  /** The Growing tab: a picture card for every grow spot you own, empty ones too. */
+  private drawGrowingTab(attention: Attention[]) {
+    const s = this.s;
+    const M = menu.growing;
+    const byPlace = new Map<number, Attention[]>();
+    for (const a of attention) byPlace.set(a.slot, [...(byPlace.get(a.slot) ?? []), a]);
+    // Every spot in the same order as the grow screen: spaces in rooms.json order, then spots in order
+    const all = roomsOwned(s).flatMap((r) => spotsIn(s, r).map((i) => ({ i, room: r, place: this.buildingOf(r) })));
+    const buildings = M.buildings.filter((b) => all.some((a) => a.place === b.id));
+    if (!buildings.some((b) => b.id === this.building)) this.building = buildings[0]?.id ?? 'cabin';
+    const here = buildings.length > 1 ? all.filter((a) => a.place === this.building) : all;
+
+    // Summary: the whole game, only the parts that aren't zero
+    const growing = s.grows.filter((g) => g).length;
+    const ready = s.grows.filter((g) => g?.stage === 'ready').length;
+    const help = new Set(attention.filter((a) => a.key !== 'ready' && a.key !== 'spent').map((a) => a.slot)).size;
+    const P = M.summaryParts;
+    const parts = [this.plural(P.spots, s.grows.length), growing ? this.plural(P.growing, growing) : '', ready ? this.plural(P.ready, ready) : '', help ? this.plural(P.help, help) : ''].filter(Boolean);
+    const summary = parts.join(M.summaryJoin);
+    this.kitsHeading(M.heading);
+    if (buildings.length > 1) {
+      // (the summary goes under the tip at the bottom: the top right is taken by the page buttons)
+      this.add.text(LEFT, 488, summary, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, color: hex(C.tan) });
+      buildings.forEach((b, k) => {
+        const bx = 36 + k * 116;
+        const btn = new Button(this, bx, 68, 112, 36, b.label, () => { this.building = b.id; this.page = 0; this.draw(); }, b.id === this.building ? C.button : C.plain, C.plainEdge);
+        btn.setAlpha(b.id === this.building ? 1 : 0.75);
+        if (all.some((a) => a.place === b.id && byPlace.has(a.i))) this.alertBadge(bx + 104, 72);
+      });
+    } else {
+      this.add.text(480, 66, summary, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, color: hex(C.tan) }).setOrigin(0.5, 0);
+    }
+
+    this.paged(here).forEach((a, i) => {
+      const { x, y } = this.kitsCardPos(i);
+      this.growCard(x, y, a.i, a.room, byPlace.get(a.i) ?? []);
     });
-    let size = 14;
-    while (t.height > 70 && size > 10) t.setFontSize(--size);
+    this.kitsTip(M.tip);
+  }
+
+  /** One grow spot: the bag as the grow screen draws it, a spot tag, a status icon, the mushroom and its stage. */
+  private growCard(x: number, y: number, i: number, roomId: string, att: Attention[]) {
+    const s = this.s;
+    const g = s.grows[i];
+    const W = menu.growing.words;
+    const cx = x + KM.cardW / 2;
+    framePanel(this, x, y, KM.cardW, KM.cardH, UI.paperPanel);
+    const baseY = y + 112; // the bag stands on this line, drawn at 2x like the grow screen
+
+    let name = W.empty, stage = W.free, color = INK_SOFT;
+    let icon: number | 'warn' | undefined;
+    if (!g) {
+      // An empty spot: the dashed outline with a "+", greyed
+      const gr = this.add.graphics();
+      gr.lineStyle(3, 0x2a1a12, 0.35);
+      const top = baseY - 110, left = cx - 46;
+      for (let yy = top; yy < baseY - 4; yy += 14) gr.lineBetween(left, yy, left, yy + 7).lineBetween(cx + 46, yy, cx + 46, yy + 7);
+      for (let xx = left; xx < cx + 46; xx += 14) gr.lineBetween(xx, top, xx + 7, top).lineBetween(xx, baseY - 4, xx + 7, baseY - 4);
+      this.add.text(cx, baseY - 57, '+', { fontFamily: SANS, fontSize: '48px', fontStyle: 'bold', color: '#7a6a5a' }).setOrigin(0.5);
+    } else {
+      const look = bagLook(g, roomId);
+      const bag = this.add.image(cx, baseY + ART_SCALE, look.bagKey, look.bagFrame).setOrigin(0.5, 1).setScale(ART_SCALE);
+      const top = baseY + ART_SCALE - bag.displayHeight;
+      if (look.shroomKey !== undefined) {
+        const sh = this.add.image(cx, top + 50, look.shroomKey, look.shroomFrame).setScale(ART_SCALE);
+        if (look.shroomTint !== undefined) sh.setTint(look.shroomTint);
+      }
+      if (look.mold) {
+        const m = look.mold === 'lost' ? this.add.image(cx, top + 64, 'mold', MOLD.lost) : this.add.image(cx - 22, top + 84, 'mold', MOLD.spot);
+        m.setScale(ART_SCALE);
+        if (look.moldTint !== undefined) m.setTint(look.moldTint);
+      }
+      name = species(g.speciesId).name;
+      const sl = stageLabel(g);
+      const has = (k: Attention['key']) => att.some((a) => a.key === k);
+      stage = sl.title;
+      if (has('spot')) { stage = W.mold; color = KM.red; icon = 'warn'; }
+      else if (has('lost')) { stage = W.ruined; color = KM.red; icon = 'warn'; }
+      else if (has('dry')) { stage = W.dry; color = KM.red; icon = ICON.drop; }
+      else if (has('stuffy')) { stage = W.air; color = KM.red; icon = ICON.fan; }
+      else if (g.stage === 'ready') {
+        icon = ICON.harvest;
+        if (sl.title === 'Ready!' || !!species(g.speciesId).ripens && sl.title.endsWith('!')) color = KM.green;
+      }
+      if (g.stage === 'colonizing' && !att.length) {
+        const sp = species(g.speciesId);
+        const long = W.colonizing.replace('{n}', String(g.daysInStage + 1)).replace('{total}', String(sp.colonizeDays));
+        const probe = this.add.text(0, 0, long, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, fontStyle: 'bold' });
+        stage = probe.width <= KM.cardW - 28 ? long : W.colonizingShort;
+        probe.destroy();
+      }
+    }
+    // Corner tag (top left) and status icon (top right)
+    this.chip(x + 12, y + 10, spotTag(s, i), KM.lineSize);
+    if (icon === 'warn') this.warnIcon(x + KM.cardW - 30, y + 28);
+    else if (icon !== undefined) {
+      this.add.circle(x + KM.cardW - 30, y + 28, 19, 0x2a1a12, 0.85);
+      this.add.image(x + KM.cardW - 30, y + 28, 'ui-icons', icon).setScale(ART_SCALE);
+    }
+    this.fitLine(this.add.text(cx, y + 111, name, { fontFamily: SERIF, fontSize: `${KM.nameSize}px`, color: INK }).setOrigin(0.5, 0), KM.cardW - 28);
+    this.fitLine(this.add.text(cx, y + 131, stage, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, fontStyle: 'bold', color }).setOrigin(0.5, 0), KM.cardW - 28);
+    const body = [stageLabel(g).detail, ...att.map((a) => a.text)].join('\n\n');
+    this.add.zone(x, y, KM.cardW, KM.cardH).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => showPopup(this, spotTag(s, i), body, 17));
+  }
+
+  /** The red warning triangle (the same one the grow screen draws over a mold spot), about 32px. */
+  private warnIcon(cx: number, cy: number) {
+    const a = this.add.graphics();
+    a.fillStyle(0x2a1a12, 1).fillTriangle(cx - 19, cy + 16, cx, cy - 18, cx + 19, cy + 16);
+    a.fillStyle(C.red, 1).fillTriangle(cx - 14, cy + 13, cx, cy - 12, cx + 14, cy + 13);
+    a.fillStyle(C.cream, 1).fillRect(cx - 1, cy - 4, 3, 9).fillRect(cx - 1, cy + 7, 3, 3);
   }
 
   private drawBasket() {

@@ -102,6 +102,13 @@ Andrew: "a menu that shows outstanding orders that also calculates how many more
 - Logic only reads the basket and the bags: `src/game/ordersBoard.ts`. It never changes orders or prices.
 - Not counted: Tess's one-off trial order (it takes any mushroom and isn't kept back).
 
+## 4.5g The Your Kits menu ✅ (Andrew, 19-20 Dec; built in game v0.34.1, PR #51, 🟡 wording)
+Andrew: the Kits chip was all text, then "the pictures are there, but now the text is too small. Move the inventory of what's growing to another tab in that same menu and make it graphic."
+- The **Kits chip** (top right of the grow screen) opens a menu with two tabs, **Kits** and **Growing** (always opens on Kits). Cards are 4 across, 2 down, 8 a page, and **nothing in the popup is smaller than 16px** (a phone shows the game at about 0.7x).
+- **Kits tab:** a card for each kit, bag of grain spawn and supply you have (straw bundles, straw bags, rich compost, compost heap scoops), with a count badge. Tap one for a short explanation. Supplies use flat stand-in pictures until art request 65 (`ui-supplies`) arrives.
+- **Growing tab:** one card for every grow spot you own, empty ones too, in the same order as the grow screen. Each shows the bag exactly as the grow screen draws it (shared code in `src/ui/bagArt.ts`), a spot tag ("Shed 2 · 5"), a status icon (warning, water drop, fan, harvest), the mushroom and its stage. Building buttons (Cabin, Shed, Loft, Log yard, Barn) show when you own spots in more than one building, with a red "!" where something needs you. Tap a card for details.
+- All words and numbers are in `src/data/kitsMenu.json`.
+
 ## 4.4b Weather and forecast (first version built 🟡)
 ✅ **Andrew, 2 Dec:** misting and fanning depend on the weather, with a forecast for each of the next 7 days. Humidity, rain, wind and temperature are the main factors.
 🟡 How it works now (numbers in `src/data/weather.json`):

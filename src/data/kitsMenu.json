@@ -1,0 +1,53 @@
+{
+  "_readme": "The words and numbers for the Your Kits menu (the Kits chip at the top right of the grow screen), Andrew 19-20 Dec. Change any sentence here without coding. {n} and {total} are replaced by numbers. Lists with two entries are [one, many]. Nothing in this menu may be smaller than 16px on screen, so keep lines short: if a line doesn't fit its card, shorten the words here rather than shrinking the text. 'supplies': 'key' is the name in the save (straw, strawBags, compost, heap), 'frame' is the picture number in art request ui-supplies (0 straw bundle, 1 straw bag, 2 rich compost, 3 compost heap). 'buildings': the Growing tab's building buttons; 'prefixes' are the start of the grow space ids each button covers (the Cabin button covers the cabin shelf, kitchen shelf and both tents). Card sizes and the 8 per page are in CardsScene.ts.",
+  "tabs": { "kits": "Kits", "growing": "Growing" },
+  "kits": {
+    "heading": "Your kits",
+    "summary": "{parts}, ready to start.",
+    "summaryJoin": " and ",
+    "summaryKits": ["{n} kit", "{n} kits"],
+    "summarySpawn": ["{n} bag of spawn", "{n} bags of spawn"],
+    "summaryNone": "Nothing to start yet.",
+    "tip": "Kits and supplies are bought at the general store and co-ops.",
+    "empty": "No kits right now. The general store in Port Bellows sells them.",
+    "kitKind": "Grow kit",
+    "kitTap": "A store-bought grow kit. Tap + on an empty spot to start it.\nIt comes with everything it needs. Just keep it damp and airy.",
+    "spawnKind": "Spawn for your bags",
+    "spawnTag": "spawn",
+    "spawnTap": "Grain spawn, the living mushroom seed. Mix it into a straw bag to make your own bag at home.\nTap + on an empty spot to start one.",
+    "supplies": [
+      { "key": "straw", "name": "Straw bundles", "kind": "Turns into straw bags", "frame": 0, "tap": "Bundles of straw from the farm.\nChoose Prep in the cabin to turn them into straw bags, ready for spawn." },
+      { "key": "strawBags", "name": "Straw bags", "kind": "Ready for spawn", "frame": 1, "tap": "Chopped, soaked straw in a bag.\nAdd grain spawn to it (tap + on an empty spot) to start a home-made bag." },
+      { "key": "compost", "name": "Rich compost", "kind": "Mixed into your bags", "frame": 2, "tap": "Dark, rich compost.\nMixed into a home-made bag, it gives a bigger harvest." },
+      { "key": "heap", "name": "Compost heap", "kind": "Tend it for compost", "frame": 3, "tap": "Scoops of spent kits waiting on the heap. The number is how many scoops.\nTend the heap (a chore) and, by the next morning, it turns into rich compost." }
+    ]
+  },
+  "growing": {
+    "heading": "What's growing",
+    "summaryParts": {
+      "spots": ["{n} spot", "{n} spots"],
+      "growing": ["{n} growing", "{n} growing"],
+      "ready": ["{n} ready", "{n} ready"],
+      "help": ["{n} needs help", "{n} need help"]
+    },
+    "summaryJoin": " · ",
+    "tip": "Tap a card for details. Head to that building to tend it.",
+    "buildings": [
+      { "id": "cabin", "label": "Cabin", "prefixes": [] },
+      { "id": "shed", "label": "Shed", "prefixes": ["shed"] },
+      { "id": "loft", "label": "Loft", "prefixes": ["loft"] },
+      { "id": "logyard", "label": "Log yard", "prefixes": ["logyard"] },
+      { "id": "barn", "label": "Barn", "prefixes": ["barn"] }
+    ],
+    "words": {
+      "empty": "Empty",
+      "free": "Free to plant",
+      "mold": "Mold spot!",
+      "ruined": "Ruined",
+      "dry": "Needs misting",
+      "air": "Needs air",
+      "colonizing": "Colonizing, day {n}/{total}",
+      "colonizingShort": "Colonizing"
+    }
+  }
+}

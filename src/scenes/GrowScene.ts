@@ -18,18 +18,13 @@ import * as T from '../game/towns';
 import * as H from '../game/homemade';
 import * as Staff from '../game/staff';
 import { C, SANS, SERIF, hex } from '../ui/theme';
+import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
 // The grow screen. The room picture (480x270 pixel art, drawn 2x) fills the whole screen, and each
 // bag carries its own controls: humidity and fresh-air bars along its bottom, Mist and Fan in its top
 // corners, a "+" on an empty spot and a Harvest button when it's ready (Andrew's playtest asks, 16 Dec).
 
-/** Frames in grow-bags.png (54x60 each). */
-const BAG = { colonizing: [0, 1, 2, 3], open: 4, spent: 5 };
-/** Frames in pearl-oyster-stages.png (60x60 each). */
-const OYSTER = { pins: 0, babies: 1, ready: 2, tooLate: 3 };
-/** Frames in mold.png (36x36 each). */
-const MOLD = { spot: 0, lost: 1 };
 /** One mushroom on the planting picker: how many store kits and home-made bags you could start. */
 interface KitCard {
   id: string;
@@ -40,21 +35,6 @@ interface KitCard {
 }
 
 const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
-/** Which growth-stage sheet (4 frames of 60x60: pins, babies, ready, too late) each species uses. */
-const SPECIES_SHEET: Record<string, string> = {
-  pearl_oyster: 'pearl-oyster-stages',
-  blue_oyster: 'blue-oyster-stages',
-  lions_mane: 'lions-mane-stages',
-  shiitake: 'shiitake-stages',
-  pioppino: 'pioppino-stages',
-  cremini: 'cremini-stages',
-  golden_oyster: 'golden-oyster-stages',
-  chestnut: 'chestnut-stages',
-};
-const PIXEL_SHEETS: [string, number, number][] = [
-  ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
-  ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60], ['chestnut-stages', 60, 60],
-];
 /**
  * Where bags stand in each kind of grow space, in screen pixels (the art is drawn 2x, so screen = art x 2).
  * 'xs' are the bag centres along a shelf, 'shelves' the y of each shelf top the bags stand on.
@@ -137,7 +117,7 @@ export class GrowScene extends Phaser.Scene {
     this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
     for (const key of PIXEL_SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
-    for (const [key, w, h] of PIXEL_SHEETS) this.load.spritesheet(key, `assets/pixel/${key}.png`, { frameWidth: w, frameHeight: h });
+    loadBagSheets(this);
   }
 
   create() {
@@ -538,35 +518,26 @@ export class GrowScene extends Phaser.Scene {
       this.placeAction(action, '+', x, baseY - 60, 56, 56, G.kitsTotal(this.s) > 0 || H.canMakeAny(this.s));
       return;
     }
-    // The log yard grows on logs and the barn on compost trays, not bags (same frame order as grow-bags)
-    const roomNow = G.currentRoom(this.s);
-    bag.setTexture(roomNow.startsWith('logyard') ? 'grow-logs' : roomNow.startsWith('barn') ? 'grow-trays' : 'grow-bags');
-    bag.setVisible(true);
+    // Which bag, mushroom and mold pictures to show is decided in src/ui/bagArt.ts (shared with the Kits menu)
+    const look = bagLook(g, G.currentRoom(this.s));
     const sp = G.species(g.speciesId);
+    bag.setTexture(look.bagKey, look.bagFrame);
+    bag.setVisible(true);
     const top = baseY + PX - bag.displayHeight;
 
-    if (g.stage === 'colonizing') {
-      const frac = (g.daysInStage + 1) / (sp.colonizeDays + 1);
-      bag.setFrame(BAG.colonizing[Math.min(3, Math.floor(frac * 3.999))]);
-    } else if (g.stage === 'resting') bag.setFrame(BAG.colonizing[3]);
-    else if (g.stage === 'spent') bag.setFrame(BAG.spent);
-    else bag.setFrame(BAG.open);
-
+    if (look.mold === 'lost') {
+      // Ruined: mold all over the bag
+      mold.setFrame(MOLD.lost).setPosition(x, top + 64).setVisible(true);
+      if (look.moldTint === undefined) mold.clearTint(); else mold.setTint(look.moldTint);
+    }
     if (g.stage === 'lost' || g.stage === 'spent') {
-      if (g.stage === 'lost') {
-        // Ruined: mold all over the bag. Green mold is drawn green already; other molds get their colour.
-        const type = g.lostTo ?? 'green_mold';
-        mold.setFrame(MOLD.lost).setPosition(x, top + 64).setVisible(true);
-        if (type === 'green_mold') mold.clearTint(); else mold.setTint(Number(G.contaminant(type).color));
-      }
       this.placeAction(action, g.stage === 'lost' ? 'Throw out' : 'Compost', x, baseY - 54, 104, 44, true);
       return;
     }
-    if (g.contamination) {
+    if (look.mold === 'spot') {
       // A spot of mold, with a warning marker so it doesn't rely on colour alone
-      const type = g.contamination.type;
       mold.setFrame(MOLD.spot).setPosition(x - 22, top + 84).setVisible(true);
-      if (type === 'green_mold') mold.clearTint(); else mold.setTint(Number(G.contaminant(type).color));
+      if (look.moldTint === undefined) mold.clearTint(); else mold.setTint(look.moldTint);
       const wx = x, wy = top + 60;
       a.fillStyle(0x2a1a12, 1).fillTriangle(wx - 18, wy + 16, wx, wy - 16, wx + 18, wy + 16);
       a.fillStyle(C.red, 1).fillTriangle(wx - 14, wy + 13, wx, wy - 12, wx + 14, wy + 13);
@@ -574,22 +545,10 @@ export class GrowScene extends Phaser.Scene {
     }
 
     // Mushrooms growing out of the cut in the bag
-    let frame = -1;
-    if (g.stage === 'pinning') frame = OYSTER.pins;
-    if (g.stage === 'fruiting') frame = g.daysInStage === 0 ? OYSTER.pins : OYSTER.babies;
-    if (g.stage === 'ready') frame = OYSTER.ready;
-    if (frame >= 0) {
-      const overripe = g.stage === 'ready' && G.readyPhase(g) === 'overripe';
-      // Curled and drying, past their best. Cremini with wide-open caps (portobello) use the same last frame.
-      const wideOpen = g.stage === 'ready' && !!sp.ripens && G.readyPhase(g) === 'ripe';
-      if (overripe || wideOpen) frame = OYSTER.tooLate;
-      shroom.setTexture(SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages', frame).setPosition(x, top + 50).setVisible(true);
-      // Mushrooms without their own pictures yet borrow the pearl oyster's, tinted (chestnut: brown)
-      const tint = SPECIES_SHEET[g.speciesId] ? undefined : sp.tint; // own art needs no tint
-      if (!overripe && !wideOpen && g.quality < 65) shroom.setTint(0xe6dfd0); // a little dull
-      else if (tint) shroom.setTint(Phaser.Display.Color.HexStringToColor(tint).color);
-      else shroom.clearTint();
-      if (overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
+    if (look.shroomKey !== undefined) {
+      shroom.setTexture(look.shroomKey, look.shroomFrame).setPosition(x, top + 50).setVisible(true);
+      if (look.shroomTint !== undefined) shroom.setTint(look.shroomTint); else shroom.clearTint();
+      if (look.overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
     }
 
     // Once the bag is open: Mist and Fan in its top corners, and two little bars along its bottom

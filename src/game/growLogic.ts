@@ -170,6 +170,12 @@ export function spotName(s: GameState, i: number): string {
   return s.grows.length > 1 ? `Kit ${n}` : 'Your kit';
 }
 
+/** A short corner tag for a spot's card: "Cabin · 1", "Shed 2 · 5" (the space's short name, then the spot's number in it). */
+export function spotTag(s: GameState, i: number): string {
+  const r = roomOf(s, i);
+  return `${room(r).short} · ${spotsIn(s, r).indexOf(i) + 1}`;
+}
+
 /** Spots next to this one in its grow space (left, right, above, below), for spreading mold. */
 function neighbours(s: GameState, i: number): number[] {
   const r = roomOf(s, i);
