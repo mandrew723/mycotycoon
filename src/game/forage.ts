@@ -81,9 +81,14 @@ function scatter(candidates: [number, number][], count: number): [number, number
  * Rain and fog bring out more mushrooms.
  */
 export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = [], moss: [number, number][] = [], salt: [number, number][] = []) {
+  // A save from before Saltmere had forage spots gets today's right away, not tomorrow
+  const noSaltYet = s.forage?.saltSpots === undefined;
   const f = forageState(s);
-  if (f.day === s.day) return;
   const wx = Wx.today(s);
+  if (f.day === s.day) {
+    if (noSaltYet) f.saltSpots = scatter(salt, FORAGE.saltmere.spotsPerDay + (FORAGE.saltmere.extraSpotsWhen[wx.type] ?? 0));
+    return;
+  }
   f.spots = scatter(woods, FORAGE.spotsPerDay + (FORAGE.extraSpotsWhen[wx.type] ?? 0));
   const h = FORAGE.headland;
   f.headSpots = scatter(headland, h.spotsPerDay + (h.extraSpotsWhen[wx.type] ?? 0));
