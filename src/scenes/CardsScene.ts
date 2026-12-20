@@ -7,6 +7,7 @@ import { attentionList, isCabinRoom, kitsInStock, roomsOwned, species, spotTag, 
 import type { Attention } from '../game/growLogic';
 import * as K from '../game/catalog';
 import { FORAGE } from '../game/forage';
+import * as FG from '../game/fieldguide';
 import { hoursText } from '../game/economy';
 import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
@@ -23,7 +24,7 @@ import menu from '../data/kitsMenu.json';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'catalog' | 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey';
+type Mode = 'catalog' | 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down (the Kits menu has its own: KM.perPage)
@@ -53,6 +54,7 @@ export class CardsScene extends Phaser.Scene {
   private page = 0;
   private kitsTab: KitsTab = 'kits';
   private building = 'cabin';
+  private guidePage?: number; // the field guide page being read (undefined = the list of pages)
 
   constructor() {
     super('Cards');
@@ -62,6 +64,7 @@ export class CardsScene extends Phaser.Scene {
     this.mode = data.mode;
     this.s = data.s;
     this.page = 0;
+    this.guidePage = undefined;
     this.kitsTab = 'kits'; // the menu always opens on the Kits tab
     this.building = this.s.inside ?? 'cabin'; // opens on the building you're standing in
     this.message = '';
@@ -93,6 +96,7 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'notebook') this.drawNotebook();
     else if (this.mode === 'kits') this.drawKits();
     else if (this.mode === 'journey') this.drawJourney();
+    else if (this.mode === 'fieldguide') this.drawFieldGuide();
     else this.drawBasket();
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
@@ -102,12 +106,13 @@ export class CardsScene extends Phaser.Scene {
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
-    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
+    const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook'], ['fieldguide', 'Field guide']];
     list.forEach(([mode, label], i) => {
       const b = new Button(this, 36 + i * 92, 24, 90, 40, label, () => {
         if (this.mode === mode) return;
         this.mode = mode;
         this.page = 0;
+        this.guidePage = undefined;
         this.message = '';
         this.draw();
       }, mode === this.mode ? C.button : C.plain, C.plainEdge);
@@ -317,6 +322,92 @@ export class CardsScene extends Phaser.Scene {
       (waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.\n` : '')
       + FORAGE.safetyNote,
     );
+  }
+
+
+  // ---------- The Pocket Field Guide (words in src/data/fieldguide.json) ----------
+
+  private drawFieldGuide() {
+    const s = this.s;
+    const F = FG.FIELD_GUIDE;
+    if (!FG.hasFieldGuide(s)) {
+      // Not bought yet: say what it is and where to get it
+      framePanel(this, 200, 110, 560, 300, UI.paperPanel);
+      this.add.text(480, 138, F.locked.title, { fontFamily: SERIF, fontSize: '24px', color: INK }).setOrigin(0.5, 0);
+      this.add.text(480, 190, F.locked.text.replace('{price}', String(FG.fieldGuidePrice())), {
+        fontFamily: SANS, fontSize: '18px', color: INK_SOFT, align: 'center', wordWrap: { width: 480 }, lineSpacing: 6,
+      }).setOrigin(0.5, 0);
+      return;
+    }
+    const pages = FG.fieldGuidePages(s);
+    if (this.guidePage !== undefined) {
+      this.drawGuidePage(pages, Math.min(this.guidePage, pages.length - 1));
+      return;
+    }
+    this.heading(F.title, F.intro);
+    this.paged(pages).forEach((p, i) => {
+      const n = this.page * PER_PAGE + i;
+      const { x, y, img } = this.card(i, p.art, () => { this.guidePage = n; this.draw(); });
+      if (p.hidden && img instanceof Phaser.GameObjects.Image) img.setTintFill(SHADOW).setAlpha(0.8);
+      this.line(x, y + 100, p.hidden ? '???' : p.name, 17, INK, SERIF);
+      this.line(x, y + 122, p.hidden ? 'A rumour' : p.where, 14, INK_SOFT);
+      this.line(x, y + 142, p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 14, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
+      // Found ones get a green tick in the corner (a mark plus a word, so it never relies on colour alone)
+      if (p.known) {
+        const tick = this.add.text(x + CARD_W - 16, y + 12, '✓ Found', { fontFamily: SANS, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(1, 0);
+        const g = this.add.graphics();
+        g.fillStyle(0x2f6a2f, 0.95).fillRoundedRect(tick.x - tick.width - 6, tick.y - 2, tick.width + 12, tick.height + 4, 7);
+        this.children.moveBelow(g, tick);
+      }
+    });
+    this.footer(`${F.weatherTip} ${FORAGE.safetyNote}`);
+  }
+
+  /** One page of the field guide: picture and name on the left, the four sections on the right. */
+  private drawGuidePage(pages: FG.FieldGuidePage[], n: number) {
+    const F = FG.FIELD_GUIDE;
+    const p = pages[n];
+    // Flip through the book
+    new Button(this, 740, 28, 80, 46, '◀', () => { this.guidePage = n - 1; this.draw(); }).setEnabled(n > 0);
+    new Button(this, 828, 28, 80, 46, '▶', () => { this.guidePage = n + 1; this.draw(); }).setEnabled(n < pages.length - 1);
+    // Left: the picture and the name
+    framePanel(this, 48, 76, 250, 380, UI.paperPanel);
+    if (p.art && this.textures.exists(p.art)) {
+      const img = this.add.image(173, 88, p.art).setOrigin(0.5, 0).setScale(ART_SCALE * 1.5);
+      if (p.hidden) img.setTintFill(SHADOW).setAlpha(0.8);
+    }
+    let y = 248;
+    const left = (text: string, size: number, color: string, font = SANS, style = '') => {
+      const t = this.add.text(173, y, text, { fontFamily: font, fontSize: `${size}px`, color, fontStyle: style, align: 'center', wordWrap: { width: 224 } }).setOrigin(0.5, 0);
+      y += t.height + 6;
+      return t;
+    };
+    left(p.hidden ? '???' : p.name, 22, INK, SERIF);
+    if (!p.hidden) left(p.latin, 16, INK_SOFT, SANS, 'italic');
+    left(p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 16, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
+    left(p.found, 16, p.known ? '#2f6a2f' : INK_SOFT);
+    // Right: how to know it, where to look, look-alikes, growing it
+    framePanel(this, 310, 76, 602, 380, UI.paperPanel);
+    if (p.hidden) {
+      this.add.text(334, 100, p.rumourText ?? '', { fontFamily: SANS, fontSize: '18px', color: INK_SOFT, wordWrap: { width: 554 }, lineSpacing: 6 }).setY(106);
+    } else {
+      const parts = (['look', 'find', 'lookalikes', 'grow'] as const).map((k) => [F.sections[k], p[k]] as const);
+      const objs: Phaser.GameObjects.Text[] = [];
+      let ry = 102;
+      for (const [title, body] of parts) {
+        const h = this.add.text(334, ry, title, { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+        const b = this.add.text(334, ry + 24, body, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 554 }, lineSpacing: 2 });
+        objs.push(h, b);
+        ry += 24 + b.height + 14;
+      }
+      // Too long for the page? Pull the sections a little closer together (never smaller text)
+      if (ry > 446) {
+        const squeeze = (ry - 446) / parts.length;
+        objs.forEach((o, i) => o.setY(o.y - squeeze * Math.floor(i / 2)));
+      }
+    }
+    new Button(this, LEFT, 462, 190, 50, '◀ All pages', () => { this.guidePage = undefined; this.draw(); }, C.plain, C.plainEdge);
+    this.add.text(LEFT + 206, 470, FORAGE.safetyNote, { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 500 }, lineSpacing: 2 });
   }
 
   // ---------- Your kits menu: the Kits tab and the Growing tab ----------

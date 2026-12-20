@@ -198,7 +198,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
   } else if (item.kind === 'guide') {
     s.owned.push(item.id);
     const kit = ECON.shop.find((i) => i.kind === 'kit' && i.requires === item.id);
-    msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` ${kit.soldAt ? 'Kits are sold right here' : `The store and the co-op now stock ${kit.name.toLowerCase()}s`} ($${kit.price}).` : ''}`;
+    msg = `You buy the ${item.name.toLowerCase()} for $${item.price} and read it cover to cover.${kit ? ` ${kit.soldAt ? 'Kits are sold right here' : `The store and the co-op now stock ${kit.name.toLowerCase()}s`} ($${kit.price}).` : ` ${item.description}`}`;
   } else if (item.kind === 'slot') {
     s.owned.push(item.id);
     const r = item.room ?? 'shelf';

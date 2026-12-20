@@ -1,0 +1,119 @@
+{
+  "_readme": "The Pocket Field Guide (built 20 Dec, Andrew: reading pages first, the ID-it-yourself puzzle comes later). A book you buy at the general store ('book' is its shop id in economy.json). Once you own it, the Mycopedia gets a Field guide tab with a page for every wild mushroom, even ones you haven't found yet, so you learn where to look. Pages are listed in book order. Each page: 'id' (from forage.json), 'latin' (real scientific name, shown small under the name), 'kind' (Edible, Poisonous, or Collection only), 'where' (a few words for the list card), and the four sections on the page: 'look' (how to know it), 'find' (where and when to look: keep this true to forage.json!), 'lookalikes', 'grow'. A page with 'rumour': true (the funny made-up mushrooms) shows only its 'rumourText' and a shadow picture until you've found one, so it stays a surprise. Words can be changed freely; keep each section to about two short lines so it fits at 16px on a phone. Prices are not shown here: the catalog has them.",
+  "book": "field_guide",
+  "title": "Pocket Field Guide",
+  "intro": "Every wild mushroom around Port Bellows. Tap a page to read it.",
+  "locked": {
+    "title": "You don't have a field guide yet",
+    "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nThe general store in Port Bellows sells it for ${price}."
+  },
+  "sections": { "look": "How to know it", "find": "Where to look", "lookalikes": "Look-alikes", "grow": "Growing it" },
+  "foundYes": "In your catalog: found {n}×",
+  "foundGrown": "In your catalog",
+  "foundNo": "Not found yet",
+  "weatherTip": "Rainy and foggy mornings bring more forage spots everywhere.",
+  "pages": [
+    {
+      "id": "shaggy_mane",
+      "latin": "Coprinus comatus",
+      "kind": "Edible",
+      "where": "Path edges, headland",
+      "look": "Tall, white and shaggy, shaped like a judge's wig. The bottom edge turns black as it ages.",
+      "find": "Beside paths in the woods by your cabin. Bigger clumps grow on the grassy headland south of the coast road.",
+      "lookalikes": "Hard to mistake when fresh. Sell it the same day: it melts into black ink within hours.",
+      "grow": "Wild only, for now."
+    },
+    {
+      "id": "pearl_oyster",
+      "latin": "Pleurotus ostreatus",
+      "kind": "Edible",
+      "where": "Fallen logs",
+      "look": "Pale grey shelves stacked like oyster shells, with gills running down a short, off-centre stem.",
+      "find": "On fallen alder logs in the woods by your cabin. Common.",
+      "lookalikes": "Few to worry about here. Real oysters always grow on wood, never from the soil.",
+      "grow": "Yes: the store's starter kit, and home-made bags."
+    },
+    {
+      "id": "turkey_tail",
+      "latin": "Trametes versicolor",
+      "kind": "Collection only",
+      "where": "Stumps, dead wood",
+      "look": "Thin, leathery fans with brown, tan and blue stripes, like a turkey's tail. Tiny pores underneath.",
+      "find": "On old stumps and dead branches in the woods by your cabin. One of the most common finds.",
+      "lookalikes": "False turkey tail is smooth underneath, with no pores. Neither is good to eat: too tough.",
+      "grow": "No. Keep it for your collection."
+    },
+    {
+      "id": "hedgehog",
+      "latin": "Hydnum repandum",
+      "kind": "Edible",
+      "where": "Moss and soil",
+      "look": "A peach-coloured cap with soft little spikes underneath instead of gills.",
+      "find": "Now and then in the woods by your cabin, and in the mossy woods across the river from Fernhollow.",
+      "lookalikes": "From above it looks like a chanterelle. Peek underneath: spikes mean hedgehog.",
+      "grow": "No. Nobody has managed to farm it: wild only."
+    },
+    {
+      "id": "chicken_of_the_woods",
+      "latin": "Laetiporus sulphureus",
+      "kind": "Edible",
+      "where": "Old oaks",
+      "look": "Big, soft shelves of bright orange with yellow edges. No gills, just tiny pores.",
+      "find": "Bursting out of old oak trees in the woods by your cabin. Uncommon.",
+      "lookalikes": "Don't confuse the name with hen of the woods: that one is grey-brown and frilly.",
+      "grow": "Wild only, for now."
+    },
+    {
+      "id": "jack_o_lantern",
+      "latin": "Omphalotus olearius",
+      "kind": "Poisonous",
+      "where": "On wood, in clusters",
+      "look": "Bright orange, in tight clusters on buried wood. Sharp, true gills. Glows faintly in the dark.",
+      "find": "In the woods by your cabin, and often in the mossy woods, right where chanterelles grow.",
+      "lookalikes": "It is the chanterelle's dangerous twin. Chanterelles grow alone in moss and have blunt ridges.",
+      "grow": "No. Collection only: never sell it."
+    },
+    {
+      "id": "chanterelle",
+      "latin": "Cantharellus formosus",
+      "kind": "Edible",
+      "where": "Mossy woods",
+      "look": "Golden trumpets with blunt, forked ridges instead of gills. Smells faintly of apricots.",
+      "find": "Mostly in the mossy woods across the river from Fernhollow, more after rain. Rare in the woods by your cabin.",
+      "lookalikes": "Jack-o'-lanterns are poisonous: sharp gills, and they grow in clusters on wood.",
+      "grow": "No. Wild only, which is why it fetches a great price."
+    },
+    {
+      "id": "lions_mane",
+      "latin": "Hericium erinaceus",
+      "kind": "Edible",
+      "where": "High on hardwood logs",
+      "look": "A white pom-pom of soft, dangling icicles. No cap, no gills.",
+      "find": "High on hardwood logs in the woods by your cabin. Rare.",
+      "lookalikes": "Nothing else around here looks like it.",
+      "grow": "Yes: buy the lion's mane growing guide at the store."
+    },
+    {
+      "id": "hen_of_the_woods",
+      "latin": "Grifola frondosa",
+      "kind": "Edible",
+      "where": "The old oak",
+      "look": "A big frilly clump of grey-brown fronds, like a nesting hen. Also called maitake.",
+      "find": "Only at the roots of the big old oak in Hollis Bend. It comes back about every four weeks and lasts a few days.",
+      "lookalikes": "Chicken of the woods also grows on oaks, but it is bright orange.",
+      "grow": "Wild only, for now."
+    },
+    {
+      "id": "doorbell_doug",
+      "latin": "Flammulina tintinnabula",
+      "kind": "Collection only",
+      "where": "???",
+      "rumour": true,
+      "rumourText": "A page of scribbles: \"Small, round, and... it knocks back?\" Somebody swears they saw one in the woods by the cabin. Very rare.",
+      "look": "A small round cap on a thin stem. Tap the cap and something taps back. Knock knock.",
+      "find": "Very rarely, anywhere in the woods by your cabin.",
+      "lookalikes": "A cousin of the enoki, but enoki don't knock.",
+      "grow": "Not yet. Keep a piece alive: one day you might grow your own."
+    }
+  ]
+}
