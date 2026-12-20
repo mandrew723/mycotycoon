@@ -1,11 +1,13 @@
 // Hen of the woods at the old oak in Hollis Bend (Andrew, 18 Dec: every 28 days, no seasons).
 // Numbers and words in src/data/forage.json ('oak'). Nothing about drawing here.
 import { advanceClock, log } from './growLogic';
-import { FORAGE, findConfig, forageState, recognizes } from './forage';
+import { FORAGE, addUnknownFind, canTryId, findConfig, forageState, recognizes } from './forage';
 import { stampPicked } from './melt';
 import { recordWildPick } from './stats';
 import type { GameState } from './types';
 
+import idData from '../data/idkey.json';
+const ID_NOTE = idData.words.findNote;
 export const OAK = FORAGE.oak;
 const cycleOf = (day: number) => Math.floor(day / OAK.everyDays);
 
@@ -43,7 +45,7 @@ export function isOakTile(x: number, y: number) {
 }
 
 /** Pick the clump. Like any wild find: known on sight once Wren has confirmed one, otherwise it goes to her. */
-export function pickOak(s: GameState): { message: string; bedtime: boolean; speciesId: string } | undefined {
+export function pickOak(s: GameState): { message: string; bedtime: boolean; speciesId: string; identify?: number } | undefined {
   if (!oakUp(s)) return undefined;
   const find = findConfig(OAK.find);
   if (!find) return undefined;
@@ -53,16 +55,18 @@ export function pickOak(s: GameState): { message: string; bedtime: boolean; spec
   const [lo, hi] = find.grams;
   const grams = Math.round((lo + Math.random() * (hi - lo)) / 10) * 10;
   let message: string;
+  let identify: number | undefined;
   if (recognizes(s, find.id)) {
     s.found![find.id] = (s.found![find.id] ?? 0) + 1;
     s.basket.push(stampPicked(s, { day: s.day, speciesId: find.id, grams, grade: 'A', wild: true }));
     message = `A rare find! ${find.name}, ${grams} g, right where Wren said. Into your basket, ready to sell.`;
     log(s, `Foraged: ${find.name}, ${grams} g, at the old oak in Hollis Bend.`);
   } else {
-    s.finds!.push({ id: find.id, grams, day: s.day });
-    message = `A rare find! ${find.found} (${grams} g. Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.)`;
+    const idx = addUnknownFind(s, find.id, grams);
+    if (canTryId(s, find.id)) identify = idx;
+    message = `A rare find! ${find.found} (${grams} g. ${identify !== undefined ? ID_NOTE : `Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.`})`;
     log(s, `Foraged: ${find.found} Unconfirmed until ${FORAGE.expert.name} checks it.`);
   }
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
-  return { message, bedtime, speciesId: find.id };
+  return { message, bedtime, speciesId: find.id, identify };
 }
