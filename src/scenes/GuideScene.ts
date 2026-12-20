@@ -31,6 +31,7 @@ export class GuideScene extends Phaser.Scene {
   private card?: Phaser.GameObjects.Container;
   private tipId = '';
   private point?: string;
+  private welcomeFolded = false; // the town welcome is folded into a chip so you can walk on
   private lastTip = ''; // the card most recently put on screen
   private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
@@ -178,6 +179,7 @@ export class GuideScene extends Phaser.Scene {
     if (!this.s) return;
     this.clearCard();
     this.welcome = { w, page: 0 };
+    this.welcomeFolded = false;
     Guide.setClockHeld(true);
     Guide.shown(this.s, w.id);
     this.drawWelcome();
@@ -193,8 +195,21 @@ export class GuideScene extends Phaser.Scene {
     const { x, y, w } = WELCOME;
     const c = this.add.container(x, y).setDepth(2);
     const pad = 16;
-    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 110 } });
-    const count = this.add.text(w - pad, 14, T.pageOf.replace('{n}', String(wel.page + 1)).replace('{total}', String(wel.w.pages.length)), {
+    // Folded away: a small chip, the clock runs again and you can walk; tap the chip to read on
+    if (this.welcomeFolded) {
+      const cw = 190;
+      const chipBg = this.add.rectangle(w - cw, 0, cw, 40, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive({ useHandCursor: true });
+      const chipTx = this.add.text(w - cw / 2, 20, `${wel.w.name} ▾`, { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) }).setOrigin(0.5);
+      chipBg.on('pointerup', () => { this.welcomeFolded = false; Guide.setClockHeld(true); this.drawWelcome(); });
+      c.add([chipBg, chipTx]);
+      Guide.setClockHeld(false);
+      this.card = c;
+      this.tipId = wel.w.id;
+      this.point = undefined;
+      return;
+    }
+    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } });
+    const count = this.add.text(w - pad - 84, 14, T.pageOf.replace('{n}', String(wel.page + 1)).replace('{total}', String(wel.w.pages.length)), {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(1, 0);
     const body = this.add.text(pad, 44, p.text, {
@@ -204,6 +219,11 @@ export class GuideScene extends Phaser.Scene {
     const h = rowY + 44 + 12;
     const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.96).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
     c.add([bg, title, count, body]);
+    const fold = this.add.text(w - pad, 8, 'Hide ▴', {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan), padding: { x: 8, y: 8 },
+    }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    fold.on('pointerup', () => { this.welcomeFolded = true; this.drawWelcome(); });
+    c.add(fold);
     if (wel.page > 0) c.add(new Button(this, pad, rowY, 110, 44, T.back, () => { wel.page--; this.drawWelcome(); }));
     c.add(new Button(this, w - pad - 130, rowY, 130, 44, last ? T.done : T.next, () => {
       if (!last) { wel.page++; this.drawWelcome(); return; }

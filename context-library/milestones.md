@@ -163,3 +163,6 @@ Old saves that have ever harvested never see these.
 **Got it on every card (Andrew, 20 Dec).** Every tip and milestone card has a Got it button that dismisses it for good (the Journey tab still lists it). Cards about roads also close themselves once you read the open road's sign (`read_coast`, `read_river`, `read_valley`) or walk into the town beyond, so "Wren's letter" and the other road cards no longer hang around.
 
 **Once only (Andrew, 20 Dec).** A milestone that is pushed aside by a newer one (for example the wild-find card when Marge's order card arrives) counts as seen and never comes back. Starter steps still wait their turn.
+
+
+**Welcome cards have Hide (v0.37.3).** A town welcome card has a Hide button that folds it to a small chip named after the town (e.g. "Port Bellows ▾"). While folded the game clock runs and the player can walk; tapping the chip opens the card again (clock held again) on the same page.
