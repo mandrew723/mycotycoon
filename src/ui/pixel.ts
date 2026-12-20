@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import speciesData from '../data/species.json';
+import forageData from '../data/forage.json';
+import catalogData from '../data/catalog.json';
 
 // Shared pixel-art helpers. The art is made by ChatGPT from art-direction/chatgpt-art-brief.md
 // and lives in public/assets/pixel/. Every picture is drawn exactly 2x its real size.
@@ -40,7 +42,10 @@ export function crisp(scene: Phaser.Scene, keys: string[]) {
 }
 
 function makeStandIn(scene: Phaser.Scene, key: string) {
-  const tint = key.startsWith('mush-') ? (speciesData as Record<string, { tint?: string }>)[key.slice(5)]?.tint : undefined;
+  // A wild find's stand-in colour comes from forage.json ('tint'); a grown mushroom's from species.json
+  const catalogId = catalogData.pages.find((p) => p.art === key)?.id ?? key.slice(5);
+  const wild = (forageData.finds as { id: string; tint?: string }[]).find((f) => f.id === catalogId)?.tint;
+  const tint = key.startsWith('mush-') ? (speciesData as Record<string, { tint?: string }>)[catalogId]?.tint ?? wild : undefined;
   const base = 'mush-pearl-oyster';
   if (!tint || !scene.textures.exists(base)) return;
   const src = scene.textures.get(base).getSourceImage() as CanvasImageSource & { width: number; height: number };

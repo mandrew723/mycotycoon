@@ -2,7 +2,7 @@
   "_readme": "The Pocket Field Guide (built 20 Dec, Andrew: reading pages first, the ID-it-yourself puzzle comes later). A book you buy at the general store ('book' is its shop id in economy.json). Once you own it, the Mycopedia gets a Field guide tab with a page for every wild mushroom, even ones you haven't found yet, so you learn where to look. Pages are listed in book order. Each page: 'id' (from forage.json), 'latin' (real scientific name, shown small under the name), 'kind' (Edible, Poisonous, or Collection only), 'where' (a few words for the list card), and the four sections on the page: 'look' (how to know it), 'find' (where and when to look: keep this true to forage.json!), 'lookalikes', 'grow'. A page with 'rumour': true (the funny made-up mushrooms) shows only its 'rumourText' and a shadow picture until you've found one, so it stays a surprise. Words can be changed freely; keep each section to about two short lines so it fits at 16px on a phone. Prices are not shown here: the catalog has them.",
   "book": "field_guide",
   "title": "Pocket Field Guide",
-  "intro": "Every wild mushroom around Port Bellows. Tap a page to read it.",
+  "intro": "Every wild mushroom around Port Bellows, Saltmere and beyond. Tap a page to read it.",
   "locked": {
     "title": "You don't have a field guide yet",
     "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nThe general store in Port Bellows sells it for ${price}."
@@ -21,9 +21,9 @@
       "id": "shaggy_mane",
       "latin": "Coprinus comatus",
       "kind": "Edible",
-      "where": "Path edges, headland",
+      "where": "Paths and coast",
       "look": "Tall, white and shaggy, shaped like a judge's wig. The bottom edge turns black as it ages.",
-      "find": "Beside paths in the woods by your cabin. Bigger clumps grow on the grassy headland south of the coast road.",
+      "find": "Beside paths in the woods by your cabin. Bigger clumps grow on the grassy headland south of the coast road, and in the sea grass around Saltmere.",
       "lookalikes": "Hard to mistake when fresh. Sell it the same day: it melts into black ink within hours.",
       "grow": "Wild only, for now."
     },
@@ -106,6 +106,130 @@
       "find": "Only at the roots of the big old oak in Hollis Bend. It comes back about every four weeks and lasts a few days.",
       "lookalikes": "Chicken of the woods also grows on oaks, but it is bright orange.",
       "grow": "Wild only, for now."
+    },
+    {
+      "id": "amethyst_deceiver",
+      "latin": "Laccaria amethystina",
+      "kind": "Collection only",
+      "where": "Dune grass",
+      "look": "Small and vividly purple, cap and stem and gills too. It fades to a dull tan in dry weather, which is the 'deceiving'.",
+      "find": "In the sea grass and flowers around Saltmere. Uncommon, a bit more after rain.",
+      "lookalikes": "Fresh, nothing looks like it. Faded, it can pass for a dull little brown mushroom, so look for the last hint of purple.",
+      "grow": "No. Too small to cook: keep it for your collection."
+    },
+    {
+      "id": "lobster",
+      "latin": "Hypomyces lactifluorum",
+      "kind": "Edible",
+      "where": "Dune grass",
+      "look": "Lumpy and hard, bright red-orange like a boiled lobster, with a rough skin and hardly any gills. It is a mould wearing another mushroom.",
+      "find": "Rarely, half buried in the sea grass around Saltmere. More after rain.",
+      "lookalikes": "Bright orange mushrooms in the woods can be jack-o'-lanterns, but those have sharp gills and soft flesh. A lobster mushroom is hard as a rock.",
+      "grow": "No. Wild only, which is why it fetches such a good price."
+    },
+    {
+      "id": "bitter_oyster",
+      "latin": "Panellus stipticus",
+      "kind": "Collection only",
+      "where": "Rotting logs",
+      "look": "Small tan fans with a short, off-centre stem, no bigger than a thumbnail. In the dark they glow faintly green.",
+      "find": "On rotting logs and stumps around the mill in Fernhollow. Uncommon.",
+      "lookalikes": "Looks a little like a baby oyster mushroom, but it's tiny, leathery and very bitter.",
+      "grow": "No. Collection only: it tastes awful."
+    },
+    {
+      "id": "black_trumpet",
+      "latin": "Craterellus cornucopioides",
+      "kind": "Edible",
+      "where": "Leaf litter",
+      "look": "Dark grey to black, thin-fleshed trumpets with a hollow middle and smooth, wrinkled ridges instead of gills.",
+      "find": "In the dead leaves around the mill in Fernhollow. Rare, and easy to step on.",
+      "lookalikes": "Nothing dangerous looks like it, but it's so dark that you will miss most of them.",
+      "grow": "No. Wild only, which is why chefs pay so much."
+    },
+    {
+      "id": "bleeding_tooth",
+      "latin": "Hydnellum peckii",
+      "kind": "Collection only",
+      "where": "Under pines",
+      "look": "A lumpy white mushroom like a strawberry milkshake, with bright red droplets on top and little spines underneath.",
+      "find": "Among the ferns and old trees around the mill in Fernhollow. Rare.",
+      "lookalikes": "The droplets are only sap. It looks too odd to be mistaken for anything else.",
+      "grow": "No. Bitter and tough: keep it for your collection."
+    },
+    {
+      "id": "cauliflower",
+      "latin": "Sparassis crispa",
+      "kind": "Edible",
+      "where": "Tree bases",
+      "look": "A huge, creamy ball of curly, flat ribbons, like a cauliflower or a bowl of lasagne noodles.",
+      "find": "At the foot of old trees around the mill in Fernhollow. Rare, but a big find.",
+      "lookalikes": "Nothing else here looks like it. Shake out the bugs and dirt before you sell it.",
+      "grow": "Very hard. Wild only, for now."
+    },
+    {
+      "id": "grumpus",
+      "latin": "Hericium grumpus",
+      "kind": "Collection only",
+      "where": "???",
+      "rumour": true,
+      "rumourText": "A page of grumpy scribbles: \"White, shaggy... and it looked right at me and frowned.\" Somebody swears they saw one near the mill in Fernhollow. Very rare.",
+      "look": "A shaggy ball of hanging spines like a lion's mane, with a deep scowl.",
+      "find": "Very rarely, around the mill in Fernhollow.",
+      "lookalikes": "A cousin of the lion's mane, but lion's mane never sulks.",
+      "grow": "Not yet. They say it gives more if you leave it alone."
+    },
+    {
+      "id": "giant_puffball",
+      "latin": "Calvatia gigantea",
+      "kind": "Edible",
+      "where": "Fields",
+      "look": "A smooth white ball as big as a football, sitting in the grass with no stem and no gills. Solid white inside.",
+      "find": "In the meadows and field edges of Hollis Bend. Common.",
+      "lookalikes": "Cut it in half before you eat it. Pure white means safe in the game. Yellow or brown inside means too old.",
+      "grow": "No. Wild only."
+    },
+    {
+      "id": "puffball_mcgee",
+      "latin": "Calvatia mcgeei",
+      "kind": "Collection only",
+      "where": "???",
+      "rumour": true,
+      "rumourText": "A page with a big smudge: \"It was the size of an apple. Then a football. Then... \" Somebody swears they saw it in the meadows of Hollis Bend. Very rare.",
+      "look": "A puffball that wobbles. It swells a little every time you look away.",
+      "find": "Very rarely, in the meadows of Hollis Bend.",
+      "lookalikes": "A cousin of the giant puffball, which doesn't wobble or grow while you watch.",
+      "grow": "Not yet. Stand back when it pops."
+    },
+    {
+      "id": "wine_cap",
+      "latin": "Stropharia rugosoannulata",
+      "kind": "Edible",
+      "where": "Orchard mulch",
+      "look": "A burgundy-brown cap on a thick, pale stem with a ring around it, like a little wine cork.",
+      "find": "In the mulch and wood chips at the edges of Hollis Bend's orchards. Common.",
+      "lookalikes": "Other brown-capped mushrooms grow on mulch too. Wine cap has purple-grey gills and a ring on the stem.",
+      "grow": "Yes, in real life: it's easy in a garden bed. A kit isn't in the store yet."
+    },
+    {
+      "id": "phoenix_oyster",
+      "latin": "Pleurotus pulmonarius",
+      "kind": "Edible",
+      "where": "Sunny stumps",
+      "look": "Pale cream shelves with a curled edge, stacked on a stump. Gills run down a short side stem.",
+      "find": "On sunny stumps and fence posts in Hollis Bend. Common in the heat.",
+      "lookalikes": "Like the pearl oyster, but paler and thinner. Both grow on wood and neither is dangerous.",
+      "grow": "Yes, in real life, but not as a kit yet."
+    },
+    {
+      "id": "devils_fingers",
+      "latin": "Clathrus archeri",
+      "kind": "Collection only",
+      "where": "Fields",
+      "look": "Red tentacles bursting out of a white egg, with a smell like something died nearby.",
+      "find": "In the grass and mulch around Hollis Bend. Rare.",
+      "lookalikes": "Nothing looks like it. The smell attracts flies.",
+      "grow": "No. Collection only: the smell says it all."
     },
     {
       "id": "doorbell_doug",
