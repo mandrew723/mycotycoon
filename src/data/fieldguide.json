@@ -4,8 +4,8 @@
   "title": "Pocket Field Guide",
   "intro": "Every wild mushroom around Port Bellows. Tap a page to read it.",
   "locked": {
-    "title": "You don't have a field guide yet",
-    "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nThe general store in Port Bellows sells it for ${price}."
+    "title": "Buy the Pocket Field Guide",
+    "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nBuy it at the general store in Port Bellows for ${price}."
   },
   "sections": { "look": "How to know it", "find": "Where to look", "lookalikes": "Look-alikes", "grow": "Growing it" },
   "foundYes": "Found {n}×",

@@ -834,9 +834,9 @@ export class CardsScene extends Phaser.Scene {
   }
 }
 
-/** Opens the Mycopedia: the Field guide once you own the book, otherwise the Notebook (🟡 guess, 20 Dec). */
+/** Opens the Mycopedia on the Field guide tab (Andrew, 20 Dec). Before you buy the book that tab says where to get it. */
 export function showMycopedia(scene: Phaser.Scene, s: GameState) {
-  showCards(scene, FG.hasFieldGuide(s) ? 'fieldguide' : 'notebook', s);
+  showCards(scene, 'fieldguide', s);
 }
 
 /** Opens a Mycopedia page or the basket over the given scene. */
