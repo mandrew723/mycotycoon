@@ -70,8 +70,7 @@
     32
    ],
    "mini": [
-    88,
-    40
+    88, 58
    ]
   },
   "fernhollow": {
@@ -81,8 +80,7 @@
     7
    ],
    "mini": [
-    60,
-    10
+    65, 17
    ]
   },
   "hollisbend": {
@@ -92,8 +90,7 @@
     8
    ],
    "mini": [
-    86,
-    12
+    90, 17
    ]
   }
  },
@@ -107,10 +104,22 @@
   "landmarks": [
    {
     "name": "the headland",
+    "note": "forage spot: shaggy mane",
+    "icon": "hill",
     "area": "headland",
     "at": [
-     63,
-     70
+     58,
+     60
+    ]
+   },
+   {
+    "name": "the mossy woods",
+    "note": "forage spot: chanterelles",
+    "icon": "tree",
+    "area": "mosswood",
+    "at": [
+     20,
+     8
     ]
    }
   ],

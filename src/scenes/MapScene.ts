@@ -51,7 +51,7 @@ interface MapData {
   areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
-  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
+  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; note?: string; icon?: string; area: string; at: number[] }[] };
   rows: string[];
   objects: MapObject[];
 }
@@ -1568,8 +1568,14 @@ export class MapScene extends Phaser.Scene {
     for (const l of MAP.miniMap.landmarks) {
       if (!this.s.visited.includes(l.area)) continue;
       const [lx, ly] = at(l.at);
-      g.fillStyle(0x84b08f, 1).fillTriangle(lx - 7, ly + 5, lx + 7, ly + 5, lx, ly - 8);
-      c.add(this.add.text(lx, ly + 8, l.name, { fontFamily: SANS, fontSize: '13px', color: '#d6e4da', fontStyle: 'italic' }).setOrigin(0.5, 0));
+      if (l.icon === 'tree') {
+        g.fillStyle(0x5f8f6a, 1).fillTriangle(lx - 8, ly + 4, lx + 8, ly + 4, lx, ly - 10).fillTriangle(lx - 6, ly - 2, lx + 6, ly - 2, lx, ly - 14);
+        g.fillStyle(0x6b4a2b, 1).fillRect(lx - 1.5, ly + 4, 3, 4);
+      } else {
+        g.fillStyle(0x84b08f, 1).fillTriangle(lx - 9, ly + 6, lx + 9, ly + 6, lx, ly - 8);
+      }
+      c.add(this.add.text(lx, ly + 10, l.name, { fontFamily: SANS, fontSize: '14px', color: '#d6e4da', fontStyle: 'italic', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
+      if (l.note) c.add(this.add.text(lx, ly + 28, l.note, { fontFamily: SANS, fontSize: '12px', color: '#a9c4b0', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
     }
 
     // The stops
@@ -1602,6 +1608,7 @@ export class MapScene extends Phaser.Scene {
         this.fastTravel(id);
       }, C.button, C.buttonEdge);
     }
+    c.add(this.add.text(480, my + mh + 10, 'Triangle and tree: wild places to forage. They are not fast-travel stops.', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan) }).setOrigin(0.5, 0));
     this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
