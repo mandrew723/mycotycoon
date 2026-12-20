@@ -38,10 +38,19 @@ export class StatusBar {
     this.money.setText(`$${s.money}`);
     const wx = Wx.today(s);
     this.weather.setText(`${Wx.label(wx).icon} ${wx.tempF}\u00b0F \u25BE`);
+    // Big numbers make the chips wider: shrink them a little rather than run into the place name in the middle of the bar.
+    const chips = [this.kits, this.basket, this.money, this.weather];
+    let size = 17;
     let x = 944;
-    for (const t of [this.kits, this.basket, this.money, this.weather]) {
-      t.setX(x);
-      x -= t.width + 8;
+    for (;;) {
+      x = 944;
+      for (const t of chips) {
+        t.setFontSize(size);
+        t.setX(x);
+        x -= t.width + 8;
+      }
+      if (x >= 575 || size <= 12) break;
+      size--;
     }
   }
 
