@@ -187,3 +187,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (writing rule):** Oxford comma in every list of three or more (rule added to CLAUDE.md); existing card, welcome, and menu text swept.
 - **20 Dec (redundant cards):** `rack` and `road_closed` retired; `field_guide`, `goals`, `first_wild` and `first_order` now close once their step is done (opening the Mycopedia, Wren confirming a find, visiting Marge's cottage with an order).
 - **20 Dec (Tess):** `tess_asks` retired (it repeated what Tess said when you left the café).
+- **20 Dec (Activities menu):** removed the line about foraging and Port Bellows at the bottom of the Activities menu; the cards cover it.
