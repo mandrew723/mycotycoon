@@ -1898,6 +1898,7 @@ export class MapScene extends Phaser.Scene {
   private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
     const open = Roads.roadOpen(this.s, id);
     if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
+    else Guide.mark(this.s, `read_${id}`); // reading the open sign clears its "road open" card
     // While the road is shut, only say how to open it. The steps for selling in the town beyond come once it's open
     // (they can't be done from this side: the harbour market, Tess's café and the co-op are all up the road).
     if (!open) return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].meanwhile}`;

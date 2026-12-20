@@ -159,3 +159,5 @@ See `07-open-questions.md` Q-63 to Q-65. Cinder Ridge (chapter 5) gets its town 
 | D2d d2_straw | Same, and no straw yet | A farmer sells straw at the market. Back home: Activities, Prep the next batch. | Farmers' market |
 
 Old saves that have ever harvested never see these.
+
+**Got it on every card (Andrew, 20 Dec).** Every tip and milestone card has a Got it button that dismisses it for good (the Journey tab still lists it). Cards about roads also close themselves once you read the open road's sign (`read_coast`, `read_river`, `read_valley`) or walk into the town beyond, so "Wren's letter" and the other road cards no longer hang around.

@@ -155,11 +155,11 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => s.visited.includes('coast'),
   shed_sealed: (s) => own(s, 'cannery_buy'),
-  coast_open: (s) => s.visited.includes('saltmere'),
+  coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
   tess_asks: trial,
   tess_done: (s) => !!s.towns?.saltmere?.permit,
-  letter: (s) => s.visited.includes('fernhollow'),
-  member: (s) => own(s, 'logyard_buy'),
+  letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
+  member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
   certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
@@ -220,7 +220,8 @@ function textFor(e: GuideEntry, place: GuidePlace | 'any'): string | undefined {
 function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | null {
   const raw = textFor(e, place);
   const text = raw ? fill(raw, s, e.id) : null;
-  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: !!e.gotIt, point: e.point } : null;
+  // Every card has a Got it button that dismisses it (Andrew, 20 Dec); the Journey tab still keeps it
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point } : null;
 }
 
 /** The card to show in this place right now, or null for none. With ignoreOff it also answers while cards are turned off (for the Journey tab). */
@@ -237,7 +238,7 @@ function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false): Tip |
   }
   for (const step of GUIDE_TEXT.steps) {
     const done = DONE[step.id] ?? ((st: GameState) => has(st, step.id));
-    if (done(s)) continue;
+    if (done(s) || has(s, step.id)) continue; // (has: the player tapped Got it)
     if (READY[step.id] && !READY[step.id](s)) return null;
     return toTip(step, s, place);
   }
