@@ -5,6 +5,8 @@ import data from '../data/townsfolk.json';
 import { speciesName } from './forage';
 import { weekday, activeOrder } from './orders';
 import { weeklyOrder } from './towns';
+import { townLevel } from './townLevels';
+import type { TownId } from './townLevels';
 import type { GameState } from './types';
 
 export interface Person {
@@ -20,7 +22,10 @@ interface Hint {
   fromDay?: number; toDay?: number; aboveF?: number; withinDays?: number;
   lines?: string[]; here?: string[]; byTown?: Record<string, string[]>; gates?: Gate[];
 }
+interface Reaction { lines?: string[]; byTown?: Record<string, string[]>; people?: Record<string, string[]> }
 interface Config {
+  reactWeight: number;
+  reactions: Record<string, Reaction>;
   hours: { from: number; until: number };
   shuffleHours: number;
   perTown: number[];
@@ -147,9 +152,54 @@ function fittingHints(s: GameState, p: Person): [string, string][] {
   return found;
 }
 
-/** Their own story line, or one about their town. */
-function storyLine(p: Person): string {
-  return pick([...p.story, ...(FOLK.townStory[p.town] ?? [])]);
+/** Does this kind of reaction fit how the game is going right now? (The words live in townsfolk.json 'reactions'.) */
+function reactionApplies(s: GameState, p: Person, kind: string): boolean {
+  const st = s.stats;
+  const hour = s.minutes / 60;
+  const town = MARKET_OF[p.town] as TownId;
+  switch (kind) {
+    case 'newcomer': return s.day <= 4 && !(st?.grownGrams);
+    case 'grower': return (st?.grownGrams ?? 0) > 0;
+    case 'forager': return (st?.wildPicked ?? 0) >= 3;
+    case 'seller': return (st?.market.cur ?? 0) >= 3;
+    case 'tidy': return (st?.clean.cur ?? 0) >= 5;
+    case 'townGrew': return townLevel(s, town) >= 2;
+    case 'townBig': return townLevel(s, town) >= 4;
+    case 'veteran': return s.day >= 40;
+    case 'wellOff': return s.totalEarned >= 3000;
+    case 'badLuck': return (s.kitsLost ?? 0) >= 2;
+    case 'evening': return hour >= 17;
+    case 'morning': return hour < 10;
+    default: return false;
+  }
+}
+
+/** Every reaction line that fits the player's progress, for this person. */
+function reactionLines(s: GameState, p: Person): string[] {
+  const out: string[] = [];
+  for (const [kind, r] of Object.entries(FOLK.reactions ?? {})) {
+    if (!reactionApplies(s, p, kind)) continue;
+    out.push(...(r.lines ?? []), ...(r.byTown?.[p.town] ?? []), ...(r.people?.[p.id] ?? []));
+  }
+  return out;
+}
+
+// The last few story lines said, so people don't repeat themselves right away
+const recent: string[] = [];
+
+/** Their own story line, a line about their town, or a line that notices how your game is going. */
+function storyLine(s: GameState, p: Person): string {
+  const weight = FOLK.reactWeight ?? 3;
+  const react = reactionLines(s, p);
+  const pool = [...p.story, ...(FOLK.townStory[p.town] ?? [])];
+  let bag = [...pool];
+  for (const l of react) for (let i = 0; i < weight; i++) bag.push(l);
+  const fresh = bag.filter((l) => !recent.includes(l));
+  if (fresh.length) bag = fresh;
+  const line = pick(bag);
+  recent.push(line);
+  if (recent.length > 12) recent.shift();
+  return line;
 }
 
 /**
@@ -169,5 +219,5 @@ export function talk(s: GameState, p: Person): { name: string; text: string; hin
       return { name: p.name, text: pick(bag)[1], hint: true };
     }
   }
-  return { name: p.name, text: storyLine(p), hint: false };
+  return { name: p.name, text: storyLine(s, p), hint: false };
 }
