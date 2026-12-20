@@ -13,7 +13,6 @@ import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
@@ -111,6 +110,8 @@ export class MapScene extends Phaser.Scene {
   private roadBlocks: Partial<Record<Roads.RoadId, Phaser.GameObjects.GameObject[]>> = {};
   private roadTimer = 0;
   private guidedWalk = false; // a Take me there walk is under way
+  private guideDoor?: [number, number]; // the door a Take me there walk led to (holds a town welcome until you've been in, or walk off)
+  private guideDoorUsed = false;
   // Opening-hours badges on shops (Andrew, 20 Dec: make it clear when things are closed for the night)
   private hoursBadges: { o: MapObject; img: Phaser.GameObjects.Image; text: Phaser.GameObjects.Text }[] = [];
   private objectAt: (MapObject | undefined)[][] = [];
@@ -356,6 +357,14 @@ export class MapScene extends Phaser.Scene {
   guideWalking(): boolean {
     if (this.guidedWalk && (this.path.length > 0 || this.moving)) return true;
     this.guidedWalk = false;
+    // Arrived by Take me there (Andrew, 20 Dec): the welcome waits while you stand at that door and while you're inside,
+    // and shows once you come back out. Walking away instead lets it show straight away.
+    if (this.guideDoor) {
+      if (this.overlay) return true;
+      if (!this.guideDoorUsed && this.tx === this.guideDoor[0] && this.ty === this.guideDoor[1]) return true;
+      this.guideDoor = undefined;
+      this.guideDoorUsed = false;
+    }
     return false;
   }
 
@@ -378,6 +387,8 @@ export class MapScene extends Phaser.Scene {
     this.pathGoal = o.action ? o : undefined;
     this.pathFolk = undefined;
     this.guidedWalk = true;
+    this.guideDoor = goal;
+    this.guideDoorUsed = false;
     this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(goal[0] * TS + 6, goal[1] * TS + 6, TS - 12, TS - 12);
   }
 
@@ -403,7 +414,6 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
-    addMenuButton(this, this.s, 948, 530, 9, () => !this.overlay);
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -1172,6 +1182,7 @@ export class MapScene extends Phaser.Scene {
 
   private use(o: MapObject) {
     if (this.overlay) return;
+    if (this.guideDoor && o.door && o.door[0] === this.guideDoor[0] && o.door[1] === this.guideDoor[1]) this.guideDoorUsed = true;
     switch (o.action) {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed

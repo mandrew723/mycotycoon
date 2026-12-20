@@ -22,7 +22,7 @@ Status: built and playtested through game v0.42.1 (20 Dec 2026). The idea is ✅
 - ✅ **Take me there.** A card about a building or sign has a button that walks you to its door (from the cabin it steps outside first). A card about a button on screen (Mycopedia, Mist) gets a glowing frame instead.
 - 🟡 **Priority.** Milestones ("extras") come before starter steps; among milestones, the first one in the file wins. Starter steps show in order, and a step that is waiting for its moment (bedtime, harvest...) shows nothing in the meantime.
 - 🟡 **Hidden behind menus.** Cards wait while a shop, pop-up, mini-game or goal banner is open.
-- 🟡 **Town welcomes** pause the clock while you stand and read; ✅ you can still walk with one open (Andrew, 20 Dec), and the clock runs while you move. Taps on the card itself go to the card. They wait until a Take me there walk has arrived. Each shows once per game.
+- 🟡 **Town welcomes** pause the clock while you stand and read; ✅ you can still walk with one open (Andrew, 20 Dec), and the clock runs while you move. Taps on the card itself go to the card. They wait until a Take me there walk has arrived. ✅ After a Take me there walk (Andrew, 20 Dec) the welcome also waits while you stand at that door and while you're inside, and shows when you come back out (e.g. first wild find → Take me there to Wren → Wren's cottage → then the Port Bellows welcome). Walk away from the door instead and it shows straight away. Each shows once per game.
 - 🟡 **Say it once.** With tips on, a card replaces a pop-up line that would say the same (first wild find, road opening).
 - 🟡 **Where the card sits.** Cabin: on the left wall, or the right wall if the left would cover a kit's buttons. Outdoors: top right.
 - 🟡 **Only true numbers.** Hours, prices and amounts are filled in from the data files ({market}, {permit}...). If one can't be filled, the card is left out rather than showing a blank.
@@ -59,7 +59,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
 | `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
-| `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away. *(cabin only)* | – | The mold is cut out |
+| `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Open Activities and tap Cut out the mold today, before it spreads. Cleaning the shelf there every day or two keeps it away. *(cabin only)* | Activities button (glow) | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
 | `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. Bring it to her cottage by the harbour: it pays better than the market. Check it any time in the Mycopedia, under Orders. | Marge's cottage (Take me there) | That order is delivered or has ended |
@@ -155,7 +155,7 @@ The main path, then the side roads. Each arrow is one card.
 | Sells to Marge's order instead of the market | `sell` closes (basket empty), then `store`. |
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
 | Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
-| Turns tips off (Skip tips, or the Menu switch) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
+| Turns tips off (Skip tips, or the Menu switch in the top bar) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
 **Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
 
@@ -180,3 +180,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
+- **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
