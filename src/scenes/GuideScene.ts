@@ -89,10 +89,21 @@ export class GuideScene extends Phaser.Scene {
       }
     }
     this.card?.setVisible(!hidden);
-    this.drawPoint(hidden || !this.card || (this.walkable && this.collapsed !== this.tipId) ? undefined : host.guideTarget(this.tipId, this.point));
+    const target = hidden || !this.card || (this.walkable && this.collapsed !== this.tipId) ? undefined : host.guideTarget(this.tipId, this.point);
+    // In the cabin the card sits on the left wall, which can cover the very button it's about (Mist on kit 1):
+    // then it moves to the right wall instead (once per card, so it never hops back and forth)
+    if (target && this.card && this.place === 'cabin' && !this.moved && !this.welcome
+      && Phaser.Geom.Rectangle.Overlaps(this.card.getBounds(), target)) {
+      this.moved = true;
+      this.card.x = 960 - CARD.cabin.x - CARD.cabin.w;
+    }
+    this.drawPoint(target);
   }
 
+  private moved = false; // the cabin card moved to the right wall to keep its button in view
+
   private clearCard() {
+    this.moved = false;
     this.card?.destroy();
     this.card = undefined;
     this.tipId = '';
