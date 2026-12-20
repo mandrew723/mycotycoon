@@ -4,7 +4,7 @@ import { ECON, addSpots, advanceClock, clockText, log, room, species, supplies }
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, TOWNS, contractOrder, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
 import { addStanding } from './coopRank';
@@ -55,8 +55,8 @@ export function hoursText(place: Place): string {
  * and what's free to sell.
  */
 export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { keep: BasketLot[]; sell: BasketLot[]; short: OrderShortfall[] } {
-  // Marge's order, Tess's weekly order and Gus's contract (each keeps back its own mushrooms)
-  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s)].filter((c) => !!c);
+  // Marge's order, Tess's weekly order, Gus's contract and Bea's tasting at the lodge (each keeps back its own mushrooms)
+  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s), ...gateOrders(s)].filter((c) => !!c);
   let sell: BasketLot[] = [...basket];
   const keep: BasketLot[] = [];
   const short: OrderShortfall[] = [];
@@ -90,6 +90,8 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   const h = marketHours(m);
   if (s.basket.length === 0) return 'Your basket is empty. Harvest some mushrooms first.';
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
+  const stopped = buyerBanText(s, m);
+  if (stopped) return stopped;
   const { keep, sell } = splitForOrder(s);
   if (sell.length === 0) return 'Everything in your basket is kept back for an order. Deliver it instead.';
   const grams = sell.reduce((n, l) => n + l.grams, 0);
@@ -146,7 +148,7 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
   return shopItem(item.requires);
 }
 
-const TOWN_OF_PLACE: Record<string, TownId> = { home: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
+const TOWN_OF_PLACE: Record<string, TownId> = { home: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend', cinderridge: 'cinderridge' };
 
 /**
  * Expansions need their town to have grown (19 Dec): returns the town's name, the level the item needs and the level it is
@@ -349,6 +351,8 @@ export function priceChoice(s: GameState, m: MarketId, groups: SellGroup[], chos
 export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, number>): string {
   const h = marketHours(m);
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
+  const stopped = buyerBanText(s, m);
+  if (stopped) return stopped;
   const crate = m === 'hollisbend' ? TOWNS.hollisbend.grocer.crateGrams : 0;
   // The grocer only takes whole crates
   const want = (g: SellGroup) => (crate ? Math.floor((chosen[g.key] ?? 0) / crate) * crate : chosen[g.key] ?? 0);

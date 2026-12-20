@@ -13,6 +13,7 @@ import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
 import * as Guide from '../game/guide';
 import { noOrdersText, orderRows } from '../game/ordersBoard';
+import { auditNotices } from '../game/towns';
 import type { GameState } from '../game/types';
 import { showPopup } from './PopupScene';
 import { drawBadge, drawRibbon } from '../ui/goalArt';
@@ -315,7 +316,8 @@ export class CardsScene extends Phaser.Scene {
       this.add.text(x + 18, y + 73, `In your basket: ${amount(r.have)}  ·  ${way}${r.late ? ` (another ${amount(r.late)} will be late)` : ''}`, { fontFamily: SANS, fontSize: '13px', color: INK });
       this.add.text(x + 18, y + 88, r.note, { fontFamily: SANS, fontSize: '12px', color: INK_SOFT, wordWrap: { width: W - 36 } });
     });
-    this.footer('Green is in your basket, gold is growing and ready in time (one pick per bag). Only mushrooms you grew count.', 700);
+    const audits = auditNotices(this.s);
+    this.footer(audits.length ? `${audits.join(' ')}` : 'Green is in your basket, gold is growing and ready in time (one pick per bag). Only mushrooms you grew count.', 700);
   }
 
   /** From the basket, jump to the Orders page: it's where you work out whether you have enough. */

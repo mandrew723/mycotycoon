@@ -3,7 +3,7 @@
 import goalsData from '../data/goals.json';
 import { log, onMorning, supplies } from './growLogic';
 import { FORAGE, findConfig } from './forage';
-import { contractStreak, speciesFound } from './towns';
+import { auditsPassed, contractStreak, lodgeSupplier, speciesFound } from './towns';
 import { townLevel } from './townLevels';
 import { celebrate, marketRunNow, stats } from './stats';
 import type { GameState } from './types';
@@ -184,8 +184,10 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.certified) return !!towns?.hollisbend?.certified;
   if (w.member) return !!towns?.fernhollow?.member;
   if (w.permit) return !!towns?.saltmere?.permit;
+  if (w.supplier) return lodgeSupplier(s);
+  if (w.audit) return auditsPassed(s) > 0;
   if (w.contractStreak !== undefined) return contractStreak(s) >= Number(w.contractStreak);
-  if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
+  if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
   return false; // { goal: ... } badges come only from goal rewards
 }
 

@@ -236,6 +236,42 @@
     "The grocer's very particular about her crates. I respect it. Mostly I'm afraid of her.",
     "A tractor's a lot like a mule, but louder and with fewer feelings."
    ]
+  },
+  {
+   "id": "hank",
+   "name": "Old Hank",
+   "town": "cinderridge",
+   "likes": [
+    "lodge",
+    "ridgeLore",
+    "afterRain"
+   ],
+   "story": [
+    "Thirty winters down that mine and I never once saw the sun on a weekday. Now I sit out here and let it make up for it.",
+    "The mine stopped paying before I did. Funny how the rocks outlast the money.",
+    "My lantern's older than the lodge. It still lights, which is more than I can say for my knees.",
+    "Cold's good for things. Cold keeps. Cold makes things grow slow and honest.",
+    "The ridge burned the summer I turned fifty. Black as a boot for a year. Now the morels come up there like they're making up for it.",
+    "You can hear the whole mountain tick when the frost lets go. I stopped finding it eerie around the second decade."
+   ]
+  },
+  {
+   "id": "wilda",
+   "name": "Wilda",
+   "town": "cinderridge",
+   "likes": [
+    "lodge",
+    "audit",
+    "rainSoon"
+   ],
+   "story": [
+    "I guide hikers up the ridge. Half of them want the view and the other half want a bowl of Bea's soup at the end.",
+    "Never trust a tourist who says they're fine. Make them drink water anyway.",
+    "The pines whisper after dark. I used to think it was the wind. I still think so, mostly.",
+    "People come up for the quiet and spend the first day complaining about it. Then they sleep like stones.",
+    "Bea's the only chef I know who tastes a thing before she says hello to you. Respect.",
+    "You can read the weather on the peaks if you're patient. Today the peaks say: keep your coat."
+   ]
   }
  ],
  "townStory": {
@@ -270,6 +306,14 @@
    "The old oak has watched this valley longer than any of us. It doesn't gossip, which is more than I can say for the rest.",
    "Fences here are mostly for leaning on.",
    "Every farm has a dog, every dog has a job, and every job is mostly barking."
+  ],
+  "cinderridge": [
+   "Cinder Ridge was built for the mine and kept for the view. The view is better company.",
+   "The lodge lights go on at dusk. From the pass it looks like somebody left a lamp on for the whole mountain.",
+   "Everything here is a little slower. The snow melts slower, the soup cooks slower, the gossip travels slower. We like it that way.",
+   "The road down to the valley closes whenever the mountain feels dramatic. It always opens again.",
+   "Fir, pine and old stone. That's what the air tastes of up here, if you stop talking long enough.",
+   "Folks say the foothills below town keep secrets. I say the foothills keep truffles, and nobody's keeping that quiet."
   ]
  },
  "hints": {
@@ -386,7 +430,7 @@
    ]
   },
   "nextGate": {
-   "rule": "The next big step you haven't done yet. People don't mention a gate in their own town. Gates in order: Saltmere (Tess's trial), Fernhollow (Wren's letter), Hollis Bend (the certificate).",
+   "rule": "The next big step you haven't done yet. People don't mention a gate in their own town. Gates in order: Saltmere (Tess's trial), Fernhollow (Wren's letter), Hollis Bend (the certificate). After Hollis Bend comes Cinder Ridge: the rockslide, cleared by delivering Gus's contracts (21 Dec).",
    "gates": [
     {
      "id": "saltmere",
@@ -420,6 +464,17 @@
       "The Hollis Bend grocer wants to see paperwork before she'll buy. Passes the inspection, gets the crate.",
       "They say the road to Hollis Bend only opens to the co-op's own. Might be worth joining."
      ]
+    },
+    {
+     "id": "cinderridge",
+     "town": "cinderridge",
+     "lines": [
+      "There's been a rockslide on the mountain road past Hollis Bend. The county only clears it for growers who keep the valley fed.",
+      "Gus at the Hollis grocer says the county checks his contract sheets before they clear the mountain road.",
+      "A fellow from the county road crew said he'd clear the rockslide as soon as the valley vouches for you. Gus is the valley, more or less.",
+      "They say the lodge up on the ridge buys only from the best. Shame about the rockslide in the way.",
+      "Folks who deliver Gus's contracts on time seem to get the county's attention. Funny, that."
+     ]
     }
    ]
   },
@@ -432,6 +487,46 @@
     "There's a grey, ruffled shape at the foot of the Pruitts' oak again. Like a hen settling in.",
     "The big oak by the lane has company at its roots. You'd want to go look."
    ]
+  },
+  "lodge": {
+   "rule": "The ridge road is open but you aren't Bea's supplier yet.",
+   "lines": [
+    "Bea at the lodge up the mountain tastes three different mushrooms before she buys from anyone. All the best grade, all at once.",
+    "Folks say Bea wants a proper tasting: three kinds, the finest you've got, and a clean bill of health from the county.",
+    "The lodge chef asks for variety. One mushroom is a snack to her, three is a menu.",
+    "Bea won't touch a supplier without the county's food-safety paper. Rules are rules, even for a mountain.",
+    "Rare finds make Bea's eyes light up. Everything else, she'll grade like a judge."
+   ]
+  },
+  "audit": {
+   "rule": "An auditor is due within a couple of days, or a buyer has stopped buying from you after a failed audit.",
+   "lines": [
+    "Somebody's auditor was seen in the valley yesterday, clipboard and all. Time to look at every corner.",
+    "An auditor's making rounds. They check every corner for fuzz that shouldn't be there.",
+    "Heard an auditor is coming by soon. Clean shelves, clean tools, clean conscience.",
+    "Mold doesn't care that an auditor's coming. Better to check twice.",
+    "If a buyer ever stops buying, it's because somebody found a spot. Clean it up and they come back."
+   ]
+  },
+  "ridgeLore": {
+   "rule": "The mountain road is open (or you've been to Cinder Ridge). People talk about what's up there.",
+   "lines": [
+    "Up on Cinder Ridge there's an old mine, they say. Cold in there all year, and steady as a clock.",
+    "Somebody told me the foothills above the Ridge have truffles under the trees. You'd need a good nose to find them. Or a good pig.",
+    "The Pruitts' sow had a litter of piglets. Smartest little noses I've ever seen on a pig."
+   ],
+   "byTown": {
+    "cinderridge": [
+     "The old mine has been shut up since the ore ran out. Boards across the door and a cold breath coming through. Bea says that's the best kind of place for mushrooms.",
+     "Down in the foothills there are trees that grow right over something buried. Oregon firs on old pasture, and oaks somebody planted decades ago. Folks say truffles.",
+     "You'd want a rake to start with, if you went looking under those trees. And a pig, if you were serious."
+    ],
+    "hollisbend": [
+     "Dell Pruitt says one of his sows has the best nose in the valley. He's been teaching her to sniff out odd things in the orchard.",
+     "The Pruitt farm has piglets, if you're ever looking. Dell says a good pig will find anything buried within three feet of the surface.",
+     "Dell's got a trailer that moves livestock from one end of the county to the other. For a fee, naturally."
+    ]
+   }
   }
  },
  "reactions": {
@@ -682,6 +777,6 @@
    ]
   }
  },
- "_readme2": "Reactions (added 20 Dec): lines in 'story' pools that match how your game is going right now. 'lines' = anyone can say it, 'byTown' = only that town's people, 'people' = only that person (voice lines). Reaction lines count 'reactWeight' times over in the story pool, so progress is noticed. The rule for each kind is in src/game/townsfolk.ts (reactionApplies). Never put a number or a game word in a line.",
+ "_readme2": "Reactions (added 20 Dec): lines in 'story' pools that match how your game is going right now. 'lines' = anyone can say it, 'byTown' = only that town's people, 'people' = only that person (voice lines). Reaction lines count 'reactWeight' times over in the story pool, so progress is noticed. The rule for each kind is in src/game/townsfolk.ts (reactionApplies). Never put a number or a game word in a line. CINDER RIDGE (21 Dec, step 1): two new people (Old Hank, Wilda) stroll the mountain town (their pictures are the last two rows of map-folk.png: stand-in colours until art arrives). New hint kinds: 'lodge' (you can reach Cinder Ridge but aren't Bea's supplier yet), 'audit' (an auditor is due within days, or a buyer has stopped buying), 'ridgeLore' (once the road is open: the old mine, the truffles under the trees, pigs on the Pruitt farm; 'byTown' picks the lines for the town you're in, 'lines' for everywhere else) and a new 'nextGate' step (the rockslide: deliver Gus's contracts) that follows the certificate. Words stay free of numbers and game words.",
  "reactWeight": 3
 }

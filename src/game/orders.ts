@@ -42,9 +42,9 @@ export function activeOrder(s: GameState): { order: ActiveOrder; cfg: OrderConfi
 
 const gradeOk = (lot: BasketLot, min: Grade) => lot.grade <= min; // 'A' < 'B' < 'C'
 
-/** Only mushrooms you grew count toward an order: the right kind, at the right grade, and not foraged (Andrew, 17 Dec). */
-export function countsForOrder(lot: BasketLot, cfg: { speciesId: string; minGrade: Grade }): boolean {
-  return !lot.wild && lot.speciesId === cfg.speciesId && gradeOk(lot, cfg.minGrade);
+/** Only mushrooms you grew count toward an order (except Bea's tasting at the Cinder Ridge lodge, which takes wild finds too): the right kind, at the right grade, and not foraged (Andrew, 17 Dec). */
+export function countsForOrder(lot: BasketLot, cfg: { speciesId: string; minGrade: Grade; wildOk?: boolean }): boolean {
+  return (!lot.wild || !!cfg.wildOk) && lot.speciesId === cfg.speciesId && gradeOk(lot, cfg.minGrade);
 }
 
 /** Grams of wild-picked mushrooms of the order's kind in the basket (they don't count). */

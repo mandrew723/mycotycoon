@@ -1,5 +1,5 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
@@ -306,6 +306,46 @@
       "text": "Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row.",
       "point": "mycopedia",
       "gotIt": true
+    },
+    {
+      "id": "ridge_hint",
+      "name": "The mountain road",
+      "text": "Contract delivered! The county is watching: deliver {ridge_need} of Gus's contracts on time (they don't have to be in a row) and it clears the rockslide on the mountain road past Hollis Bend. You've done {ridge_have}.",
+      "point": "sign-ridge",
+      "gotIt": true
+    },
+    {
+      "id": "ridge_open",
+      "name": "The mountain road opens",
+      "text": "The county cleared the rockslide! Cinder Ridge is a cold mountain town up the road, east of Hollis Bend. The lodge's chef buys only the very best.",
+      "point": "sign-ridge",
+      "gotIt": true
+    },
+    {
+      "id": "lodge_ask",
+      "name": "Bea's tasting",
+      "text": "Bea wants a tasting before she buys: three different mushrooms, all grade A, {gate_grams} g of each, delivered together, plus your food-safety certificate. Wild finds count too. The lodge is open {lodge}.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "lodge_supplier",
+      "name": "Bea's supplier",
+      "text": "You're Bea's supplier! The lodge pays luxury prices for small amounts, and extra for rare and wild finds. Open {lodge}. Her auditor visits every {audit_days} days: keep every grow space free of mold.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "audit_soon",
+      "name": "An auditor is coming",
+      "text": "An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. If they find any mold, that buyer stops buying from you for a week. Check every room, and cut out any spot.",
+      "gotIt": true
+    },
+    {
+      "id": "audit_failed",
+      "name": "A failed audit",
+      "text": "The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. Clean every room; the auditor looks again the day the week is up.",
+      "gotIt": true
     }
   ],
   "welcomes": [
@@ -363,6 +403,41 @@
         { "title": "The old oak", "text": "Locals say something special grows at its roots now and then.", "point": "hollis-oak" },
         { "title": "Forage in the fields", "text": "Sparkles in the meadows and orchard edges are wild mushrooms: giant puffballs, wine caps, phoenix oysters, and some odd things too." },
         { "title": "Signpost", "text": "Fast travel to Hollis Bend is unlocked.", "point": "sign-hollis" }
+      ]
+    },
+    {
+      "id": "welcome_cinderridge",
+      "area": "cinderridge",
+      "name": "Cinder Ridge",
+      "pages": [
+        {
+          "title": "Cinder Ridge",
+          "text": "A cold mountain town on an old mining slope: pines, snow on the peaks and a fire-scarred ridge. The end of the road, for now."
+        },
+        {
+          "title": "The lodge",
+          "text": "Bea the chef only buys from proven suppliers. Bring her three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. Open {lodge}.",
+          "point": "ridge-lodge"
+        },
+        {
+          "title": "Trading post",
+          "text": "The same kits and gear as the general store, up the mountain. Open {post}.",
+          "point": "ridge-post"
+        },
+        {
+          "title": "The old mine",
+          "text": "Boarded up, cold and dark. A sign says: Lodge suppliers only. Something for later.",
+          "point": "ridge-mine"
+        },
+        {
+          "title": "Under the trees",
+          "text": "Locals say the foothills below town keep a secret buried under the trees. Ask around."
+        },
+        {
+          "title": "Signpost",
+          "text": "Fast travel to Cinder Ridge is unlocked.",
+          "point": "sign-cinder"
+        }
       ]
     }
   ]

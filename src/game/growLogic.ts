@@ -808,7 +808,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s));
+  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day); // (an audit heads-up or result stops a long sleep so you see it)
   return { nights, report };
 }
 

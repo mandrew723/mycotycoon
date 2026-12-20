@@ -9,7 +9,7 @@
 4. Unsure what a card should say? Write a 🟡 guess here and add a question to `07-open-questions.md`.
 5. Add one line to the changelog at the bottom.
 
-Status: built and playtested through game v0.42.1 (20 Dec 2026). The idea is ✅ decided by Andrew; individual words and triggers are 🟡 until he has played them.
+Status: built and playtested through game v0.44.0 (21 Dec 2026; Cinder Ridge added). The idea is ✅ decided by Andrew; individual words and triggers are 🟡 until he has played them.
 
 ---
 
@@ -138,6 +138,26 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 7. **Forage in the fields.** Sparkles in the meadows and orchard edges are wild mushrooms: giant puffballs, wine caps, phoenix oysters, and some odd things too. (v0.43.0)
 8. **Signpost.** Fast travel to Hollis Bend is unlocked.
 
+### 2h. Cinder Ridge (chapter 5, v0.44.0, 🟡 all words are guesses until Andrew plays them)
+| ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
+|---|---|---|---|---|---|
+| `ridge_hint` | The mountain road | You have delivered at least one of Gus's contracts on time and the ridge road is still shut | Contract delivered! The county is watching: deliver {ridge_need} of Gus's contracts on time (they don't have to be in a row) and it clears the rockslide on the mountain road past Hollis Bend. You've done {ridge_have}. | The ridge sign (`sign-ridge`) | The road opens, or you have been to Cinder Ridge |
+| `ridge_open` | The mountain road opens | The 3rd contract is delivered on time (the rockslide is cleared; the notebook line says so too) | The county cleared the rockslide! Cinder Ridge is a cold mountain town up the road, east of Hollis Bend. The lodge's chef buys only the very best. | The ridge sign | You walk into Cinder Ridge, or read the open sign |
+| `lodge_ask` | Bea's tasting | You open Bea's desk while the lodge is open, and you aren't her supplier yet | Bea wants a tasting before she buys: three different mushrooms, all grade A, {gate_grams} g of each, delivered together, plus your food-safety certificate. Wild finds count too. The lodge is open {lodge}. | The lodge (`ridge-lodge`) | You become her supplier |
+| `lodge_supplier` | Bea's supplier | You hand over the tasting | You're Bea's supplier! The lodge pays luxury prices for small amounts, and extra for rare and wild finds. Open {lodge}. Her auditor visits every {audit_days} days: keep every grow space free of mold. | The lodge | Only Got it |
+| `audit_soon` | An auditor is coming | The first time any auditor's two-day heads-up is given (Gus or Bea) | An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. If they find any mold, that buyer stops buying from you for a week. Check every room, and cut out any spot. | – | Only Got it |
+| `audit_failed` | A failed audit | The first time a buyer stops buying after a failed audit | The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. Clean every room; the auditor looks again the day the week is up. | – | The week is up |
+
+**Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
+1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks and a fire-scarred ridge. The end of the road, for now.
+2. **The lodge.** Bea the chef only buys from proven suppliers. Bring her three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. Open {lodge}. (points at `ridge-lodge`)
+3. **Trading post.** The same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
+4. **The old mine.** Boarded up, cold and dark. A sign says: Lodge suppliers only. Something for later. (`ridge-mine`)
+5. **Under the trees.** Locals say the foothills below town keep a secret buried under the trees. Ask around.
+6. **Signpost.** Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
+
+Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Steps 2 and 3 (the mine, morels and porcini, truffles, pigs) will add their own cards here.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -172,9 +192,12 @@ The main path, then the side roads. Each arrow is one card.
 | Town levels up | Sale result line + banner "now town level N" | `coast_open` (Port Bellows) or `town_level` (others) |
 | Goal reached | Goal banner + chime | `goals` (first time only: how to collect) |
 | Co-op rank up | Pop-up line | none (the `member` card mentions ranks) |
+| Ridge road opens (3rd contract) | Pop-up line only with tips off; always in the notebook | `ridge_open` |
+| Auditor due in 2 days | Morning-report line, banner, Orders page line | `audit_soon` (first time only) |
+| Audit passed or failed | Morning-report line, notebook, Orders page | `audit_failed` (first fail only); pass has the badge "Spotless" |
 
 ## 5. Not decided yet
-Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Cinder Ridge (chapter 5) gets its welcome and cards when it's built.
+Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Cinder Ridge's mine, wild finds, truffles and pigs (steps 2 and 3 of Q-72) will add their cards when they are built.
 
 ## Changelog
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.
@@ -187,3 +210,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.43.0):** the Saltmere, Fernhollow and Hollis Bend welcomes each gain a forage page just before the Signpost page (Saltmere "Sea grass", Fernhollow "Forage around the mill", Hollis Bend "Forage in the fields"), so the Saltmere welcome is 6 pages and the other two have one more page. No other card changed.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
 - **20 Dec (v0.42.6):** ✅ new `hire_help` card outdoors after your first second-town building, the net loft or the log yard (Andrew). Staff now unlock with either (or the barn).
+- **21 Dec (v0.44.0):** ✅ Cinder Ridge (Q-72 step 1). New cards `ridge_hint`, `ridge_open`, `lodge_ask`, `lodge_supplier`, `audit_soon`, `audit_failed` and the Cinder Ridge welcome (6 pages); the ridge sign is a road-lock sign like the others; new badges.
