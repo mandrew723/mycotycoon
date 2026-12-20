@@ -243,7 +243,7 @@
         "fillTo": 30,
         "humidityCost": 1
       },
-      "description": "Humidifier and fan in one box for the tent's 8 bags. A second tent needs an add-on. Picking and mold stay with you.",
+      "description": "Humidifier and fan in one box for the tent's 8 bags. A second tent needs an add-on.",
       "rooms": [
         "tent",
         "tent2"

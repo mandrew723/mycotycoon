@@ -42,7 +42,7 @@ export function startHomemade(s: GameState, speciesId: string): string {
   const opens = s.homemadeStarted !== undefined && s.homemadeStarted + 1 === need;
   if (s.homemadeStarted !== undefined) s.homemadeStarted++;
   const boost = Math.round((HOMEMADE.compostYieldFactor - 1) * 100);
-  const msg = `You mix ${sp.name.toLowerCase()} spawn into a straw bag${rich ? ` with a scoop of rich compost (about ${boost}% more mushrooms)` : ''} and tie it shut. Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.${opens ? ` That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now.` : ''}`;
+  const msg = `${opens ? `That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now! ` : ''}You mix ${sp.name.toLowerCase()} spawn into a straw bag${rich ? ` with a scoop of rich compost (about ${boost}% more mushrooms)` : ''} and tie it shut. Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
   log(s, msg);
   return msg;
 }
