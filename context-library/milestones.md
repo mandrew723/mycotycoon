@@ -166,3 +166,18 @@ Old saves that have ever harvested never see these.
 
 
 **Welcome cards have Hide (v0.37.3).** A town welcome card has a Hide button that folds it to a small chip named after the town (e.g. "Port Bellows ▾"). While folded the game clock runs and the player can walk; tapping the chip opens the card again (clock held again) on the same page.
+
+
+**Playthrough check (v0.42.1, 20 Dec).** Every milestone and tip path was traced after PRs 56 to 60. Changes (all 🟡 until Andrew plays them):
+- **A card on screen stays until it's closed.** Before, a card earlier in the list could push the one you were reading off the screen and mark it "seen", which made cards flash up and vanish (for example after the Port Bellows welcome, the straw card appeared for a moment and was replaced by the wild-finds card). Now a newer card waits its turn. Milestones still never repeat.
+- **The day-1 bedtime tip isn't buried.** At 9 PM on day 1 the "while you wait" cards (forage, market, jobs, straw) hold back so the bedtime tip can show.
+- **Going outside before opening the kit no longer skips "Kit started".**
+- **New: `first_lost` (A lost kit).** If the first kit is lost to mold before it was ever picked, this card shows instead of "First sale, the hobby is earning!" (which used to show even though nothing had been sold). Points at the general store. The starter steps pick up again with the next kit.
+- **New: `field_guide` (The field guide).** Buying the Pocket field guide gets a card: read it in the Mycopedia; once Wren has checked a kind twice you can identify the next one yourself. Points at the Mycopedia.
+- **The bag opens while you're outdoors:** the Mist and Fan tip now has outdoor words ("head home") with Take me there.
+- **Wording:** the shed card says when the coast road bridge is still out ({coast_note}); the coast-road card no longer repeats "Port Bellows is growing" right after the town-level card; the straw card mentions grain spawn (a home-made bag needs both); the last starter tip says Activities has chores (odd jobs are on the job board in town).
+
+| ID | Sets it off | Card says | Points at |
+|---|---|---|---|
+| first_lost | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit on the shelf, or buy one at the general store (open {store}). Cut out mold the day you see it. | General store |
+| field_guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. | Mycopedia |

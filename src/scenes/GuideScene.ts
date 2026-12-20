@@ -83,7 +83,7 @@ export class GuideScene extends Phaser.Scene {
         const w = !hidden && this.place === 'map' && !host.guideWalking?.() ? Guide.takeWelcomeRequest(s) : null;
         if (w) this.openWelcome(w);
         else {
-          const tip = hidden ? null : Guide.currentTip(s, this.place);
+          const tip = hidden ? null : Guide.currentTip(s, this.place, this.lastTip);
           if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
         }
       }

@@ -329,7 +329,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshHud();
     this.refreshHoursBadges();
     this.checkTown();
-    Guide.mark(this.s, 'went_outside');
+    Guide.wentOutside(this.s);
     showGuide(this, this.s, 'map');
     // Sent here by a "Take me there" button in the cabin
     const wanted = Guide.takeWalkRequest();

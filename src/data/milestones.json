@@ -1,5 +1,5 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {coast_note} says whether the coast road bridge is fixed yet. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
@@ -35,7 +35,9 @@
       "id": "care",
       "name": "The bag opens",
       "tip": true,
-      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line."
+      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.",
+      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head home to give it a Mist and a Fan.",
+      "point": "cabin"
     },
     {
       "id": "daily",
@@ -67,7 +69,7 @@
       "id": "finale",
       "name": "The basics",
       "tip": true,
-      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has odd jobs for spare hours. Happy growing!",
+      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
       "map": "That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
@@ -101,7 +103,7 @@
       "id": "d2_straw",
       "name": "Make your own bags",
       "tip": true,
-      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}). Back home, tap Activities, then Prep the next batch, to make a grow bag of your own.",
+      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back home, tap Activities, then Prep the next batch, to make a grow bag of your own.",
       "point": "market",
       "gotIt": true
     },
@@ -109,6 +111,13 @@
       "id": "mold",
       "name": "First mold",
       "cabin": "Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away.",
+      "gotIt": true
+    },
+    {
+      "id": "first_lost",
+      "name": "A lost kit",
+      "text": "Your first kit was lost to mold. It happens to every grower! Start a fresh kit on the shelf, or buy one at the general store (open {store}). Cut out mold the day you see it.",
+      "point": "store",
       "gotIt": true
     },
     {
@@ -139,6 +148,13 @@
       "gotIt": true
     },
     {
+      "id": "field_guide",
+      "name": "The field guide",
+      "text": "Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself.",
+      "point": "mycopedia",
+      "gotIt": true
+    },
+    {
       "id": "two_kits",
       "name": "Two kits growing",
       "text": "Two kits going! A humidifier or a timer fan from the general store does the misting or fanning for you.",
@@ -162,7 +178,7 @@
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! When you're ready to sell more, follow the Coast Road east of Port Bellows to Saltmere.",
+      "text": "The shed is open for growing! When you're ready to sell more, follow the Coast Road east of Port Bellows to Saltmere. {coast_note}",
       "point": "sign-coast",
       "gotIt": true
     },
@@ -188,7 +204,7 @@
     {
       "id": "coast_open",
       "name": "The coast road opens",
-      "text": "Port Bellows is growing, and the town has fixed the coast road bridge! Saltmere is up the coast to the east.",
+      "text": "The town has fixed the coast road bridge! Saltmere is up the coast to the east, with a second market to sell at.",
       "point": "sign-coast",
       "gotIt": true
     },
