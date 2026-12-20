@@ -1657,21 +1657,25 @@ export class MapScene extends Phaser.Scene {
     const cartTotal = () => cartLines().reduce((sum, l) => sum + l.item.price * l.n, 0);
     const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn';
     const haveOf = (i: ShopItem) => (i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
-    const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
+    // One-time items leave the shelf once bought (Andrew, 20 Dec); kits and spawn stay. Tabs with nothing left disappear too.
+    const left = o.groups.map((g) => ({ ...g, items: g.items.filter((i) => !E.alreadyOwned(s, i)) })).filter((g) => g.items.length);
+    const groups = left.length ? left : o.groups.slice(0, 1).map((g) => ({ ...g, items: [] as ShopItem[] }));
+    const tab = Math.max(0, Math.min(o.tab, groups.length - 1));
     const perPage = 3; // three roomy rows, so words fit at a size a phone can read (20 Dec)
-    const items = o.groups[tab]?.items ?? [];
+    const items = groups[tab]?.items ?? [];
     const pages = Math.max(1, Math.ceil(items.length / perPage));
     const page = Math.max(0, Math.min(o.page, pages - 1));
     const n = G.kitsTotal(s);
     const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520);
     // Tabs: the open one is lit, the others are plain
-    const tabW = Math.min(140, Math.floor((580 - (o.groups.length - 1) * 8) / o.groups.length));
-    o.groups.forEach((g, k) => {
+    const tabW = Math.min(140, Math.floor((580 - (groups.length - 1) * 8) / groups.length));
+    groups.forEach((g, k) => {
       const on = k === tab;
       const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
       b.setSelected(on);
     });
+    if (!items.length) this.text(c, 190, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
     // The items on this page
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 136 + i * 82;

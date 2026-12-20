@@ -193,3 +193,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (Menu):** the Menu button "Save slots" is now "Home screen", and the line under the title reads "Your game saves automatically."
 - **20 Dec (shop):** the Pocket field guide is the first item in the general store and co-op lists until it is bought, then it leaves the shop (hideWhenOwned).
 - **20 Dec (market Buy):** the Port Bellows market's Hay cart button is now a Buy button in the bottom row. It opens a Buy list (src/data/marketBuy.json) with straw from Dell's hay cart for now.
+- **20 Dec (shops):** every shop (general store, co-op, shed, loft, log yard, barn, cannery) hides one-time items once bought; only kits and grain spawn stay on the shelf. A tab with nothing left disappears.
