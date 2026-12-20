@@ -10,6 +10,7 @@ import * as Rank from '../game/coopRank';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
+import marketBuy from '../data/marketBuy.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
@@ -1415,8 +1416,6 @@ export class MapScene extends Phaser.Scene {
       close();
       this.openMarket(m, p, ch, msg);
     };
-    // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
-    if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
     // Town level (Q-55): selling here helps the town grow, and a bigger town buys more
     const lv = townProgress(this.s, m);
     this.text(c, 176, top + 20, `Town level ${lv.level}`, 14, C.cream, 140);
@@ -1510,6 +1509,8 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
       reopen(0, {}, r);
     }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
+    // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Buy button (Andrew, 20 Dec)
+    if (home) this.button(c, 404, bottom, 216, 54, 'Buy', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
       this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
@@ -1551,6 +1552,24 @@ export class MapScene extends Phaser.Scene {
       groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openCoopShop(t, p, m),
     });
+  }
+
+  /** The Buy list at the Port Bellows market. Rows come from src/data/marketBuy.json; each opens its stall. */
+  private openMarketBuy() {
+    const B = marketBuy;
+    const { c, close, top } = this.modal(B.title, B.subtitle, 360);
+    const price = (t: string) => t.replace('{price}', String(G.HOMEMADE.farmer.strawPrice));
+    B.items.slice(0, 3).forEach((it, k) => {
+      const y = top + 84 + k * 80;
+      c.add(this.add.rectangle(176, y - 4, 608, 72, 0x000000, 0.18).setOrigin(0));
+      this.text(c, 192, y, it.name, 18, C.cream, 420);
+      this.text(c, 192, y + 24, `${it.from}. ${price(it.text)}`, 14, C.tan, 420).fitLines(2);
+      this.button(c, 640, y + 6, 130, 48, 'Open', () => {
+        close();
+        if (it.stall === 'hay') this.openHayCart();
+      }, C.button, C.buttonEdge);
+    });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
   }
 
   /** Dell Pruitt's hay cart at the Port Bellows market: straw bundles for home-made bags. */
