@@ -209,8 +209,8 @@ export interface GameState {
   staffPortobello?: boolean; // barn pickers wait for cremini to open into portobellos (default: pick them as cremini)
   // Wandering townsfolk (see src/game/townsfolk.ts): who you've talked to today, so each person gives one hint a day. Optional so older saves still load.
   talked?: { day: number; ids: string[] };
-  // The new-player guide (see src/game/guide.ts). Missing in saves from before it existed, so those never see tips.
-  guide?: { done: string[]; off?: boolean };
+  // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
+  guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
   supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number> };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.

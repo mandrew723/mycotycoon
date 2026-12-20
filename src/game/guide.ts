@@ -1,26 +1,46 @@
-// The new-player guide: which tip to show right now, and when each tip is done.
-// The words are in src/data/guide.json. No drawing here (that's src/scenes/GuideScene.ts).
-import GUIDE from '../data/guide.json';
+// The guide that runs the whole game: starter tips, milestones ("well done, here's the next step") and town welcomes.
+// WHICH card shows right now, and when each one is done, is decided here. The words are in src/data/milestones.json,
+// the full list is context-library/milestones.md. No drawing here (that's src/scenes/GuideScene.ts).
+import MS from '../data/milestones.json';
 import { hoursText } from './economy';
-import { needsCare } from './growLogic';
+import { needsCare, ECON, species } from './growLogic';
+import { LEVELS, townLevel, type TownId } from './townLevels';
+import * as T from './towns';
+import { activeOrder } from './orders';
+import { hoursOf } from './towns';
 import type { GameState } from './types';
 
 export type GuidePlace = 'cabin' | 'map';
 
-export interface GuideStep {
+export interface GuideEntry {
   id: string;
+  name?: string;
+  tip?: boolean; // titled "Tip" rather than "Milestone"
+  text?: string;
   cabin?: string;
   map?: string;
+  point?: string;
   gotIt?: boolean;
 }
 
+export interface WelcomePage { title: string; text: string; point?: string }
+interface WelcomeEntry { id: string; area: string; name: string; pages: WelcomePage[] }
+
 export interface Tip {
   id: string;
+  kind: 'tip' | 'milestone';
   text: string;
   gotIt: boolean;
+  point?: string;
 }
 
-export const GUIDE_TEXT = GUIDE as { title: string; skipLabel: string; gotItLabel: string; steps: GuideStep[]; extras: GuideStep[] };
+export interface Welcome { id: string; name: string; pages: WelcomePage[] }
+
+export const GUIDE_TEXT = MS as unknown as {
+  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; caughtUp: string;
+  welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
+  steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
+};
 
 function has(s: GameState, flag: string): boolean {
   return !!s.guide?.done.includes(flag);
@@ -31,11 +51,21 @@ export function mark(s: GameState, flag: string) {
   if (s.guide && !s.guide.done.includes(flag)) s.guide.done.push(flag);
 }
 
-/** Turns the tips off for this game. */
+/** Turns the tips and milestones off for this game. The Journey tab keeps working. */
 export function skipAll(s: GameState) {
   if (s.guide) s.guide.off = true;
 }
 
+// While a town welcome is open the clock stands still (reading is never a penalty).
+let holdClock = false;
+export const setClockHeld = (v: boolean) => { holdClock = v; };
+export const clockHeld = () => holdClock;
+
+// MapScene asks for a town welcome here; the guide shows it as soon as nothing else is in the way.
+let wanted = '';
+export const requestWelcome = (id: string) => { wanted = id; };
+
+const own = (s: GameState, id: string) => s.owned.includes(id);
 const anyGrow = (s: GameState) => s.grows.some((g) => g);
 const harvested = (s: GameState) => s.harvests.length > 0;
 const anyReady = (s: GameState) => s.grows.some((g) => g?.stage === 'ready');
@@ -46,65 +76,251 @@ const kitsLeft = (s: GameState) => Object.values(s.kitStock).some((n) => n > 0);
 const firstKitGone = (s: GameState) => !harvested(s) && anyGrow(s) && !growing(s) && !kitsLeft(s);
 const grownInBasket = (s: GameState) => s.basket.some((l) => !l.wild);
 const pastSealed = (s: GameState) => s.grows.some((g) => g && g.stage !== 'colonizing') || harvested(s);
+// First day only: once the clock reaches 9 PM (Andrew, 20 Dec) the guide suggests sleeping, never before
+const bedtimeNow = (s: GameState) => s.day === 1 && s.minutes >= 21 * 60;
+const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
+const booked = (s: GameState) => s.towns?.hollisbend?.booked;
+const certified = (s: GameState) => !!s.towns?.hollisbend?.certified;
+// A failed inspection books itself a week ahead; a fresh booking is for tomorrow
+const inspectionFailed = (s: GameState) => { const b = booked(s); return b !== undefined && b > s.day + 1; };
+const grownTown = (s: GameState): TownId | undefined => (Object.keys(LEVELS.names) as TownId[]).find((t) => townLevel(s, t) >= 2);
 
-/** When each step counts as done. Later milestones also finish earlier steps, so nobody gets stuck. */
+/** When each starter step counts as done. Later steps also finish earlier ones, so nobody gets stuck. */
 const DONE: Record<string, (s: GameState) => boolean> = {
   open_kit: (s) => anyGrow(s) || harvested(s),
-  wait: pastSealed,
+  wait: (s) => pastSealed(s) || has(s, 'went_outside') || bedtimeNow(s),
+  bedtime: (s) => has(s, 'slept') || s.day > 1 || pastSealed(s) || firstKitGone(s),
   care: (s) => (has(s, 'mist') && has(s, 'fan')) || harvested(s) || firstKitGone(s),
   daily: (s) => has(s, 'daily') || anyReady(s) || harvested(s) || firstKitGone(s),
   harvest: (s) => harvested(s) || firstKitGone(s),
   sell: (s) => (harvested(s) && !grownInBasket(s)) || firstKitGone(s),
+  store: (s) => has(s, 'store') || has(s, 'went_store'),
 };
 
-/** Steps that wait for the right moment before showing (no tip shows in the meantime). */
+/** Steps that wait for the right moment before showing (no card shows in the meantime). */
 const READY: Record<string, (s: GameState) => boolean> = {
+  bedtime: bedtimeNow,
   care: anyOpen,
   harvest: anyReady,
 };
 
-/** When one-off tips show (besides not being dismissed yet). */
-const EXTRA: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
+/** When milestones show (besides not being closed yet). */
+const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   explore: (s, place) => place === 'map' && !has(s, 'finale'),
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
   goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
+  first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
+  order_done: (s) => (s.stats?.ordersFilled ?? 0) > 0 && (s.ordersDone?.length ?? 0) > 0,
+  first_wild: (s) => (s.stats?.wildPicked ?? 0) > 0,
+  two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
+  rack: (s) => own(s, 'shelf_rack'),
+  tent: (s) => own(s, 'grow_tent'),
+  shed: (s) => own(s, 'shed_roof'),
+  shed_sealed: (s) => own(s, 'shed_walls'),
+  town_level: (s) => !!grownTown(s),
+  tess_asks: (s) => has(s, 'tess_asked') && !trial(s),
+  tess_done: trial,
+  permit: (s) => !!s.towns?.saltmere?.permit,
+  loft: (s) => own(s, 'loft_buy'),
+  letter: (s) => !!s.towns?.fernhollow?.letter,
+  member: (s) => !!s.towns?.fernhollow?.member,
+  logyard: (s) => own(s, 'logyard_buy'),
+  booked: (s) => booked(s) !== undefined && !inspectionFailed(s),
+  failed: inspectionFailed,
+  certified,
+  barn: (s) => own(s, 'barn_buy'),
+  contract: (s) => !!T.contract(s),
+};
+
+/** Milestones that close by themselves once their "next step" is done, even if the player never tapped Got it. */
+const CLOSE: Record<string, (s: GameState) => boolean> = {
+  first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
+  rack: (s) => own(s, 'grow_tent'),
+  tent: (s) => own(s, 'shed_roof'),
+  shed: (s) => s.visited.includes('coast'),
+  shed_sealed: (s) => own(s, 'cannery_buy'),
+  tess_asks: trial,
+  tess_done: (s) => !!s.towns?.saltmere?.permit,
+  letter: (s) => s.visited.includes('fernhollow'),
+  member: (s) => own(s, 'logyard_buy'),
+  booked: (s) => certified(s) || inspectionFailed(s),
+  failed: (s) => certified(s) || !inspectionFailed(s),
+  certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
 export function slept(s: GameState) {
+  mark(s, 'slept');
   if (DONE.care(s) && anyGrow(s)) mark(s, 'daily');
 }
 
-function fill(text: string): string {
-  return text.replace('{market}', hoursText('market'));
+// ---------- Words with real numbers in them ----------
+
+/** Fills {placeholders} from the game's data. Returns null if one can't be filled (the card is then left out). */
+function fill(text: string, s: GameState, id: string): string | null {
+  const vars: Record<string, () => string | undefined> = {
+    market: () => hoursText('market'),
+    store: () => hoursText('store'),
+    saltmere_market: () => hoursOf(T.SALT.market),
+    cafe: () => hoursOf(T.SALT.cafe),
+    coop: () => hoursOf(T.FERN.market),
+    grocer: () => hoursOf(T.HOLLIS.grocer),
+    permit: () => `$${T.SALT.permit.price}`,
+    loft: () => { const p = ECON.shop.find((i) => i.id === 'loft_buy')?.price; return p === undefined ? undefined : `$${p}`; },
+    membership: () => `$${T.FERN.membership.price}`,
+    certificate: () => `$${T.HOLLIS.certificate.price}`,
+    crate: () => `${T.HOLLIS.grocer.crateGrams / 1000} kg`,
+    due: () => T.HOLLIS.contract.dueWeekday,
+    tess_day: () => T.SALT.cafe.weekly.dueWeekday,
+    town: () => { const t = grownTown(s); return t ? LEVELS.names[t] : undefined; },
+    grams: () => (id === 'tess_asks' ? String(T.SALT.cafe.trial.grams) : id === 'first_order' ? String(activeOrder(s)?.cfg.grams ?? '') : undefined),
+    grade: () => (id === 'tess_asks' ? T.SALT.cafe.trial.minGrade : id === 'first_order' ? activeOrder(s)?.cfg.minGrade : undefined),
+    species: () => {
+      if (id === 'first_order') { const c = activeOrder(s)?.cfg; return c ? species(c.speciesId).name.toLowerCase() : undefined; }
+      if (id === 'contract') { const k = T.contract(s); return k ? species(k.speciesId).name.toLowerCase() : undefined; }
+      return undefined;
+    },
+    day: () => {
+      if (id === 'first_order') { const o = activeOrder(s)?.order; return o ? `day ${o.dueDay}` : undefined; }
+      if (id === 'failed') { const b = booked(s); return b === undefined ? undefined : String(b); }
+      return undefined;
+    },
+    crates: () => { const k = T.contract(s); return id === 'contract' && k ? String(k.crates) : undefined; },
+  };
+  let ok = true;
+  const out = text.replace(/\{(\w+)\}/g, (_m, k: string) => {
+    const v = vars[k]?.();
+    if (v === undefined || v === '') { ok = false; return ''; }
+    return v;
+  });
+  return ok ? out : null;
 }
 
-/** The tip to show in this place right now, or null for none. */
-export function currentTip(s: GameState, place: GuidePlace): Tip | null {
+function textFor(e: GuideEntry, place: GuidePlace | 'any'): string | undefined {
+  return place === 'any' ? e.text ?? e.cabin ?? e.map : e[place] ?? e.text;
+}
+
+function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | null {
+  const raw = textFor(e, place);
+  const text = raw ? fill(raw, s, e.id) : null;
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: !!e.gotIt, point: e.point } : null;
+}
+
+/** The card to show in this place right now, or null for none. With ignoreOff it also answers while cards are turned off (for the Journey tab). */
+function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false): Tip | null {
   const g = s.guide;
-  if (!g || g.off) return null;
-  // One-off tips for special moments come first
-  for (const x of GUIDE_TEXT.extras) {
-    const text = x[place];
-    if (text && !has(s, x.id) && EXTRA[x.id]?.(s, place)) return { id: x.id, text: fill(text), gotIt: !!x.gotIt };
+  if (!g || (g.off && !ignoreOff)) return null;
+  // Milestones for special moments come first, in file order
+  for (const e of GUIDE_TEXT.extras) {
+    if (has(s, e.id) || CLOSE[e.id]?.(s)) continue;
+    const due = place === 'any' ? DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map') : DUE[e.id]?.(s, place);
+    if (!due) continue;
+    const tip = toTip(e, s, place);
+    if (tip) return tip;
   }
   for (const step of GUIDE_TEXT.steps) {
     const done = DONE[step.id] ?? ((st: GameState) => has(st, step.id));
     if (done(s)) continue;
     if (READY[step.id] && !READY[step.id](s)) return null;
-    const text = step[place];
-    return text ? { id: step.id, text: fill(text), gotIt: !!step.gotIt } : null;
+    return toTip(step, s, place);
   }
   return null;
 }
 
-/** The player tapped Got it on a tip. */
+/** The card to show in this place right now, or null for none. */
+export function currentTip(s: GameState, place: GuidePlace): Tip | null {
+  return pick(s, place);
+}
+
+/** The player tapped Got it on a card. */
 export function dismiss(s: GameState, id: string) {
   mark(s, id);
 }
 
-/** A mold tip that was never dismissed counts as learned once the mold is cleaned up. */
+/** Called each time a card first shows: adds it to the journey log (the Journey tab). */
+export function shown(s: GameState, id: string) {
+  if (!s.guide) return;
+  const log = (s.guide.log ??= []);
+  if (!log.some((l) => l.id === id)) log.push({ id, day: s.day });
+}
+
+/** A mold tip that was never dismissed counts as learned once the mold is cleaned up. Milestones whose next step is done close by themselves. */
 export function tidy(s: GameState) {
-  if (s.guide && has(s, 'mold_seen') && !s.grows.some((x) => x?.contamination)) mark(s, 'mold');
-  if (s.guide && s.grows.some((x) => x?.contamination)) mark(s, 'mold_seen');
+  if (!s.guide) return;
+  if (has(s, 'mold_seen') && !s.grows.some((x) => x?.contamination)) mark(s, 'mold');
+  if (s.grows.some((x) => x?.contamination)) mark(s, 'mold_seen');
+  // (Only ones that have come due: a milestone whose moment hasn't come yet isn't closed.)
+  for (const e of GUIDE_TEXT.extras) {
+    if (has(s, e.id) || !CLOSE[e.id]?.(s)) continue;
+    if (DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map') || s.guide.log?.some((l) => l.id === e.id)) mark(s, e.id);
+  }
+}
+
+// ---------- Town welcomes ----------
+
+function viewWelcome(s: GameState, w: WelcomeEntry): Welcome | null {
+  const pages: WelcomePage[] = [];
+  for (const p of w.pages) {
+    const text = fill(p.text, s, w.id);
+    if (text === null) return null; // a number can't be filled in: leave the card out
+    pages.push({ title: p.title, text, point: p.point });
+  }
+  return { id: w.id, name: w.name, pages };
+}
+
+/** The welcome for a map area, if this game still owes it (not turned off, not seen yet). */
+export function welcomeFor(s: GameState, areaId: string): Welcome | null {
+  if (!s.guide || s.guide.off) return null;
+  const w = GUIDE_TEXT.welcomes.find((x) => x.area === areaId && !has(s, x.id));
+  return w ? viewWelcome(s, w) : null;
+}
+
+/** Any welcome by id, for reading again from the Journey tab. */
+export function welcomeById(s: GameState, id: string): Welcome | null {
+  const w = GUIDE_TEXT.welcomes.find((x) => x.id === id);
+  return w ? viewWelcome(s, w) : null;
+}
+
+/** The welcome the map asked for, once, if it's still wanted. */
+export function takeWelcomeRequest(s: GameState): Welcome | null {
+  const id = wanted;
+  wanted = '';
+  if (!id || !s.guide || s.guide.off || has(s, id)) return null;
+  return welcomeById(s, id);
+}
+
+// ---------- The Journey tab ----------
+
+export interface JourneyRow { id: string; day: number; name: string; text: string | null; welcome: boolean }
+
+/** The next step (or null if all caught up), and every card shown so far, newest first. Works with cards turned off. */
+export function journey(s: GameState): { next: string | null; rows: JourneyRow[] } {
+  const next = pick(s, 'cabin', true) ?? pick(s, 'map', true) ?? pick(s, 'any', true);
+  const rows = [...(s.guide?.log ?? [])].reverse().map((l): JourneyRow => {
+    const w = GUIDE_TEXT.welcomes.find((x) => x.id === l.id);
+    if (w) return { id: l.id, day: l.day, name: `Welcome to ${w.name}`, text: null, welcome: true };
+    const e = [...GUIDE_TEXT.extras, ...GUIDE_TEXT.steps].find((x) => x.id === l.id);
+    const tip = e ? toTip(e, s, 'any') : null;
+    return { id: l.id, day: l.day, name: e?.name ?? l.id, text: tip?.text ?? null, welcome: false };
+  });
+  return { next: next?.text ?? null, rows };
+}
+
+// ---------- Old saves ----------
+
+/**
+ * Saves from before the guide: give them one, with everything they're already past marked done, so no flood of cards.
+ * Town welcomes stay un-done, so each shows once on the next walk into that town.
+ */
+export function seed(s: GameState) {
+  s.guide = { done: [], log: [] };
+  const past = harvested(s);
+  for (const step of GUIDE_TEXT.steps) {
+    const done = DONE[step.id] ?? (() => false);
+    if (past || done(s)) mark(s, step.id);
+  }
+  mark(s, 'explore');
+  for (const e of GUIDE_TEXT.extras) {
+    if (DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map')) mark(s, e.id);
+  }
 }

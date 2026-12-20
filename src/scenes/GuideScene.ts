@@ -3,27 +3,31 @@ import * as Guide from '../game/guide';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
+import { bannerBusy } from '../ui/goalArt';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { popupOpen } from './PopupScene';
 
-/** What a screen tells the guide: where a button is, and whether a menu is covering the screen. */
+/** What a screen tells the guide: where a button or building is (in screen coordinates), and whether a menu is covering the screen. */
 export interface GuideHost extends Phaser.Scene {
-  guideTarget(tipId: string): Phaser.Geom.Rectangle | undefined;
+  guideTarget(tipId: string, point?: string): Phaser.Geom.Rectangle | undefined;
   guideBusy(): boolean;
 }
 
-// Where the tip card sits: on the cabin's left wall, and at the top right outdoors.
+// Where the card sits: on the cabin's left wall, and at the top right outdoors (town welcomes are a bit wider).
 const CARD = { cabin: { x: 16, y: 66, w: 312 }, map: { x: 632, y: 62, w: 312 } };
+const WELCOME = { x: 556, y: 62, w: 388 };
 
-// The new-player guide: a small tip card that runs on top of the cabin or map screen.
-// It never pauses the clock and only catches taps on the card itself.
-// Which tip shows when is decided in src/game/guide.ts; the words are in src/data/guide.json.
+// The guide: a small card that runs on top of the cabin or map screen (starter tips, milestones, town welcomes).
+// Tips and milestones never pause the clock; a town welcome does, so reading is never a penalty.
+// Which card shows when is decided in src/game/guide.ts; the words are in src/data/milestones.json.
 export class GuideScene extends Phaser.Scene {
   private host?: GuideHost;
   private s?: GameState;
   private place: Guide.GuidePlace = 'cabin';
   private card?: Phaser.GameObjects.Container;
   private tipId = '';
+  private point?: string;
+  private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics;
   private since = 0;
   private skipArmed = -Infinity;
@@ -33,9 +37,10 @@ export class GuideScene extends Phaser.Scene {
   }
 
   create() {
-    this.outline = this.add.graphics().setDepth(1);
+    this.outline = this.add.graphics().setDepth(3);
     this.tipId = '';
     this.card = undefined;
+    this.welcome = undefined;
   }
 
   /** Called by each screen as it opens. */
@@ -44,39 +49,51 @@ export class GuideScene extends Phaser.Scene {
     this.s = s;
     this.place = place;
     this.since = 1000; // check straight away
+    this.welcome = undefined;
+    Guide.setClockHeld(false);
     this.clearCard();
   }
 
   update(_t: number, delta: number) {
     const host = this.host, s = this.s;
     if (!host || !s || !this.outline) return;
-    const hidden = !host.sys.isActive() || host.guideBusy() || popupOpen(host);
+    const hidden = !host.sys.isActive() || host.guideBusy() || popupOpen(host) || bannerBusy(host);
     this.since += delta;
     if (this.since >= 250) {
       this.since = 0;
       Guide.tidy(s);
-      const tip = hidden ? null : Guide.currentTip(s, this.place);
-      if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
+      if (!this.welcome) {
+        // A town welcome the map asked for goes first, once nothing is in the way
+        const w = !hidden && this.place === 'map' ? Guide.takeWelcomeRequest(s) : null;
+        if (w) this.openWelcome(w);
+        else {
+          const tip = hidden ? null : Guide.currentTip(s, this.place);
+          if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
+        }
+      }
     }
     this.card?.setVisible(!hidden);
-    this.drawOutline(hidden ? undefined : this.tipId ? host.guideTarget(this.tipId) : undefined);
+    this.drawPoint(hidden || !this.card ? undefined : host.guideTarget(this.tipId, this.point));
   }
 
   private clearCard() {
     this.card?.destroy();
     this.card = undefined;
     this.tipId = '';
+    this.point = undefined;
   }
 
   private showTip(tip: Guide.Tip | null) {
     this.clearCard();
     if (!tip || !this.s) return;
     this.tipId = tip.id;
+    this.point = tip.point;
+    Guide.shown(this.s, tip.id);
     const T = Guide.GUIDE_TEXT;
     const { x, y, w } = CARD[this.place];
     const c = this.add.container(x, y).setDepth(2);
     const pad = 14;
-    const title = this.add.text(pad, 10, T.title, { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) });
+    const title = this.add.text(pad, 10, tip.kind === 'tip' ? T.title : T.milestoneTitle, { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) });
     const body = this.add.text(pad, 38, tip.text, {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
     });
@@ -85,14 +102,16 @@ export class GuideScene extends Phaser.Scene {
     // The card itself catches taps, so tapping it doesn't walk you somewhere on the map
     const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
     const skip = this.add.text(pad, rowY + 22, T.skipLabel, {
-      fontFamily: SANS, fontSize: '15px', color: hex(C.tan), padding: { x: 0, y: 10 },
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan), padding: { x: 0, y: 10 },
     }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     // Turning tips off takes two taps, so one stray tap doesn't lose them
     skip.on('pointerup', () => {
       const wait = this.time.now - this.skipArmed;
       if (wait < 300 || wait > 5000) {
         this.skipArmed = this.time.now;
-        skip.setText('Turn tips off? Tap again').setColor(hex(C.amber));
+        skip.setText(T.skipConfirm).setColor(hex(C.amber));
+        // The longer words need the room next to Got it
+        skip.setWordWrapWidth(w - pad * 2 - (tip.gotIt ? 130 : 0));
         return;
       }
       Guide.skipAll(this.s!);
@@ -114,14 +133,68 @@ export class GuideScene extends Phaser.Scene {
     this.card = c;
   }
 
-  /** A glowing frame around the button the tip is about, with a bobbing arrow pointing at it. */
-  private drawOutline(r?: Phaser.Geom.Rectangle) {
+  // ---------- Town welcome: several short pages, the arrow moves to each building ----------
+
+  private openWelcome(w: Guide.Welcome) {
+    if (!this.s) return;
+    this.clearCard();
+    this.welcome = { w, page: 0 };
+    Guide.setClockHeld(true);
+    Guide.shown(this.s, w.id);
+    this.drawWelcome();
+  }
+
+  private drawWelcome() {
+    const wel = this.welcome, s = this.s;
+    if (!wel || !s) return;
+    this.card?.destroy();
+    const T = Guide.GUIDE_TEXT.welcomeButtons;
+    const p = wel.w.pages[wel.page];
+    const last = wel.page === wel.w.pages.length - 1;
+    const { x, y, w } = WELCOME;
+    const c = this.add.container(x, y).setDepth(2);
+    const pad = 16;
+    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 110 } });
+    const count = this.add.text(w - pad, 14, T.pageOf.replace('{n}', String(wel.page + 1)).replace('{total}', String(wel.w.pages.length)), {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
+    }).setOrigin(1, 0);
+    const body = this.add.text(pad, 44, p.text, {
+      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
+    });
+    const rowY = 44 + Math.max(body.height, 72) + 12;
+    const h = rowY + 44 + 12;
+    const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.96).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
+    c.add([bg, title, count, body]);
+    if (wel.page > 0) c.add(new Button(this, pad, rowY, 110, 44, T.back, () => { wel.page--; this.drawWelcome(); }));
+    c.add(new Button(this, w - pad - 130, rowY, 130, 44, last ? T.done : T.next, () => {
+      if (!last) { wel.page++; this.drawWelcome(); return; }
+      Guide.mark(s, wel.w.id);
+      saveGame(s);
+      this.welcome = undefined;
+      Guide.setClockHeld(false);
+      this.clearCard();
+    }));
+    this.card = c;
+    this.tipId = wel.w.id;
+    this.point = p.point;
+  }
+
+  // ---------- The glowing frame and arrow ----------
+
+  /** "Show me": a glowing frame and bobbing arrow on the thing the card is about, or an arrow at the screen edge if it's off screen. */
+  private drawPoint(r?: Phaser.Geom.Rectangle) {
     const g = this.outline.clear();
     if (!r) return;
+    const screen = new Phaser.Geom.Rectangle(0, 56, 960, 484);
+    if (Phaser.Geom.Rectangle.Overlaps(screen, r)) this.drawOutline(g, r);
+    else this.drawEdgeArrow(g, r);
+  }
+
+  private drawOutline(g: Phaser.GameObjects.Graphics, r: Phaser.Geom.Rectangle) {
     const t = this.time.now / 1000;
     const glow = 0.7 + 0.3 * Math.sin(t * 5);
     g.lineStyle(4, C.amber, glow).strokeRoundedRect(r.x - 5, r.y - 5, r.width + 10, r.height + 10, 10);
-    const cx = r.centerX;
+    const cx = Phaser.Math.Clamp(r.centerX, 20, 940);
     const bob = Math.sin(t * 5) * 5;
     g.fillStyle(C.amber, 1).lineStyle(3, 0x3a2414, 1);
     if (r.y > 90) {
@@ -133,6 +206,23 @@ export class GuideScene extends Phaser.Scene {
       g.fillTriangle(cx - 14, tip + 22, cx + 14, tip + 22, cx, tip).strokeTriangle(cx - 14, tip + 22, cx + 14, tip + 22, cx, tip);
     }
   }
+
+  /** A small amber arrow just inside the screen edge, pointing the way to something off screen. */
+  private drawEdgeArrow(g: Phaser.GameObjects.Graphics, r: Phaser.Geom.Rectangle) {
+    const cx = 480, cy = 300;
+    const ang = Math.atan2(r.centerY - cy, r.centerX - cx);
+    // Walk out from the middle until we hit the inset screen edge
+    const hx = 450, hy = 205; // stays clear of the top bar and the bottom buttons
+    const k = Math.min(hx / Math.max(Math.abs(Math.cos(ang)), 0.001), hy / Math.max(Math.abs(Math.sin(ang)), 0.001));
+    const bob = Math.sin(this.time.now / 200) * 4;
+    const px = cx + Math.cos(ang) * (k + bob), py = cy + Math.sin(ang) * (k + bob);
+    const tip = { x: px + Math.cos(ang) * 16, y: py + Math.sin(ang) * 16 };
+    const base = (d: number) => ({ x: px - Math.cos(ang) * 14 + Math.cos(ang + d) * 0, y: py - Math.sin(ang) * 14 });
+    const b = base(0);
+    const nx = -Math.sin(ang) * 16, ny = Math.cos(ang) * 16;
+    g.fillStyle(C.amber, 1).lineStyle(3, 0x3a2414, 1);
+    g.fillTriangle(tip.x, tip.y, b.x + nx, b.y + ny, b.x - nx, b.y - ny).strokeTriangle(tip.x, tip.y, b.x + nx, b.y + ny, b.x - nx, b.y - ny);
+  }
 }
 
 /** Shows the guide on top of a screen (call from the screen's create). Games with tips off never start it. */
@@ -140,7 +230,7 @@ export function showGuide(host: GuideHost, s: GameState, place: Guide.GuidePlace
   const sm = host.scene;
   const attach = () => (sm.get('Guide') as GuideScene).attach(host, s, place);
   if (sm.isActive('Guide')) {
-    // Always switch to this game, even one without tips, so a tip from another save slot never lingers
+    // Always switch to this game, even one without tips, so a card from another save slot never lingers
     attach();
   } else {
     if (!s.guide || s.guide.off) return;

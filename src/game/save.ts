@@ -5,6 +5,7 @@ import { ECON, addSpots, spotsIn } from './growLogic';
 import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 import { quietStart } from './goals';
+import { seed as seedGuide } from './guide';
 
 export const SLOT_COUNT = 4;
 // Before save slots there was one save under this name. It moves into slot 1.
@@ -88,6 +89,7 @@ function upgrade(raw: string | null): GameState | null {
         if (have > 0 && have < 8) addSpots(s, room, 8 - have);
       }
     }
+    if (!s.guide) seedGuide(s); // saves from before the guide: mark what they've passed done, so no flood of cards
     quietStart(s); // saves from before goals: count what they already did, without a pile of banners
     return s;
   } catch {

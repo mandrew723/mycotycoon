@@ -243,7 +243,7 @@ export class GrowScene extends Phaser.Scene {
   }
 
   /** For the new-player guide: the button or bag a tip is about. */
-  guideTarget(tipId: string): Phaser.Geom.Rectangle | undefined {
+  guideTarget(tipId: string, point?: string): Phaser.Geom.Rectangle | undefined {
     const shown = this.slots.filter((sl) => sl.bag.visible);
     switch (tipId) {
       case 'open_kit': {
@@ -259,12 +259,16 @@ export class GrowScene extends Phaser.Scene {
         const b = this.slotSpots.find((x) => this.s.grows[x.i]?.stage === 'ready');
         return b ? new Phaser.Geom.Rectangle(b.x - 58, b.baseY - 128, 116, 132) : undefined;
       }
-      case 'wait': return Phaser.Geom.Rectangle.Union(this.outsideBtn.area(), this.sleepBtn.area());
-      case 'daily': return this.sleepBtn.area();
+      case 'wait': return this.outsideBtn.area();
+      case 'daily':
+      case 'bedtime': return this.sleepBtn.area();
       case 'sell': return this.outsideBtn.area();
       case 'goals': return this.goalsBtn.area();
       case 'mold': return this.cleanBtn.area();
-      default: return undefined;
+      default:
+        // A milestone about somewhere outdoors points at the door; Mycopedia is its own button here
+        if (!point) return undefined;
+        return point === 'mycopedia' ? this.goalsBtn.area() : this.outsideBtn.area();
     }
   }
 
