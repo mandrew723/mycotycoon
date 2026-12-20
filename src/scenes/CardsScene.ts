@@ -258,7 +258,8 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private heading(title: string, sub: string, x = this.mode === 'basket' || this.mode === 'kits' ? 480 : 720) {
-    this.add.text(x, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    // The Mycopedia pages have no title (it ran under the page buttons); only the basket shows one
+    if (this.mode === 'basket') this.add.text(x, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }
 
@@ -313,8 +314,8 @@ export class CardsScene extends Phaser.Scene {
     });
     const waiting = this.s.finds?.length ?? 0;
     this.footer(
-      (waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows. ` : '')
-      + `Once ${FORAGE.expert.name} confirms a mushroom, you know it on sight. ${FORAGE.safetyNote}`,
+      (waiting ? `${waiting} new find${waiting > 1 ? 's' : ''} waiting for ${FORAGE.expert.name} in Port Bellows.\n` : '')
+      + FORAGE.safetyNote,
     );
   }
 

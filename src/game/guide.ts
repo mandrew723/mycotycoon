@@ -111,7 +111,6 @@ const READY: Record<string, (s: GameState) => boolean> = {
 
 /** When milestones show (besides not being closed yet). */
 const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
-  explore: (s, place) => place === 'map' && !has(s, 'finale'),
   // Day 2 onwards while the first kit is sealed: a walk through what else there is to do (one card at a time, in this order)
   d2_forage: (s) => sealedFirst(s) && (s.stats?.wildPicked ?? 0) === 0,
   d2_market: (s) => sealedFirst(s) && wildInBasket(s) && has(s, 'first_wild'), // after Wren's card
@@ -337,7 +336,6 @@ export function seed(s: GameState) {
     const done = DONE[step.id] ?? (() => false);
     if (past || done(s)) mark(s, step.id);
   }
-  mark(s, 'explore');
   for (const e of GUIDE_TEXT.extras) {
     if (DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map')) mark(s, e.id);
   }

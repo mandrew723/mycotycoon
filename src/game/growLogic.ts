@@ -777,8 +777,7 @@ export const canSleepNow = (s: GameState): boolean => s.minutes >= TIME.sleepFro
 /** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
 export function sleepLabel(s: GameState): string {
   if (!canSleepNow(s)) return `Sleep ${TIME.sleepFromHour - 12} PM`;
-  if (!canSleepThrough(s)) return 'Sleep';
-  return 'Skip days'; // sleeps until a kit changes stage (short, so it reads on a phone)
+  return 'Sleep'; // when nothing needs care, one tap still sleeps until something changes
 }
 
 /**
