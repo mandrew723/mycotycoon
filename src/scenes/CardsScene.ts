@@ -65,6 +65,8 @@ export class CardsScene extends Phaser.Scene {
     this.s = data.s;
     this.page = 0;
     this.guidePage = undefined;
+    this.tabScroll = 0;
+    this.tabDrag = undefined;
     this.kitsTab = 'kits'; // the menu always opens on the Kits tab
     this.building = this.s.inside ?? 'cabin'; // opens on the building you're standing in
     this.message = '';
@@ -75,12 +77,31 @@ export class CardsScene extends Phaser.Scene {
     loadBagSheets(this);
     if (!this.textures.exists('ui-supplies')) this.load.spritesheet('ui-supplies', 'assets/pixel/ui-supplies.png', { frameWidth: 48, frameHeight: 48 });
     if (!this.textures.exists('ui-ribbons')) this.load.spritesheet('ui-ribbons', 'assets/pixel/ui-ribbons.png', { frameWidth: 16, frameHeight: 16 });
+    // The Pocket Field Guide: the book (art #70) and its open pages (art #71)
+    if (!this.textures.exists('item-field-guide')) this.load.image('item-field-guide', 'assets/pixel/item-field-guide.png');
+    if (!this.textures.exists('fieldguide-page')) this.load.image('fieldguide-page', 'assets/pixel/fieldguide-page.png');
   }
 
   create() {
-    crisp(this, [...K.allArt(), 'ui-ribbons', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
+    crisp(this, [...K.allArt(), 'ui-ribbons', 'item-field-guide', 'fieldguide-page', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
     this.draw();
+    // Swipe or drag the tab row sideways (phone and mouse)
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      const d = this.tabDrag;
+      if (!d || p.y < 14 || p.y > 74 || p.x < d.viewX || p.x > d.viewX + d.viewW) return;
+      this.swipe = { down: true, startX: p.x, startScroll: d.scroll() };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      const d = this.tabDrag;
+      if (!d || !this.swipe.down) return;
+      if (Math.abs(p.x - this.swipe.startX) > 8) d.setDragged();
+      if (d.isDragged()) d.move(this.swipe.startScroll - (p.x - this.swipe.startX));
+    });
+    this.input.on('pointerup', () => {
+      this.swipe.down = false;
+      this.time.delayedCall(0, () => this.tabDrag?.clear());
+    });
     const close = () => this.scene.stop();
     this.input.keyboard?.once('keydown-ESC', close);
   }
@@ -88,7 +109,10 @@ export class CardsScene extends Phaser.Scene {
   private draw() {
     this.children.removeAll(true);
     this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
-    framePanel(this, 24, 16, 912, 508);
+    // An open field guide page is drawn as the open book itself (fieldguide-page art #71), filling the screen
+    const book = this.bookOpen();
+    if (book) this.add.image(0, 0, 'fieldguide-page').setOrigin(0).setScale(ART_SCALE);
+    else framePanel(this, 24, 16, 912, 508);
     if (this.mode === 'catalog') this.drawCatalog();
     else if (this.mode === 'goals') this.drawGoals();
     else if (this.mode === 'badges') this.drawBadges();
@@ -98,8 +122,14 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'journey') this.drawJourney();
     else if (this.mode === 'fieldguide') this.drawFieldGuide();
     else this.drawBasket();
+    if (book) return; // the book page has its own buttons along the bottom
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
+  }
+
+  /** True while a field guide page is open and the open-book picture is there to draw it on. */
+  private bookOpen(): boolean {
+    return this.mode === 'fieldguide' && this.guidePage !== undefined && FG.hasFieldGuide(this.s) && this.textures.exists('fieldguide-page');
   }
 
   /** Tabs to flip between the catalog, the goals and the badges. */
@@ -107,8 +137,30 @@ export class CardsScene extends Phaser.Scene {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
     const list: [Mode, string][] = [['catalog', 'Catalog'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook'], ['fieldguide', 'Field guide']];
+    // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
+    const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
+    const total = list.length * STEP - (STEP - TAB_W);
+    const scrolls = total > FULL_W;
+    const viewX = scrolls ? FULL_X + 40 : FULL_X;
+    const viewW = scrolls ? FULL_W - 80 : FULL_W;
+    const maxScroll = Math.max(0, total - viewW);
+    // Keep the open tab in view
+    const at = list.findIndex(([m]) => m === this.mode) * STEP;
+    if (at < this.tabScroll) this.tabScroll = at;
+    else if (at + TAB_W > this.tabScroll + viewW) this.tabScroll = at + TAB_W - viewW;
+    this.tabScroll = Phaser.Math.Clamp(this.tabScroll, 0, maxScroll);
+
+    const strip = this.add.container(viewX - this.tabScroll, 0);
+    const maskG = this.make.graphics({ x: 0, y: 0 }, false);
+    maskG.fillStyle(0xffffff).fillRect(viewX - 2, 0, viewW + 4, 80);
+    strip.setMask(maskG.createGeometryMask());
+    let dragged = false;
+    this.tabDrag = undefined;
+    strip.once('destroy', () => maskG.destroy());
+    const inView = (i: number) => i * STEP - this.tabScroll >= -4 && i * STEP + TAB_W - this.tabScroll <= viewW + 4 + 2;
     list.forEach(([mode, label], i) => {
-      const b = new Button(this, 36 + i * 92, 24, 90, 40, label, () => {
+      const b = new Button(this, i * STEP, 24, TAB_W, 40, label, () => {
+        if (dragged || !inView(i) && scrolls) return; // a swipe isn't a tap, and half-hidden tabs stay shut
         if (this.mode === mode) return;
         this.mode = mode;
         this.page = 0;
@@ -116,11 +168,22 @@ export class CardsScene extends Phaser.Scene {
         this.message = '';
         this.draw();
       }, mode === this.mode ? C.button : C.plain, C.plainEdge);
-      if (mode === this.mode) b.setAlpha(1);
-      else b.setAlpha(0.75);
+      b.setAlpha(mode === this.mode ? 1 : 0.75);
+      strip.add(b);
     });
+    if (!scrolls) return;
+    const move = (to: number) => { this.tabScroll = Phaser.Math.Clamp(to, 0, maxScroll); strip.x = viewX - this.tabScroll; refresh(); };
+    const left = new Button(this, FULL_X, 24, 36, 40, '◀', () => move(this.tabScroll - STEP * 2), C.plain, C.plainEdge);
+    const right = new Button(this, FULL_X + FULL_W - 36, 24, 36, 40, '▶', () => move(this.tabScroll + STEP * 2), C.plain, C.plainEdge);
+    const refresh = () => { left.setEnabled(this.tabScroll > 0); right.setEnabled(this.tabScroll < maxScroll); };
+    refresh();
+    this.tabDrag = { viewX, viewW, move, isDragged: () => dragged, clear: () => { dragged = false; }, setDragged: () => { dragged = true; }, scroll: () => this.tabScroll };
   }
 
+  private tabScroll = 0;
+  /** Set while the tab row is wide enough to scroll; the swipe handlers in create() use it. */
+  private tabDrag?: { viewX: number; viewW: number; move: (to: number) => void; isDragged: () => boolean; clear: () => void; setDragged: () => void; scroll: () => number };
+  private swipe = { down: false, startX: 0, startScroll: 0 };
   private message = '';
 
   /** The Journey page: the next step to take, then every milestone and town welcome so far (newest first). Works with tips turned off. */
@@ -332,9 +395,10 @@ export class CardsScene extends Phaser.Scene {
     const F = FG.FIELD_GUIDE;
     if (!FG.hasFieldGuide(s)) {
       // Not bought yet: say what it is and where to get it
-      framePanel(this, 200, 110, 560, 300, UI.paperPanel);
-      this.add.text(480, 138, F.locked.title, { fontFamily: SERIF, fontSize: '24px', color: INK }).setOrigin(0.5, 0);
-      this.add.text(480, 190, F.locked.text.replace('{price}', String(FG.fieldGuidePrice())), {
+      framePanel(this, 200, 92, 560, 356, UI.paperPanel);
+      if (this.textures.exists('item-field-guide')) this.add.image(480, 108, 'item-field-guide').setOrigin(0.5, 0).setScale(ART_SCALE);
+      this.add.text(480, 210, F.locked.title, { fontFamily: SERIF, fontSize: '24px', color: INK }).setOrigin(0.5, 0);
+      this.add.text(480, 250, F.locked.text.replace('{price}', String(FG.fieldGuidePrice())), {
         fontFamily: SANS, fontSize: '18px', color: INK_SOFT, align: 'center', wordWrap: { width: 480 }, lineSpacing: 6,
       }).setOrigin(0.5, 0);
       return;
@@ -371,6 +435,7 @@ export class CardsScene extends Phaser.Scene {
 
   /** One page of the field guide: picture and name on the left, the four sections on the right. */
   private drawGuidePage(pages: FG.FieldGuidePage[], n: number) {
+    if (this.bookOpen()) return this.drawBookPage(pages, n);
     const F = FG.FIELD_GUIDE;
     const p = pages[n];
     // Flip through the book
@@ -414,6 +479,57 @@ export class CardsScene extends Phaser.Scene {
     }
     new Button(this, LEFT, 462, 190, 50, '◀ All pages', () => { this.guidePage = undefined; this.draw(); }, C.plain, C.plainEdge);
     this.add.text(LEFT + 206, 470, FORAGE.safetyNote, { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 500 }, lineSpacing: 2 });
+  }
+
+  /**
+   * One field guide page drawn on the open book (fieldguide-page art, shown 2x so it fills the screen).
+   * Left page: name, the picture in the book's frame, Latin name, rarity and whether you've found it.
+   * Right page: how to know it, where to look, look-alikes, growing it. Buttons sit on the wooden table below.
+   */
+  private drawBookPage(pages: FG.FieldGuidePage[], n: number) {
+    const F = FG.FIELD_GUIDE;
+    const p = pages[n];
+    const LX = 258, LW = 360; // middle and width of the left page's writing
+    this.add.text(LX, 50, p.hidden ? '???' : p.name, { fontFamily: SERIF, fontSize: '24px', color: INK, align: 'center', wordWrap: { width: LW } }).setOrigin(0.5, 0);
+    if (p.art && this.textures.exists(p.art)) {
+      const img = this.add.image(LX, 184, p.art).setScale(ART_SCALE * 1.5); // sits in the frame printed on the page
+      if (p.hidden) img.setTintFill(SHADOW).setAlpha(0.8);
+    }
+    let y = 288;
+    const left = (text: string, size: number, color: string, font = SANS, style = '') => {
+      const t = this.add.text(LX, y, text, { fontFamily: font, fontSize: `${size}px`, color, fontStyle: style, align: 'center', wordWrap: { width: LW } }).setOrigin(0.5, 0);
+      y += t.height + 6;
+      return t;
+    };
+    if (!p.hidden) left(p.latin, 16, INK_SOFT, SANS, 'italic');
+    left(p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 17, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
+    left(p.found, 17, p.known ? '#2f6a2f' : INK_SOFT);
+    this.add.text(LX, 470, FORAGE.safetyNote, { fontFamily: SANS, fontSize: '14px', color: INK_SOFT, align: 'center', wordWrap: { width: LW }, lineSpacing: 2 }).setOrigin(0.5, 1);
+    // Right page
+    const RX = 512, RW = 384, TOP = 44, BOTTOM = 472;
+    if (p.hidden) {
+      this.add.text(RX, TOP + 20, p.rumourText ?? '', { fontFamily: SANS, fontSize: '18px', color: INK_SOFT, wordWrap: { width: RW }, lineSpacing: 6 });
+    } else {
+      const parts = (['look', 'find', 'lookalikes', 'grow'] as const).map((k) => [F.sections[k], p[k]] as const);
+      const objs: Phaser.GameObjects.Text[] = [];
+      let ry = TOP;
+      for (const [title, body] of parts) {
+        const h = this.add.text(RX, ry, title, { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+        const b = this.add.text(RX, ry + 24, body, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: RW }, lineSpacing: 2 });
+        objs.push(h, b);
+        ry += 24 + b.height + 12;
+      }
+      // Too long for the page? Pull the sections a little closer together (never smaller text)
+      if (ry > BOTTOM) {
+        const squeeze = (ry - BOTTOM) / (parts.length - 1);
+        objs.forEach((o, i) => o.setY(o.y - squeeze * Math.floor(i / 2)));
+      }
+    }
+    // Along the bottom, on the table: back to the list, flip pages, close
+    new Button(this, 36, 490, 190, 44, '◀ All pages', () => { this.guidePage = undefined; this.draw(); }, C.plain, C.plainEdge);
+    new Button(this, 380, 490, 70, 44, '◀', () => { this.guidePage = n - 1; this.draw(); }).setEnabled(n > 0);
+    new Button(this, 510, 490, 70, 44, '▶', () => { this.guidePage = n + 1; this.draw(); }).setEnabled(n < pages.length - 1);
+    new Button(this, 784, 490, 140, 44, 'Close', () => this.scene.stop());
   }
 
   // ---------- Your kits menu: the Kits tab and the Growing tab ----------
