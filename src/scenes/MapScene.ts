@@ -52,7 +52,7 @@ interface MapData {
   areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
-  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; area: string; at: number[] }[] };
+  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; note?: string; icon?: string; area: string; at: number[] }[] };
   rows: string[];
   objects: MapObject[];
 }
@@ -115,6 +115,8 @@ export class MapScene extends Phaser.Scene {
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  /** The foraging note (and its picture), bottom left. */
+  private toastPic: Phaser.GameObjects.GameObject[] = [];
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
@@ -433,6 +435,26 @@ export class MapScene extends Phaser.Scene {
     this.toast.setText(text).setVisible(true).setAlpha(1);
     this.tweens.killTweensOf(this.toast);
     this.tweens.add({ targets: this.toast, alpha: 0, delay: 3800, duration: 600, onComplete: () => this.toast.setVisible(false) });
+  }
+
+  /**
+   * What you just foraged, in the bottom left above the Mycopedia button so it stays out of the way (Andrew, 20 Dec).
+   * The picture only shows once the mushroom is identified (Wren has confirmed one, or you've grown it).
+   */
+  private forageNote(text: string, art?: string) {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+    const pic = art && this.textures.exists(art) ? art : undefined;
+    const left = 12, bottom = 470, w = 330, px = pic ? 78 : 0;
+    const label = this.add.text(left + 10 + px, bottom - 8, text, {
+      fontFamily: SANS, fontSize: '15px', color: hex(C.cream), wordWrap: { width: w - 20 - px },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10);
+    const h = Math.max(label.height + 16, pic ? 76 : 0);
+    const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
+    label.setY(bottom - (h - label.height) / 2);
+    this.toastPic = [bg, label];
+    if (pic) this.toastPic.push(this.add.image(left + 40, bottom - h / 2, pic).setScale(1.3).setScrollFactor(0).setDepth(10));
+    this.tweens.add({ targets: this.toastPic, alpha: 0, delay: 5000, duration: 600, onComplete: () => { for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
   }
 
   // ---------- Every frame ----------
@@ -1012,7 +1034,7 @@ export class MapScene extends Phaser.Scene {
     }
     saveGame(this.s);
     this.refreshHud();
-    this.say(r.message);
+    this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
@@ -1223,7 +1245,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: `${h.name}: shop`,
       subtitle: open ? `"${T.FERN.owner} has it all in the back."` : `Closed right now. Open ${T.hoursOf(h)}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openCoopShop(t, p, m),
     });
   }
@@ -1260,7 +1282,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: G.ECON.store.name,
       subtitle: open ? '"Morning! What can I get you?"' : `Closed right now. Open ${E.hoursText('store')}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', cart: true,
       reopen: (t, p, m) => this.openStore(t, p, m),
     });
   }
@@ -1292,10 +1314,13 @@ export class MapScene extends Phaser.Scene {
    * A shop menu: tabs along the top (one per type of thing), four items per page,
    * Back and More to page through, and Leave. Buying reopens it so new unlocks show.
    */
+  /** What's in the shopping basket at the general store or co-op: item id to how many (Andrew, 20 Dec). Emptied on leaving. */
+  private cart: Record<string, number> = {};
+
   private shopPanel(o: {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
     canBuy: boolean; buyWord: (item: ShopItem) => string; ownedWord: (item: ShopItem) => string; reopen: (tab: number, page: number, message?: string) => void;
-    extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop';
+    extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop'; cart?: boolean;
   }) {
     const s = this.s;
     // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
@@ -1304,6 +1329,12 @@ export class MapScene extends Phaser.Scene {
       const anything = o.groups.some((g) => g.items.some((i) => !E.alreadyOwned(s, i) && !E.missingRequirement(s, i) && !E.needsCertificate(s, i) && !E.townLevelLock(s, i)));
       if (!anything) { o.extra.onPress(); return; }
     }
+    if (!o.cart) this.cart = {};
+    const cart = this.cart;
+    const cartLines = () => Object.entries(cart).filter(([, n]) => n > 0).map(([id, n]) => ({ item: E.shopItem(id)!, n })).filter((l) => l.item);
+    const cartTotal = () => cartLines().reduce((sum, l) => sum + l.item.price * l.n, 0);
+    const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn';
+    const haveOf = (i: ShopItem) => (i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
     const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
     const perPage = 4;
     const items = o.groups[tab]?.items ?? [];
@@ -1327,8 +1358,28 @@ export class MapScene extends Phaser.Scene {
       const needCert = !needItem && !owned && E.needsCertificate(s, item);
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
       const need = needItem || needCert || townLock; // something is still missing: an item to own first, the certificate, or a bigger town
-      this.text(c, 190, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}`, 17, need ? C.dim : C.cream, 420);
-      this.text(c, 190, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410).setMaxLines(2);
+      // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
+      const art = item.speciesId ? artFor(item.speciesId) : undefined;
+      const pic = art && this.textures.exists(art);
+      const tx = pic ? 252 : 190;
+      if (pic) {
+        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+      }
+      const inCart = cart[item.id] ?? 0;
+      const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
+      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 17, need ? C.dim : C.cream, 420 - (tx - 190));
+      this.text(c, tx, y + 23, needItem ? `First you need: ${needItem.name.toLowerCase()} ($${needItem.price}). ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : item.description, 14, need ? C.amber : C.tan, 410 - (tx - 190)).setMaxLines(2);
+      if (o.cart && !owned && !need) {
+        const full = !repeatable(item) && inCart > 0;
+        const ab = this.button(c, 620, y, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {
+          cart[item.id] = inCart + 1;
+          close();
+          o.reopen(tab, page, `${item.name} added to your basket.`);
+        }, C.button, C.buttonEdge);
+        ab.setEnabled(o.canBuy && !full && s.money >= cartTotal() + item.price);
+        return;
+      }
       const b = this.button(c, 620, y, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
@@ -1338,21 +1389,49 @@ export class MapScene extends Phaser.Scene {
       }, C.button, C.buttonEdge);
       b.setEnabled(o.canBuy && !owned && !need && s.money >= item.price);
     });
-    this.text(c, 190, top + 386, o.message, 15, C.amber, 580).setMaxLines(3);
+    this.text(c, 190, top + 384, o.message, 15, C.amber, 580).setMaxLines(2);
+    if (o.cart) {
+      const lines = cartLines();
+      const words = lines.length ? lines.map((l) => `${l.n} × ${l.item.name.toLowerCase()}`).join(', ') : 'empty';
+      this.text(c, 190, top + 422, `Basket: ${words}${lines.length ? `  ·  $${cartTotal()}` : ''}`, 15, lines.length ? C.cream : C.dim, 500).setMaxLines(1);
+      if (lines.length) this.button(c, 700, top + 416, 70, 32, 'Clear', () => { this.cart = {}; close(); o.reopen(tab, page, 'Basket emptied.'); }, C.plain, C.plainEdge);
+    }
     // Bottom row: page buttons (when needed), an optional extra button, and Leave
     const y = top + 452;
     let x = 190;
     if (pages > 1) {
-      this.button(c, x, y, 112, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
-      this.button(c, x + 120, y, 112, 52, 'More ▶', () => { close(); o.reopen(tab, page + 1); }).setEnabled(page < pages - 1);
-      this.text(c, x + 242, y + 16, `${page + 1} of ${pages}`, 15, C.dim);
-      x += 310;
+      const bw = o.cart ? 92 : 112;
+      this.button(c, x, y, bw, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
+      this.button(c, x + bw + 8, y, bw, 52, 'More ▶', () => { close(); o.reopen(tab, page + 1); }).setEnabled(page < pages - 1);
+      this.text(c, x + 2 * bw + 18, y + 16, `${page + 1} of ${pages}`, 15, C.dim);
+      x += o.cart ? 2 * bw + 80 : 310;
+    }
+    if (o.cart) {
+      const total = cartTotal();
+      this.button(c, x, y, Math.min(200, 608 - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
+        const done: string[] = [];
+        const extras: string[] = [];
+        for (const l of cartLines()) {
+          for (let k = 0; k < l.n; k++) {
+            const msg = E.buy(s, l.item.id, o.where ?? 'store');
+            if (!msg.startsWith('You buy') && !msg.includes('done!')) { extras.push(msg); break; }
+            if (!repeatable(l.item)) extras.push(msg);
+            done.push(l.item.name.toLowerCase());
+          }
+        }
+        this.cart = {};
+        saveGame(s);
+        this.refreshHud();
+        close();
+        const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
+        o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
+      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy);
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', close);
+    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); });
   }
 
   private openJobs() {
@@ -1645,8 +1724,14 @@ export class MapScene extends Phaser.Scene {
     for (const l of MAP.miniMap.landmarks) {
       if (!this.s.visited.includes(l.area)) continue;
       const [lx, ly] = at(l.at);
-      g.fillStyle(0x84b08f, 1).fillTriangle(lx - 7, ly + 5, lx + 7, ly + 5, lx, ly - 8);
-      c.add(this.add.text(lx, ly + 8, l.name, { fontFamily: SANS, fontSize: '13px', color: '#d6e4da', fontStyle: 'italic' }).setOrigin(0.5, 0));
+      if (l.icon === 'tree') {
+        g.fillStyle(0x5f8f6a, 1).fillTriangle(lx - 8, ly + 4, lx + 8, ly + 4, lx, ly - 10).fillTriangle(lx - 6, ly - 2, lx + 6, ly - 2, lx, ly - 14);
+        g.fillStyle(0x6b4a2b, 1).fillRect(lx - 1.5, ly + 4, 3, 4);
+      } else {
+        g.fillStyle(0x84b08f, 1).fillTriangle(lx - 9, ly + 6, lx + 9, ly + 6, lx, ly - 8);
+      }
+      c.add(this.add.text(lx, ly + 10, l.name, { fontFamily: SANS, fontSize: '14px', color: '#d6e4da', fontStyle: 'italic', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
+      if (l.note) c.add(this.add.text(lx, ly + 28, l.note, { fontFamily: SANS, fontSize: '12px', color: '#a9c4b0', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
     }
 
     // The stops
@@ -1686,6 +1771,7 @@ export class MapScene extends Phaser.Scene {
         this.fastTravel(id);
       }, C.button, C.buttonEdge);
     }
+    c.add(this.add.text(480, my + mh + 10, 'Triangle and tree: wild places to forage. They are not fast-travel stops.', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan) }).setOrigin(0.5, 0));
     this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
@@ -1961,7 +2047,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: h.name,
       subtitle: open ? h.hello : `Closed right now. Open ${T.hoursOf(h)}.`,
-      groups, tab, page, message, canBuy: open, buyWord: () => 'Buy', ownedWord: () => 'Owned', where: 'coop',
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openFeedStore(t, p, m),
     });
   }

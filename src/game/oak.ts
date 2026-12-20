@@ -43,7 +43,7 @@ export function isOakTile(x: number, y: number) {
 }
 
 /** Pick the clump. Like any wild find: known on sight once Wren has confirmed one, otherwise it goes to her. */
-export function pickOak(s: GameState): { message: string; bedtime: boolean } | undefined {
+export function pickOak(s: GameState): { message: string; bedtime: boolean; speciesId: string } | undefined {
   if (!oakUp(s)) return undefined;
   const find = findConfig(OAK.find);
   if (!find) return undefined;
@@ -64,5 +64,5 @@ export function pickOak(s: GameState): { message: string; bedtime: boolean } | u
     log(s, `Foraged: ${find.found} Unconfirmed until ${FORAGE.expert.name} checks it.`);
   }
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
-  return { message, bedtime };
+  return { message, bedtime, speciesId: find.id };
 }
