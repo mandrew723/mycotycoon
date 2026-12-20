@@ -85,6 +85,8 @@ export class GuideScene extends Phaser.Scene {
     this.point = undefined;
   }
 
+  private collapsed = '';
+
   private showTip(tip: Guide.Tip | null) {
     this.clearCard();
     if (!tip || !this.s) return;
@@ -95,6 +97,17 @@ export class GuideScene extends Phaser.Scene {
     const { x, y, w } = CARD[this.place];
     const c = this.add.container(x, y).setDepth(2);
     const pad = 14;
+    const label = tip.kind === 'tip' ? T.title : T.milestoneTitle;
+    // Folded away: just a small chip in the card's corner, so the map is clear to walk
+    if (this.collapsed === tip.id) {
+      const cw = 150;
+      const chipBg = this.add.rectangle(w - cw, 0, cw, 40, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive({ useHandCursor: true });
+      const chipTx = this.add.text(w - cw / 2, 20, label + ' ▾', { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) }).setOrigin(0.5);
+      chipBg.on('pointerup', () => { this.collapsed = ''; this.showTip(tip); });
+      c.add([chipBg, chipTx]);
+      this.card = c;
+      return;
+    }
     const title = this.add.text(pad, 10, tip.kind === 'tip' ? T.title : T.milestoneTitle, { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) });
     const body = this.add.text(pad, 38, tip.text, {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
@@ -122,7 +135,11 @@ export class GuideScene extends Phaser.Scene {
       saveGame(this.s!);
       this.clearCard();
     });
-    c.add([bg, title, body, skip]);
+    const fold = this.add.text(w - pad, 10, 'Hide ▴', {
+      fontFamily: SANS, fontSize: '16px', color: hex(C.tan), padding: { x: 8, y: 8 },
+    }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    fold.on('pointerup', () => { this.collapsed = tip.id; this.showTip(tip); });
+    c.add([bg, title, body, skip, fold]);
     if (tip.gotIt) {
       const id = tip.id;
       c.add(new Button(this, w - pad - 120, rowY, 120, 44, T.gotItLabel, () => {
