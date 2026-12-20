@@ -152,10 +152,10 @@ See `07-open-questions.md` Q-63 to Q-65. Cinder Ridge (chapter 5) gets its town 
 
 | Id | Sets it off | Says | Takes you to |
 |---|---|---|---|
-| D2a d2_forage | Day 2+, first kit sealed, no wild mushroom picked yet | The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms. | (none: the woods) |
+| D2a d2_forage | First kit sealed (from the day you start it; sleeping can skip day 2), no wild mushroom picked yet | The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms. | (none: the woods) |
 | (first_wild, M6 above) | First wild pick | Show unconfirmed finds to Wren | Wren's cottage |
 | D2b d2_market | After the Wren card, wild finds in the basket | Wild finds sell at the farmers' market ({market}); grown mushrooms pay better and only they count for orders. | Farmers' market |
-| D2c d2_jobs | Day 2+, first kit sealed, you've been to town | The job board has one odd job a day for a little pay. | Job board |
+| D2c d2_jobs | First kit sealed, you've been to town | The job board has one odd job a day for a little pay. | Job board |
 | D2d d2_straw | Same, and no straw yet | A farmer sells straw at the market. Back home: Activities, Prep the next batch. | Farmers' market |
 
 Old saves that have ever harvested never see these.

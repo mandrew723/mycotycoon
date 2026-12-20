@@ -79,8 +79,8 @@ const grownInBasket = (s: GameState) => s.basket.some((l) => !l.wild);
 const pastSealed = (s: GameState) => s.grows.some((g) => g && g.stage !== 'colonizing') || harvested(s);
 // First day only: once the clock reaches 9 PM (Andrew, 20 Dec) the guide suggests sleeping, never before
 const bedtimeNow = (s: GameState) => s.day === 1 && s.minutes >= 21 * 60;
-// The first kit is still sealed and nothing has been grown yet: the time when there's little else to do (Andrew, 20 Dec)
-const sealedFirst = (s: GameState) => s.day >= 2 && anyGrow(s) && !pastSealed(s) && !harvested(s);
+// The first kit is still sealed and nothing has been grown yet: the time when there's little else to do (Andrew, 20 Dec). Not tied to day 2: sleeping skips the sealed days when there's nothing to do, so day 2 may never come.
+const sealedFirst = (s: GameState) => has(s, 'went_outside') && anyGrow(s) && !pastSealed(s) && !harvested(s);
 const wildInBasket = (s: GameState) => s.basket.some((l) => l.wild);
 const strawLeft = (s: GameState) => (s.supplies?.straw ?? 0) + (s.supplies?.strawBags ?? 0);
 const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
