@@ -29,7 +29,6 @@ interface ForageConfig {
   uncommonEvery: number;
   rareEvery: number;
   rarityWeights: Record<Rarity, number>;
-  wrenBonus: number;
   expert: { name: string; title: string; minutes: number; hello: string; nothing: string };
   safetyNote: string;
   finds: FindConfig[];
@@ -202,14 +201,13 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
 
 /**
  * The expert identifies every unconfirmed find. Edible ones go in the basket to sell;
- * curiosities and fantastical finds go in the journal only. First finds earn a finder's bonus.
+ * curiosities and fantastical finds go in the journal only.
  */
 export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean } {
   forageState(s);
   const finds = s.finds!;
   if (finds.length === 0) return { lines: [FORAGE.expert.nothing], bedtime: false };
   const lines = [FORAGE.expert.hello];
-  let bonus = 0;
   const seen = new Set<string>();
   for (const item of finds) {
     const cfg = findConfig(item.id);
@@ -224,20 +222,14 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     s.wrenVisits![item.id] = (s.wrenVisits![item.id] ?? 0) + 1;
     const count = finds.filter((x) => x.id === item.id).length;
     let line = first ? `• ${cfg.expertLine}` : `• ${cfg.name}${count > 1 ? ` ×${count}` : ''}, no doubt about it.`;
-    if (first) {
-      bonus += FORAGE.wrenBonus;
-      line += ` New journal page! (+$${FORAGE.wrenBonus} from ${FORAGE.expert.name})`;
-    }
+    // Wren checks finds for free: no finder's fee (Andrew, 20 Dec: too much money early pushed buying kits over making them)
+    if (first) line += ' New journal page!';
     lines.push(line);
   }
   const edible = finds.filter((x) => findConfig(x.id)?.kind === 'edible');
   if (edible.length) lines.push(`The edible ones (${edible.reduce((n, x) => n + x.grams, 0)} g) go in your basket to sell at the market.`);
-  if (bonus) {
-    s.money += bonus;
-    s.totalEarned += bonus;
-  }
   s.finds = [];
-  log(s, `${FORAGE.expert.name} identified your finds.${bonus ? ` ${FORAGE.expert.name} paid $${bonus}.` : ''}`);
+  log(s, `${FORAGE.expert.name} identified your finds.`);
   const bedtime = advanceClock(s, FORAGE.expert.minutes);
   return { lines, bedtime };
 }

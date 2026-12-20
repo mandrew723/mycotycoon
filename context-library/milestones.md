@@ -62,7 +62,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away. *(cabin only)* | – | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
-| `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders. | Mycopedia button | That order is delivered or has ended |
+| `first_order` | First order | Marge's first order arrives | Marge wants {grams} g of grade {grade} {species} by {day}. Bring it to her cottage by the harbour: it pays better than the market. Check it any time in the Mycopedia, under Orders. | Marge's cottage (Take me there) | That order is delivered or has ended |
 | `order_done` | First order delivered | First order delivered | Order filled! Orders pay better than the market, so keep an eye out for more. | – | Only Got it |
 | `first_wild` | First wild find | First wild mushroom picked (replaces the usual find note) | A wild find! Wild mushrooms start out "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage | Only Got it |
 | `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | Only Got it |
@@ -106,9 +106,10 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 2. **Farmers' market.** Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.
 3. **General store.** Kits, growing guides and gear. It's open {store}.
 4. **Wren's cottage.** Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.
-5. **Job board.** One odd job a day for a little cash, if you're ever short.
-6. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
-7. **The dock.** The old cannery is boarded up and for sale. Something for later.
+5. **Marge's cottage.** Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.
+6. **Job board.** One odd job a day for a little cash, if you're ever short.
+7. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
+8. **The dock.** The old cannery is boarded up and for sale. Something for later.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
 1. **Saltmere.** A harbour town up the coast. Its market buys a lot of blue oyster.
@@ -178,3 +179,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.1):** full playthrough check. Card on screen stays until closed (cards no longer flash past); bedtime tip not buried; "Kit started" not skipped; new `first_lost` and `field_guide` cards; outdoor version of `care`; no repeated road news; one card for Port Bellows level 2; cabin card keeps clear of kit buttons; wording fixes. This file rewritten as a reference (the earlier plan version is in the repo history).
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
+- **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee.

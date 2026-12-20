@@ -2,7 +2,7 @@
 // You buy it at the general store; then the Mycopedia shows a Field guide tab. Words live in src/data/fieldguide.json.
 // The ID-it-yourself puzzle is not built yet (Andrew, 20 Dec: reading pages first).
 import guideData from '../data/fieldguide.json';
-import { forageState, findConfig, RARITY_LABEL } from './forage';
+import { forageState, findConfig, RARITY_LABEL, canTryId, recognizes } from './forage';
 import { shopItem } from './economy';
 import { artFor, knows } from './catalog';
 import type { GameState } from './types';
@@ -29,6 +29,9 @@ interface FieldGuideConfig {
   foundYes: string;
   foundGrown: string;
   foundNo: string;
+  canIdTag: string;
+  canIdLine: string;
+  knowItLine: string;
   weatherTip: string;
   pages: FieldGuidePageConfig[];
 }
@@ -52,6 +55,8 @@ export interface FieldGuidePage extends FieldGuidePageConfig {
   hidden: boolean; // a rumour you haven't found yet: shadow picture, no name
   found: string; // "In your catalog: found 3×" or "Not found yet"
   known: boolean;
+  canId: boolean; // Wren has checked it twice: the next find can be identified yourself (Andrew, 20 Dec: show it in the guide)
+  knowIt: boolean; // solved its puzzle (or grown it): known on sight
 }
 
 export function fieldGuidePages(s: GameState): FieldGuidePage[] {
@@ -68,6 +73,8 @@ export function fieldGuidePages(s: GameState): FieldGuidePage[] {
       hidden: !!p.rumour && !known,
       found: n ? FIELD_GUIDE.foundYes.replace('{n}', String(n)) : known ? FIELD_GUIDE.foundGrown : FIELD_GUIDE.foundNo,
       known,
+      canId: canTryId(s, p.id),
+      knowIt: recognizes(s, p.id),
     };
   });
 }

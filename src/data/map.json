@@ -265,7 +265,13 @@
    "y": 36,
    "w": 2,
    "h": 2,
-   "label": "A cottage"
+   "label": "Marge's cottage",
+   "door": [
+    40,
+    38
+   ],
+   "action": "marge",
+   "prompt": "Knock on Marge's door"
   },
   {
    "id": "house3",

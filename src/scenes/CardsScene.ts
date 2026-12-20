@@ -419,9 +419,20 @@ export class CardsScene extends Phaser.Scene {
       // Poisonous ones get a red tag in the other corner, so the danger shows before you open the page
       if (p.kind === 'Poisonous' && !p.hidden) this.cornerTag(x + 16, y + 12, '☠ Poisonous', 0x9a2f1f, false);
       // Found ones get a green tick in the corner (a mark plus a word, so it never relies on colour alone)
-      if (p.known) this.cornerTag(x + CARD_W - 16, y + 12, '✓ Found', 0x2f6a2f, true);
+      // (a poisonous one's red tag takes the top row, so its tick sits just below it)
+      if (p.known) this.cornerTag(x + CARD_W - 16, y + (p.kind === 'Poisonous' && !p.hidden ? 40 : 12), '✓ Found', 0x2f6a2f, true);
+      // Ready to identify yourself (Andrew, 20 Dec): an amber tag across the bottom of the picture
+      if (p.canId) this.centerTag(x + CARD_W / 2, y + 74, F.canIdTag, 0xa8641a);
     });
     this.footer(`${F.weatherTip} ${FORAGE.safetyNote}`);
+  }
+
+  /** A small coloured tag with white words, centred on x. */
+  private centerTag(x: number, y: number, text: string, color: number) {
+    const t = this.add.text(x, y, text, { fontFamily: SANS, fontSize: '14px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5, 0);
+    const g = this.add.graphics();
+    g.fillStyle(color, 0.95).fillRoundedRect(x - t.width / 2 - 6, y - 2, t.width + 12, t.height + 4, 7);
+    this.children.moveBelow(g, t);
   }
 
   /** A small coloured tag with white words in a card's corner (right = anchored on its right edge). */
@@ -457,6 +468,8 @@ export class CardsScene extends Phaser.Scene {
     if (!p.hidden) left(p.latin, 16, INK_SOFT, SANS, 'italic');
     left(p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 16, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
     left(p.found, 16, p.known ? '#2f6a2f' : INK_SOFT);
+    if (p.canId) left(F.canIdLine, 15, '#8a4a10', SANS, 'bold');
+    else if (p.knowIt) left(F.knowItLine, 15, '#2f6a2f');
     // Right: how to know it, where to look, look-alikes, growing it
     framePanel(this, 310, 76, 602, 380, UI.paperPanel);
     if (p.hidden) {
@@ -504,6 +517,8 @@ export class CardsScene extends Phaser.Scene {
     if (!p.hidden) left(p.latin, 16, INK_SOFT, SANS, 'italic');
     left(p.hidden ? p.rarity : `${p.rarity} · ${p.kind}`, 17, p.kind === 'Poisonous' && !p.hidden ? '#9a2f1f' : INK_SOFT);
     left(p.found, 17, p.known ? '#2f6a2f' : INK_SOFT);
+    if (p.canId) left(F.canIdLine, 15, '#8a4a10', SANS, 'bold');
+    else if (p.knowIt) left(F.knowItLine, 15, '#2f6a2f');
     this.add.text(LX, 470, FORAGE.safetyNote, { fontFamily: SANS, fontSize: '14px', color: INK_SOFT, align: 'center', wordWrap: { width: LW }, lineSpacing: 2 }).setOrigin(0.5, 1);
     // Right page
     const RX = 512, RW = 384, TOP = 44, BOTTOM = 472;

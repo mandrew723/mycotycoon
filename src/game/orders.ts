@@ -11,6 +11,8 @@ interface OrdersFile {
   gapDays: number;
   orders: OrderConfig[];
   repeat: OrderConfig[];
+  /** Marge's door: orders are handed in here, not at the market (Andrew, 20 Dec). */
+  cottage: { name: string; subtitle: string; noOrder: string; firstSale: string; hasOrder: string };
 }
 
 export const ORDERS = ordersData as unknown as OrdersFile;

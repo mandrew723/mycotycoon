@@ -138,8 +138,8 @@
     {
       "id": "first_order",
       "name": "First order",
-      "text": "Marge wants {grams} g of grade {grade} {species} by {day}. It pays better than the market. Check it any time in the Mycopedia, under Orders.",
-      "point": "mycopedia",
+      "text": "Marge wants {grams} g of grade {grade} {species} by {day}. Bring it to her cottage by the harbour: it pays better than the market. Check it any time in the Mycopedia, under Orders.",
+      "point": "house2",
       "gotIt": true
     },
     {
@@ -311,6 +311,7 @@
         { "title": "Farmers' market", "text": "Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.", "point": "market" },
         { "title": "General store", "text": "Kits, growing guides and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
+        { "title": "Marge's cottage", "text": "Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.", "point": "house2" },
         { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
         { "title": "Signpost", "text": "You've walked here, so the signposts now let you travel fast between places you know.", "point": "sign-town" },
         { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later.", "point": "cannery" }

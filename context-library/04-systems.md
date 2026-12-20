@@ -135,7 +135,7 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 - **Rarity pricing ✅:** rarer = much higher price, but fewer buyers who can access it.
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
 - **Economy balance pass 🔒 LATER:** Andrew wants a proper economic analysis at some point; current numbers are good for now (2 Dec).
-- 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. Deliver at the market; Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
+- 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. ✅ Andrew, 20 Dec: Marge asks at her market stall, but you hand orders in at **Marge's cottage** (the blue house by the harbour in Port Bellows, any time of day), never at a market: orders go to the person's house or restaurant. Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
 ## 4.5b The walkable map (first version built 🟡, pending playtest)
@@ -197,7 +197,7 @@ Hire helpers to handle chores so the player can focus on bigger decisions.
 ✅ **Always available** at every tier (Andrew, 2 Dec). 🟡 First-version plan from the progression plan:
 - A short woods walk on the map. Forage spots show as small sparkles; tap to pick. Spots refresh each morning, with **more after rain**.
 - Each find is rolled by rarity: mostly common, sometimes uncommon, rarely rare (chanterelle), very rarely something special (Doorbell Doug).
-- The **journal** shows every species as a grey silhouette until found. A first find pays a bonus and fills the page.
+- The **journal** shows every species as a grey silhouette until found. A first find fills the page (no money; Andrew, 20 Dec).
 - **Bad-luck protection:** after a few trips with nothing uncommon, the next one is guaranteed, so short play sessions stay fair.
 - 🟡 **Species unlocks:** pearl oyster at start; blue oyster after selling 1 kg of pearl, then buy its culture ($15); lion's mane after owning the grow tent and confirming 5 wild finds (hates direct misting); Doorbell Doug by finding it; chanterelle forage-only.
 - 🟡 **Orders:** first one is "Marge wants 300 g of grade A pearl oyster by Saturday and pays double." Later orders open tiers (a restaurant order is the doorway to the shed).
@@ -209,7 +209,7 @@ Numbers in `src/data/forage.json`.
 - **Bad-luck protection:** an uncommon find is guaranteed within 6 picks, a rare within 25.
 - **9 finds:** shaggy mane, wild pearl oyster, turkey tail, hedgehog, chicken of the woods, jack-o'-lantern, chanterelle, wild lion's mane, Doorbell Doug.
 - **The expert:** ✅ **Wren** (name approved by Andrew, 2 Dec: "earthy"), a retired forager in Port Bellows, confirms finds for free (fees may come later). Edible finds go to the basket at grade A; curiosities go to the journal only.
-- **First-find bonus:** $2 / $5 / $15 / $25 by rarity.
+- **First-find bonus:** ✅ none. Wren identifies finds for free and pays nothing (Andrew, 20 Dec: the old $5 finder's fee gave too much money early and pushed buying kits over making your own). Identifying with the field guide pays nothing either.
 - ✅ **Catalog** (the journal, Andrew 14 Dec): one picture card per species. Undiscovered ones are dark shadows of their art (name "???", only rarity and where it comes from). Discovered ones show their art, name, usual price range per 100 g (grade C to grade A), and how often you've grown or found them; tap a card to read it. Plus the real-world safety note. Pages and pictures are listed in `src/data/catalog.json`. ✅ Opens anywhere (Andrew, 17 Dec): a Catalog button sits at the bottom left of the outdoor map too (C on a keyboard), as well as in the cabin.
 - ✅ **Recognition (Andrew, 14 Dec):** a species already in your catalog is recognized when you pick it, so only new species go to Wren.
 - ✅ **Gear belongs to one place (Andrew, 14 Dec):** cabin gear (humidifier, timer fan, humidity tent) only works in the cabin. The shed sells its own at the shed: humidifier $60, timer fan $45 (🟡 prices), or the climate system that does both.
