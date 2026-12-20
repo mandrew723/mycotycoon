@@ -48,3 +48,6 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | mush-hen-of-the-woods.png | 48x48 | | catalog, market (art request #62) |
 | ui-ribbons.png | 64x16 | 4 frames of 16x16: bronze, silver, gold, gold with a star | Goals page and banners (art request #63) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
+| map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
+| map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |
+| map-farmgate.png | 96x48 | 2 frames of 48x48: shut gate, swung open | road lock, valley road to Hollis Bend (art request #66) |
