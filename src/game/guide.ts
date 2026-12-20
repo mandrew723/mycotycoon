@@ -121,6 +121,7 @@ const DONE: Record<string, (s: GameState) => boolean> = {
 
 /** Steps that wait for the right moment before showing (no card shows in the meantime). */
 const READY: Record<string, (s: GameState) => boolean> = {
+  wait: anyGrow, // tapping Got it on "Your first kit" must not bring up "Kit started!" before a kit is started
   bedtime: bedtimeNow,
   care: anyOpen,
   harvest: anyReady,

@@ -183,3 +183,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
 - **20 Dec (shed tip):** the `shed` card now points to the general store and the shed automations (humidifier, timer fan, climate system) instead of Saltmere; it closes when you buy one. `coast_open` still tells the Saltmere story.
 - **20 Dec (log yard):** wording fixed: the Fernhollow log yard is east of the co-op (was 'out back'), in the member card, welcome page, Otis's line, shop text and co-op screens.
+- **20 Dec (Kit started):** `wait` now only shows once a kit is really started; tapping Got it on `open_kit` first no longer brings up "Kit started!".
