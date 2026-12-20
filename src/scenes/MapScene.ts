@@ -309,6 +309,9 @@ export class MapScene extends Phaser.Scene {
     this.checkTown();
     Guide.mark(this.s, 'went_outside');
     showGuide(this, this.s, 'map');
+    // Sent here by a "Take me there" button in the cabin
+    const wanted = Guide.takeWalkRequest();
+    if (wanted) this.time.delayedCall(400, () => this.guideWalk(wanted));
   }
 
   /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
@@ -323,6 +326,27 @@ export class MapScene extends Phaser.Scene {
 
   guideBusy(): boolean {
     return !!this.overlay;
+  }
+
+  /** "Take me there": walk to the door of a building or sign. You stop in front of it, and tap its button to go in. */
+  guideWalk(point: string) {
+    if (this.overlay || popupOpen(this)) return;
+    const o = MAP.objects.find((x) => x.id === point);
+    if (!o?.door) return;
+    const goal: [number, number] = [o.door[0], o.door[1]];
+    const route = this.findPath(goal);
+    if (!route) {
+      this.say('You can\'t get there from here.');
+      return;
+    }
+    if (route.length === 0) {
+      this.say('You\'re already here. Tap the button to go in.');
+      return;
+    }
+    this.path = route;
+    this.pathGoal = o.action ? o : undefined;
+    this.pathFolk = undefined;
+    this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(goal[0] * TS + 6, goal[1] * TS + 6, TS - 12, TS - 12);
   }
 
   // ---------- HUD ----------
@@ -1828,7 +1852,10 @@ export class MapScene extends Phaser.Scene {
   private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
     const open = Roads.roadOpen(this.s, id);
     if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
-    return `${Roads.signLine(this.s, id)}\n\n${how}${open ? `\n\n${walk}` : ''}`;
+    // While the road is shut, only say how to open it. The steps for selling in the town beyond come once it's open
+    // (they can't be done from this side: the harbour market, Tess's café and the co-op are all up the road).
+    if (!open) return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].meanwhile}`;
+    return `${Roads.signLine(this.s, id)}\n\n${how}\n\n${walk}`;
   }
 
   private openRoadSign() {

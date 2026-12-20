@@ -11,6 +11,8 @@ import { popupOpen } from './PopupScene';
 export interface GuideHost extends Phaser.Scene {
   guideTarget(tipId: string, point?: string): Phaser.Geom.Rectangle | undefined;
   guideBusy(): boolean;
+  /** "Take me there": walk the player to a building or sign (from the cabin: go outside first). */
+  guideWalk(point: string): void;
 }
 
 // Where the card sits: on the cabin's left wall, and at the top right outdoors (town welcomes are a bit wider).
@@ -27,6 +29,7 @@ export class GuideScene extends Phaser.Scene {
   private card?: Phaser.GameObjects.Container;
   private tipId = '';
   private point?: string;
+  private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
   private edge!: Phaser.GameObjects.Graphics; // the screen-edge arrow (over the card)
@@ -75,7 +78,7 @@ export class GuideScene extends Phaser.Scene {
       }
     }
     this.card?.setVisible(!hidden);
-    this.drawPoint(hidden || !this.card ? undefined : host.guideTarget(this.tipId, this.point));
+    this.drawPoint(hidden || !this.card || this.walkable ? undefined : host.guideTarget(this.tipId, this.point));
   }
 
   private clearCard() {
@@ -83,6 +86,7 @@ export class GuideScene extends Phaser.Scene {
     this.card = undefined;
     this.tipId = '';
     this.point = undefined;
+    this.walkable = false;
   }
 
   private collapsed = '';
@@ -92,6 +96,8 @@ export class GuideScene extends Phaser.Scene {
     if (!tip || !this.s) return;
     this.tipId = tip.id;
     this.point = tip.point;
+    // A place on the map gets a Take me there button; a button on this screen still gets the glowing frame
+    this.walkable = Guide.isPlace(tip.point) && !(this.place === 'cabin' && tip.point === 'cabin');
     Guide.shown(this.s, tip.id);
     const T = Guide.GUIDE_TEXT;
     const { x, y, w } = CARD[this.place];
@@ -112,7 +118,8 @@ export class GuideScene extends Phaser.Scene {
     const body = this.add.text(pad, 38, tip.text, {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
     });
-    const rowY = 38 + body.height + 12;
+    const walkH = this.walkable ? 54 : 0;
+    const rowY = 38 + body.height + 12 + walkH;
     const h = rowY + 44 + 10;
     // The card itself catches taps, so tapping it doesn't walk you somewhere on the map
     const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.94).setOrigin(0).setStrokeStyle(3, C.amber, 0.9);
@@ -140,6 +147,10 @@ export class GuideScene extends Phaser.Scene {
     }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
     fold.on('pointerup', () => { this.collapsed = tip.id; this.showTip(tip); });
     c.add([bg, title, body, skip, fold]);
+    if (this.walkable) {
+      const where = tip.point!;
+      c.add(new Button(this, pad, rowY - walkH, w - pad * 2, 44, T.walkLabel, () => this.host?.guideWalk(where)));
+    }
     if (tip.gotIt) {
       const id = tip.id;
       c.add(new Button(this, w - pad - 120, rowY, 120, 44, T.gotItLabel, () => {

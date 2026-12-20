@@ -2,6 +2,7 @@
 // WHICH card shows right now, and when each one is done, is decided here. The words are in src/data/milestones.json,
 // the full list is context-library/milestones.md. No drawing here (that's src/scenes/GuideScene.ts).
 import MS from '../data/milestones.json';
+import MAPDATA from '../data/map.json';
 import { hoursText } from './economy';
 import { needsCare, ECON, species } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
@@ -37,7 +38,7 @@ export interface Tip {
 export interface Welcome { id: string; name: string; pages: WelcomePage[] }
 
 export const GUIDE_TEXT = MS as unknown as {
-  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; caughtUp: string;
+  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
 };
@@ -327,3 +328,15 @@ export function seed(s: GameState) {
     if (DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map')) mark(s, e.id);
   }
 }
+
+
+// ---------- "Take me there": a card's button walks the player to the place it's about ----------
+
+const PLACES = new Set(((MAPDATA as unknown as { objects: { id: string; door?: number[] }[] }).objects).filter((o) => o.door).map((o) => o.id));
+/** Is this card point a building or sign on the map (so the player can be walked there)? */
+export const isPlace = (point?: string): boolean => !!point && PLACES.has(point);
+
+let walkWanted = '';
+/** Asked for from the cabin: the map walks the player there once it opens. */
+export const requestWalk = (point: string) => { walkWanted = point; };
+export const takeWalkRequest = (): string => { const w = walkWanted; walkWanted = ''; return w; };

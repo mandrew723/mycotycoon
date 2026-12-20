@@ -41,7 +41,7 @@ Status: **built 20 Dec 2026** (game v0.35.0, words in `src/data/milestones.json`
 ## 2. The rules 🟡
 - **One card at a time.** If two milestones happen together, the second waits until the first is closed.
 - **Never hidden behind menus.** Cards wait while a shop, popup or mini-game is open (same as tips today).
-- **"Show me".** A milestone that names a building puts the glowing arrow on that building when it's on screen. Off screen, a small arrow at the edge of the screen points the way. Inside the cabin it points at Go outside.
+- **"Take me there" (Andrew, 20 Dec; replaces the "Show me" arrow on tips and milestones).** A card about a building or sign has a Take me there button that walks the player to its door (from the cabin it steps outside first; the player then taps the building's button to go in). A card about a button on screen (Mycopedia, the cabin shelf) still gets the glowing frame. Town welcome pages still use the arrow, because the clock is paused while they are open.
 - **The clock.** Starter tips and one-line milestones don't stop the clock. A town welcome (several short pages) pauses the clock while it's open, like a shop menu, so reading is never a penalty (fairness).
 - **Got it.** Every milestone card has Got it. A milestone also closes by itself once you do its next step.
 - **Look it up later.** The Mycopedia gets a **Journey** tab: the current next step at the top, then every milestone you've passed, newest first, so a player who closed one too fast can read it again. Town welcomes can be replayed from there.

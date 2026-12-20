@@ -628,6 +628,13 @@ export class GrowScene extends Phaser.Scene {
     this.refresh();
   }
 
+  /** "Take me there" from the cabin: step outside and the map walks you to the place. */
+  guideWalk(point: string) {
+    if (this.overlay) return;
+    Guide.requestWalk(point);
+    this.goOutside();
+  }
+
   private goOutside() {
     if (this.overlay) return;
     saveGame(this.s);
