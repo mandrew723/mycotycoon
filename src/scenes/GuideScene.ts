@@ -4,6 +4,7 @@ import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
 import { bannerBusy } from '../ui/goalArt';
+import { crisp } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { popupOpen } from './PopupScene';
 
@@ -36,6 +37,8 @@ export class GuideScene extends Phaser.Scene {
   private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
+  private ptr!: Phaser.GameObjects.Image; // the painted pointer arrow (ui-pointer frames 0/1)
+  private ring!: Phaser.GameObjects.Image; // the sparkle ring round a small target (frame 2)
   private edge!: Phaser.GameObjects.Graphics; // the screen-edge arrow (over the card)
   private since = 0;
   private skipArmed = -Infinity;
@@ -47,6 +50,9 @@ export class GuideScene extends Phaser.Scene {
   create() {
     this.outline = this.add.graphics().setDepth(1);
     this.edge = this.add.graphics().setDepth(3);
+    crisp(this, ['ui-pointer']);
+    this.ptr = this.add.image(0, 0, 'ui-pointer', 0).setScale(2.5).setDepth(3).setVisible(false);
+    this.ring = this.add.image(0, 0, 'ui-pointer', 2).setDepth(1).setVisible(false);
     this.tipId = '';
     this.card = undefined;
     this.welcome = undefined;
@@ -244,6 +250,8 @@ export class GuideScene extends Phaser.Scene {
   private drawPoint(r?: Phaser.Geom.Rectangle) {
     const g = this.outline.clear();
     const e = this.edge.clear();
+    this.ptr.setVisible(false);
+    this.ring.setVisible(false);
     if (!r) return;
     // Frame it only if most of it is on screen (not tucked under the top bar); otherwise point to it from the edge
     const screen = new Phaser.Geom.Rectangle(0, 56, 960, 484);
@@ -258,15 +266,13 @@ export class GuideScene extends Phaser.Scene {
     g.lineStyle(4, C.amber, glow).strokeRoundedRect(r.x - 5, r.y - 5, r.width + 10, r.height + 10, 10);
     const cx = Phaser.Math.Clamp(r.centerX, 20, 940);
     const bob = Math.sin(t * 5) * 5;
-    g.fillStyle(C.amber, 1).lineStyle(3, 0x3a2414, 1);
-    if (r.y > 90) {
-      // Arrow above, pointing down
-      const tip = r.y - 10 + bob;
-      g.fillTriangle(cx - 14, tip - 22, cx + 14, tip - 22, cx, tip).strokeTriangle(cx - 14, tip - 22, cx + 14, tip - 22, cx, tip);
-    } else {
-      const tip = r.bottom + 10 - bob;
-      g.fillTriangle(cx - 14, tip + 22, cx + 14, tip + 22, cx, tip).strokeTriangle(cx - 14, tip + 22, cx + 14, tip + 22, cx, tip);
+    // Small targets (signs, buttons) get the sparkle ring too
+    if (r.width <= 80 && r.height <= 80) {
+      this.ring.setPosition(r.centerX, r.centerY).setScale(Math.max(r.width, r.height) / 24 + 0.8).setAlpha(glow).setVisible(true);
     }
+    const down = r.y > 90; // arrow above the target pointing down, or below it pointing up when the target is tucked at the top
+    const tip = down ? r.y - 8 + bob : r.bottom + 8 - bob;
+    this.ptr.setFrame(glow > 0.85 ? 1 : 0).setRotation(down ? Math.PI / 2 : -Math.PI / 2).setPosition(cx, tip + (down ? -32 : 32)).setVisible(true);
   }
 
   /** A small amber arrow just inside the screen edge, pointing the way to something off screen. */
@@ -274,22 +280,15 @@ export class GuideScene extends Phaser.Scene {
     const cx = 480, cy = 300;
     const ang = Math.atan2(r.centerY - cy, r.centerX - cx);
     // Walk out from the middle until we hit the inset screen edge
-    const hx = 450, hy = 205; // stays clear of the top bar and the bottom buttons
+    const hx = 436, hy = 200; // stays clear of the top bar and the bottom buttons
     const k = Math.min(hx / Math.max(Math.abs(Math.cos(ang)), 0.001), hy / Math.max(Math.abs(Math.sin(ang)), 0.001));
     const bob = Math.sin(this.time.now / 200) * 4;
     let px = cx + Math.cos(ang) * (k + bob), py = cy + Math.sin(ang) * (k + bob);
     // Never sit on top of the card's words: slide down to just under it (the arrow still points the right way)
     const cb = this.card?.getBounds();
     if (cb && px > cb.x - 24 && px < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24) py = Math.min(515, cb.bottom + 40 + bob);
-    // A stem and a pointed head, so it reads as an arrow whichever way it points
-    const dx = Math.cos(ang), dy = Math.sin(ang);
-    const nx = -dy * 13, ny = dx * 13;
-    const tip = { x: px + dx * 20, y: py + dy * 20 };
-    const stemEnd = { x: px - dx * 22, y: py - dy * 22 };
-    g.lineStyle(9, 0x3a2414, 1).lineBetween(stemEnd.x, stemEnd.y, px, py);
-    g.lineStyle(5, C.amber, 1).lineBetween(stemEnd.x, stemEnd.y, px, py);
-    g.fillStyle(C.amber, 1).lineStyle(3, 0x3a2414, 1);
-    g.fillTriangle(tip.x, tip.y, px + nx, py + ny, px - nx, py - ny).strokeTriangle(tip.x, tip.y, px + nx, py + ny, px - nx, py - ny);
+    // The painted arrow, turned to point the right way
+    this.ptr.setFrame(Math.sin(this.time.now / 200) > 0.5 ? 1 : 0).setRotation(ang).setPosition(px, py).setVisible(true);
   }
 }
 
