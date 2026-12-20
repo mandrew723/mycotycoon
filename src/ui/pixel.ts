@@ -21,6 +21,8 @@ export function loadSharedArt(scene: Phaser.Scene) {
   if (scene.textures.exists('ui-kit')) return;
   scene.load.spritesheet('ui-kit', 'assets/pixel/ui-kit.png', { frameWidth: 48, frameHeight: 48 });
   scene.load.spritesheet('ui-icons', 'assets/pixel/ui-icons.png', { frameWidth: 16, frameHeight: 16 });
+  // The guide's pointer: arrow, brighter arrow, sparkle ring (24x24 each)
+  scene.load.spritesheet('ui-pointer', 'assets/pixel/ui-pointer.png', { frameWidth: 24, frameHeight: 24 });
 }
 
 /**

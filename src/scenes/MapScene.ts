@@ -12,6 +12,7 @@ import mapData from '../data/map.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
+import { addMenuButton } from './MenuScene';
 import { showGuide } from './GuideScene';
 import * as Guide from '../game/guide';
 import * as Roads from '../game/roads';
@@ -106,6 +107,9 @@ export class MapScene extends Phaser.Scene {
   private blocked: boolean[][] = [];
   private roadBlocks: Partial<Record<Roads.RoadId, Phaser.GameObjects.GameObject[]>> = {};
   private roadTimer = 0;
+  private guidedWalk = false; // a Take me there walk is under way
+  // Opening-hours badges on shops (Andrew, 20 Dec: make it clear when things are closed for the night)
+  private hoursBadges: { o: MapObject; img: Phaser.GameObjects.Image; text: Phaser.GameObjects.Text }[] = [];
   private objectAt: (MapObject | undefined)[][] = [];
 
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
@@ -199,11 +203,18 @@ export class MapScene extends Phaser.Scene {
     map.createLayer(0, tileset, 0, 0)!.setScale(PX);
 
     // Buildings and signs
+    this.hoursBadges = [];
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
       const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
       const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
-      this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      if (this.hoursFor(o)) {
+        const text = this.add.text(o.x * TS + (o.w * TS) / 2, (o.y + o.h) * TS - 6, '', {
+          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#8a2f2fe6', padding: { x: 6, y: 3 },
+        }).setOrigin(0.5, 1).setDepth(3).setVisible(false);
+        this.hoursBadges.push({ o, img, text });
+      }
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;
@@ -306,9 +317,13 @@ export class MapScene extends Phaser.Scene {
     });
 
     this.refreshHud();
+    this.refreshHoursBadges();
     this.checkTown();
     Guide.mark(this.s, 'went_outside');
     showGuide(this, this.s, 'map');
+    // Sent here by a "Take me there" button in the cabin
+    const wanted = Guide.takeWalkRequest();
+    if (wanted) this.time.delayedCall(400, () => this.guideWalk(wanted));
   }
 
   /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
@@ -323,6 +338,35 @@ export class MapScene extends Phaser.Scene {
 
   guideBusy(): boolean {
     return !!this.overlay;
+  }
+
+  /** A "Take me there" walk is under way (so the guide holds back a town welcome until you arrive or walk off yourself). */
+  guideWalking(): boolean {
+    if (this.guidedWalk && (this.path.length > 0 || this.moving)) return true;
+    this.guidedWalk = false;
+    return false;
+  }
+
+  /** "Take me there": walk to the door of a building or sign. You stop in front of it, and tap its button to go in. */
+  guideWalk(point: string) {
+    if (this.overlay || popupOpen(this)) return;
+    const o = MAP.objects.find((x) => x.id === point);
+    if (!o?.door) return;
+    const goal: [number, number] = [o.door[0], o.door[1]];
+    const route = this.findPath(goal);
+    if (!route) {
+      this.say('You can\'t get there from here.');
+      return;
+    }
+    if (route.length === 0) {
+      this.say('You\'re already here. Tap the button to go in.');
+      return;
+    }
+    this.path = route;
+    this.pathGoal = o.action ? o : undefined;
+    this.pathFolk = undefined;
+    this.guidedWalk = true;
+    this.marker.clear().lineStyle(3, C.cream, 0.9).strokeRect(goal[0] * TS + 6, goal[1] * TS + 6, TS - 12, TS - 12);
   }
 
   // ---------- HUD ----------
@@ -347,6 +391,7 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
     }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
     this.catalogBtn.on('pointerup', () => this.openCatalog());
+    addMenuButton(this, this.s, 948, 530, 9, () => !this.overlay);
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -493,7 +538,7 @@ export class MapScene extends Phaser.Scene {
     if (t.moved && G.clockText(this.s.minutes) !== this.lastShownClock) this.refreshHud();
     this.updateFolk(delta);
     this.roadTimer += delta;
-    if (this.roadTimer > 800) { this.roadTimer = 0; this.refreshRoads(); }
+    if (this.roadTimer > 800) { this.roadTimer = 0; this.refreshRoads(); this.refreshHoursBadges(); }
     if (!this.moving) this.nextStep();
   }
 
@@ -726,6 +771,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Tap to walk ----------
 
   private tapAt(wx: number, wy: number) {
+    this.guidedWalk = false; // your own tap takes over from a guided walk
     const x = Math.floor(wx / TS), y = Math.floor(wy / TS);
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
     const o = this.objectAt[y][x];
@@ -820,6 +866,36 @@ export class MapScene extends Phaser.Scene {
     let a = MAP.areas[0];
     for (const x of MAP.areas) if (x.toX === undefined && px >= x.fromX) a = x;
     return a;
+  }
+
+  /** When a shop on the map opens and closes (undefined for buildings with no hours). */
+  private hoursFor(o: MapObject): { openHour: number; closeHour: number } | undefined {
+    switch (o.action) {
+      case 'market': return G.ECON.market;
+      case 'store': return G.ECON.store;
+      case 'saltmarket': return T.SALT.market;
+      case 'cafe': return T.SALT.cafe;
+      case 'coop': return T.FERN.market;
+      case 'inspector': return T.HOLLIS.office;
+      case 'grocer': return T.HOLLIS.grocer;
+      case 'feedstore': return T.HOLLIS.feedStore;
+      case 'apothecary': return Can.APO;
+      default: return undefined;
+    }
+  }
+
+  /** A red "Closed, opens 8 AM" sign and a dimmed building after hours; an amber "Closes 4 PM" in the last hour. */
+  private refreshHoursBadges() {
+    const now = this.s.minutes;
+    for (const b of this.hoursBadges) {
+      const h = this.hoursFor(b.o)!;
+      const open = now >= h.openHour * 60 && now < h.closeHour * 60;
+      const soon = open && h.closeHour * 60 - now <= 60;
+      if (open) b.img.clearTint(); else b.img.setTint(0x8a8fa0);
+      if (!open) b.text.setText(`Closed · opens ${G.clockText(h.openHour * 60)}`).setBackgroundColor('#8a2f2fe6').setVisible(true);
+      else if (soon) b.text.setText(`Closes ${G.clockText(h.closeHour * 60)}`).setBackgroundColor('#a8721ee6').setVisible(true);
+      else b.text.setVisible(false);
+    }
   }
 
   /** Puts a road's blocker on the map: stops walking on its tiles, and draws it (stand-ins drawn in code until art arrives). */
@@ -1034,7 +1110,10 @@ export class MapScene extends Phaser.Scene {
     }
     saveGame(this.s);
     this.refreshHud();
-    this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
+    // The very first wild find: the milestone card ("go see Wren") says it all, so the separate find note stays away
+    // (Andrew, 20 Dec: less to read). With tips off, the note shows as before.
+    const firstFind = (this.s.stats?.wildPicked ?? 0) === 1 && !!this.s.guide && !this.s.guide.off;
+    if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
@@ -1447,6 +1526,7 @@ export class MapScene extends Phaser.Scene {
       // Do the job as a short mini-game (Andrew, 17 Dec); pay and hours only come once it's finished.
       playChore(this, job.title, job.steps, () => {
         const r = E.oddJob(this.s);
+        Guide.mark(this.s, 'did_job');
         saveGame(this.s);
         if (r.bedtime) {
           close();
@@ -1828,7 +1908,11 @@ export class MapScene extends Phaser.Scene {
   private roadSignBody(id: Roads.RoadId, _why: string, how: string, walk: string): string {
     const open = Roads.roadOpen(this.s, id);
     if (!open) Guide.mark(this.s, 'road_seen'); // sets off the "road closed" milestone card
-    return `${Roads.signLine(this.s, id)}\n\n${how}${open ? `\n\n${walk}` : ''}`;
+    else Guide.mark(this.s, `read_${id}`); // reading the open sign clears its "road open" card
+    // While the road is shut, only say how to open it. The steps for selling in the town beyond come once it's open
+    // (they can't be done from this side: the harbour market, Tess's café and the co-op are all up the road).
+    if (!open) return `${Roads.signLine(this.s, id)}\n\n${Roads.ROADS[id].meanwhile}`;
+    return `${Roads.signLine(this.s, id)}\n\n${how}\n\n${walk}`;
   }
 
   private openRoadSign() {

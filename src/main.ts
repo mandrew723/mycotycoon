@@ -3,6 +3,7 @@ import { TitleScene } from './scenes/TitleScene';
 import { GrowScene } from './scenes/GrowScene';
 import { MapScene } from './scenes/MapScene';
 import { PopupScene } from './scenes/PopupScene';
+import { MenuScene } from './scenes/MenuScene';
 import { CardsScene } from './scenes/CardsScene';
 import { GuideScene } from './scenes/GuideScene';
 import { MiniGameScene } from './scenes/MiniGameScene';
@@ -32,7 +33,7 @@ Promise.race([fontsReady, timeout]).then(() => {
       width: 960,
       height: 540,
     },
-    scene: [TitleScene, GrowScene, MapScene, GuideScene, CardsScene, MiniGameScene, PopupScene],
+    scene: [TitleScene, GrowScene, MapScene, GuideScene, CardsScene, MiniGameScene, PopupScene, MenuScene],
   });
   // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning
   // the phone): measure again each time, so the game never runs under a bar.

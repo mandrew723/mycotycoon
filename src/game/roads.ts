@@ -16,6 +16,7 @@ export interface RoadConfig {
   blocks: [number, number][];
   needs: { townLevel?: [TownId, number]; letter?: boolean; member?: string };
   label: string;
+  meanwhile: string; // what to do while it's shut
   look: 'bridge' | 'toll' | 'farm';
   note: string;
   closed: string;

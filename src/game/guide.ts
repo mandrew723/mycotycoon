@@ -2,6 +2,7 @@
 // WHICH card shows right now, and when each one is done, is decided here. The words are in src/data/milestones.json,
 // the full list is context-library/milestones.md. No drawing here (that's src/scenes/GuideScene.ts).
 import MS from '../data/milestones.json';
+import MAPDATA from '../data/map.json';
 import { hoursText } from './economy';
 import { needsCare, ECON, species } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
@@ -37,7 +38,7 @@ export interface Tip {
 export interface Welcome { id: string; name: string; pages: WelcomePage[] }
 
 export const GUIDE_TEXT = MS as unknown as {
-  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; caughtUp: string;
+  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
 };
@@ -78,6 +79,10 @@ const grownInBasket = (s: GameState) => s.basket.some((l) => !l.wild);
 const pastSealed = (s: GameState) => s.grows.some((g) => g && g.stage !== 'colonizing') || harvested(s);
 // First day only: once the clock reaches 9 PM (Andrew, 20 Dec) the guide suggests sleeping, never before
 const bedtimeNow = (s: GameState) => s.day === 1 && s.minutes >= 21 * 60;
+// The first kit is still sealed and nothing has been grown yet: the time when there's little else to do (Andrew, 20 Dec). Not tied to day 2: sleeping skips the sealed days when there's nothing to do, so day 2 may never come.
+const sealedFirst = (s: GameState) => has(s, 'went_outside') && anyGrow(s) && !pastSealed(s) && !harvested(s);
+const wildInBasket = (s: GameState) => s.basket.some((l) => l.wild);
+const strawLeft = (s: GameState) => (s.supplies?.straw ?? 0) + (s.supplies?.strawBags ?? 0);
 const trial = (s: GameState) => !!s.towns?.saltmere?.trial;
 const booked = (s: GameState) => s.towns?.hollisbend?.booked;
 const certified = (s: GameState) => !!s.towns?.hollisbend?.certified;
@@ -107,6 +112,11 @@ const READY: Record<string, (s: GameState) => boolean> = {
 /** When milestones show (besides not being closed yet). */
 const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   explore: (s, place) => place === 'map' && !has(s, 'finale'),
+  // Day 2 onwards while the first kit is sealed: a walk through what else there is to do (one card at a time, in this order)
+  d2_forage: (s) => sealedFirst(s) && (s.stats?.wildPicked ?? 0) === 0,
+  d2_market: (s) => sealedFirst(s) && wildInBasket(s) && has(s, 'first_wild'), // after Wren's card
+  d2_jobs: (s) => sealedFirst(s) && s.visited.includes('town'),
+  d2_straw: (s) => sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
   goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
   first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
@@ -136,16 +146,20 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
 
 /** Milestones that close by themselves once their "next step" is done, even if the player never tapped Got it. */
 const CLOSE: Record<string, (s: GameState) => boolean> = {
+  d2_forage: (s) => (s.stats?.wildPicked ?? 0) > 0,
+  d2_market: (s) => !wildInBasket(s),
+  d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
+  d2_straw: (s) => strawLeft(s) > 0,
   first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => s.visited.includes('coast'),
   shed_sealed: (s) => own(s, 'cannery_buy'),
-  coast_open: (s) => s.visited.includes('saltmere'),
+  coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
   tess_asks: trial,
   tess_done: (s) => !!s.towns?.saltmere?.permit,
-  letter: (s) => s.visited.includes('fernhollow'),
-  member: (s) => own(s, 'logyard_buy'),
+  letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
+  member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
   certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
@@ -206,7 +220,8 @@ function textFor(e: GuideEntry, place: GuidePlace | 'any'): string | undefined {
 function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | null {
   const raw = textFor(e, place);
   const text = raw ? fill(raw, s, e.id) : null;
-  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: !!e.gotIt, point: e.point } : null;
+  // Every card has a Got it button that dismisses it (Andrew, 20 Dec); the Journey tab still keeps it
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point } : null;
 }
 
 /** The card to show in this place right now, or null for none. With ignoreOff it also answers while cards are turned off (for the Journey tab). */
@@ -223,7 +238,7 @@ function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false): Tip |
   }
   for (const step of GUIDE_TEXT.steps) {
     const done = DONE[step.id] ?? ((st: GameState) => has(st, step.id));
-    if (done(s)) continue;
+    if (done(s) || has(s, step.id)) continue; // (has: the player tapped Got it)
     if (READY[step.id] && !READY[step.id](s)) return null;
     return toTip(step, s, place);
   }
@@ -327,3 +342,18 @@ export function seed(s: GameState) {
     if (DUE[e.id]?.(s, 'cabin') || DUE[e.id]?.(s, 'map')) mark(s, e.id);
   }
 }
+
+
+// ---------- "Take me there": a card's button walks the player to the place it's about ----------
+
+const PLACES = new Set(((MAPDATA as unknown as { objects: { id: string; door?: number[] }[] }).objects).filter((o) => o.door).map((o) => o.id));
+/** Is this card point a building or sign on the map (so the player can be walked there)? */
+export const isPlace = (point?: string): boolean => !!point && PLACES.has(point);
+
+let walkWanted = '';
+/** Asked for from the cabin: the map walks the player there once it opens. */
+export const requestWalk = (point: string) => { walkWanted = point; };
+export const takeWalkRequest = (): string => { const w = walkWanted; walkWanted = ''; return w; };
+
+/** Is this card one of the one-off milestones (not a starter step)? Those only ever show once. */
+export const isExtra = (id: string): boolean => GUIDE_TEXT.extras.some((e) => e.id === id);

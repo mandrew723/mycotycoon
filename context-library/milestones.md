@@ -41,7 +41,7 @@ Status: **built 20 Dec 2026** (game v0.35.0, words in `src/data/milestones.json`
 ## 2. The rules 🟡
 - **One card at a time.** If two milestones happen together, the second waits until the first is closed.
 - **Never hidden behind menus.** Cards wait while a shop, popup or mini-game is open (same as tips today).
-- **"Show me".** A milestone that names a building puts the glowing arrow on that building when it's on screen. Off screen, a small arrow at the edge of the screen points the way. Inside the cabin it points at Go outside.
+- **"Take me there" (Andrew, 20 Dec; replaces the "Show me" arrow on tips and milestones).** A card about a building or sign has a Take me there button that walks the player to its door (from the cabin it steps outside first; the player then taps the building's button to go in). A card about a button on screen (Mycopedia, the cabin shelf) still gets the glowing frame. Town welcome pages still use the arrow, because the clock is paused while they are open.
 - **The clock.** Starter tips and one-line milestones don't stop the clock. A town welcome (several short pages) pauses the clock while it's open, like a shop menu, so reading is never a penalty (fairness).
 - **Got it.** Every milestone card has Got it. A milestone also closes by itself once you do its next step.
 - **Look it up later.** The Mycopedia gets a **Journey** tab: the current next step at the top, then every milestone you've passed, newest first, so a player who closed one too fast can read it again. Town welcomes can be replayed from there.
@@ -60,13 +60,13 @@ The starter steps (S) are today's tips, reworded as milestones where they finish
 | S2 wait | Kit opened | Kit started! It stays sealed for a few days while white fuzz fills the bag. Nothing to do yet, so go outside and explore: the woods have wild mushrooms and Port Bellows is down the road. ✅ No mention of sleeping here (Andrew, 20 Dec). | Go outside |
 | S2b bedtime | ✅ First day only, when the clock reaches 9 PM (Andrew, 20 Dec), while the kit is still sealed | It's getting late! Head home and tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens. | Moon (in the cabin), Go home (on the map) |
 | S3 care | Bag opens | The bag is open and tiny mushrooms are on the way! Tap Mist and Fan to keep both bars past the white line. | Mist, Fan |
-| S4 daily | Mist and Fan used | Each morning: Mist, Fan, then sleep. A Mist before bed helps. | Moon |
+| S4 daily | Mist and Fan used | Each morning, give them a Mist and a Fan. Another Mist in the evening helps. (No sleep nudge: Andrew, 20 Dec, no tip may ask you to sleep before 9 PM on day 1.) | none |
 | M1 first_ready | First bag Ready! | Your mushrooms are ready! Tap the bag, then Harvest. | Bag |
 | **M2 first_harvest** | First harvest | **You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk.** (Andrew's example) | Go outside, then the market |
 | M3 first_sale | First sale | First sale, the hobby is earning! The general store sells more kits and gear (open {store}). Your bag rests now, then fruits again. | General store |
 | M4 first_order | Marge places her first order | Marge wants {grams} of grade {grade} {species} by {day}. It pays double. Check it any time in Mycopedia, Orders. | Mycopedia |
 | M5 order_done | First order delivered | Order filled! Marge will be back with more. Orders pay better than the market, so keep an eye out. | |
-| M6 first_wild | First wild mushroom picked | A wild find! Wild mushrooms start "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage |
+| M6 first_wild | First wild mushroom picked | A wild find! Wild mushrooms start "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage (on the very first wild find the milestone replaces the separate find note, Andrew 20 Dec; with tips off the note still shows) |
 | M7 two_kits | Second kit growing at once | Two kits going! A humidifier or timer fan at the store does the misting or fanning for you. | General store |
 | M8 first_mold | First mold spot | Mold! Tap Cut out today, before it spreads. Tap Clean every day or two to keep it away. | Cut out |
 | M9 rack | Shelving rack bought | More shelf space! When the shelf is full, a grow tent for the spare room is next ($150 at the store). | |
@@ -146,3 +146,23 @@ R2 replaces M30 (the letter) and R3 adds to M31 (membership): show one card, not
 
 ## 5. Not decided yet
 See `07-open-questions.md` Q-63 to Q-65. Cinder Ridge (chapter 5) gets its town welcome when it is built.
+
+
+**Day 2 walk-through (Andrew, 20 Dec): while the first kit is still sealed and nothing has been grown yet (day 2 on), one card at a time, each with Take me there where it names a place.**
+
+| Id | Sets it off | Says | Takes you to |
+|---|---|---|---|
+| D2a d2_forage | First kit sealed (from the day you start it; sleeping can skip day 2), no wild mushroom picked yet | The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms. | (none: the woods) |
+| (first_wild, M6 above) | First wild pick | Show unconfirmed finds to Wren | Wren's cottage |
+| D2b d2_market | After the Wren card, wild finds in the basket | Wild finds sell at the farmers' market ({market}); grown mushrooms pay better and only they count for orders. | Farmers' market |
+| D2c d2_jobs | First kit sealed, you've been to town | The job board has one odd job a day for a little pay. | Job board |
+| D2d d2_straw | Same, and no straw yet | A farmer sells straw at the market. Back home: Activities, Prep the next batch. | Farmers' market |
+
+Old saves that have ever harvested never see these.
+
+**Got it on every card (Andrew, 20 Dec).** Every tip and milestone card has a Got it button that dismisses it for good (the Journey tab still lists it). Cards about roads also close themselves once you read the open road's sign (`read_coast`, `read_river`, `read_valley`) or walk into the town beyond, so "Wren's letter" and the other road cards no longer hang around.
+
+**Once only (Andrew, 20 Dec).** A milestone that is pushed aside by a newer one (for example the wild-find card when Marge's order card arrives) counts as seen and never comes back. Starter steps still wait their turn.
+
+
+**Welcome cards have Hide (v0.37.3).** A town welcome card has a Hide button that folds it to a small chip named after the town (e.g. "Port Bellows ▾"). While folded the game clock runs and the player can walk; tapping the chip opens the card again (clock held again) on the same page.

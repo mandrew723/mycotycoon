@@ -30,7 +30,7 @@ export function supplies(s: GameState): NonNullable<GameState['supplies']> {
   return s.supplies;
 }
 
-export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number };
+export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number; sleepFromHour: number };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
 
@@ -771,8 +771,12 @@ function canSleepThrough(s: GameState): boolean {
   return grows.every((g) => (g.stage === 'colonizing' || g.stage === 'resting') && !g.contamination);
 }
 
+/** Sleep (and Skip days) only work from 6 PM (Andrew, 20 Dec); falling asleep at midnight always happens. */
+export const canSleepNow = (s: GameState): boolean => s.minutes >= TIME.sleepFromHour * 60;
+
 /** What the Sleep button should say. When there's nothing to look after, one tap sleeps until something changes. */
 export function sleepLabel(s: GameState): string {
+  if (!canSleepNow(s)) return `Sleep ${TIME.sleepFromHour - 12} PM`;
   if (!canSleepThrough(s)) return 'Sleep';
   return 'Skip days'; // sleeps until a kit changes stage (short, so it reads on a phone)
 }
