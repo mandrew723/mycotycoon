@@ -354,3 +354,6 @@ let walkWanted = '';
 /** Asked for from the cabin: the map walks the player there once it opens. */
 export const requestWalk = (point: string) => { walkWanted = point; };
 export const takeWalkRequest = (): string => { const w = walkWanted; walkWanted = ''; return w; };
+
+/** Is this card one of the one-off milestones (not a starter step)? Those only ever show once. */
+export const isExtra = (id: string): boolean => GUIDE_TEXT.extras.some((e) => e.id === id);

@@ -31,6 +31,7 @@ export class GuideScene extends Phaser.Scene {
   private card?: Phaser.GameObjects.Container;
   private tipId = '';
   private point?: string;
+  private lastTip = ''; // the card most recently put on screen
   private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
@@ -56,6 +57,7 @@ export class GuideScene extends Phaser.Scene {
     this.s = s;
     this.place = place;
     this.since = 1000; // check straight away
+    this.lastTip = ''; // a card left behind on the other screen isn't "pushed aside"
     this.welcome = undefined;
     Guide.setClockHeld(false);
     this.clearCard();
@@ -96,6 +98,9 @@ export class GuideScene extends Phaser.Scene {
   private showTip(tip: Guide.Tip | null) {
     this.clearCard();
     if (!tip || !this.s) return;
+    // A milestone that gets pushed aside by a newer one has had its turn: it never comes back (Andrew, 20 Dec)
+    if (this.lastTip && this.lastTip !== tip.id && Guide.isExtra(this.lastTip)) Guide.mark(this.s, this.lastTip);
+    this.lastTip = tip.id;
     this.tipId = tip.id;
     this.point = tip.point;
     // A place on the map gets a Take me there button; a button on this screen still gets the glowing frame
