@@ -253,3 +253,9 @@ One guide runs the whole game: starter tips, milestone cards ("well done, here's
 ## 4.5h Locked roads to the next town ✅ idea (Andrew, 20 Dec, Q-66; built v0.36.0, 🟡 details)
 The road to each next town is blocked just past its signpost until you have its key: the coast bridge (Port Bellows reaches town level 2), the River Road toll gate (Wren's letter), the valley farm gate (Fernhollow co-op membership). The signposts say "Road closed: ..." with how far along you are, the headland and mossy woods are behind the locks too, the signpost map shows a padlock and "Road closed", townsfolk hint at each lock, and each opening gives a milestone card. A town you have already walked to keeps its road open, so old saves are never locked out. Keys, tiles and words are in `src/data/towns.json` under `roads`; rules in `src/game/roads.ts`. Blockers are drawn in code until the art arrives (`map-bridge-out`, `map-tollgate`, `map-farmgate`, art-brief request 66).
 
+
+
+### 4.5i Sleep only from 6 PM, and the Menu button ✅ DECIDED (Andrew, 20 Dec 2026; game v0.37.2)
+- The Sleep button (it reads "Skip days" while every kit is sealed and needs no care) does nothing before 6 PM, every day. Until then it is greyed out and says "Sleep from 6 PM". You still fall asleep on your own at midnight. The hour is `sleepFromHour` in `src/data/time.json`.
+- No tip or milestone mentions sleeping before evening: the only sleep card is the day-1 bedtime tip from 9 PM.
+- Save slots moved out of Activities into a small Menu button (bottom right of the cabin and the map). The menu has Save slots and a Tips and milestones on/off switch.

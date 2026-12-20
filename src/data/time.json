@@ -1,7 +1,8 @@
 {
-  "_readme": "How fast the in-game clock runs. Change these to speed up or slow down a day. A day runs from dayStartHour until bedtimeHour (24 = midnight), when you fall asleep automatically. sleepAnimationSeconds is how long the night animation plays before you wake up (tap to skip). Slowed 10% after a playtest (Andrew, 16 Dec): 11 real seconds per game hour, about 3.3 real minutes a day.",
+  "_readme": "How fast the in-game clock runs. Change these to speed up or slow down a day. A day runs from dayStartHour until bedtimeHour (24 = midnight), when you fall asleep automatically. sleepFromHour is when the Sleep button starts working (Andrew, 20 Dec: not before 6 PM, every day); you still fall asleep on your own at bedtimeHour. sleepAnimationSeconds is how long the night animation plays before you wake up (tap to skip). Slowed 10% after a playtest (Andrew, 16 Dec): 11 real seconds per game hour, about 3.3 real minutes a day.",
   "dayStartHour": 6,
   "bedtimeHour": 24,
+  "sleepFromHour": 18,
   "realSecondsPerGameHour": 11,
   "displayStepMinutes": 10,
   "sleepAnimationSeconds": 5

@@ -382,7 +382,7 @@ export class GrowScene extends Phaser.Scene {
     const live = G.spotsIn(s, G.currentRoom(s)).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const anySpot = live.some((k) => k.contamination);
     this.cleanBtn.setText(anySpot ? 'Cut out' : 'Clean').setEnabled(anySpot || live.some((k) => k.cleanliness < 100));
-    this.sleepBtn.setText(G.sleepLabel(s));
+    this.sleepBtn.setText(G.sleepLabel(s)).setEnabled(G.canSleepNow(s));
     this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, s);
   }
@@ -655,6 +655,7 @@ export class GrowScene extends Phaser.Scene {
 
   private doSleep(reason?: string) {
     if (this.overlay) return;
+    if (!reason && !G.canSleepNow(this.s)) return; // not before 6 PM
     this.clock.reset();
     const dayBefore = this.s.day;
     Guide.slept(this.s);
