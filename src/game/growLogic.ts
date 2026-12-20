@@ -89,10 +89,13 @@ export function kitsText(s: GameState): string {
 }
 
 export function newGame(): GameState {
+  // The cabin shelf starts with all its spots open (Andrew, 20 Dec) but only one starter kit. The old shelf-spot
+  // purchases count as owned, so things that needed them (the tent) still work and they leave the shop.
+  const spots = room('shelf').baseSpots;
   const s: GameState = {
-    version: 1, day: 1, minutes: DAY_START, grows: [null], spotRooms: ['shelf'], room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
-    money: ECON.startingMoney, basket: [], owned: [], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: [], log: [] },
+    version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
+    money: ECON.startingMoney, basket: [], owned: ['second_spot', 'shelf_rack'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
+    guide: { done: ['rack'], log: [] }, // 'rack' = the shelving-rack card, no use when you start with the full shelf
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);
