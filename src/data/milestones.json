@@ -28,7 +28,7 @@
       "name": "Bedtime",
       "tip": true,
       "cabin": "It's getting late! Tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens.",
-      "map": "It's getting late! Head home and tap the moon to sleep. Your kit keeps growing overnight.",
+      "map": "It's getting late! Head to the cabin and tap the moon to sleep. Your kit keeps growing overnight.",
       "point": "cabin"
     },
     {
@@ -36,7 +36,7 @@
       "name": "The bag opens",
       "tip": true,
       "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.",
-      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head home to give it a Mist and a Fan.",
+      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head to the cabin to give it a Mist and a Fan.",
       "point": "cabin"
     },
     {
@@ -49,7 +49,7 @@
       "id": "harvest",
       "name": "Ready to harvest",
       "cabin": "Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)",
-      "map": "Your mushrooms are ready to pick! Head home to harvest them.",
+      "map": "Your mushrooms are ready to pick! Head to the cabin to harvest them.",
       "point": "cabin"
     },
     {
@@ -70,7 +70,7 @@
       "name": "The basics",
       "tip": true,
       "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
-      "map": "That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "map": "That's the basics! Come back to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
   ],
