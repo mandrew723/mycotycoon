@@ -148,7 +148,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
 const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_forage: (s) => (s.stats?.wildPicked ?? 0) > 0,
   d2_market: (s) => !wildInBasket(s),
-  d2_jobs: (s) => has(s, 'did_job'),
+  d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
   d2_straw: (s) => strawLeft(s) > 0,
   first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
   rack: (s) => own(s, 'grow_tent'),
