@@ -6,6 +6,7 @@ import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
 import * as T from '../game/towns';
+import * as Shelf from '../game/coopShelf';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
@@ -1203,6 +1204,11 @@ export class MapScene extends Phaser.Scene {
     };
     // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
     if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
+    // Otis's shelf (Q-67): members leave mushrooms and Otis sells them each morning
+    if (m === 'fernhollow') {
+      const owed = Shelf.ledger(this.s);
+      this.button(c, 640, top + 12, 160, 40, owed ? `${Shelf.SHELF.words.button} $${owed}` : Shelf.SHELF.words.button, () => { close(); this.openCoopShelf(); }, C.activity, C.activityEdge);
+    }
     // Town level (Q-55): selling here helps the town grow, and a bigger town buys more
     const lv = townProgress(this.s, m);
     this.text(c, 176, top + 20, `Town level ${lv.level}`, 14, C.cream, 140);
@@ -1312,6 +1318,55 @@ export class MapScene extends Phaser.Scene {
         reopen(0, {}, r);
       }, C.activity, C.activityEdge).setEnabled(open && !!a && O.gramsReady(this.s, a.cfg) >= a.cfg.grams);
     }
+    this.button(c, 628, bottom, 156, 54, 'Leave', close);
+  }
+
+  /**
+   * Otis's shelf at the co-op (Andrew, 20 Dec, Q-67): leave mushrooms you grew, Otis sells what the co-op wants
+   * each morning at full price, keeps a cut, and holds the money until you collect it.
+   */
+  private openCoopShelf(page = 0, message = '') {
+    const W = Shelf.SHELF.words;
+    const open = T.isOpenAt(T.FERN.market, this.s.minutes);
+    const about = W.about.replace('{cut}', String(Math.round(Shelf.SHELF.cut * 100)));
+    const { c, close, top } = this.modal(W.title, about, 520);
+    const reopen = (p: number, msg = '') => { close(); this.openCoopShelf(p, msg); };
+    const act = (msg: string, p = page) => { saveGame(this.s); this.refreshHud(); reopen(p, msg); };
+    const rows = Shelf.shelfRows(this.s);
+    const PER = 4;
+    const pages = Math.max(1, Math.ceil(rows.length / PER));
+    page = Math.min(page, pages - 1);
+    const rowsTop = top + 116;
+    if (!rows.length) this.text(c, 190, rowsTop, W.empty, 16, C.tan, 580);
+    const room = Shelf.SHELF.capacityGrams - Shelf.shelfGrams(this.s);
+    rows.slice(page * PER, page * PER + PER).forEach((r, k) => {
+      const y = rowsTop + k * 66;
+      c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
+      const art = artFor(r.speciesId);
+      if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
+      this.text(c, 240, y, `${r.name} · grade ${r.grade}`, 17, C.cream, 270);
+      this.text(c, 240, y + 24, `In your basket: ${T.kg(r.inBasket)}`, 13, C.dim, 270);
+      this.button(c, 514, y + 4, 44, 44, '−', () => act(Shelf.takeFromShelf(this.s, r.key, 100))).setEnabled(open && r.onShelf > 0);
+      c.add(this.add.text(585, y + 18, T.kg(r.onShelf), { fontFamily: SANS, fontSize: '15px', color: hex(r.onShelf ? C.cream : C.dim) }).setOrigin(0.5));
+      c.add(this.add.text(584, y + 38, 'on shelf', { fontFamily: SANS, fontSize: '11px', color: hex(C.dim) }).setOrigin(0.5));
+      this.button(c, 612, y + 4, 44, 44, '+', () => act(Shelf.putOnShelf(this.s, r.key, 100))).setEnabled(open && r.inBasket > 0 && room > 0);
+      this.button(c, 662, y + 4, 56, 44, 'All', () => act(Shelf.putOnShelf(this.s, r.key, r.inBasket))).setEnabled(open && r.inBasket > 0 && room > 0);
+      this.button(c, 724, y + 4, 60, 44, 'Take', () => act(Shelf.takeFromShelf(this.s, r.key, r.onShelf))).setEnabled(open && r.onShelf > 0);
+    });
+    if (pages > 1) {
+      this.text(c, 190, rowsTop + 268, `Page ${page + 1} of ${pages}`, 14, C.dim);
+      this.button(c, 600, rowsTop + 260, 84, 34, 'Back', () => reopen(page - 1)).setEnabled(page > 0);
+      this.button(c, 692, rowsTop + 260, 84, 34, 'More', () => reopen(page + 1)).setEnabled(page < pages - 1);
+    }
+    const y = rowsTop + (pages > 1 ? 304 : 272);
+    const owed = Shelf.ledger(this.s);
+    const status = `On the shelf: ${T.kg(Shelf.shelfGrams(this.s))} of ${T.kg(Shelf.SHELF.capacityGrams)}.${owed ? ` Otis is holding $${owed} for you.` : ''}`;
+    const line = this.text(c, 190, y, status, 15, C.cream, 590);
+    const msg = message || (open ? '' : W.closed.replace('{hours}', T.hoursOf(T.FERN.market)));
+    if (msg) this.text(c, 190, y + line.height + 6, msg, 14, C.amber, 590).setMaxLines(3);
+    const bottom = top + 520 - 70;
+    this.button(c, 176, bottom, 220, 54, owed ? `Collect $${owed}` : 'Collect', () => act(Shelf.collectLedger(this.s))).setEnabled(open && owed > 0);
+    this.button(c, 404, bottom, 216, 54, 'Back to market', () => { close(); this.openMarket('fernhollow'); }, C.activity, C.activityEdge);
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
   }
 
@@ -2056,7 +2111,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, leave mushrooms on Otis's shelf for him to sell each morning, buy the log yard out back, and ride the grain cart to Hollis Bend.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {

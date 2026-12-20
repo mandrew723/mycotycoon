@@ -260,3 +260,12 @@ The road to each next town is blocked just past its signpost until you have its 
 - No tip or milestone mentions sleeping before evening: the only sleep card is the day-1 bedtime tip from 9 PM.
 - Save slots moved out of Activities into a small Menu button (bottom right of the cabin and the map). The menu has Save slots and a Tips and milestones on/off switch.
 - Closed shops are obvious (Andrew, 20 Dec): on the map every shop with opening hours (farmers' market, general store, apothecary, Saltmere market and café, Fernhollow co-op, Hollis Bend grocer, county office, feed & seed) is dimmed with a red "Closed · opens 8:00 AM" sign after hours, and shows an amber "Closes 4:00 PM" sign in its last hour. Tapping a closed door still says when it opens. Hours come from the existing data files.
+
+### 4.5j Otis's shelf at the co-op 🟡 (Andrew asked for a reason to sell there, 20 Dec 2026, Q-67; game v0.38.0)
+- Andrew's problem: the $350 co-op share let you sell at the co-op, but the co-op was just one more market taking about the same amounts as the coast, so the share paid off only through the log yard and the Hollis Bend road.
+- 🟡 Perk (Claude's pick, waiting for Andrew's choice and play): **Otis's shelf**, members only. At the co-op market, the "Otis's shelf" button opens a shelf where you leave mushrooms you grew (up to 3 kg; no wild finds, nothing that spoils like golden oysters). Every morning Otis sells from it whatever the co-op still wants at full price (never at the cheap overflow price), keeps 10%, and writes the rest in his ledger. Collect the money at the co-op. Unsold mushrooms wait on the shelf; take them back any time the co-op is open.
+- Why: harvests never spoil, so the only limit on selling is how much each market takes. Fernhollow is a long walk; the shelf earns while you're elsewhere (an idle/tycoon hook) and gives a reason to come back (restock and collect).
+- Shelf sales help Fernhollow's town level grow but don't count toward the market-day streak (you weren't there).
+- The co-op desk now lists what members get before you pay (sell, the shelf, the log yard, the grain cart to Hollis Bend); the co-op welcome and the "Co-op member" milestone mention the shelf.
+- Numbers and words: `src/data/towns.json` (`fernhollow.shelf`). Rules: `src/game/coopShelf.ts`.
+- Other options shown to Andrew: a weekly member dividend (15% of the week's co-op sales back on Sunday), a member price (+20% at the co-op), or the shelf plus the dividend.
