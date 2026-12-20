@@ -61,7 +61,7 @@ export class StatusBar {
 
   private showForecast() {
     showPopup(this.scene, '7-day forecast', Wx.forecastText(this.s)
-      + '\n\nWeather nudges your care a little: dry, hot or windy days dry kits a bit faster; calm or hot days make the air go stale a bit faster; rain and fog keep things damp. Days further out are more likely to change.', 15);
+      + '\n\nWeather nudges your care a little: dry, hot, or windy days dry kits a bit faster; calm or hot days make the air go stale a bit faster; rain and fog keep things damp. Days further out are more likely to change.', 15);
   }
 
   private showBasket() {

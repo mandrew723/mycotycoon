@@ -42,7 +42,7 @@ Columns: **Shows when** = what has to be true for the card to come up. **Closes 
 | `daily` | Your daily routine | Right after the Mist and Fan tip (cabin only) | Mushrooms grow overnight. Each morning, give them a Mist and a Fan. Bags dry out a little at night, so another Mist in the evening helps. *(cabin only)* | – | You sleep once, or the bag is ready |
 | `harvest` | Ready to harvest | A bag says Ready! | Cabin: Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)<br>Outdoors: Your mushrooms are ready to pick! Head home to harvest them. | Cabin (shelf / buttons) | You harvest |
 | `sell` | First harvest | Just after the first harvest | You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk. | Farmers' market | No grown mushrooms left in your basket (sold, or used on an order) |
-| `store` | First sale | After the first harvest is gone from the basket | First sale, the hobby is earning! Money buys more kits, growing guides and gear at the general store (open {store}). Your bag will rest, then fruit again. | General store | You walk to the general store |
+| `store` | First sale | After the first harvest is gone from the basket | First sale, the hobby is earning! Money buys more kits, growing guides, and gear at the general store (open {store}). Your bag will rest, then fruit again. | General store | You walk to the general store |
 | `finale` | The basics | After the store tip | Cabin: That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!<br>Outdoors: That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing! | – | Only Got it |
 
 ### 2b. While the first kit is sealed ("day 2" walk-through)
@@ -104,7 +104,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 **Port Bellows** (first walk into `town`, id `welcome_town`)
 1. **Port Bellows.** Welcome to town! Here's a quick look at what's here. Tap Next and the arrow will show you each place.
 2. **Farmers' market.** Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.
-3. **General store.** Kits, growing guides and gear. It's open {store}.
+3. **General store.** Kits, growing guides, and gear. It's open {store}.
 4. **Wren's cottage.** Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.
 6. **Job board.** One odd job a day for a little cash, if you're ever short.
@@ -184,3 +184,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (shed tip):** the `shed` card now points to the general store and the shed automations (humidifier, timer fan, climate system) instead of Saltmere; it closes when you buy one. `coast_open` still tells the Saltmere story.
 - **20 Dec (log yard):** wording fixed: the Fernhollow log yard is east of the co-op (was 'out back'), in the member card, welcome page, Otis's line, shop text and co-op screens.
 - **20 Dec (Kit started):** `wait` now only shows once a kit is really started; tapping Got it on `open_kit` first no longer brings up "Kit started!".
+- **20 Dec (writing rule):** Oxford comma in every list of three or more (rule added to CLAUDE.md); existing card, welcome, and menu text swept.

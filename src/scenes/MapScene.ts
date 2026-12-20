@@ -1156,7 +1156,7 @@ export class MapScene extends Phaser.Scene {
     this.s.visited.push(a.id);
     if (a.id === 'town') {
       G.log(this.s, 'You walked into Port Bellows for the first time. Fast travel is now open at the signposts.');
-      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store, and a job board are here.\nFast travel is now open at the signposts.');
     } else if (a.id === 'coast') {
       this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
     } else if (a.id === 'headland') {
@@ -1172,7 +1172,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
     } else if (a.id === 'hollisbend') {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the signposts.');
-      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
+      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns, and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the signposts.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the signposts.');
       if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the signposts.');
@@ -1598,7 +1598,7 @@ export class MapScene extends Phaser.Scene {
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: fixed ? `The old shed · level ${level} of ${items.length}` : 'The old shed',
-      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans and filters are sold at the general store and the co-op.',
+      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans, and filters are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
       reopen: (t, p, m) => this.openShed(t, p, m),
       extra: {
@@ -2303,7 +2303,7 @@ export class MapScene extends Phaser.Scene {
   /** The signpost at the road out of Fernhollow: what's down the road, and what it takes. */
   private openValleySign() {
     const been = this.s.visited.includes('hollisbend');
-    const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns and a grain elevator.', 460);
+    const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns, and a grain elevator.', 460);
     const walk = been ? 'Fast travel there from any signpost.' : 'Walk east along the road. Your first trip is on foot; after that, the signposts can take you.';
     this.text(c, 190, top + 96, this.roadSignBody('valley', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);

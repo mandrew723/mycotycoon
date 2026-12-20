@@ -55,7 +55,7 @@
       "id": "chicken_of_the_woods", "name": "Chicken of the woods", "rarity": "uncommon", "kind": "edible",
       "grams": [150, 350], "perHundredGrams": 5,
       "found": "Bright orange and yellow shelves bursting out of an old oak.",
-      "expertLine": "Chicken of the woods. Big, bright and it really does cook up like chicken."
+      "expertLine": "Chicken of the woods. Big, bright, and it really does cook up like chicken."
     },
     {
       "id": "jack_o_lantern", "name": "Jack-o'-lantern", "rarity": "uncommon", "kind": "curiosity",

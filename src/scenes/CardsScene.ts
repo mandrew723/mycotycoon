@@ -224,7 +224,7 @@ export class CardsScene extends Phaser.Scene {
   /** The notebook page: today's order, the latest news, and the field guide count. */
   private drawNotebook() {
     const s = this.s;
-    this.heading('Notebook', 'Your news, your orders and your finds.');
+    this.heading('Notebook', 'Your news, your orders, and your finds.');
     const log = s.log.slice(0, 8).map((e) => `Day ${e.day}: ${e.text}`).join('\n\n');
     const order = orderShort(s);
     const text = this.add.text(LEFT, 96, `${order ? order + '\n\n' : ''}${log || 'Nothing written yet.'}`, {
@@ -280,7 +280,7 @@ export class CardsScene extends Phaser.Scene {
       this.line(x, y + 100, c.name, 17, c.earned ? INK : INK_SOFT, SERIF);
       this.add.text(x + CARD_W / 2, y + 124, c.about, { fontFamily: SANS, fontSize: '12px', color: INK_SOFT, align: 'center', wordWrap: { width: CARD_W - 24 } }).setOrigin(0.5, 0);
     });
-    this.footer('Badges are earned once and kept for good: special finds, new towns, big sales and more.');
+    this.footer('Badges are earned once and kept for good: special finds, new towns, big sales, and more.');
   }
 
   /**

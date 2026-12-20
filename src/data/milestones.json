@@ -7,7 +7,7 @@
   "gotItLabel": "Got it",
   "walkLabel": "Take me there",
   "welcomeButtons": { "back": "Back", "next": "Next", "done": "Done", "pageOf": "{n} of {total}", "readAgain": "Read again" },
-  "caughtUp": "You're all caught up! Tend your kits, sell at the market and explore.",
+  "caughtUp": "You're all caught up! Tend your kits, sell at the market, and explore.",
   "steps": [
     {
       "id": "open_kit",
@@ -61,7 +61,7 @@
     {
       "id": "store",
       "name": "First sale",
-      "text": "First sale, the hobby is earning! Money buys more kits, growing guides and gear at the general store (open {store}). Your bag will rest, then fruit again.",
+      "text": "First sale, the hobby is earning! Money buys more kits, growing guides, and gear at the general store (open {store}). Your bag will rest, then fruit again.",
       "point": "store",
       "gotIt": true
     },
@@ -309,7 +309,7 @@
       "pages": [
         { "title": "Port Bellows", "text": "Welcome to town! Here's a quick look at what's here. Tap Next and the arrow will show you each place." },
         { "title": "Farmers' market", "text": "Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.", "point": "market" },
-        { "title": "General store", "text": "Kits, growing guides and gear. It's open {store}.", "point": "store" },
+        { "title": "General store", "text": "Kits, growing guides, and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
         { "title": "Marge's cottage", "text": "Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.", "point": "house2" },
         { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },

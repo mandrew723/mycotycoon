@@ -20,7 +20,7 @@ Repo: `mandrew723/mycotycoon`, branch from latest `main` (v0.28.0, after PR #33)
 - Valley look with existing tiles: wide fields of tall grass `,` boxed by fences `f`, dirt paths `=`, a few oaks `T` in groves, flowers `*`, rocks `o`. 
 - **New tiles (optional but wanted):** append two frames to `public/assets/pixel/map-tiles.png` (currently 14 frames, 336x24): frame 14 `w` = golden wheat field (recolour the tall-grass frame to straw gold, walkable), frame 15 `g` = dry golden grass (recolour grass, walkable). Add them to `TILE_FRAME` in `src/scenes/MapScene.ts` and to the walkable list, update the map legend in map.json `_readme` and the table in `public/assets/pixel/README.md` (16 frames). Python PIL is available in the container. If this gets fiddly, skip it and use `,` and `.`.
 - New area, listed **before** `fernhollow` and `riverroad` in `areas` (boxes are checked in order): `{ "id": "hollisbend", "fromX": 47, "toX": 109, "fromY": 0, "toY": 19, "name": "Hollis Bend" }`.
-- First-visit line in `checkTown()`: log it and say e.g. "Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate. Fast travel is now open at the signposts."
+- First-visit line in `checkTown()`: log it and say e.g. "Welcome to Hollis Bend! Golden fields, red barns, and a grain elevator. The wholesale grocer buys by the crate. Fast travel is now open at the signposts."
 - New place for fast travel: `"hollisbend": { "name": "Hollis Bend", "tile": [...], "travelMinutes": 70, "mini": [86, 12] }`, add `"hollisbend"` to `start`, and add `["fernhollow", "hollisbend"]` to `miniMap.branches`.
 
 ### 2. Map objects (reuse existing sprites for now)
