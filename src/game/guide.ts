@@ -98,7 +98,12 @@ const booked = (s: GameState) => s.towns?.hollisbend?.booked;
 const certified = (s: GameState) => !!s.towns?.hollisbend?.certified;
 // A failed inspection books itself a week ahead; a fresh booking is for tomorrow
 const inspectionFailed = (s: GameState) => { const b = booked(s); return b !== undefined && b > s.day + 1; };
-const grownTown = (s: GameState): TownId | undefined => (Object.keys(LEVELS.names) as TownId[]).find((t) => townLevel(s, t) >= 2);
+// Port Bellows reaching level 2 also fixes the coast bridge: that one card (coast_open) says both, so the
+// "a town grows" card waits for the next town instead of saying the same thing twice
+const coastCovers = (s: GameState) => !!s.guide?.log?.some((l) => l.id === 'coast_open')
+  || (!!s.roadsOpened?.includes('coast') && !has(s, 'coast_open') && !CLOSE.coast_open(s));
+const grownTown = (s: GameState): TownId | undefined => (Object.keys(LEVELS.names) as TownId[])
+  .find((t) => townLevel(s, t) >= 2 && !(t === 'port_bellows' && coastCovers(s)));
 
 /** When each starter step counts as done. Later steps also finish earlier ones, so nobody gets stuck. */
 const DONE: Record<string, (s: GameState) => boolean> = {

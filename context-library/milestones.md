@@ -181,3 +181,4 @@ Old saves that have ever harvested never see these.
 |---|---|---|---|
 | first_lost | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store |
 | field_guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. | Mycopedia |
+- **No saying the same thing twice (v0.42.1, Andrew asked 20 Dec).** With tips on, the "road open" pop-up line no longer shows on top of the road's milestone card (Wren's letter, co-op membership, coast bridge): the card says it, and the line stays in the notebook. When Port Bellows reaches level 2, one card (coast_open) now says both "the town is growing" and "the bridge is fixed"; the "A town grows" card waits for the next town that grows.

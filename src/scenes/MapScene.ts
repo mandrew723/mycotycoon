@@ -1095,7 +1095,8 @@ export class MapScene extends Phaser.Scene {
   /** Every so often: a road whose key you now have opens (and tells you), right where you stand. */
   private refreshRoads() {
     const news = Roads.checkOpenings(this.s);
-    if (news.length) this.say(news.join('\n'));
+    // With tips on, the road's milestone card says this, so no second message (it's still in the notebook)
+    if (news.length && (!this.s.guide || this.s.guide.off)) this.say(news.join('\n'));
     for (const id of Roads.ROAD_IDS) {
       const parts = this.roadBlocks[id];
       if (!parts || !Roads.roadOpen(this.s, id)) continue;

@@ -204,7 +204,7 @@
     {
       "id": "coast_open",
       "name": "The coast road opens",
-      "text": "The town has fixed the coast road bridge! Saltmere is up the coast to the east, with a second market to sell at.",
+      "text": "Port Bellows is growing! Its market wants more now, and the town has fixed the coast road bridge. Saltmere is up the coast to the east, with a second market to sell at.",
       "point": "sign-coast",
       "gotIt": true
     },
