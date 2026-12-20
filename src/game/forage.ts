@@ -134,7 +134,7 @@ export function recognizes(s: GameState, id: string): boolean {
 }
 
 /** Picks the mushroom at a forage spot. Returns what to show, or undefined if there's no spot here. */
-export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean } | undefined {
+export function pick(s: GameState, x: number, y: number): { message: string; rarity: Rarity; bedtime: boolean; speciesId: string } | undefined {
   const f = forageState(s);
   const same = ([sx, sy]: [number, number]) => sx === x && sy === y;
   let find: FindConfig;
@@ -173,13 +173,13 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
     const where = edible && melting ? `Into your basket. Sell it today: it melts into ink in ${melting.inkHours} hours.` : edible ? 'Into your basket, ready to sell.' : find.kind === 'curiosity' ? 'One more for your collection.' : 'Another one for your catalog.';
     log(s, `Foraged: ${find.name}, ${grams} g. You knew it on sight.`);
     const bedtime = advanceClock(s, FORAGE.pickMinutes);
-    return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime };
+    return { message: `${wow}${find.name}! You know this one from your catalog. ${grams} g. ${where}`, rarity: find.rarity, bedtime, speciesId: find.id };
   }
   s.finds!.push({ id: find.id, grams, day: s.day });
   const bedtime = advanceClock(s, FORAGE.pickMinutes);
   const message = `${wow}${find.found} (${grams} g. Something new: take it to ${FORAGE.expert.name} in Port Bellows to identify it.)`;
   log(s, `Foraged: ${find.found} Unconfirmed until ${FORAGE.expert.name} checks it.`);
-  return { message, rarity: find.rarity, bedtime };
+  return { message, rarity: find.rarity, bedtime, speciesId: find.id };
 }
 
 /**

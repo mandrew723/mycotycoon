@@ -112,6 +112,8 @@ export class MapScene extends Phaser.Scene {
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  /** A picture of the mushroom you just foraged, shown above the toast (Andrew, 20 Dec). */
+  private toastPic: Phaser.GameObjects.GameObject[] = [];
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
@@ -412,10 +414,18 @@ export class MapScene extends Phaser.Scene {
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
-  private say(text: string) {
-    this.toast.setText(text).setVisible(true).setAlpha(1);
+  private say(text: string, art?: string) {
+    for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.toastPic = [];
+    const pic = art && this.textures.exists(art) ? art : undefined;
+    this.toast.setY(pic ? 190 : 104).setText(text).setVisible(true).setAlpha(1);
     this.tweens.killTweensOf(this.toast);
-    this.tweens.add({ targets: this.toast, alpha: 0, delay: 3800, duration: 600, onComplete: () => this.toast.setVisible(false) });
+    if (pic) {
+      const bg = this.add.rectangle(480, 148, 84, 84, 0x22302b, 0.93).setStrokeStyle(3, C.amber).setScrollFactor(0).setDepth(9);
+      const img = this.add.image(480, 148, pic).setScale(1.5).setScrollFactor(0).setDepth(9);
+      this.toastPic = [bg, img];
+    }
+    this.tweens.add({ targets: [this.toast, ...this.toastPic], alpha: 0, delay: 3800, duration: 600, onComplete: () => { this.toast.setVisible(false); for (const o of this.toastPic) o.destroy(); this.toastPic = []; } });
   }
 
   // ---------- Every frame ----------
@@ -928,7 +938,7 @@ export class MapScene extends Phaser.Scene {
     }
     saveGame(this.s);
     this.refreshHud();
-    this.say(r.message);
+    this.say(r.message, artFor(r.speciesId));
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
       return true;
