@@ -1,0 +1,15 @@
+# Sharper pictures (not pixel-snapped)
+
+Some pictures need more detail than the 48x48 pixel art gives, so the game uses ChatGPT's big versions here
+(Andrew, 20 Dec: the mushroom ID puzzle needs higher-resolution pictures).
+
+How they are made: take the `__big.png` from `art-direction/inbox/` (drawn on magenta #FF00FF), remove the magenta
+(edges blended, not hard-cut), and shrink each frame to 192x192. Same frame order as the matching file in `../pixel/`.
+
+| File | Size | Frames | Used for |
+|---|---|---|---|
+| id-undersides.png | 768x192 | gills, ridges, pores, teeth | ID puzzle "What is under the cap?" picture tiles |
+| id-habitat.png | 384x192 | on wood, on the ground | ID puzzle "Where did it grow?" picture tiles |
+| id-flipside.png | 1920x192 | the 10 wild mushrooms turned over (order in ../pixel/README.md) | ID puzzle Flip it view |
+
+The small pixel versions in `../pixel/` stay as a fallback.
