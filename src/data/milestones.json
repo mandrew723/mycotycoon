@@ -108,6 +108,14 @@
       "gotIt": true
     },
     {
+      "id": "need_spawn",
+      "name": "Grain spawn",
+      "tip": true,
+      "text": "Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot.",
+      "point": "store",
+      "gotIt": true
+    },
+    {
       "id": "mold",
       "name": "First mold",
       "cabin": "Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away.",

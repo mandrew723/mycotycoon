@@ -58,6 +58,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 ### 2c. Home and Port Bellows (chapter 1)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
+| `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
 | `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Tap Cut out (bottom left) today, before it spreads. Tap Clean every day or two to keep it away. *(cabin only)* | – | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
@@ -152,6 +153,7 @@ The main path, then the side roads. Each arrow is one card.
 | The bag becomes ready while outdoors | `harvest` outdoors says head home to pick; then `sell` points to the market. |
 | Sells to Marge's order instead of the market | `sell` closes (basket empty), then `store`. |
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
+| Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
 **Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
@@ -175,3 +177,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.37.x):** Take me there buttons, the day-2 walk-through cards, bedtime tip only from 9 PM on day 1, Got it and Hide on every card, the first wild find shows only the card, the job board mentioned once.
 - **20 Dec (v0.42.1):** full playthrough check. Card on screen stays until closed (cards no longer flash past); bedtime tip not buried; "Kit started" not skipped; new `first_lost` and `field_guide` cards; outdoor version of `care`; no repeated road news; one card for Port Bellows level 2; cabin card keeps clear of kit buttons; wording fixes. This file rewritten as a reference (the earlier plan version is in the repo history).
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
+- **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
