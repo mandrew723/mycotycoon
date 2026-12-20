@@ -107,6 +107,7 @@ const READY: Record<string, (s: GameState) => boolean> = {
   bedtime: bedtimeNow,
   care: anyOpen,
   harvest: anyReady,
+  sell: harvested, // tapping Got it on the harvest card early must not bring up "You've harvested your first bag!"
 };
 
 /** When milestones show (besides not being closed yet). */
