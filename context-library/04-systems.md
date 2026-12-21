@@ -271,7 +271,7 @@ Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, p
 One guide runs the whole game: starter tips, milestone cards ("well done, here's the next step") and a welcome the first time you enter each town. The list, triggers and words are in `milestones.md`; the words themselves are in `src/data/milestones.json`, the rules in `src/game/guide.ts`. Cards never stack (one at a time), wait behind menus and goal/badge banners, point at the building with a glowing arrow, and can be turned off with Skip tips. Town welcomes pause the clock. The Mycopedia's Journey tab keeps the next step and everything shown so far.
 
 ## 4.5h Locked roads to the next town ✅ idea (Andrew, 20 Dec, Q-66; built v0.36.0, 🟡 details)
-The road to each next town is blocked just past its signpost until you have its key: the coast bridge (Port Bellows reaches town level 2), the River Road toll gate (Wren's letter), the valley farm gate (Fernhollow co-op membership). The signposts say "Road closed: ..." with how far along you are, the headland and mossy woods are behind the locks too, the signpost map shows a padlock and "Road closed", townsfolk hint at each lock, and each opening gives a milestone card. A town you have already walked to keeps its road open, so old saves are never locked out. Keys, tiles and words are in `src/data/towns.json` under `roads`; rules in `src/game/roads.ts`. Blockers are drawn in code until the art arrives (`map-bridge-out`, `map-tollgate`, `map-farmgate`, art-brief request 66).
+The road to each next town is blocked just past its signpost until you have its key: the coast bridge (Port Bellows reaches town level 2), the River Road toll gate (Wren's letter), the valley farm gate (Fernhollow co-op membership and, ✅ since 21 Dec, Port Bellows, Saltmere, and Fernhollow all at town level 2; see 4.5k). The signposts say "Road closed: ..." with how far along you are, the headland and mossy woods are behind the locks too, the signpost map shows a padlock and "Road closed", townsfolk hint at each lock, and each opening gives a milestone card. A town you have already walked to keeps its road open, so old saves are never locked out. Keys, tiles and words are in `src/data/towns.json` under `roads`; rules in `src/game/roads.ts`. Blockers are drawn in code until the art arrives (`map-bridge-out`, `map-tollgate`, `map-farmgate`, art-brief request 66).
 
 
 
@@ -291,6 +291,15 @@ The road to each next town is blocked just past its signpost until you have its 
 - The co-op market shows "Co-op standing: rank · points · next rank at N"; tap it for what each rank gives. Otis's desk lists member perks before you buy the share; the "Co-op member" milestone mentions ranks.
 - Numbers and words: `src/data/towns.json` (`fernhollow.ranks`). Rules: `src/game/coopRank.ts`.
 - Not built (from the brainstorm, ask Andrew first): rank perks like rare spawn, cheaper logs, steady prices, a request board, supply credit.
+
+### 4.5k Towns grow together ✅ (Andrew, 21 Dec 2026, Q-79; game v0.48.0)
+- Andrew's problem: co-op ranks make Fernhollow pay best, so it outgrew the earlier towns.
+- ✅ **Gate:** Hollis Bend opens with co-op membership plus Port Bellows, Saltmere, and Fernhollow all at town level 2 ($500 sold or delivered in each). The road sign lists what is still missing. This makes Saltmere (Tess's trial order and the stall permit) a required stop. A road that has already opened, or a town already walked to, stays open.
+- ✅ **Catch-up price:** among those three towns, counting only the ones you can sell in, a town below the highest level pays 10% more for each level it is behind, up to 30%. It stops by itself once the levels match, and applies to everything sold at that market, wild finds included. Not to orders.
+- 🟡 Shown as a gold "+10% prices" under the town level at the market (tap for why), and once in the morning report when a town falls further behind.
+- Co-op ranks are unchanged. A Gold co-op (+15%) still beats a town one level behind (+10%), but not one two levels behind (+20%).
+- Why both: in a simulation, a gate alone worked once and then the towns drifted apart again. Level 3 was too slow a gate ($1,500 in each town).
+- Numbers and words: `src/data/towns.json` (`townLevels.catchUp`, `roads.valley.needs`). Rules: `catchUpBonus()` in `src/game/towns.ts`, `src/game/roads.ts`.
 - ❌ Otis's consignment shelf (Claude's first idea): Andrew said no for now (20 Dec). 🔒 LATER: consignment is held for the island expansion (see 07-open-questions Q-68).
 
 ## 4.5k Cinder Ridge town, lodge gate and audits ✅ DECIDED (Andrew, 20 Dec 2026, Q-72; game v0.44.0, 🟡 numbers)

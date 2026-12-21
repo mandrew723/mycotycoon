@@ -36,7 +36,7 @@ type Find = NonNullable<GameState['finds']>[number];
 const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
 import { showGoalNews } from '../ui/goalArt';
-import { townLevel, townProgress, type TownId } from '../game/townLevels';
+import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
@@ -1553,9 +1553,14 @@ export class MapScene extends Phaser.Scene {
     this.text(c, 176, top + 20, `Town level ${lv.level}`, 14, C.cream, 140);
     c.add(this.add.rectangle(176, top + 44, 100, 8, C.track, 1).setOrigin(0, 0.5));
     c.add(this.add.rectangle(176, top + 44, lv.to ? Math.max(2, 100 * (lv.xp - lv.from) / (lv.to - lv.from)) : 100, 8, C.gold, 1).setOrigin(0, 0.5));
-    const lvZone = this.add.zone(170, top + 16, 112, 34).setOrigin(0).setInteractive({ useHandCursor: true });
+    const catchUp = T.catchUpBonus(this.s, m);
+    const percent = (n: number) => String(Math.round(n * 100));
+    if (catchUp) this.text(c, 176, top + 52, LEVELS.catchUp.tag.replace('{percent}', percent(catchUp)), 13, C.gold, 140);
+    const catchUpWords = catchUp ? LEVELS.catchUp.now.replace('{town}', LEVELS.names[m]).replace('{percent}', percent(catchUp))
+      : LEVELS.catchUp.towns.includes(m) ? LEVELS.catchUp.about.replace('{percent}', percent(LEVELS.catchUp.perLevel)) : '';
+    const lvZone = this.add.zone(170, top + 16, 112, catchUp ? 54 : 34).setOrigin(0).setInteractive({ useHandCursor: true });
     lvZone.on('pointerup', () => showPopup(this, `Town level ${lv.level}`, lv.to
-      ? `Selling here and delivering orders here helps the town grow. $${lv.xp.toLocaleString('en-US')} so far; level ${lv.level + 1} at $${lv.to.toLocaleString('en-US')}.\n\nEach level, the market buys 25% more at full price${m === 'hollisbend' ? ' and the grocer pays 2% more' : ''}.`
+      ? `Selling here and delivering orders here helps the town grow. $${lv.xp.toLocaleString('en-US')} so far; level ${lv.level + 1} at $${lv.to.toLocaleString('en-US')}.\n\nEach level, the market buys 25% more at full price${m === 'hollisbend' ? ' and the grocer pays 2% more' : ''}.${catchUpWords ? `\n\n${catchUpWords}` : ''}`
       : 'This town is as big as it gets. Thanks to you!'));
     c.add(lvZone);
     const crate = m === 'hollisbend' ? T.HOLLIS.grocer.crateGrams : 0; // the wholesale grocer buys whole crates only
@@ -2452,7 +2457,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard east of the co-op, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard east of the co-op, and ride the grain cart to Hollis Bend once the towns have grown. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {

@@ -11,11 +11,17 @@ interface LevelsConfig {
   thresholds: number[]; // money needed for level 2, 3, 4, 5
   demandPerLevel: number; // each level above 1 adds this share to the market's full-price limits
   grocerPerLevel: number; // each level above 1 adds this to the grocer's share of the price
+  catchUp: { towns: TownId[]; perLevel: number; max: number; tag: string; now: string; about: string; news: string }; // the catch-up price (rules in towns.ts)
   names: Record<TownId, string>;
   news: Record<TownId, string>;
 }
 
 export const LEVELS = (townsData as unknown as { townLevels: LevelsConfig }).townLevels;
+
+/** "a", "a and b", "a, b, and c". */
+export function listWords(w: string[]): string {
+  return w.length < 3 ? w.join(' and ') : `${w.slice(0, -1).join(', ')}, and ${w[w.length - 1]}`;
+}
 
 /** A town's level, 1 to 5. */
 export function townLevel(s: GameState, t: TownId): number {
