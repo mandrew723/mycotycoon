@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import data from '../data/travelMap.json';
 import { C, PIXEL, hex } from './theme';
-import { crisp } from './pixel';
 
 // The travel map that opens from a town sign (Andrew, 21 Dec): one big painted picture of the land with the
 // towns' own signs on it. Tap a sign and its lantern lights, then tap Travel in the bar along the bottom.
@@ -35,7 +34,6 @@ export function loadTravelMap(scene: Phaser.Scene) {
 
 /** Draws the whole map into a container (the caller places it on screen and removes it). */
 export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Container, info: TravelMapInfo) {
-  crisp(scene, ['travel-map']);
   const text = (x: number, y: number, s: string, size: number, color: number, boxed = true) => {
     const t = scene.add.text(x, y, s, {
       fontFamily: PIXEL, fontSize: `${size}px`, color: hex(color),
