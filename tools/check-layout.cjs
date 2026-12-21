@@ -1,0 +1,126 @@
+// Opens the game's screens in a headless browser, at computer and phone size, and flags words or buttons
+// that overlap, run off the screen, or don't fit their box. No Chrome or person needed.
+//
+//   npm run dev                     (in one terminal)
+//   node tools/check-layout.cjs     (in another; add a port number if the game isn't on 5173)
+//
+// Needs Playwright (already installed in Claude's cloud machines). Screenshots of every screen land in
+// the folder it prints, so anything flagged (and anything it can't judge, like art) can be looked at.
+// Add new menus to SCREENS below.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const URL = `http://localhost:${process.argv[2] || 5173}/`;
+const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-'));
+const SIZES = { computer: { width: 960, height: 540 }, phone: { width: 844, height: 390 } };
+
+const grow = (room, inside = 'cabin') => ({ scene: 'Grow', room, inside });
+const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
+const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
+const SCREENS = {
+  shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
+  logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
+  market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
+  coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
+  cafe: menu('openCafe()'), marge: menu('openMarge()'), travel: menu('openTravel()'),
+  shedRepairs: menu('openShed()', 'bare'), loftUpgrades: menu('openLoft()', 'bare'), jobs: menu('openJobs()'),
+  kits: page('kits'), basket: page('basket'), notebook: page('notebook'), catalog: page('catalog'),
+  orders: page('orders'), goals: page('goals'), badges: page('badges'), fieldguide: page('fieldguide'),
+};
+
+// Runs inside the game: lists every word and button you can see, then compares them.
+// 'calmBanner': on a plain screen the "New badge" banner may sit over the info box for a few seconds.
+function inspect(calmBanner) {
+  const items = [];
+  const scenes = window.game.scene.getScenes(true);
+  for (const scene of scenes) {
+    const cam = scene.cameras.main;
+    const walk = (list, ox, oy, scrolls) => {
+      for (const o of [...list].sort((a, b) => (a.depth || 0) - (b.depth || 0))) {
+        if (!o.visible || o.alpha < 0.05 || (calmBanner && o.depth === 200)) continue;
+        // A big dark sheet dims the screen behind a menu: forget everything under it
+        const cover = (o.type === 'Rectangle' && o.width >= 960 && o.height >= 540 && o.fillAlpha > 0.4)
+          || (o.type === 'NineSlice' && o.width * o.scaleX >= 900 && o.height * o.scaleY >= 500);
+        if (cover) items.length = 0;
+        const sf = o.scrollFactorX === 0 ? 0 : scrolls;
+        const x = ox + o.x - cam.scrollX * sf;
+        const y = oy + o.y - cam.scrollY * sf;
+        if (o.constructor.name && o.list && o.bg && o.label) { // a Button
+          items.push({ kind: 'button', name: o.label.text, x, y, w: o.bw, h: o.bh });
+          if (o.label.text && (o.label.width > o.bw - 4 || o.label.height > o.bh + 4)) items.push({ kind: 'spill', name: o.label.text });
+        } else if (o.type === 'Container') walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls);
+        else if (o.type === 'Text' && o.text.trim() && o.text !== '!') { // '!' is a badge that sits on a tab on purpose
+          items.push({ kind: 'text', name: o.text.replace(/\n/g, ' ').slice(0, 40), x: x - o.displayOriginX, y: y - o.displayOriginY, w: o.width, h: o.height, pad: o.padding, boxed: !!o.style.backgroundColor, world: sf === 1 && cam.scrollX + cam.scrollY > 0 });
+        }
+      }
+    };
+    walk(scene.children.list, 0, 0, 1);
+  }
+  const issues = [];
+  const solid = (i) => (i.kind === 'text' && !i.boxed)
+    ? { x: i.x + i.pad.left + 1, y: i.y + i.pad.top + 2, w: i.w - i.pad.left - i.pad.right - 2, h: i.h - i.pad.top - i.pad.bottom - 4 }
+    : i;
+  const boxes = items.filter((i) => i.kind !== 'spill');
+  for (const i of items) if (i.kind === 'spill') issues.push(`words don't fit in button "${i.name}"`);
+  for (let a = 0; a < boxes.length; a++) {
+    const A = boxes[a];
+    // Names over buildings scroll with the map, so being off the edge is normal for them
+    if (!A.world && (A.x < -2 || A.y < -2 || A.x + A.w > 962 || A.y + A.h > 542)) issues.push(`off the screen: "${A.name}"`);
+    for (let b = a + 1; b < boxes.length; b++) {
+      const p = solid(A), q = solid(boxes[b]);
+      const over = Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x);
+      const down = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y);
+      if (over > 3 && down > 3) issues.push(`overlap: ${A.kind} "${A.name}" and ${boxes[b].kind} "${boxes[b].name}" (${Math.round(over)}x${Math.round(down)})`);
+    }
+  }
+  return issues;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  let total = 0;
+  for (const [size, viewport] of Object.entries(SIZES)) {
+    const p = await browser.newPage({ viewport });
+    p.on('pageerror', (e) => console.log('game error:', e.message));
+    await p.goto(URL);
+    await p.waitForFunction(() => window.game?.scene.isActive('Title'), null, { timeout: 30000 });
+    for (const [name, sc] of Object.entries(SCREENS)) {
+      const ok = await p.evaluate(async (sc) => {
+        const G = await import('/src/game/growLogic.ts');
+        const s = G.newGame();
+        s.money = 5000; s.minutes = 600; s.guide = { done: [], log: [], off: true };
+        if (sc.save !== 'bare') s.owned.push('shed_roof', 'shed_walls', 'shelf_rack', 'grow_tent', 'loft_buy', 'logyard_buy', 'barn_buy');
+        for (const [room, n] of [['shelf', 2], ['tent', 8], ['shed', 8], ['loft', 8], ['logyard', 8], ['barn', 8]]) G.addSpots(s, room, n);
+        const stages = ['fruiting', 'pinning', 'ready', 'colonizing'];
+        s.grows = s.grows.map((_, i) => ({ speciesId: 'pearl_oyster', stage: stages[i % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null }));
+        for (const k of Object.keys(s.kitStock)) s.kitStock[k] = 3;
+        s.basket = ['pearl_oyster', 'blue_oyster', 'lions_mane', 'chestnut', 'shiitake'].map((id) => ({ day: 1, speciesId: id, grams: 1200, grade: 'A' }));
+        s.room = sc.room ?? 'shelf'; s.inside = sc.inside ?? 'cabin';
+        const game = window.game;
+        game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
+        await new Promise((r) => setTimeout(r, 100));
+        game.scene.start(sc.scene, { state: s, at: 'town' });
+        await new Promise((r) => setTimeout(r, 900));
+        const scene = game.scene.getScene(sc.scene);
+        if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s);
+        if (sc.call) {
+          const fn = sc.call.slice(0, sc.call.indexOf('('));
+          if (typeof scene[fn] !== 'function') return false;
+          new Function('m', `m.${sc.call}`)(scene);
+        }
+        return true;
+      }, sc);
+      if (!ok) { console.log(`${size} ${name}: screen not found, update SCREENS`); total++; continue; }
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: path.join(OUT, `${size}-${name}.png`) });
+      const issues = await p.evaluate(inspect, sc.scene === 'Grow' && !sc.page);
+      total += issues.length;
+      for (const i of issues) console.log(`${size} ${name}: ${i}`);
+    }
+    await p.close();
+  }
+  await browser.close();
+  console.log(`\n${total} thing(s) flagged. Screenshots: ${OUT}`);
+})();

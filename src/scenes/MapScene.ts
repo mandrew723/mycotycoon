@@ -91,6 +91,15 @@ const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-to
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
+/** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
+const SELLS_IN: Record<string, TownId> = {
+  market: 'port_bellows', apothecary: 'port_bellows', saltmarket: 'saltmere', cafe: 'saltmere',
+  coop: 'fernhollow', grocer: 'hollisbend', lodge: 'cinderridge',
+};
+/** The town a town sign stands in, from its picture's name (map-townsign-<town>). */
+const signTown = (sprite: string): TownId | undefined =>
+  sprite.startsWith('map-townsign-') ? (sprite.slice(13).replace('portbellows', 'port_bellows') as TownId) : undefined;
+
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
   { label: 'Supplies', kinds: ['spawn'] },
@@ -150,6 +159,7 @@ export class MapScene extends Phaser.Scene {
   private pathFolk?: Folk;
   private night!: Phaser.GameObjects.Rectangle;
   private townSigns: Phaser.GameObjects.Image[] = []; // lit from 6 PM to 6 AM
+  private levelTags: { town: TownId; base: string; text: Phaser.GameObjects.Text }[] = []; // town level on signs and selling places
   private fog: Phaser.GameObjects.Ellipse[] = [];
   private rain?: Phaser.GameObjects.Graphics;
   private drops: { x: number; y: number }[] = [];
@@ -237,6 +247,7 @@ export class MapScene extends Phaser.Scene {
 
     // Buildings and signs
     this.townSigns = [];
+    this.levelTags = [];
     this.hoursBadges = [];
     for (const o of MAP.objects) {
       // The old shed looks run-down until its roof and door are fixed
@@ -254,10 +265,14 @@ export class MapScene extends Phaser.Scene {
         this.blocked[y][x] = true;
         this.objectAt[y][x] = o;
       }
-      if ((o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note) {
-        this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
+      const town = signTown(sprite) ?? (o.action ? SELLS_IN[o.action] : undefined);
+      const labelled = (o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note;
+      if (labelled || town) {
+        const text = this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
           fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
         }).setOrigin(0.5, 1).setDepth(3);
+        // A town sign shows just the level; a selling place shows its name, then the level
+        if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
       }
     }
 
@@ -470,6 +485,7 @@ export class MapScene extends Phaser.Scene {
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
     this.night.setAlpha(Phaser.Math.Clamp((m - 18 * 60) / 180, 0, 1) * 0.45);
+    for (const t of this.levelTags) t.text.setText(`${t.base}${t.base ? 'Level' : 'Town level'} ${townLevel(this.s, t.town)}`);
     // The town signs light up in the evening
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
   }
@@ -1443,6 +1459,7 @@ export class MapScene extends Phaser.Scene {
     const w = O.ORDERS.cottage;
     const a = O.activeOrder(this.s);
     const { c, close, top } = this.modal(w.name, w.subtitle, 400);
+    this.levelNote(c, top, 'port_bellows');
     const bottom = top + 400 - 76;
     if (!a) {
       this.text(c, 190, top + 96, this.s.totalEarned > 0 ? w.noOrder : w.firstSale, 16, C.tan, 580);
@@ -1493,6 +1510,11 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
     };
     return { c, close, top };
+  }
+
+  /** "Town level 2" in a menu's top-left corner, for the places you sell or deliver to. */
+  private levelNote(c: Phaser.GameObjects.Container, top: number, town: TownId) {
+    this.text(c, 176, top + 20, `Town level ${townLevel(this.s, town)}`, 14, C.cream, 140);
   }
 
   private button(c: Phaser.GameObjects.Container, x: number, y: number, w: number, h: number, label: string, onPress: () => void, color = C.plain, edge = C.plainEdge) {
@@ -1622,8 +1644,8 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
       reopen(0, {}, r);
     }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
-    // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Buy button (Andrew, 20 Dec)
-    if (home) this.button(c, 404, bottom, 216, 54, 'Buy', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
+    // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Shop button (Andrew, 20 and 21 Dec)
+    if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
       this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
@@ -1634,9 +1656,9 @@ export class MapScene extends Phaser.Scene {
       }, C.activity, C.activityEdge).setEnabled(open && !!k && T.contractGramsReady(this.s) >= k.crates * crate);
     }
     if (m === 'fernhollow') {
-      this.button(c, 362, bottom, 140, 54, 'Shop', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
-      this.button(c, 508, bottom, 140, 54, 'Compost', () => { close(); this.openCompostSale('coop'); }, C.activity, C.activityEdge);
-      this.button(c, 654, bottom, 130, 54, 'Leave', close);
+      this.button(c, 402, bottom, 112, 54, 'Shop', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
+      this.button(c, 520, bottom, 148, 54, 'Compost', () => { close(); this.openCompostSale('coop'); }, C.activity, C.activityEdge);
+      this.button(c, 674, bottom, 110, 54, 'Leave', close);
       return;
     }
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
@@ -1672,7 +1694,7 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /** The Buy list at the Port Bellows market. Rows come from src/data/marketBuy.json; each opens its stall. */
+  /** The Shop list at the Port Bellows market. Rows come from src/data/marketBuy.json; each opens its stall. */
   private openMarketBuy() {
     const B = marketBuy;
     const { c, close, top } = this.modal(B.title, B.subtitle, 360);
@@ -1794,7 +1816,7 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const fixed = s.owned.includes('shed_roof');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
-    const groups = [{ label: 'Repairs', items }];
+    const groups = [{ label: 'Repairs and upgrades', items }];
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: fixed ? `The old shed · level ${level} of ${items.length}` : 'The old shed',
@@ -1847,9 +1869,13 @@ export class MapScene extends Phaser.Scene {
     const page = Math.max(0, Math.min(o.page, pages - 1));
     const n = G.kitsTotal(s);
     const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520);
-    // Tabs: the open one is lit, the others are plain
+    // With only one kind of thing for sale, its name is a plain heading: a lone tab button looked like it did nothing
+    // (Andrew, 21 Dec). Otherwise tabs: the open one is lit, the others are plain.
     const tabW = Math.min(140, Math.floor((580 - (groups.length - 1) * 8) / groups.length));
-    groups.forEach((g, k) => {
+    if (groups.length === 1 && groups[0]) {
+      this.text(c, 190, top + 100, groups[0].label, 19, C.gold, 580);
+      c.add(this.add.rectangle(190, top + 128, 580, 2, C.panelEdge).setOrigin(0));
+    } else groups.forEach((g, k) => {
       const on = k === tab;
       const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
@@ -2058,7 +2084,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: 'The old cannery',
       subtitle: (Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.') + ' The dehumidifier is sold at the general store and the co-op.',
-      groups: [{ label: 'The cannery', items }], tab, page, message, canBuy: true,
+      groups: [{ label: 'Cannery upgrades', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'cannery_buy' ? 'Buy' : 'Add'), ownedWord: () => 'Done',
       reopen: (t, p, m) => this.openCannery(t, p, m),
       extra: { label: 'Go inside', enabled: Can.owns(s), onPress: () => this.openDryingRoom() },
@@ -2137,6 +2163,7 @@ export class MapScene extends Phaser.Scene {
     const A = Can.APO;
     const open = Can.apoOpen(s.minutes);
     const { c, close, top } = this.modal(A.name, open ? A.hello : `Closed right now. Open ${Can.apoHours()}.`, 520);
+    this.levelNote(c, top, 'port_bellows');
     const reopen = (p: number, ch: Record<string, number>, msg = '') => { close(); this.openApothecary(p, ch, msg); };
     const bottom = top + 452;
     c.add(this.add.image(525, bottom + 18, 'portrait-ida'));
@@ -2303,7 +2330,7 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const bought = s.owned.includes('loft_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'loft');
-    const groups = [{ label: 'The loft', items }];
+    const groups = [{ label: 'Loft upgrades', items }];
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: bought ? `The old net loft · level ${level} of ${items.length}` : 'The old net loft',
@@ -2356,6 +2383,7 @@ export class MapScene extends Phaser.Scene {
     const open = T.isOpenAt(cafe, this.s.minutes);
     if (open) Guide.mark(this.s, 'tess_asked'); // Tess has told you about her trial order
     const { c, close, top } = this.modal(cafe.name, open ? 'Warm bread, sea-fog windows, a chalkboard menu.' : `Closed right now. Open ${T.hoursOf(cafe)}.`, 420);
+    this.levelNote(c, top, 'saltmere');
     const bottom = top + 420 - 76;
     if (!open) {
       this.text(c, 190, top + 96, 'The chairs are up on the tables. Come back when Tess is in.', 16, C.tan, 580);
@@ -2517,7 +2545,7 @@ export class MapScene extends Phaser.Scene {
     this.shopPanel({
       title: bought ? `The big red barn · level ${level} of ${items.length}` : 'The big red barn',
       subtitle: (bought ? 'Your barn, hot and dry.' : 'For sale by the Pruitts.') + ' Trays and gear are sold at the stores.',
-      groups: [{ label: 'The barn', items }], tab, page, message, canBuy: true,
+      groups: [{ label: 'Barn upgrades', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'barn_buy' ? 'Buy' : 'Build'),
       ownedWord: () => 'Done',
       reopen: (t, p, m) => this.openBarn(t, p, m),
@@ -2620,7 +2648,7 @@ export class MapScene extends Phaser.Scene {
     }
     const bought = s.owned.includes('logyard_buy');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'logyard');
-    const groups = [{ label: 'The yard', items }];
+    const groups = [{ label: 'Yard upgrades', items }];
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: bought ? `The log yard · level ${level} of ${items.length}` : 'The log yard',

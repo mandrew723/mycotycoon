@@ -58,6 +58,11 @@ const MAX_SPRITES = 8;
 /** Bottom bar and the info panel at the top right. */
 const BAR_Y = 468;
 const INFO = { x: 340, y: 58, w: 604, h: 98 };
+/** Mist and Fan on each bag: big enough for a thumb, and never tucked under the info panel (Andrew, 21 Dec). */
+const CARE_SIZE = 48;
+/** Extra tappable edge round each of them, so a thumb that lands just off the button still counts. */
+const CARE_PAD = 5;
+const CARE_TOP = INFO.y + INFO.h + 3;
 
 interface SlotArt {
   bag: Phaser.GameObjects.Image;
@@ -157,7 +162,7 @@ export class GrowScene extends Phaser.Scene {
       const mold = this.add.image(0, 0, 'mold', MOLD.spot).setScale(PX).setVisible(false);
       const label = this.add.text(0, 0, '', {
         fontFamily: SERIF, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
-      }).setOrigin(0.5, 0).setDepth(2);
+      }).setOrigin(0.5, 0).setDepth(4.5); // above the Mist and Fan of the shelf below, so its number stays readable
       // Tapping the bag itself picks it, so its details show at the top right
       const hit = this.add.zone(0, 0, 110, 130).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.tapBag(i));
@@ -167,8 +172,12 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
-      slot.fan = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
+      slot.mist.repeatGapMs = 60;
+      slot.mist.padTap(CARE_PAD);
+      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.fan.repeatGapMs = 60;
+      slot.fan.padTap(CARE_PAD);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
       slot.ready = this.add.text(0, 0, 'Ready!', { fontFamily: SANS, fontSize: '12px', color: hex(C.amber) }).setOrigin(0.5).setDepth(2).setVisible(false);
       this.tweens.add({ targets: slot.ready, alpha: { from: 1, to: 0.45 }, duration: 600, yoyo: true, repeat: -1 });
@@ -442,7 +451,8 @@ export class GrowScene extends Phaser.Scene {
       slot.label.setVisible(has && multi).setPosition(x, baseY + 4);
       if (has && multi) {
         const sel = i === s.selected;
-        slot.label.setText(`${sel ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
+        // In two-row spaces the label sits between the Mist and Fan below it, so it stays short: the frame shows the pick
+        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
@@ -656,8 +666,9 @@ export class GrowScene extends Phaser.Scene {
 
     // Once the bag is open: Mist and Fan in its top corners, and two little bars along its bottom
     if (G.needsCare(g)) {
-      mist.setPosition(x - 56, top - 8).setVisible(true);
-      fan.setPosition(x + 16, top - 8).setVisible(true);
+      const careY = Math.max(top - 8, CARE_TOP);
+      mist.setPosition(x - 16 - CARE_SIZE, careY).setVisible(true);
+      fan.setPosition(x + 16, careY).setVisible(true);
       const bar = (y: number, value: number, goodMin: number, goodMax: number) => {
         const bx = x - 44, w = 88, h = 8;
         const ok = value >= goodMin && value <= goodMax;

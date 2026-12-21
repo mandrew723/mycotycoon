@@ -24,8 +24,8 @@
    38
   ],
   "fernhollow": [
-   27,
-   7
+   31,
+   9
   ],
   "logyard": [
    41,
@@ -482,13 +482,13 @@
   {
    "id": "sign-fernhollow",
    "sprite": "map-townsign-fernhollow",
-   "x": 26,
-   "y": 4,
+   "x": 31,
+   "y": 7,
    "w": 3,
    "h": 2,
    "door": [
-    27,
-    6
+    31,
+    9
    ],
    "action": "travel",
    "label": "Town sign",

@@ -1,6 +1,6 @@
 {
-  "_readme": "What you can BUY at the Port Bellows farmers' market (Andrew, 20 Dec): the Buy button at the bottom of the market opens this list, so new things for sale there go here. 'name' is the item, 'from' the stall it comes from, 'text' a plain line about it. {price} is filled in from the game's data. 'stall' says which stall's window opens when you tap the row: 'hay' is Dell Pruitt's hay cart (src/data/homemade.json). To add an item, add a row here and give its stall a window in MapScene.openMarketBuy. The visiting stall's row is added under these automatically (src/data/stall.json).",
-  "title": "Buy at the market",
+  "_readme": "What you can BUY at the Port Bellows farmers' market (Andrew, 20 Dec): the Shop button at the bottom of the market opens this list, so new things for sale there go here. 'name' is the item, 'from' the stall it comes from, 'text' a plain line about it. {price} is filled in from the game's data. 'stall' says which stall's window opens when you tap the row: 'hay' is Dell Pruitt's hay cart (src/data/homemade.json). To add an item, add a row here and give its stall a window in MapScene.openMarketBuy. The visiting stall's row is added under these automatically (src/data/stall.json).",
+  "title": "Shop at the market",
   "subtitle": "Tap an item to see the stall.",
   "items": [
     {
