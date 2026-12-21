@@ -28,6 +28,10 @@ import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
 import * as Id from '../game/idpuzzle';
+
+type Find = NonNullable<GameState['finds']>[number];
+/** Identify offers you've answered (Identify it yourself or Take to Wren), so they don't show again this visit. */
+const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
 import { showGoalNews } from '../ui/goalArt';
 import { townProgress } from '../game/townLevels';
@@ -125,6 +129,10 @@ export class MapScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Text;
   /** The foraging note (and its picture), bottom left. */
   private toastPic: Phaser.GameObjects.GameObject[] = [];
+  /** Identify offers show as a card first, then fold into a small chip (Andrew, 20 Dec). */
+  private offerMode: 'card' | 'chip' = 'card';
+  private offerChipCount = 0;
+  private offerTimer?: Phaser.Time.TimerEvent;
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
@@ -535,7 +543,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- The ID puzzle (Q-70): identify a find yourself with the field guide ----------
 
   /** The find note for a third-or-later find: it stays until you choose Identify it yourself or Take to Wren. */
-  private identifyNote(text: string, findIdx: number) {
+  private identifyNote(text: string, find: Find) {
     for (const o of this.toastPic) { this.tweens.killTweensOf(o); o.destroy(); }
     this.toastPic = [];
     const left = 12, bottom = 470, w = 330;
@@ -545,12 +553,53 @@ export class MapScene extends Phaser.Scene {
     const mk = (y: number, s: string, color: string, go: () => void) => this.add.text(left + 10, y, s, {
       fontFamily: SANS, fontSize: '18px', color: '#fff6e2', backgroundColor: color, padding: { x: 12, y: 8 }, fixedWidth: w - 20, align: 'center',
     }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerup', go);
-    const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => this.clearToast());
-    const ident = mk(bottom - 8 - toWren.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); this.openIdentify(findIdx); });
+    const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => { dismissedOffers.add(find); this.clearToast(); });
+    const keepOn = mk(bottom - 8 - toWren.height - 6, 'Continue foraging', hex(C.plain), () => {
+      this.offerTimer?.remove(); this.offerMode = 'chip'; this.clearToast(); this.showNextOffer();
+    });
+    const ident = mk(keepOn.y - keepOn.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); dismissedOffers.add(find); const i = this.s.finds?.indexOf(find) ?? -1; if (i >= 0) this.openIdentify(i); });
     label.setY(ident.y - ident.height - 8);
     const h = bottom - (label.y - label.height) + 8;
     const bg = this.add.rectangle(left, bottom, w, h, 0x22302b, 0.95).setOrigin(0, 1).setStrokeStyle(2, C.amber).setScrollFactor(0).setDepth(9);
-    this.toastPic = [bg, label, ident, toWren];
+    this.toastPic = [bg, label, ident, keepOn, toWren];
+  }
+
+  /**
+   * Identify-it-yourself offers live in your finds, not in a pop-up, so a newer find (or a find note) never wipes an older one
+   * (Andrew, 20 Dec). Each offer stays until you pick Identify it yourself or Take to Wren; the next one shows after that.
+   */
+  private showNextOffer(fresh = false) {
+    const finds = this.s.finds ?? [];
+    const offers = finds.filter((f) => !dismissedOffers.has(f) && F.canTryId(this.s, f.id));
+    if (!offers.length) {
+      if (this.offerChipCount) { this.offerChipCount = 0; this.clearToast(); }
+      return;
+    }
+    if (fresh) this.offerMode = 'card';
+    else if (this.toastPic.length && !(this.offerChipCount && this.offerChipCount !== offers.length)) return;
+    this.offerTimer?.remove();
+    this.offerChipCount = 0;
+    if (this.offerMode === 'chip') { this.offerChip(offers.length); return; }
+    const f = offers[0];
+    const cfg = F.findConfig(f.id);
+    const more = offers.length > 1 ? `\n${offers.length - 1} more to identify after this one.` : '';
+    this.identifyNote(`${cfg?.found ?? `A wild ${F.speciesName(f.id)}`} (${f.grams} g. ${Id.W('findNote')})${more}`, f);
+    // The card folds away after a few seconds; the chip keeps the offer alive
+    this.offerTimer = this.time.delayedCall(8000, () => {
+      if (this.offerChipCount === 0 && !this.overlay) { this.offerMode = 'chip'; this.clearToast(); this.showNextOffer(); }
+    });
+  }
+
+  /** Small bottom-left chip: how many finds you can identify yourself. Tap it to bring the offer back. */
+  private offerChip(n: number) {
+    this.clearToast();
+    this.offerChipCount = n;
+    const txt = this.add.text(12, 470, `${n} ${n === 1 ? 'mushroom' : 'mushrooms'} to identify`, {
+      fontFamily: SANS, fontSize: '16px', color: '#fff6e2', backgroundColor: '#22302b', padding: { x: 12, y: 8 },
+    }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true });
+    txt.setStroke('#e0a63a', 0);
+    txt.on('pointerup', () => { this.offerMode = 'card'; this.offerChipCount = 0; this.clearToast(); this.showNextOffer(true); });
+    this.toastPic = [txt];
   }
 
   private clearToast() {
@@ -686,6 +735,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Every frame ----------
 
   update(_time: number, delta: number) {
+    if (!this.overlay && (this.toastPic.length === 0 || this.offerChipCount)) this.showNextOffer();
     if (this.rain) {
       const g = this.rain.clear().lineStyle(2, 0xc9dadd, 0.45);
       const windy = Wx.today(this.s).wind === 'windy' ? 6 : 2;
@@ -1301,7 +1351,7 @@ export class MapScene extends Phaser.Scene {
     // The very first wild find: the milestone card ("go see Wren") says it all, so the separate find note stays away
     // (Andrew, 20 Dec: less to read). With tips off, the note shows as before.
     const firstFind = (this.s.stats?.wildPicked ?? 0) === 1 && !!this.s.guide && !this.s.guide.off;
-    if (r.identify !== undefined && !r.bedtime) this.identifyNote(r.message, r.identify);
+    if (r.identify !== undefined && !r.bedtime) this.showNextOffer(true);
     else if (!firstFind) this.forageNote(r.message, F.recognizes(this.s, r.speciesId) ? artFor(r.speciesId) : undefined);
     if (r.bedtime) {
       this.goToBed('Midnight. You stumble home from the woods and fall into bed.');
