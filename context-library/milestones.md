@@ -59,6 +59,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
 | `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
+| `compost_heap` | Your compost heap | ✅ A spent kit is on the compost heap (scoops waiting; Andrew, 20 Dec) | A spent kit on the heap becomes compost. Tap Activities, then Tend the compost, and by morning it's rich compost. It's good for growing: 2 scoops under cremini trays in the barn, 1 scoop in any other kit. | – | You tend the heap, or you have rich compost, or the heap is empty |
+| `compost_ready` | Rich compost | ✅ You have rich compost in the bin (Andrew, 20 Dec) | Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more. | – | Only Got it |
 | `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Open Activities and tap Cut out the mold today, before it spreads. Cleaning the shelf there every day or two keeps it away. *(cabin only)* | Activities button (glow) | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
@@ -82,6 +84,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `tess_done` | Tess vouched for you | Trial order delivered | Tess vouched for you! Buy your stall permit ({permit}) at the Saltmere harbour market (open {saltmere_market}). | Harbour market | Stall permit bought |
 | `permit` | Saltmere stall permit | Stall permit bought | You can sell in Saltmere now. Two markets means twice the full-price demand. | – | Only Got it |
 | `loft` | The net loft | Net loft bought | Your loft is ready. Chestnut notes and kits are sold at the loft. Once you own the chestnut notes, Tess orders chestnuts every {tess_day}. | Net loft | Only Got it |
+| `hire_help` | Hire help | ✅ The next time you're outdoors after your first second-town building, net loft or log yard (or barn), whichever comes first, once its card is closed with Got it (Andrew, 20 Dec); not if you've already hired someone | With buildings in two towns, you can hire help now! Townsfolk will pick or clean for you every morning, for a daily wage. See who's free at the job board in Port Bellows. *(outdoors only)* | Job board | You hire someone |
 
 ### 2e. Fernhollow (chapter 3)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
@@ -97,7 +100,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `booked` | Inspection booked | Inspection paid for | Inspector Maple comes tomorrow morning. Cut out any mold tonight! | – | You pass or fail |
 | `failed` | Inspection failed | Inspection failed (she returns in a week) | Not this time. Clean up the mold; the inspector will be back on day {day}, no charge. | – | You pass, or the retry is tomorrow |
 | `certified` | Certified | Inspection passed | Certified! Gus at the grocer will buy from you, and the Pruitts will sell you the barn. | Grocer | Barn bought, or first grocer contract |
-| `barn` | The big red barn | Barn bought | The barn grows cremini in trays. Wait two days past ready and they open into portobellos, which sell for more. | Big red barn | Only Got it |
+| `barn` | The big red barn | Barn bought | The barn grows cremini in trays. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more. | Big red barn | Only Got it |
 | `contract` | First grocer contract | Gus's first grocer contract | Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row. | Mycopedia button | Only Got it |
 
 ### 2g. Town welcomes (multi-page; the arrow shows each place)
@@ -126,13 +129,22 @@ The page lists below are the pages after the greeting, in the host's voice; word
 3. **Tess's café.** That's my café (open {cafe}). Come and talk to me and I'll happily vouch for you.
 4. **The net loft.** That old loft is for sale ({loft}). The sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
 5. **Signpost.** Fast travel to Saltmere is unlocked.
+7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
+8. **The dock.** The old cannery is boarded up and for sale. Something for later.
+
+**Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
+1. **Saltmere.** A harbour town up the coast. Its market buys a lot of blue oyster.
+2. **Harbour market.** It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.
+3. **Tess's café.** Tess can vouch for you. Talk to her (open {cafe}).
+4. **The net loft.** An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
+5. **Town sign.** Fast travel to Saltmere is unlocked: use this town sign.
 
 **Fernhollow** (first walk into `fernhollow`, id `welcome_fernhollow`)
 1. **Fernhollow.** A mill village on the river, inland from Port Bellows. Quiet, but we like it.
 2. **River co-op.** That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.
 3. **The log yard.** Out back is the log yard. Grow shiitake and pioppino on logs that fruit again and again. Co-op members only.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
-5. **Signpost.** Fast travel to Fernhollow is unlocked.
+5. **Town sign.** Fast travel to Fernhollow is unlocked: use this town sign.
 
 **Hollis Bend** (first walk into `hollisbend`, id `welcome_hollisbend`)
 1. **Hollis Bend.** A farm valley east of Fernhollow. Big buyers, big rules.
@@ -141,7 +153,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 4. **Feed & seed.** The same kits and gear as the general store.
 5. **The big red barn.** The Pruitts will sell you that barn, but only if you're a certified grower.
 6. **The old oak.** Locals say something special grows at its roots now and then.
-7. **Signpost.** Fast travel to Hollis Bend is unlocked.
+7. **Town sign.** Fast travel to Hollis Bend is unlocked: use this town sign.
 
 ## 3. Paths through the first days
 
@@ -166,7 +178,7 @@ The main path, then the side roads. Each arrow is one card.
 | Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch in the top bar) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
-**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft`. Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
+**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft` → `hire_help` (next time outdoors). Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` (→ `hire_help` if this is your first second-town building) → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
 
 ## 4. Messages that are not cards (so cards don't repeat them)
 | Moment | Other message | Card |
@@ -190,3 +202,5 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
+- **20 Dec (v0.43.0):** ✅ new `compost_heap` and `compost_ready` tips explain what compost is for (cremini bedding, small boost for other kits, selling to Dell and the co-op); `barn` card mentions compost bedding (Andrew).
+- **20 Dec (v0.42.6):** ✅ new `hire_help` card outdoors after your first second-town building, the net loft or the log yard (Andrew). Staff now unlock with either (or the barn).

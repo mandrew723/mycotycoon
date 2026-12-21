@@ -7,7 +7,7 @@ import type { GameState, Grade } from './types';
 type Role = 'picker' | 'keeper';
 interface Person { id: string; frame: number; tint?: string; name: string; role: Role; wage: number; about: string }
 interface StaffConfig {
-  unlockedBy: string;
+  unlockedBy: string[]; // owning any one of these (a grow building in a second town) unlocks staff
   mistake: { start: number; perDay: number; floor: number };
   perExtraRoom: number; // extra dollars a day for each rack or room beyond the first that a person looks after
   portobelloExtra: number; // extra dollars a day for each barn picker while pickers are set to wait for portobellos
@@ -19,14 +19,14 @@ interface StaffConfig {
 export const STAFF = staffData as unknown as StaffConfig;
 
 export function unlocked(s: GameState): boolean {
-  return s.owned.includes(STAFF.unlockedBy);
+  return STAFF.unlockedBy.some((id) => s.owned.includes(id));
 }
 
 export function person(id: string): Person | undefined {
   return STAFF.people.find((p) => p.id === id);
 }
 
-/** Places you can send someone to work (the net loft only once you own it). */
+/** Places you can send someone to work (each second-town building only once you own it). */
 export function places(s: GameState): { id: string; name: string; short: string }[] {
   return Object.entries(STAFF.places).filter(([, p]) => !p.needs || s.owned.includes(p.needs)).map(([id, p]) => ({ id, name: p.name, short: p.short }));
 }
