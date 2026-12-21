@@ -643,12 +643,15 @@ export class MapScene extends Phaser.Scene {
         this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
       };
       if (pics) {
-        const TW = 156, TH = 110, PIC = 78; // starts low enough for a two-line "look again" message above
+        // Two to a row; five answers (the 'smooth' one, art #80) go three to a row so they clear the book's pictures below
+        const per = q.options.length > 4 ? 3 : 2;
+        const TW = per === 3 ? 102 : 156, TH = per === 3 ? 108 : 110, PIC = 78; // starts low enough for a two-line "look again" message above
         q.options.forEach((o, i) => {
-          const x = qx + (i % 2) * (TW + 8), y = top + 150 + Math.floor(i / 2) * (TH + 8);
+          const x = qx + (i % per) * (TW + 8), y = top + 150 + Math.floor(i / per) * (TH + 8);
           this.button(c, x, y, TW, TH, '', () => answer(o));
           c.add(this.add.image(x + TW / 2, y + 6 + PIC / 2, sheet!, o.frame).setScale(PIC / 192));
-          c.add(this.add.text(x + TW / 2, y + TH - 16, o.label, {
+          // A long answer ('Smooth: nothing underneath') shows its short name ('short' in idkey.json) on the tile
+          c.add(this.add.text(x + TW / 2, y + TH - 16, o.short ?? o.label, {
             fontFamily: SANS, fontSize: '17px', color: '#fff6e2', fontStyle: 'bold', stroke: '#4a2814', strokeThickness: 4,
           }).setOrigin(0.5));
         });

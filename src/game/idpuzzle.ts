@@ -10,7 +10,7 @@ export interface IdRow { underside: string; grows: string; look: string; grewNot
 export const ID = idData as unknown as {
   words: Record<string, string | number>;
   questions: Record<string, { prompt: string }>;
-  undersides: { id: string; label: string; frame?: number }[];
+  undersides: { id: string; label: string; frame?: number; short?: string }[];
   growsOptions: { id: string; label: string; frame?: number }[];
   species: Record<string, IdRow>;
 };
@@ -20,7 +20,7 @@ export const MISS_MINUTES = Number(ID.words.missMinutes);
 
 export type QuestionId = 'underside' | 'grows' | 'look';
 export interface Answers { underside?: string; grows?: string; look?: string }
-export interface Question { id: QuestionId; prompt: string; options: { id: string; label: string; frame?: number }[] }
+export interface Question { id: QuestionId; prompt: string; options: { id: string; label: string; frame?: number; short?: string }[] }
 
 /** Species the book covers that still fit the answers so far. */
 export function candidates(a: Answers, knocked = false): string[] {
