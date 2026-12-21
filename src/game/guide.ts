@@ -10,6 +10,7 @@ import * as T from './towns';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
 import { roadOpen } from './roads';
+import { unlocked as staffUnlocked } from './staff';
 import type { GameState } from './types';
 
 export type GuidePlace = 'cabin' | 'map';
@@ -157,6 +158,9 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   tess_done: trial,
   permit: (s) => !!s.towns?.saltmere?.permit,
   loft: (s) => own(s, 'loft_buy'),
+  // The next time you're outdoors after your first second-town building (net loft or log yard, whichever comes first) and its card:
+  // you can hire help now (Andrew, 20 Dec)
+  hire_help: (s) => staffUnlocked(s) && (has(s, 'loft') || has(s, 'logyard') || own(s, 'barn_buy')) && !(s.staff?.length),
   letter: (s) => !!s.towns?.fernhollow?.letter,
   letter_ready: (s) => T.selfIdCount(s) >= T.FERN.letter.selfIds && !s.towns?.fernhollow?.letter,
   member: (s) => !!s.towns?.fernhollow?.member,
@@ -185,6 +189,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
   tess_asks: trial,
   tess_done: (s) => !!s.towns?.saltmere?.permit,
+  hire_help: (s) => !!s.staff?.length,
   letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
   letter_ready: (s) => !!s.towns?.fernhollow?.letter,
   member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
