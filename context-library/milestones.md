@@ -169,12 +169,12 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `audit_failed` | A failed audit | The first time a buyer stops buying after a failed audit | The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. Clean every room; the auditor looks again the day the week is up. | – | The week is up |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
-1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks and a fire-scarred ridge. The end of the road, for now.
-2. **The lodge.** Bea the chef only buys from proven suppliers. Bring her three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. Open {lodge}. (points at `ridge-lodge`)
-3. **Trading post.** The same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
-4. **The old mine.** Boarded up, cold and dark. A sign says: Lodge suppliers only. Something for later. (`ridge-mine`)
-5. **Under the trees.** Locals say the foothills below town keep a secret buried under the trees. Ask around.
-6. **Signpost.** Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
+1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
+2. **The lodge.** That's my lodge. I only buy from proven suppliers. Bring me three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. I'm open {lodge}. (`ridge-lodge`)
+3. **Trading post.** The trading post has the same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
+4. **The old mine.** The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later. (`ridge-mine`)
+5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. Ask around.
+6. **Signpost.** One last thing: the signpost. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Steps 2 and 3 (the mine, morels and porcini, truffles, pigs) will add their own cards here.
 

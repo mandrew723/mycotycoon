@@ -433,30 +433,30 @@
       "pages": [
         {
           "title": "Cinder Ridge",
-          "text": "A cold mountain town on an old mining slope: pines, snow on the peaks and a fire-scarred ridge. The end of the road, for now."
+          "text": "A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now."
         },
         {
           "title": "The lodge",
-          "text": "Bea the chef only buys from proven suppliers. Bring her three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. Open {lodge}.",
+          "text": "That's my lodge. I only buy from proven suppliers. Bring me three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. I'm open {lodge}.",
           "point": "ridge-lodge"
         },
         {
           "title": "Trading post",
-          "text": "The same kits and gear as the general store, up the mountain. Open {post}.",
+          "text": "The trading post has the same kits and gear as the general store, up the mountain. Open {post}.",
           "point": "ridge-post"
         },
         {
           "title": "The old mine",
-          "text": "Boarded up, cold and dark. A sign says: Lodge suppliers only. Something for later.",
+          "text": "The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later.",
           "point": "ridge-mine"
         },
         {
           "title": "Under the trees",
-          "text": "Locals say the foothills below town keep a secret buried under the trees. Ask around."
+          "text": "Folks say the foothills below town keep a secret buried under the trees. Ask around."
         },
         {
           "title": "Signpost",
-          "text": "Fast travel to Cinder Ridge is unlocked.",
+          "text": "One last thing: the signpost. Fast travel to Cinder Ridge is unlocked.",
           "point": "sign-cinder"
         }
       ]
