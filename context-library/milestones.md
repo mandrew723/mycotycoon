@@ -145,7 +145,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 2. **River co-op.** That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.
 3. **The log yard.** East of the co-op is the log yard. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
-5. **Forage around the mill.** Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky. (v0.43.0)
+5. **Forage by the mill.** Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky. (v0.43.0)
 6. **Town sign.** Fast travel to Fernhollow is unlocked: use this town sign.
 
 **Hollis Bend** (first walk into `hollisbend`, id `welcome_hollisbend`)
@@ -227,7 +227,7 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ Wren's letter now needs 3 wild mushrooms identified yourself with the field guide (was 5 she confirmed); new `letter_ready` card sends you to her; the field guide card mentions it. You can walk with a town welcome open.
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
-- **20 Dec (v0.43.0):** the Saltmere, Fernhollow and Hollis Bend welcomes each gain a forage page just before the Signpost page (Saltmere "Sea grass", Fernhollow "Forage around the mill", Hollis Bend "Forage in the fields"), so the Saltmere welcome is 6 pages and the other two have one more page. No other card changed.
+- **20 Dec (v0.43.0):** the Saltmere, Fernhollow and Hollis Bend welcomes each gain a forage page just before the Signpost page (Saltmere "Sea grass", Fernhollow "Forage by the mill", Hollis Bend "Forage in the fields"), so the Saltmere welcome is 6 pages and the other two have one more page. No other card changed.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
 - **20 Dec (v0.45.0, Q-73):** ✅ Andrew's progression rebalance: store kits open after {own_bags} (3) home-made bags, the shed's roof needs the grow tent, and all automation (cabin humidifier and fan too) needs the shed. `store` now says to make your own bags and when kits open; `first_lost` says to make a fresh bag; `two_kits` says to mist and fan by hand until the shed. No new cards: starting the third bag says kits are open, and locked items in the shops say what they need.
 - **20 Dec (v0.43.0):** ✅ new `compost_heap` and `compost_ready` tips explain what compost is for (cremini bedding, small boost for other kits, selling to Dell and the co-op); `barn` card mentions compost bedding (Andrew).

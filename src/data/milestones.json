@@ -407,7 +407,7 @@
         { "title": "River co-op", "text": "That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.", "point": "fern-coop" },
         { "title": "The log yard", "text": "East of the co-op is the log yard. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
-        { "title": "Forage around the mill", "text": "Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky." },
+        { "title": "Forage by the mill", "text": "Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky." },
         { "title": "Town sign", "text": "Fast travel to Fernhollow is unlocked: use this town sign.", "point": "sign-fernhollow" }
       ]
     },

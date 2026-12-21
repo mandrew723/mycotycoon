@@ -299,7 +299,12 @@ export class GuideScene extends Phaser.Scene {
     }
     const down = r.y > 90; // arrow above the target pointing down, or below it pointing up when the target is tucked at the top
     const tip = down ? r.y - 8 + bob : r.bottom + 8 - bob;
-    this.ptr.setFrame(glow > 0.85 ? 1 : 0).setRotation(down ? Math.PI / 2 : -Math.PI / 2).setPosition(cx, tip + (down ? -32 : 32)).setVisible(true);
+    let py = tip + (down ? -32 : 32);
+    // Never sit on top of the card's words: if the thing is tucked behind the card, point up at it from just under the card
+    const cb = this.card?.getBounds();
+    const covered = !!cb && cx > cb.x - 24 && cx < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24;
+    if (covered && cb) py = Math.min(515, cb.bottom + 40 - bob);
+    this.ptr.setFrame(glow > 0.85 ? 1 : 0).setRotation(covered ? -Math.PI / 2 : down ? Math.PI / 2 : -Math.PI / 2).setPosition(cx, py).setVisible(true);
   }
 
   /** A small amber arrow just inside the screen edge, pointing the way to something off screen. */
