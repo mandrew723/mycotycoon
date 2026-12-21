@@ -1,7 +1,7 @@
 // The Orders page (Andrew, 19 Dec): every open order in one list, with how much of it you already have in the
 // basket, how much is on its way from what's growing now, and how much is still left to grow.
 // Nothing here changes the game: it only reads the basket and the grow spots.
-import { species } from './growLogic';
+import { compostFactor, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
 import { contract, contractBonus, contractOrder, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade } from './types';
@@ -45,7 +45,7 @@ function nextHarvest(g: NonNullable<GameState['grows'][number]>): { days: number
   }
   const f = sp.flushYield[flush];
   if (f === undefined) return undefined; // no more flushes
-  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * (g.rich ? 1.2 : 1)) / 5) * 5;
+  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * compostFactor(g)) / 5) * 5;
   return { days, grams, grade: grade(g.quality, sp) };
 }
 

@@ -116,6 +116,20 @@
       "gotIt": true
     },
     {
+      "id": "compost_heap",
+      "name": "Your compost heap",
+      "tip": true,
+      "text": "A spent kit on the heap becomes compost. Tap Activities, then Tend the compost, and by morning it's rich compost. It's good for growing: 2 scoops under cremini trays in the barn, 1 scoop in any other kit.",
+      "gotIt": true
+    },
+    {
+      "id": "compost_ready",
+      "name": "Rich compost",
+      "tip": true,
+      "text": "Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more.",
+      "gotIt": true
+    },
+    {
       "id": "mold",
       "name": "First mold",
       "cabin": "Mold! A spot showed up on a bag overnight. Open Activities and tap Cut out the mold today, before it spreads. Cleaning the shelf there every day or two keeps it away.",
@@ -296,7 +310,7 @@
     {
       "id": "barn",
       "name": "The big red barn",
-      "text": "The barn grows cremini in trays. Wait two days past ready and they open into portobellos, which sell for more.",
+      "text": "The barn grows cremini in trays. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more.",
       "point": "hollis-barn",
       "gotIt": true
     },

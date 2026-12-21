@@ -59,6 +59,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
 | `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
+| `compost_heap` | Your compost heap | ✅ A spent kit is on the compost heap (scoops waiting; Andrew, 20 Dec) | A spent kit on the heap becomes compost. Tap Activities, then Tend the compost, and by morning it's rich compost. It's good for growing: 2 scoops under cremini trays in the barn, 1 scoop in any other kit. | – | You tend the heap, or you have rich compost, or the heap is empty |
+| `compost_ready` | Rich compost | ✅ You have rich compost in the bin (Andrew, 20 Dec) | Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more. | – | Only Got it |
 | `mold` | First mold | A bag has mold (cabin only) | Mold! A spot showed up on a bag overnight. Open Activities and tap Cut out the mold today, before it spreads. Cleaning the shelf there every day or two keeps it away. *(cabin only)* | Activities button (glow) | The mold is cut out |
 | `first_lost` | A lost kit | First kit ruined before any harvest, nothing growing | Your first kit was lost to mold. It happens to every grower! Start a fresh kit, or buy one at the general store (open {store}). | General store | A kit is growing again, or you harvest |
 | `goals` | First goal | You reach your first goal | You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward. | Mycopedia button | Only Got it |
@@ -98,7 +100,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `booked` | Inspection booked | Inspection paid for | Inspector Maple comes tomorrow morning. Cut out any mold tonight! | – | You pass or fail |
 | `failed` | Inspection failed | Inspection failed (she returns in a week) | Not this time. Clean up the mold; the inspector will be back on day {day}, no charge. | – | You pass, or the retry is tomorrow |
 | `certified` | Certified | Inspection passed | Certified! Gus at the grocer will buy from you, and the Pruitts will sell you the barn. | Grocer | Barn bought, or first grocer contract |
-| `barn` | The big red barn | Barn bought | The barn grows cremini in trays. Wait two days past ready and they open into portobellos, which sell for more. | Big red barn | Only Got it |
+| `barn` | The big red barn | Barn bought | The barn grows cremini in trays. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more. | Big red barn | Only Got it |
 | `contract` | First grocer contract | Gus's first grocer contract | Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row. | Mycopedia button | Only Got it |
 
 ### 2g. Town welcomes (multi-page; the arrow shows each place)
@@ -182,4 +184,5 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (v0.42.2):** ✅ new `need_spawn` tip when you have a straw bag but no grain spawn (Andrew).
 - **20 Dec (v0.42.3):** ✅ Marge's orders are handed in at her cottage, not the market (Andrew: you deliver to the person's house or restaurant). `first_order` now points at her cottage; the Port Bellows welcome has a Marge's cottage page. Wren no longer pays a finder's fee. New games start with 2 shelf spots (Andrew), so the `rack` card can show again when you buy the shelving rack.
 - **20 Dec (v0.42.5):** ✅ `mold` now sends you to Activities (Clean moved there); town welcomes wait until you come out of the building a Take me there walk led to (Andrew).
+- **20 Dec (v0.43.0):** ✅ new `compost_heap` and `compost_ready` tips explain what compost is for (cremini bedding, small boost for other kits, selling to Dell and the co-op); `barn` card mentions compost bedding (Andrew).
 - **20 Dec (v0.42.6):** ✅ new `hire_help` card outdoors after your first second-town building, the net loft or the log yard (Andrew). Staff now unlock with either (or the barn).

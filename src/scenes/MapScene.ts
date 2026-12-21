@@ -1576,7 +1576,12 @@ export class MapScene extends Phaser.Scene {
         reopen(0, {}, r);
       }, C.activity, C.activityEdge).setEnabled(open && !!k && T.contractGramsReady(this.s) >= k.crates * crate);
     }
-    if (m === 'fernhollow') this.button(c, 404, bottom, 216, 54, 'Shop: kits & gear', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
+    if (m === 'fernhollow') {
+      this.button(c, 362, bottom, 140, 54, 'Shop', () => { close(); this.openCoopShop(); }, C.activity, C.activityEdge);
+      this.button(c, 508, bottom, 140, 54, 'Compost', () => { close(); this.openCompostSale('coop'); }, C.activity, C.activityEdge);
+      this.button(c, 654, bottom, 130, 54, 'Leave', close);
+      return;
+    }
     this.button(c, 628, bottom, 156, 54, 'Leave', close);
   }
 
@@ -1631,6 +1636,35 @@ export class MapScene extends Phaser.Scene {
       }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice);
     }
     this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
+    this.button(c, 630, top + 200, 150, 54, 'Sell compost', () => { close(); this.openCompostSale('dell'); }, C.activity, C.activityEdge);
+  }
+
+  /**
+   * Selling rich compost (from tending the heap). Dell Pruitt at his hay cart pays more but only takes a couple of scoops a day;
+   * the Fernhollow co-op pays less but takes more (Andrew, 20 Dec).
+   */
+  private openCompostSale(who: 'dell' | 'coop', message = '') {
+    const s = this.s;
+    const b = G.HOMEMADE.compostBuyers[who];
+    const sup = G.supplies(s);
+    const open = H.compostBuyerOpen(s, who);
+    const left = H.compostRoom(s, who);
+    const { c, close, top } = this.modal(who === 'dell' ? `${b.name}: compost` : `${b.name}: compost`, open
+      ? (who === 'dell' ? '"Good dark compost! My tomatoes will love it. Only need a couple of scoops, mind."' : '"We take compost by the bucket for the community garden. Fair price, not fancy."')
+      : `${b.name} is closed right now.`, 360);
+    this.text(c, 190, top + 100, `Rich compost  ·  $${b.pricePerScoop} a scoop`, 19, C.cream);
+    this.text(c, 190, top + 130, `You have ${sup.compost} scoop${sup.compost === 1 ? '' : 's'}. ${b.name} will take ${Math.max(0, left)} more today. Tip: spread compost under cremini trays in the barn first. They give the biggest harvests.`, 15, C.tan, 580);
+    this.text(c, 190, top + 214, message, 15, C.amber, 580).fitLines(2);
+    const reopen = (msg: string) => { close(); this.openCompostSale(who, msg); };
+    for (const [k, n] of [1, 2].entries()) {
+      this.button(c, 190 + k * 200, top + 270, 190, 54, `Sell ${n}  ($${n * b.pricePerScoop})`, () => {
+        const r = H.sellCompost(s, who, n);
+        saveGame(s);
+        this.refreshHud();
+        reopen(r);
+      }, C.button, C.buttonEdge).setEnabled(open && sup.compost >= n && left >= n);
+    }
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); if (who === 'dell') this.openHayCart(); else this.openMarket('fernhollow'); });
   }
 
   /** The general store, with its items grouped into tabs by type. */
