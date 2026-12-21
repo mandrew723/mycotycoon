@@ -5,7 +5,7 @@
   "perExtraRoom": 2,
   "mistake": { "start": 0.15, "perDay": 0.01, "floor": 0.02 },
   "roles": {
-    "picker": { "name": "Picker", "does": "Picks every ready bag each morning, into your basket. Cremini are picked as cremini unless you switch pickers to wait for portobellos." },
+    "picker": { "name": "Picker", "does": "Picks every ready bag each morning. Cremini stay cremini unless pickers wait for portobellos." },
     "keeper": { "name": "Cleaner", "does": "Cuts out mold spots and wipes down every bag each morning." }
   },
   "places": {

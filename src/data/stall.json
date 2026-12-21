@@ -1,11 +1,12 @@
 {
-  "_readme": "The visiting stall at the Port Bellows farmers' market (Andrew, 21 Dec). A different seller comes each day, taking turns in the order of 'stalls': day 1 is the first, day 2 the second, day 3 the third, day 4 the first again. It keeps the market's hours and sits in the market's Buy list. All prices and effects are guesses to tune after playtesting; no coding needed. COFFEE GROUNDS ('coffee'): the next home-made bag you start uses one up and fills with white fuzz 'daysSooner' days sooner. You can keep 'maxCarry' bags. (Compost makes harvests bigger; coffee only makes them sooner, so the two don't compete.) STALL SIGN ('sign'): for the rest of today the Port Bellows market buys 'extraDemand' more of each mushroom at full price (0.5 = half as much again). MYSTERY SPAWN JAR ('jar'): one a day. Holds grain spawn for one of the home-made oysters you have already grown or found, picked at random, and sometimes ('doubleChance', 0.25 = 1 in 4) two bags.",
+  "_readme": "The visiting stall at the Port Bellows farmers' market (Andrew, 21 Dec). A different seller comes each day, taking turns in the order of 'stalls': day 1 is the first, day 2 the second, day 3 the third, day 4 the first again. It keeps the market's hours and sits in the market's Buy list. 'art' is the seller's face in portraits-stall.png and the item's picture in ui-stall.png (counted from 0). All prices and effects are guesses to tune after playtesting; no coding needed. COFFEE GROUNDS ('coffee'): the next home-made bag you start uses one up and fills with white fuzz 'daysSooner' days sooner. You can keep 'maxCarry' bags. (Compost makes harvests bigger; coffee only makes them sooner, so the two don't compete.) STALL SIGN ('sign'): for the rest of today the Port Bellows market buys 'extraDemand' more of each mushroom at full price (0.5 = half as much again). MYSTERY SPAWN JAR ('jar'): one a day. Holds grain spawn for one of the home-made oysters you have already grown or found, picked at random, and sometimes ('doubleChance', 0.25 = 1 in 4) two bags.",
   "rowName": "Visiting stall: {item}",
   "tomorrow": "Tomorrow: {item}.",
   "closed": "{seller} has packed up for the day.",
   "stalls": [
     {
       "id": "coffee",
+      "art": 0,
       "item": "coffee grounds",
       "seller": "Ada",
       "stall": "Ada's coffee cart",
@@ -18,6 +19,7 @@
     },
     {
       "id": "sign",
+      "art": 1,
       "item": "a hand-painted sign",
       "seller": "Theo",
       "stall": "Theo's paint easel",
@@ -29,6 +31,7 @@
     },
     {
       "id": "jar",
+      "art": 2,
       "item": "a mystery spawn jar",
       "seller": "Fitch",
       "stall": "Fitch's jar table",

@@ -178,6 +178,8 @@ export class MapScene extends Phaser.Scene {
     // Cannery products, staff faces and portraits
     this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
+    this.load.spritesheet('ui-stall', 'assets/pixel/ui-stall.png', { frameWidth: 48, frameHeight: 48 });
+    this.load.spritesheet('portraits-stall', 'assets/pixel/portraits-stall.png', { frameWidth: 64, frameHeight: 64 });
     for (const key of PORTRAITS) this.load.image(key, `assets/pixel/${key}.png`);
     // Mushroom pictures for the market's sell list
     for (const key of allArt()) if (!this.textures.exists(key)) this.load.image(key, `assets/pixel/${key}.png`);
@@ -202,7 +204,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1684,8 +1686,9 @@ export class MapScene extends Phaser.Scene {
     const v = V.visitor(this.s.day);
     const y = top + 84 + Math.min(B.items.length, 3) * 80;
     c.add(this.add.rectangle(176, y - 4, 608, 72, 0x000000, 0.18).setOrigin(0));
-    this.text(c, 192, y, V.STALL_TEXT.rowName.replace('{item}', v.item), 18, C.gold, 420);
-    this.text(c, 192, y + 24, `${v.stall}. ${v.rowText.replace('{price}', String(v.price))}`, 14, C.tan, 420).fitLines(2);
+    c.add(this.add.image(208, y + 32, 'ui-stall', v.art));
+    this.text(c, 244, y, V.STALL_TEXT.rowName.replace('{item}', v.item), 18, C.gold, 380);
+    this.text(c, 244, y + 24, `${v.stall}. ${v.rowText.replace('{price}', String(v.price))}`, 14, C.tan, 380).fitLines(2);
     this.button(c, 640, y + 6, 130, 48, 'Open', () => { close(); this.openVisitor(); }, C.button, C.buttonEdge);
     this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
   }
@@ -1697,11 +1700,13 @@ export class MapScene extends Phaser.Scene {
     const sup = G.supplies(s);
     const block = V.stallBlock(s);
     const { c, close, top } = this.modal(v.stall, V.stallOpen(s) ? v.hello : V.STALL_TEXT.closed.replace('{seller}', v.seller), 360);
+    c.add(this.add.image(180, top + 96, 'portraits-stall', v.art).setOrigin(0).setScale(ART_SCALE));
+    c.add(this.add.image(344, top + 112, 'ui-stall', v.art));
     const name = v.item.replace(/^an? /, '');
-    this.text(c, 190, top + 100, `${name[0].toUpperCase()}${name.slice(1)}  ·  $${v.price}`, 19, C.cream);
+    this.text(c, 376, top + 101, `${name[0].toUpperCase()}${name.slice(1)}  ·  $${v.price}`, 19, C.cream, 390);
     const have = v.id === 'coffee' ? ` You have ${sup.coffee ?? 0}, and $${s.money}.` : ` You have $${s.money}.`;
-    this.text(c, 190, top + 130, `${V.aboutText(v)}${have}`, 15, C.tan, 580);
-    this.text(c, 190, top + 196, message || block || '', 15, C.amber, 580).fitLines(2);
+    this.text(c, 320, top + 138, `${V.aboutText(v)}${have}`, 15, C.tan, 450).fitLines(3);
+    this.text(c, 320, top + 198, message || block || '', 15, C.amber, 450).fitLines(2);
     this.text(c, 190, top + 240, V.STALL_TEXT.tomorrow.replace('{item}', V.visitor(s.day + 1).item), 14, C.dim, 420);
     this.button(c, 190, top + 270, 220, 54, `Buy  ($${v.price})`, () => {
       const r = V.buyFromStall(s);

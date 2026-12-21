@@ -8,6 +8,7 @@ import type { GameState } from './types';
 export type StallId = 'coffee' | 'sign' | 'jar';
 export interface Stall {
   id: StallId;
+  art: number;
   item: string;
   seller: string;
   stall: string;
