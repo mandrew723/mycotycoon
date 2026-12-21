@@ -9,7 +9,7 @@
     "summarySpawn": ["{n} bag of spawn", "{n} bags of spawn"],
     "summaryNone": "Nothing to start yet.",
     "tip": "Kits and supplies are bought at the general store and co-ops.",
-    "empty": "No kits right now. The general store in Port Bellows sells them.",
+    "empty": "No kits right now. Make your own grow bag in Activities. The general store sells kits once you've made a few.",
     "kitKind": "Grow kit",
     "kitTap": "A store-bought grow kit. Tap + on an empty spot to start it.\nIt comes with everything it needs. Just keep it damp and airy.",
     "spawnKind": "Spawn for your bags",
@@ -18,7 +18,7 @@
     "supplies": [
       { "key": "straw", "name": "Straw bundles", "kind": "Turns into straw bags", "frame": 0, "tap": "Bundles of straw from the farm.\nChoose Prep in the cabin to turn them into straw bags, ready for spawn." },
       { "key": "strawBags", "name": "Straw bags", "kind": "Ready for spawn", "frame": 1, "tap": "Chopped, soaked straw in a bag.\nAdd grain spawn to it (tap + on an empty spot) to start a home-made bag." },
-      { "key": "compost", "name": "Rich compost", "kind": "Mixed into your bags", "frame": 2, "tap": "Dark, rich compost.\nMixed into a home-made bag, it gives a bigger harvest." },
+      { "key": "compost", "name": "Rich compost", "kind": "Bedding, boost, or sell", "frame": 2, "tap": "Dark, rich compost.\nSpread 2 scoops under a cremini tray in the barn for a big harvest, or 1 scoop in any other kit for a small boost. You can also sell it to Dell Pruitt or the Fernhollow co-op." },
       { "key": "heap", "name": "Compost heap", "kind": "Tend it for compost", "frame": 3, "tap": "Scoops of spent kits waiting on the heap. The number is how many scoops.\nTend the heap (a chore) and, by the next morning, it turns into rich compost." }
     ]
   },
