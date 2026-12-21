@@ -24,7 +24,7 @@ export function canMakeAny(s: GameState): boolean {
 }
 
 /** Starts a home-made bag in the selected spot: uses a straw bag and one spawn. */
-export function startHomemade(s: GameState, speciesId: string): string {
+export function startHomemade(s: GameState, speciesId: string, useCompost = true): string {
   if (cur(s)) return 'That spot is already in use.';
   const sup = supplies(s);
   if (sup.strawBags <= 0) return 'You need a straw bag first: buy straw at the Port Bellows market, then Prep the next batch.';
@@ -41,7 +41,7 @@ export function startHomemade(s: GameState, speciesId: string): string {
   const need = ECON.storeKitsAfterHomemade ?? 0;
   const opens = s.homemadeStarted !== undefined && s.homemadeStarted + 1 === need;
   if (s.homemadeStarted !== undefined) s.homemadeStarted++;
-  const rich = addCompost(s, speciesId);
+  const rich = useCompost ? addCompost(s, speciesId) : '';
   const msg = `${opens ? `That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now! ` : ''}You mix ${sp.name.toLowerCase()} spawn into a straw bag and tie it shut.${rich ? ` ${rich}` : ''} Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
   log(s, msg);
   return msg;

@@ -334,7 +334,7 @@ export function compostFactor(g: Grow): number {
   return HOMEMADE.bedding.species.includes(g.speciesId) ? HOMEMADE.bedding.yieldFactor : HOMEMADE.boost.yieldFactor;
 }
 
-export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
+export function startKit(s: GameState, speciesId = kitsInStock(s)[0], useCompost = true): string {
   if (cur(s)) return 'That shelf spot is already in use.';
   if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy more at a store, or make your own in Activities.';
   const sp = species(speciesId);
@@ -349,7 +349,7 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
   };
-  const rich = addCompost(s, speciesId);
+  const rich = useCompost ? addCompost(s, speciesId) : '';
   const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
