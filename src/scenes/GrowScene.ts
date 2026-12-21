@@ -793,9 +793,10 @@ export class GrowScene extends Phaser.Scene {
     const cw = Math.min(200, Math.floor((900 - gap * (perRow + 1)) / perRow));
     const ch = rows > 2 ? 150 : 200;
     const compact = ch < 200;
-    const w = perRow * cw + (perRow + 1) * gap;
+    const cardsW = perRow * cw + (perRow + 1) * gap;
+    const w = Math.max(cardsW, 400); // wide enough for the compost switch even with one card
     const sup = G.supplies(this.s);
-    const h = 56 + rows * (ch + gap) + 70 + 44;
+    const h = 56 + rows * (ch + gap) + 70 + 64;
     const left = (960 - w) / 2;
     const top = Math.max(8, (540 - h) / 2);
     const box = framePanel(this, left, top, w, h);
@@ -810,7 +811,7 @@ export class GrowScene extends Phaser.Scene {
       this.act(go());
     };
     cards.forEach((k, n) => {
-      const x = left + gap + (n % perRow) * (cw + gap);
+      const x = left + (w - cardsW) / 2 + gap + (n % perRow) * (cw + gap);
       const y = top + 52 + Math.floor(n / perRow) * (ch + gap);
       const sp = G.species(k.id);
       c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
@@ -854,13 +855,18 @@ export class GrowScene extends Phaser.Scene {
     const ids = cards.map((k) => k.id);
     const bed = G.HOMEMADE.bedding, boost = G.HOMEMADE.boost;
     const cremini = ids.some((id) => bed.species.includes(id));
-    const yTop = top + h - 62 - 40;
+    const yTop = top + h - 62 - 62;
     if (sup.compost > 0) {
       let btn: Button | undefined;
+      let detail: Phaser.GameObjects.Text | undefined;
       const draw = () => {
         btn?.destroy();
-        const note = cremini && ids.length === 1 ? `${bed.scoops} scoops, +${Math.round((bed.yieldFactor - 1) * 100)}%` : `${boost.scoops} scoop, +${Math.round((boost.yieldFactor - 1) * 100)}%`;
-        btn = new Button(this, 480 - 230, yTop, 460, 34, `Rich compost: ${mix ? 'ON' : 'OFF'}  ·  ${sup.compost} scoop${sup.compost === 1 ? '' : 's'}  ·  ${note}${cremini && ids.length > 1 ? ` (cremini ${bed.scoops} scoops, +${Math.round((bed.yieldFactor - 1) * 100)}%)` : ''}`, () => { mix = !mix; draw(); }, mix ? C.button : C.plain, mix ? C.buttonEdge : C.plainEdge);
+        const pct = (f: number) => `+${Math.round((f - 1) * 100)}%`;
+        const how = cremini ? `cremini trays take ${bed.scoops} scoops (${pct(bed.yieldFactor)}), other kits ${boost.scoops} scoop (${pct(boost.yieldFactor)})` : `${boost.scoops} scoop in this grow (${pct(boost.yieldFactor)})`;
+        detail?.destroy();
+        detail = this.add.text(480, yTop + 38, how, { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: w - 24 } }).setOrigin(0.5, 0);
+        c.add(detail);
+        btn = new Button(this, 480 - (w - 24) / 2, yTop, w - 24, 34, `Rich compost: ${mix ? 'ON' : 'OFF'}  ·  ${sup.compost} scoop${sup.compost === 1 ? '' : 's'}`, () => { mix = !mix; draw(); }, mix ? C.button : C.plain, mix ? C.buttonEdge : C.plainEdge);
         c.add(btn);
       };
       draw();
