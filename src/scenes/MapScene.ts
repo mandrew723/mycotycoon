@@ -1997,7 +1997,6 @@ export class MapScene extends Phaser.Scene {
       const role = Staff.STAFF.roles[p.role];
       c.add(this.add.rectangle(176, y - 4, 608, 64, 0x000000, 0.18).setOrigin(0));
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
-      if (p.tint) face.setTint(Number(p.tint));
       c.add(face);
       this.text(c, 250, y, `${p.name} · ${role.name} · ${h ? '' : 'from '}$${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
       const n = h ? Staff.roomsAt(s, h.place) : 0;

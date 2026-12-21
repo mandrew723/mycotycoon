@@ -36,7 +36,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48, map-feedstore.png 72x48 | | | map: Hollis Bend farm valley |
 | map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are art #86); each row same order as map-player | map: wandering townsfolk |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
-| portraits-staff.png | 8 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87)) | Hire help |
+| portraits-staff.png | 12 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87); Tess, Bram, Dot, Fenn are frames 8-11 (art #94)) | Hire help |
 | map-lodge.png | 96x72 | Cinder Ridge lodge | map |
 | map-tradingpost.png | 72x48 | Cinder Ridge trading post | map |
 | map-mine.png | 72x72 | old mine entrance | map |

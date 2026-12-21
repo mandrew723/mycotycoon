@@ -5,7 +5,7 @@ import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, roomsOwned, specie
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
-interface Person { id: string; frame: number; tint?: string; name: string; role: Role; wage: number; about: string }
+interface Person { id: string; frame: number; name: string; role: Role; wage: number; about: string }
 interface StaffConfig {
   unlockedBy: string[]; // owning any one of these (a grow building in a second town) unlocks staff
   mistake: { start: number; perDay: number; floor: number };

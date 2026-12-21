@@ -489,11 +489,10 @@ export class GrowScene extends Phaser.Scene {
     }
   }
 
-  /** A helper's portrait: tinted if they borrow a face, greyed on a day off. */
+  /** A helper's portrait: greyed on a day off. */
   private workerFace(h: { id: string; off?: boolean }, x: number, y: number, size: number) {
     const p = Staff.person(h.id)!;
     const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(size, size);
-    if (p.tint) face.setTint(Number(p.tint));
     if (h.off) face.setTint(0x777777);
     return face;
   }
