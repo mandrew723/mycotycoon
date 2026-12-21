@@ -3,6 +3,7 @@ import { C, SANS, hex } from './theme';
 import { ART_SCALE } from './pixel';
 import { GOALS, takeNews } from '../game/goals';
 import type { GameState } from '../game/types';
+import { popupOpen } from '../scenes/PopupScene';
 
 // Pictures and sounds for goals and badges: ribbons, badge medals, the "goal reached" banner and its chime.
 // Flat shapes until the ribbon art (ui-ribbons.png, 4 frames of 16x16: bronze, silver, gold, gold star) arrives.
@@ -115,7 +116,6 @@ function next(scene: Phaser.Scene, q: { lines: string[]; showing: boolean }) {
   }
   const line = q.lines.shift()!;
   q.showing = true;
-  playChime(scene);
   const c = scene.add.container(480, 76).setScrollFactor(0).setDepth(200);
   const text = scene.add.text(14, 0, line, { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: 600 } }).setOrigin(0, 0.5);
   const w = text.width + 64;
@@ -126,12 +126,31 @@ function next(scene: Phaser.Scene, q: { lines: string[]; showing: boolean }) {
   bg.setInteractive({ useHandCursor: true });
   c.setAlpha(0).setY(56);
   let gone = false;
+  // The banner sits where menu titles are, so it steps aside while a menu or map is open and comes
+  // back afterwards with its time still to run (Andrew, 21 Dec)
+  let left = 4200;
+  let chimed = false;
+  const tick = (_time: number, delta: number) => {
+    const covered = !!(scene as { guideBusy?: () => boolean }).guideBusy?.() || popupOpen(scene);
+    c.setVisible(!covered);
+    if (covered) return;
+    if (!chimed) {
+      chimed = true;
+      playChime(scene);
+    }
+    left -= delta;
+    if (left <= 0) close();
+  };
+  const stop = () => scene.events.off('update', tick);
   const close = () => {
     if (gone) return;
     gone = true;
+    stop();
     scene.tweens.add({ targets: c, alpha: 0, y: 56, duration: 250, onComplete: () => { c.destroy(); next(scene, q); } });
   };
   bg.on('pointerup', close);
   scene.tweens.add({ targets: c, alpha: 1, y: 76, duration: 250 });
-  scene.time.delayedCall(4200, close);
+  c.setVisible(false); // the first tick shows it, if nothing is in the way
+  scene.events.on('update', tick);
+  scene.events.once('shutdown', stop);
 }

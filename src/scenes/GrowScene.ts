@@ -450,7 +450,8 @@ export class GrowScene extends Phaser.Scene {
       slot.label.setVisible(has && multi).setPosition(x, baseY + 4);
       if (has && multi) {
         const sel = i === s.selected;
-        slot.label.setText(`${sel ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
+        // In two-row spaces the label sits between the Mist and Fan below it, so it stays short: the frame shows the pick
+        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
