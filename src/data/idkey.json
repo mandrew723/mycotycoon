@@ -43,10 +43,10 @@
     { "id": "ground", "label": "On the ground", "frame": 1 }
   ],
   "species": {
-    "shaggy_mane": { "flipFrame": 0, "underside": "gills", "grows": "ground", "look": "White, tall and shaggy", "grewNote": "Growing beside the path, in the grass.", "cap": "#efe9dc", "under": "#d9cdb8" },
+    "shaggy_mane": { "flipFrame": 0, "underside": "gills", "grows": "ground", "look": "White, tall, and shaggy", "grewNote": "Growing beside the path, in the grass.", "cap": "#efe9dc", "under": "#d9cdb8" },
     "pearl_oyster": { "flipFrame": 1, "underside": "gills", "grows": "wood", "look": "Grey-white shelf", "grewNote": "Growing on a fallen log.", "cap": "#b9b5ad", "under": "#e8e2d4" },
     "jack_o_lantern": { "flipFrame": 2, "underside": "gills", "grows": "wood", "look": "Orange cluster", "grewNote": "Growing in a cluster at the base of an old tree.", "cap": "#e0791f", "under": "#f0a64a" },
-    "doorbell_doug": { "flipFrame": 3, "underside": "gills", "grows": "any", "look": "Small, round and pale", "grewNote": "Sitting quietly by itself. It seems to be listening.", "cap": "#ece6d2", "under": "#d9d2bc", "knock": true },
+    "doorbell_doug": { "flipFrame": 3, "underside": "gills", "grows": "any", "look": "Small, round, and pale", "grewNote": "Sitting quietly by itself. It seems to be listening.", "cap": "#ece6d2", "under": "#d9d2bc", "knock": true },
     "chanterelle": { "flipFrame": 4, "underside": "ridges", "grows": "ground", "look": "Golden trumpet", "grewNote": "Growing in the moss.", "cap": "#e6a92e", "under": "#f0c15a" },
     "turkey_tail": { "flipFrame": 5, "underside": "pores", "grows": "wood", "look": "Thin, striped bracket", "grewNote": "Growing in rows on a stump.", "cap": "#7a6a58", "under": "#efe6cf" },
     "chicken_of_the_woods": { "flipFrame": 6, "underside": "pores", "grows": "wood", "look": "Bright orange-yellow shelves", "grewNote": "Growing in shelves on an old oak.", "cap": "#f0a020", "under": "#f6d36a" },

@@ -61,7 +61,7 @@ Labels say things like "Lion's mane: said to sharpen the mind" and "Reishi: said
 ## Part 2 · Staff 🟡
 
 ### When: once you own buildings in two towns 🟡
-Staff unlock when you own a grow building outside Port Bellows (the net loft). That's the moment you feel the need: you can't tend both. The **Job board** you used for odd jobs on day one flips around: now *you* post jobs on it. A nice full-circle moment.
+Staff unlock when you own a grow building outside Port Bellows: ✅ the net loft, the log yard or the barn, whichever comes first (Andrew, 20 Dec: Fernhollow can come before Saltmere). A `hire_help` card then says so the next time you step outside. That's the moment you feel the need: you can't tend both. The **Job board** you used for odd jobs on day one flips around: now *you* post jobs on it. A nice full-circle moment.
 
 ### Who: a few named townsfolk ✅ (Andrew, 17 Dec; names and personalities 🟡)
 A small pool of characters (about 6 to start), each with a name, one line of personality and one job they're good at. Hiring someone you've chatted to in town feels cozier than hiring "Worker #3". Examples to react to:

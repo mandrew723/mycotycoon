@@ -1,17 +1,43 @@
 {
-  "_readme": "Home-made grow bags (Andrew, 18 Dec: the prep and compost chores should feed into growing). Change numbers here to rebalance; no coding needed. All numbers are guesses to tune after playtesting. How it works: composting a spent kit adds 'scoopsPerSpentKit' scoops to the compost heap (a ruined kit is bagged up and taken away instead, so mold can't spread). 'Tend the compost' turns the heap; by the next morning every scoop in it is rich compost. 'Prep the next batch' turns 'strawPerBag' straw bundles into one straw bag, ready to use. Straw bundles are sold by a farmer at the Port Bellows market ('farmer'); grain spawn is sold at the general store and the co-op (economy.json, kind 'spawn'). A home-made bag needs one straw bag and one bag of that mushroom's spawn, and only works for the mushrooms in 'species' (oysters really do grow on soaked straw). If you have rich compost, one scoop is mixed in, and every harvest from that bag is 'compostYieldFactor' times bigger. Home-made bags are a little less clean than store kits, so their mold chance is multiplied by 'moldFactor'. 'heapMax' and 'richMax' are the most scoops the heap and the bin can hold.",
+  "_readme": "Home-made grow bags (Andrew, 18 Dec: the prep and compost chores should feed into growing). Change numbers here to rebalance; no coding needed. All numbers are guesses to tune after playtesting. How it works: composting a spent kit adds 'scoopsPerSpentKit' scoops to the compost heap (a ruined kit is bagged up and taken away instead, so mold can't spread). 'Tend the compost' turns the heap; by the next morning every scoop in it is rich compost. 'Prep the next batch' turns 'strawPerBag' straw bundles into one straw bag, ready to use. Straw bundles are sold by a farmer at the Port Bellows market ('farmer'); grain spawn is sold at the general store and the co-op (economy.json, kind 'spawn'). A home-made bag needs one straw bag and one bag of that mushroom's spawn, and only works for the mushrooms in 'species' (oysters really do grow on soaked straw). Home-made bags are a little less clean than store kits, so their mold chance is multiplied by 'moldFactor'. 'heapMax' and 'richMax' are the most scoops the heap and the bin can hold. COMPOST (Andrew, 20 Dec): in real life only button mushrooms (cremini and portobello) truly grow on compost, so rich compost is the BEDDING for cremini trays in the barn: starting a tray uses 'bedding.scoops' scoops if you have them, and that tray's harvests are 'bedding.yieldFactor' times bigger. Every other kit or bag (store kits and home-made bags, anywhere) can take a small boost: 'boost.scoops' scoop for 'boost.yieldFactor' times bigger harvests. A tray still works without it (the store tray comes with plain bedding). You can also sell rich compost: Dell Pruitt (at his hay cart) pays more per scoop but only takes a few a day; the Fernhollow co-op pays less but takes more. All numbers are guesses to tune.",
   "scoopsPerSpentKit": 1,
   "heapMax": 6,
   "richMax": 6,
   "strawPerBag": 1,
-  "species": ["pearl_oyster", "blue_oyster", "golden_oyster"],
+  "species": [
+    "pearl_oyster",
+    "blue_oyster",
+    "golden_oyster"
+  ],
   "moldFactor": 1.5,
-  "compostYieldFactor": 1.2,
   "farmer": {
     "name": "Dell Pruitt",
     "stall": "Pruitt's hay cart",
     "hello": "\"Fresh straw, down from our farm in Hollis Bend. Oyster mushrooms love it.\"",
     "strawPrice": 2,
     "maxCarry": 10
+  },
+  "bedding": {
+    "species": [
+      "cremini"
+    ],
+    "scoops": 2,
+    "yieldFactor": 1.25
+  },
+  "compostBuyers": {
+    "dell": {
+      "name": "Dell Pruitt",
+      "pricePerScoop": 8,
+      "maxPerDay": 2
+    },
+    "coop": {
+      "name": "Fernhollow co-op",
+      "pricePerScoop": 4,
+      "maxPerDay": 6
+    }
+  },
+  "boost": {
+    "scoops": 1,
+    "yieldFactor": 1.1
   }
 }

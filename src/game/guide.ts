@@ -10,6 +10,7 @@ import * as T from './towns';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
 import { roadOpen } from './roads';
+import { unlocked as staffUnlocked } from './staff';
 import type { GameState } from './types';
 
 export type GuidePlace = 'cabin' | 'map';
@@ -36,12 +37,13 @@ export interface Tip {
   point?: string;
 }
 
-export interface Welcome { id: string; name: string; pages: WelcomePage[] }
+export interface Welcome { id: string; name: string; host?: string; pages: WelcomePage[] }
 
 export const GUIDE_TEXT = MS as unknown as {
   title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
+  hosts?: Record<string, { name: string; greeting: string }>;
 };
 
 function has(s: GameState, flag: string): boolean {
@@ -121,6 +123,7 @@ const DONE: Record<string, (s: GameState) => boolean> = {
 
 /** Steps that wait for the right moment before showing (no card shows in the meantime). */
 const READY: Record<string, (s: GameState) => boolean> = {
+  wait: anyGrow, // tapping Got it on "Your first kit" must not bring up "Kit started!" before a kit is started
   bedtime: bedtimeNow,
   care: anyOpen,
   harvest: anyReady,
@@ -137,6 +140,8 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   d2_straw: (s) => sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
   need_spawn: (s) => (s.supplies?.strawBags ?? 0) > 0 && !hasSpawn(s),
+  compost_heap: (s) => (s.supplies?.heap ?? 0) > 0,
+  compost_ready: (s) => (s.supplies?.compost ?? 0) > 0,
   goals: (s) => Object.values(s.stats?.seen ?? {}).some((n) => n > 0),
   first_order: (s) => !!s.order || (s.ordersDone?.length ?? 0) > 0,
   order_done: (s) => (s.stats?.ordersFilled ?? 0) > 0 && (s.ordersDone?.length ?? 0) > 0,
@@ -144,17 +149,20 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   field_guide: (s) => own(s, 'field_guide'),
   first_lost: firstLost,
   two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
-  rack: (s) => own(s, 'shelf_rack'),
+  rack: () => false, // retired (Andrew, 20 Dec): right after buying a rack, a card about buying more space only repeated the purchase
   tent: (s) => own(s, 'grow_tent'),
   shed: (s) => own(s, 'shed_roof'),
   shed_sealed: (s) => own(s, 'shed_walls'),
   town_level: (s) => !!grownTown(s),
-  road_closed: (s) => has(s, 'road_seen'),
+  road_closed: () => false, // retired (Andrew, 20 Dec): the sign panel already says what opens the road, so the card only repeated it
   coast_open: (s) => !!s.roadsOpened?.includes('coast'),
-  tess_asks: (s) => has(s, 'tess_asked') && !trial(s),
+  tess_asks: () => false, // retired (Andrew, 20 Dec): Tess has just said it herself in the café, so the card only repeated her
   tess_done: trial,
   permit: (s) => !!s.towns?.saltmere?.permit,
   loft: (s) => own(s, 'loft_buy'),
+  // The next time you're outdoors after your first second-town building (net loft or log yard, whichever comes first) and its card:
+  // you can hire help now (Andrew, 20 Dec)
+  hire_help: (s) => staffUnlocked(s) && (has(s, 'loft') || has(s, 'logyard') || own(s, 'barn_buy')) && !(s.staff?.length),
   letter: (s) => !!s.towns?.fernhollow?.letter,
   letter_ready: (s) => T.selfIdCount(s) >= T.FERN.letter.selfIds && !s.towns?.fernhollow?.letter,
   member: (s) => !!s.towns?.fernhollow?.member,
@@ -173,15 +181,20 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
   d2_straw: (s) => strawLeft(s) > 0,
   need_spawn: (s) => hasSpawn(s) || (s.supplies?.strawBags ?? 0) === 0,
-  first_order: (s) => !s.order && (s.ordersDone?.length ?? 0) > 0,
+  compost_heap: (s) => !!s.supplies?.heapTurned || (s.supplies?.compost ?? 0) > 0 || (s.supplies?.heap ?? 0) === 0,
+  first_order: (s) => (!s.order && (s.ordersDone?.length ?? 0) > 0) || has(s, 'went_marge'),
+  field_guide: (s) => has(s, 'opened_guide'),
+  goals: (s) => has(s, 'opened_cards'), // you've opened the Mycopedia
+  first_wild: (s) => Object.keys(s.found ?? {}).length > 0, // Wren has confirmed a find
   first_lost: (s) => growing(s) || harvested(s),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
-  shed: (s) => s.visited.includes('coast'),
+  shed: (s) => own(s, 'shed_humidifier') || own(s, 'shed_fan') || own(s, 'shed_climate'),
   shed_sealed: (s) => own(s, 'cannery_buy'),
   coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
   tess_asks: trial,
   tess_done: (s) => !!s.towns?.saltmere?.permit,
+  hire_help: (s) => !!s.staff?.length,
   letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
   letter_ready: (s) => !!s.towns?.fernhollow?.letter,
   member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
@@ -203,6 +216,7 @@ function fill(text: string, s: GameState, id: string): string | null {
   const vars: Record<string, () => string | undefined> = {
     market: () => hoursText('market'),
     store: () => hoursText('store'),
+    own_bags: () => String(ECON.storeKitsAfterHomemade ?? 0),
     saltmere_market: () => hoursOf(T.SALT.market),
     cafe: () => hoursOf(T.SALT.cafe),
     coop: () => hoursOf(T.FERN.market),
@@ -321,7 +335,10 @@ function viewWelcome(s: GameState, w: WelcomeEntry): Welcome | null {
     if (text === null) return null; // a number can't be filled in: leave the card out
     pages.push({ title: p.title, text, point: p.point });
   }
-  return { id: w.id, name: w.name, pages };
+  // The town's key person leads the tour: their greeting is the first page
+  const host = GUIDE_TEXT.hosts?.[w.area];
+  if (host) pages.unshift({ title: w.name, text: host.greeting });
+  return { id: w.id, name: w.name, host: host?.name, pages };
 }
 
 /** The welcome for a map area, if this game still owes it (not turned off, not seen yet). */

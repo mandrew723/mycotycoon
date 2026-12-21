@@ -1,5 +1,5 @@
 {
- "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'w' golden wheat field, 'g' dry golden grass, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s w g. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its signpost. Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'miniMap.legs' are the minutes each stretch of road takes (a trip adds up the legs along the way, never less than fastTravelMinutes in economy.json), so a short hop like Hollis Bend to Fernhollow is quicker than the long way home. An object with a 'note' and no door says the note when tapped. An area with 'toX' is a box (from 'fromY' down to 'toY', or to the bottom), checked first, in the order listed: the headland, and up north the river road, the mossy woods and Fernhollow (added 17 Dec; the map grew 20 rows taller at the top for them). Headland forage spots appear on walkable tiles inside that box. 'prompt' is the button that appears when you stand at a building's door or in front of a sign (you tap it, or press Space/Enter, to go in or read it). 'mini' is where a place sits on the small signpost map (0-100 across, 0-100 down; the sea is along the bottom). 'miniMap.route' is the order of stops along the dotted road; 'landmarks' are extra spots drawn on the map once you've been to their area. Town forage patches (20 Dec): 'forageBoxes' says where each town's own mushrooms come up (Saltmere's sea grass, the ferns and old forest around Fernhollow's mill, Hollis Bend's meadows and orchard edges): inside the box, on walkable tiles, skipping the tile letters in 'skip' and doors. Their finds and odds are in forage.json 'zones'. Mossy-woods forage spots (chanterelles) appear on walkable tiles inside that box. 'miniMap.branches' are side roads off the main road, as pairs of stops (the river road from Port Bellows up to Fernhollow). HOLLIS BEND (added 18 Dec): the farm valley east of Fernhollow, columns 47 to 109 of rows 0 to 19 (a box area listed first). A road runs east from the log yard; a second road below it runs past the Pruitt farm, the barn, the grain elevator and the old oak. The barn and oak are only map notes for now (hooks for later).",
+ "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'w' golden wheat field, 'g' dry golden grass, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s w g. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its town sign (Andrew, 20 Dec: signposts are for information only; each town's big town sign at its entrance is the fast travel point, 'map-townsign-*', 72x48, 3x2 tiles, lit from 6 PM). Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'miniMap.legs' are the minutes each stretch of road takes (a trip adds up the legs along the way, never less than fastTravelMinutes in economy.json), so a short hop like Hollis Bend to Fernhollow is quicker than the long way home. An object with a 'note' and no door says the note when tapped. An area with 'toX' is a box (from 'fromY' down to 'toY', or to the bottom), checked first, in the order listed: the headland, and up north the river road, the mossy woods and Fernhollow (added 17 Dec; the map grew 20 rows taller at the top for them). Headland forage spots appear on walkable tiles inside that box. 'prompt' is the button that appears when you stand at a building's door or in front of a sign (you tap it, or press Space/Enter, to go in or read it). 'mini' is where a place sits on the small signpost map (0-100 across, 0-100 down; the sea is along the bottom). 'miniMap.route' is the order of stops along the dotted road; 'landmarks' are extra spots drawn on the map once you've been to their area. Mossy-woods forage spots (chanterelles) appear on walkable tiles inside that box. 'miniMap.branches' are side roads off the main road, as pairs of stops (the river road from Port Bellows up to Fernhollow). HOLLIS BEND (added 18 Dec): the farm valley east of Fernhollow, columns 47 to 109 of rows 0 to 19 (a box area listed first). A road runs east from the log yard; a second road below it runs past the Pruitt farm, the barn, the grain elevator and the old oak. The barn and oak are only map notes for now (hooks for later).",
  "tileSize": 24,
  "stepMs": 150,
  "start": {
@@ -165,7 +165,7 @@
   "T.*...=......TTTTTTT~~T.T,T......c.....c.......TTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTT.......*.c.,.,..c............T",
   "T.....=.#..,.,..,TTT~~TT..TT.*...c.....c....fffT,,TTTTTTTTT,,TTTTTTTTT,,TTTTTTTT.........c.....*c,.,.,.......T",
   "TT.o*.=...*..TT.TTT,~~TT,uu....cccc#cccccccc...TTTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TT*.,.ccccccccccccccccccc*.,.,.T",
-  "T.....=.......,,,...~~TTTTT..#.ccccccccccccc...TT,.,T,..T.u.T...To..T.*.T.,.T.......ccccccccccccccccccc......T",
+  "T.....=.......,,,...~~TTTTT....ccccccccccccc...TT,.,T,..T.u.T...To..T.*.T.,.T.......ccccccccccccccccccc......T",
   "TuTTTT========.TT.TT~~T.T,.....ccccccccccccc.*.T..........*.,.,.,...................ccccccccccccccccccc......T",
   "TTTTT,T.,.,,.=..u,T,~~TTT,====cccccccccccccc...=====================================ccccccccccccccccccc.*.,.,T",
   "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T...*.,.,.,.....=..........*.,.,.....ccccccccccccccccccc......T",
@@ -304,28 +304,23 @@
    "y": 28,
    "w": 1,
    "h": 1,
-   "door": [
-    8,
-    29
-   ],
-   "action": "travel",
    "label": "Signpost",
-   "prompt": "Read the signpost"
+   "note": "Your cabin is here. The road east leads to Port Bellows. Fast travel starts at the big town sign there."
   },
   {
    "id": "sign-town",
-   "sprite": "map-sign",
-   "x": 29,
-   "y": 30,
-   "w": 1,
-   "h": 1,
+   "sprite": "map-townsign-portbellows",
+   "x": 28,
+   "y": 29,
+   "w": 3,
+   "h": 2,
    "door": [
     29,
     31
    ],
    "action": "travel",
-   "label": "Signpost",
-   "prompt": "Read the signpost"
+   "label": "Town sign",
+   "prompt": "Use the town sign"
   },
   {
    "id": "sign-coast",
@@ -416,18 +411,18 @@
   },
   {
    "id": "sign-saltmere",
-   "sprite": "map-sign",
-   "x": 85,
-   "y": 30,
-   "w": 1,
-   "h": 1,
+   "sprite": "map-townsign-saltmere",
+   "x": 84,
+   "y": 29,
+   "w": 3,
+   "h": 2,
    "door": [
     85,
     31
    ],
    "action": "travel",
-   "label": "Signpost",
-   "prompt": "Read the signpost"
+   "label": "Town sign",
+   "prompt": "Use the town sign"
   },
   {
    "id": "sign-headland",
@@ -498,18 +493,18 @@
   },
   {
    "id": "sign-fernhollow",
-   "sprite": "map-sign",
+   "sprite": "map-townsign-fernhollow",
    "x": 26,
-   "y": 5,
-   "w": 1,
-   "h": 1,
+   "y": 4,
+   "w": 3,
+   "h": 2,
    "door": [
-    26,
+    27,
     6
    ],
    "action": "travel",
-   "label": "Signpost",
-   "prompt": "Read the signpost"
+   "label": "Town sign",
+   "prompt": "Use the town sign"
   },
   {
    "id": "sign-river",
@@ -583,18 +578,18 @@
   },
   {
    "id": "sign-hollis",
-   "sprite": "map-sign",
-   "x": 54,
-   "y": 7,
-   "w": 1,
-   "h": 1,
+   "sprite": "map-townsign-hollisbend",
+   "x": 53,
+   "y": 5,
+   "w": 3,
+   "h": 2,
    "door": [
     54,
-    8
+    7
    ],
    "action": "travel",
-   "prompt": "Read the signpost",
-   "label": "Signpost"
+   "label": "Town sign",
+   "prompt": "Use the town sign"
   },
   {
    "id": "hollis-office",
