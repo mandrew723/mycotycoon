@@ -86,6 +86,8 @@ Answer any of these in any order, even with a one-word reply. When one is answer
 - Q-40 (17 Dec): Grow buildings are tended only in their own town; the place buttons switch only between buildings where you are.
 - Q-35 (16 Dec): After the shed comes expansion to new towns: Saltmere first (trial order + permit, daily market limits, net loft with chestnuts, shaggy manes on the headland).
 
+- **Q-73 · Early progression and automation costs (Andrew, 20 Dec).** ✅ DECIDED, built in game v0.45.0 (see 04-systems 4.4c): store kits after 3 home-made bags; shed after the grow tent; climate systems after the shed and a little dearer; automation bought per space with add-ons. ✅ Andrew (20 Dec): ALL automation waits for the shed, the cabin humidifier and timer fan included (lion's mane waits too). Numbers are guesses to tune after play.
+
 ## Your own ideas
 - Is there anything already in your head (a scene, a mechanic, a character, a name) that isn't captured anywhere here? That's the most valuable input of all.
 - Q-31 (13 Dec): Sprites 1.5x bigger for enhanced pixel art: 24 px map, 48 px close-up, shown at 2x.

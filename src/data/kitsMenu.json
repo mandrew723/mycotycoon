@@ -9,7 +9,7 @@
     "summarySpawn": ["{n} bag of spawn", "{n} bags of spawn"],
     "summaryNone": "Nothing to start yet.",
     "tip": "Kits and supplies are bought at the general store and co-ops.",
-    "empty": "No kits right now. The general store in Port Bellows sells them.",
+    "empty": "No kits right now. Make your own grow bag in Activities. The general store sells kits once you've made a few.",
     "kitKind": "Grow kit",
     "kitTap": "A store-bought grow kit. Tap + on an empty spot to start it.\nIt comes with everything it needs. Just keep it damp and airy.",
     "spawnKind": "Spawn for your bags",

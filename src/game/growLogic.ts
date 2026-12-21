@@ -17,6 +17,30 @@ export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
 export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig> }).rooms;
+
+/**
+ * Automation follows you only where you pay for it (Andrew, 20 Dec): a humidifier, fan or climate system with
+ * 'perExtraRoom' works in its own space, and every other space in its 'rooms' list gets an add-on item at that price
+ * ("Shed climate system: add Shed 2"), sold at the store and the co-op once you own that space.
+ */
+export function addOnId(gearId: string, roomId: string): string {
+  return `${gearId}+${roomId}`;
+}
+for (const item of [...ECON.shop]) {
+  if (item.perExtraRoom === undefined || !item.rooms) continue;
+  const home = item.room ?? 'shelf';
+  const extra = item.rooms.filter((r) => r !== home);
+  item.rooms = [home];
+  const base = item.name.replace(/\s*\(.*\)$/, '');
+  for (const r of extra) {
+    ECON.shop.push({
+      id: addOnId(item.id, r), name: `${base}: add ${ROOMS[r]?.short ?? r}`, price: item.perExtraRoom, kind: 'gear',
+      room: r, rooms: [r], requires: item.id, addOnFor: r,
+      ...(item.autoHumidity ? { autoHumidity: item.autoHumidity } : {}), ...(item.autoFreshAir ? { autoFreshAir: item.autoFreshAir } : {}),
+      description: `Fits your ${base.toLowerCase()} to ${ROOMS[r]?.name.toLowerCase() ?? r} too.`,
+    });
+  }
+}
 /** Home-made bags: straw, compost and spawn numbers (see the note in src/data/homemade.json). */
 export const HOMEMADE = homemadeData as {
   scoopsPerSpentKit: number; heapMax: number; richMax: number; strawPerBag: number; species: string[]; moldFactor: number;
@@ -98,7 +122,7 @@ export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: ['second_spot'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: [], log: [] },
+    guide: { done: [], log: [] }, homemadeStarted: 0, gearPerRoom: true,
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);

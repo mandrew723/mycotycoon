@@ -5,7 +5,7 @@
 // cremini trays in the barn, gives every other kit or bag a small boost (see addCompost), and can be sold to
 // Dell Pruitt or the Fernhollow co-op.
 // Numbers live in src/data/homemade.json.
-import { HOMEMADE, addCompost, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
+import { ECON, HOMEMADE, addCompost, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
 import { FERN, isOpenAt, marketHours } from './towns';
 import type { GameState } from './types';
 
@@ -37,8 +37,12 @@ export function startHomemade(s: GameState, speciesId: string): string {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null, homemade: true,
   };
+  // Counts toward opening the store's kits (older saves have them open already)
+  const need = ECON.storeKitsAfterHomemade ?? 0;
+  const opens = s.homemadeStarted !== undefined && s.homemadeStarted + 1 === need;
+  if (s.homemadeStarted !== undefined) s.homemadeStarted++;
   const rich = addCompost(s, speciesId);
-  const msg = `You mix ${sp.name.toLowerCase()} spawn into a straw bag and tie it shut.${rich ? ` ${rich}` : ''} Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
+  const msg = `${opens ? `That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now! ` : ''}You mix ${sp.name.toLowerCase()} spawn into a straw bag and tie it shut.${rich ? ` ${rich}` : ''} Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
   log(s, msg);
   return msg;
 }

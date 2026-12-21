@@ -212,6 +212,7 @@ function fill(text: string, s: GameState, id: string): string | null {
   const vars: Record<string, () => string | undefined> = {
     market: () => hoursText('market'),
     store: () => hoursText('store'),
+    own_bags: () => String(ECON.storeKitsAfterHomemade ?? 0),
     saltmere_market: () => hoursOf(T.SALT.market),
     cafe: () => hoursOf(T.SALT.cafe),
     coop: () => hoursOf(T.FERN.market),
