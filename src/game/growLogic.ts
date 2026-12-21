@@ -957,8 +957,8 @@ export function attentionList(s: GameState): Attention[] {
     if (g.stage === 'ready') out.push({ slot: i, key: 'ready', text: `${who} is ready to harvest!`, short: `${who} is ready to pick` });
     if (needsCare(g)) {
       const sp = species(g.speciesId);
-      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head home and mist it.`, short: `${who} needs misting` });
-      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head home and fan it.`, short: `${who} needs fresh air` });
+      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to the cabin and mist it.`, short: `${who} needs misting` });
+      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to the cabin and fan it.`, short: `${who} needs fresh air` });
     }
   });
   return out;

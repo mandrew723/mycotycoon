@@ -861,10 +861,7 @@ export class GrowScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(0.5, 0);
     const ROW = 86;
-    const townNote = this.add.text(480, 106 + (G.ACTIVITIES.length + 1) * ROW + 12, 'To forage, tap Go outside and look for sparkles in the woods. To sell, shop or find odd jobs, walk on to Port Bellows.', {
-      fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 540 }, align: 'center',
-    }).setOrigin(0.5, 0);
-    c.add([dim, box, title, sub, townNote]);
+    c.add([dim, box, title, sub]);
     const close = () => {
       c.destroy();
       this.overlay = undefined;

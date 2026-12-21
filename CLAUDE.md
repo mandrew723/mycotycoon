@@ -25,3 +25,6 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 - Work on a branch, open a pull request with a plain-language summary and a link to try it. Andrew plays it and says "merge it".
 - Every open pull request gets a preview at `https://mandrew723.github.io/mycotycoon/preview/pr-<number>/` (built by `.github/workflows/publish.yml` a few minutes after each push). The main game lives at `https://mandrew723.github.io/mycotycoon/`.
 - Never push straight to `main`.
+
+## Writing rules for player-facing text
+- Use the Oxford comma in every list of three or more ("kits, guides, and gear"; "sell, shop, or explore"). Check new text in `src/data/*.json`, the strings in `src/scenes/` and `src/ui/`, and the same words in `context-library/milestones.md`. Lines get a few characters longer, so check that cards and buttons still fit.

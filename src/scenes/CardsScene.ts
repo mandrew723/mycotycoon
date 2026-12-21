@@ -85,6 +85,8 @@ export class CardsScene extends Phaser.Scene {
   create() {
     crisp(this, [...K.allArt(), 'ui-ribbons', 'item-field-guide', 'fieldguide-page', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
+    Guide.mark(this.s, 'opened_cards');
+    if (FG.hasFieldGuide(this.s)) Guide.mark(this.s, 'opened_guide'); // closes the "Your own field guide" card
     this.draw();
     // Swipe or drag the tab row sideways (phone and mouse)
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -224,7 +226,7 @@ export class CardsScene extends Phaser.Scene {
   /** The notebook page: today's order, the latest news, and the field guide count. */
   private drawNotebook() {
     const s = this.s;
-    this.heading('Notebook', 'Your news, your orders and your finds.');
+    this.heading('Notebook', 'Your news, your orders, and your finds.');
     const log = s.log.slice(0, 8).map((e) => `Day ${e.day}: ${e.text}`).join('\n\n');
     const order = orderShort(s);
     const text = this.add.text(LEFT, 96, `${order ? order + '\n\n' : ''}${log || 'Nothing written yet.'}`, {
@@ -280,7 +282,7 @@ export class CardsScene extends Phaser.Scene {
       this.line(x, y + 100, c.name, 17, c.earned ? INK : INK_SOFT, SERIF);
       this.add.text(x + CARD_W / 2, y + 124, c.about, { fontFamily: SANS, fontSize: '12px', color: INK_SOFT, align: 'center', wordWrap: { width: CARD_W - 24 } }).setOrigin(0.5, 0);
     });
-    this.footer('Badges are earned once and kept for good: special finds, new towns, big sales and more.');
+    this.footer('Badges are earned once and kept for good: special finds, new towns, big sales, and more.');
   }
 
   /**
@@ -832,9 +834,9 @@ export class CardsScene extends Phaser.Scene {
   }
 }
 
-/** Opens the Mycopedia: the Field guide once you own the book, otherwise the Notebook (🟡 guess, 20 Dec). */
+/** Opens the Mycopedia on the Field guide tab (Andrew, 20 Dec). Before you buy the book that tab says where to get it. */
 export function showMycopedia(scene: Phaser.Scene, s: GameState) {
-  showCards(scene, FG.hasFieldGuide(s) ? 'fieldguide' : 'notebook', s);
+  showCards(scene, 'fieldguide', s);
 }
 
 /** Opens a Mycopedia page or the basket over the given scene. */

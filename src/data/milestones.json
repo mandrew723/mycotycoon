@@ -7,7 +7,7 @@
   "gotItLabel": "Got it",
   "walkLabel": "Take me there",
   "welcomeButtons": { "back": "Back", "next": "Next", "done": "Done", "pageOf": "{n} of {total}", "readAgain": "Read again" },
-  "caughtUp": "You're all caught up! Tend your kits, sell at the market and explore.",
+  "caughtUp": "You're all caught up! Tend your kits, sell at the market, and explore.",
   "steps": [
     {
       "id": "open_kit",
@@ -28,7 +28,7 @@
       "name": "Bedtime",
       "tip": true,
       "cabin": "It's getting late! Tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens.",
-      "map": "It's getting late! Head home and tap the moon to sleep. Your kit keeps growing overnight.",
+      "map": "It's getting late! Head to the cabin and tap the moon to sleep. Your kit keeps growing overnight.",
       "point": "cabin"
     },
     {
@@ -36,7 +36,7 @@
       "name": "The bag opens",
       "tip": true,
       "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.",
-      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head home to give it a Mist and a Fan.",
+      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head to the cabin to give it a Mist and a Fan.",
       "point": "cabin"
     },
     {
@@ -49,7 +49,7 @@
       "id": "harvest",
       "name": "Ready to harvest",
       "cabin": "Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)",
-      "map": "Your mushrooms are ready to pick! Head home to harvest them.",
+      "map": "Your mushrooms are ready to pick! Head to the cabin to harvest them.",
       "point": "cabin"
     },
     {
@@ -70,7 +70,7 @@
       "name": "The basics",
       "tip": true,
       "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
-      "map": "That's the basics! Come home each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "map": "That's the basics! Come back to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
   ],
@@ -103,7 +103,7 @@
       "id": "d2_straw",
       "name": "Make your own bags",
       "tip": true,
-      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back home, tap Activities, then Prep the next batch, to make a grow bag of your own.",
+      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back at the cabin, tap Activities, then Prep the next batch, to make a grow bag of your own.",
       "point": "market",
       "gotIt": true
     },
@@ -200,8 +200,8 @@
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! When you're ready to sell more, follow the Coast Road east of Port Bellows to Saltmere. {coast_note}",
-      "point": "sign-coast",
+      "text": "The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
+      "point": "store",
       "gotIt": true
     },
     {
@@ -278,7 +278,7 @@
     {
       "id": "member",
       "name": "Co-op member",
-      "text": "You're a co-op member! Sell here, shop here, and buy the log yard out back. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
+      "text": "You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
       "point": "fern-logyard",
       "gotIt": true
     },
@@ -364,7 +364,7 @@
       "pages": [
         { "title": "Fernhollow", "text": "A mill village on the river, inland from Port Bellows. Quiet, but we like it." },
         { "title": "River co-op", "text": "That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.", "point": "fern-coop" },
-        { "title": "The log yard", "text": "Out back is the log yard. Grow shiitake and pioppino on logs that fruit again and again. Co-op members only.", "point": "fern-logyard" },
+        { "title": "The log yard", "text": "East of the co-op is the log yard. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
         { "title": "Town sign", "text": "Fast travel to Fernhollow is unlocked: use this town sign.", "point": "sign-fernhollow" }
       ]

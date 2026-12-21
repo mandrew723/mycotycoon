@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { framePanel } from '../ui/pixel';
 
-// The game menu (Andrew, 20 Dec): save slots and tips on/off, from the Menu button at the right end of the top bar (cabin and map).
+// The game menu (Andrew, 20 Dec): Home screen (the save slots) and tips on/off, from the Menu button at the right end of the top bar (cabin and map).
 // It runs as its own scene on top, so it lines up on the scrolling map too. The clock pauses while it's open (see popupOpen).
 export class MenuScene extends Phaser.Scene {
   private from!: Phaser.Scene;
@@ -25,8 +25,8 @@ export class MenuScene extends Phaser.Scene {
     const top = 120, h = 300;
     framePanel(this, 300, top, 360, h);
     this.add.text(480, top + 24, 'Menu', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    this.add.text(480, top + 60, 'Your game saves by itself.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
-    new Button(this, 330, top + 96, 300, 52, 'Save slots', () => {
+    this.add.text(480, top + 60, 'Your game saves automatically.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    new Button(this, 330, top + 96, 300, 52, 'Home screen', () => {
       saveGame(this.s);
       const sm = this.scene;
       for (const k of ['Guide', 'Cards', 'Grow', 'Map']) if (sm.isActive(k) || sm.isPaused(k)) sm.stop(k);

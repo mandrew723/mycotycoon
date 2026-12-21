@@ -399,7 +399,7 @@
       "speciesId": "portobello",
       "name": "Portobello",
       "yieldFactor": 1.2,
-      "flavor": "Cremini left to grow up: wide, dark caps as big as your palm. Meaty, heavy and worth more, but they don't wait long.",
+      "flavor": "Cremini left to grow up: wide, dark caps as big as your palm. Meaty, heavy, and worth more, but they don't wait long.",
       "text": "The caps have opened wide into portobellos: heavier and worth more at the market."
     },
     "stageText": {
@@ -409,7 +409,7 @@
   },
   "golden_oyster": {
     "name": "Golden oyster",
-    "flavor": "A bright yellow oyster mushroom that loves warm weather. Beautiful, delicate and very fragile.",
+    "flavor": "A bright yellow oyster mushroom that loves warm weather. Beautiful, delicate, and very fragile.",
     "kitName": "Golden oyster grow kit",
     "needs": "Grows in any bag space except the log yard. Fast, and best in the heat: picked on a day of 75°F or more it's 25% heavier (the barn runs hot). Spoils fast: sell within a day of picking.",
     "notRooms": [

@@ -10,6 +10,7 @@ import * as Rank from '../game/coopRank';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import mapData from '../data/map.json';
+import marketBuy from '../data/marketBuy.json';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
@@ -1214,7 +1215,7 @@ export class MapScene extends Phaser.Scene {
     this.s.visited.push(a.id);
     if (a.id === 'town') {
       G.log(this.s, 'You walked into Port Bellows for the first time. Fast travel is now open at the town signs.');
-      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store and a job board are here.\nFast travel is now open at the town signs.');
+      if (!welcome) this.say('Welcome to Port Bellows! The market, the general store, and a job board are here.\nFast travel is now open at the town signs.');
     } else if (a.id === 'coast') {
       this.say('The coast road. Sea wind, gulls, and Saltmere somewhere ahead to the east.');
     } else if (a.id === 'headland') {
@@ -1230,7 +1231,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The mossy woods! Everything is soft and green. Chanterelles hide in the moss here, more after rain.\nCareful: poisonous jack-o\'-lanterns look a lot like them.');
     } else if (a.id === 'hollisbend') {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the town signs.');
-      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the town signs.');
+      if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns, and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the town signs.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the town signs.');
       if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the town signs.');
@@ -1388,6 +1389,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Marge's cottage: where her orders are handed in (Andrew, 20 Dec: not at the market). */
   private openMarge() {
+    if (O.activeOrder(this.s)) Guide.mark(this.s, 'went_marge'); // the order card has done its job once you've been to her cottage
     const w = O.ORDERS.cottage;
     const a = O.activeOrder(this.s);
     const { c, close, top } = this.modal(w.name, w.subtitle, 400);
@@ -1472,8 +1474,6 @@ export class MapScene extends Phaser.Scene {
       close();
       this.openMarket(m, p, ch, msg);
     };
-    // Dell Pruitt's hay cart sells straw for home-made bags (Andrew, 18 Dec: buy straw from a farmer, not the store)
-    if (home) this.button(c, 682, top + 12, 118, 40, 'Hay cart', () => { close(); this.openHayCart(); }, C.activity, C.activityEdge);
     // Town level (Q-55): selling here helps the town grow, and a bigger town buys more
     const lv = townProgress(this.s, m);
     this.text(c, 176, top + 20, `Town level ${lv.level}`, 14, C.cream, 140);
@@ -1567,6 +1567,8 @@ export class MapScene extends Phaser.Scene {
       this.refreshHud();
       reopen(0, {}, r);
     }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
+    // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Buy button (Andrew, 20 Dec)
+    if (home) this.button(c, 404, bottom, 216, 54, 'Buy', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
       this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
@@ -1613,6 +1615,24 @@ export class MapScene extends Phaser.Scene {
       groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
       reopen: (t, p, m) => this.openCoopShop(t, p, m),
     });
+  }
+
+  /** The Buy list at the Port Bellows market. Rows come from src/data/marketBuy.json; each opens its stall. */
+  private openMarketBuy() {
+    const B = marketBuy;
+    const { c, close, top } = this.modal(B.title, B.subtitle, 360);
+    const price = (t: string) => t.replace('{price}', String(G.HOMEMADE.farmer.strawPrice));
+    B.items.slice(0, 3).forEach((it, k) => {
+      const y = top + 84 + k * 80;
+      c.add(this.add.rectangle(176, y - 4, 608, 72, 0x000000, 0.18).setOrigin(0));
+      this.text(c, 192, y, it.name, 18, C.cream, 420);
+      this.text(c, 192, y + 24, `${it.from}. ${price(it.text)}`, 14, C.tan, 420).fitLines(2);
+      this.button(c, 640, y + 6, 130, 48, 'Open', () => {
+        close();
+        if (it.stall === 'hay') this.openHayCart();
+      }, C.button, C.buttonEdge);
+    });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
   }
 
   /** Dell Pruitt's hay cart at the Port Bellows market: straw bundles for home-made bags. */
@@ -1690,7 +1710,7 @@ export class MapScene extends Phaser.Scene {
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: fixed ? `The old shed · level ${level} of ${items.length}` : 'The old shed',
-      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans and filters are sold at the general store and the co-op.',
+      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans, and filters are sold at the general store and the co-op.',
       groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
       reopen: (t, p, m) => this.openShed(t, p, m),
       extra: {
@@ -1729,21 +1749,25 @@ export class MapScene extends Phaser.Scene {
     const cartTotal = () => cartLines().reduce((sum, l) => sum + l.item.price * l.n, 0);
     const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn';
     const haveOf = (i: ShopItem) => (i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
-    const tab = Math.max(0, Math.min(o.tab, o.groups.length - 1));
+    // One-time items leave the shelf once bought (Andrew, 20 Dec); kits and spawn stay. Tabs with nothing left disappear too.
+    const left = o.groups.map((g) => ({ ...g, items: g.items.filter((i) => !E.alreadyOwned(s, i)) })).filter((g) => g.items.length);
+    const groups = left.length ? left : o.groups.slice(0, 1).map((g) => ({ ...g, items: [] as ShopItem[] }));
+    const tab = Math.max(0, Math.min(o.tab, groups.length - 1));
     const perPage = 3; // three roomy rows, so words fit at a size a phone can read (20 Dec)
-    const items = o.groups[tab]?.items ?? [];
+    const items = groups[tab]?.items ?? [];
     const pages = Math.max(1, Math.ceil(items.length / perPage));
     const page = Math.max(0, Math.min(o.page, pages - 1));
     const n = G.kitsTotal(s);
     const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520);
     // Tabs: the open one is lit, the others are plain
-    const tabW = Math.min(140, Math.floor((580 - (o.groups.length - 1) * 8) / o.groups.length));
-    o.groups.forEach((g, k) => {
+    const tabW = Math.min(140, Math.floor((580 - (groups.length - 1) * 8) / groups.length));
+    groups.forEach((g, k) => {
       const on = k === tab;
       const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
       b.setSelected(on);
     });
+    if (!items.length) this.text(c, 190, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
     // The items on this page
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 136 + i * 82;
@@ -2370,7 +2394,7 @@ export class MapScene extends Phaser.Scene {
     const p = f.membership;
     const open = T.isOpenAt(f.market, this.s.minutes);
     const { c, close, top } = this.modal(f.market.name, open ? f.hello : `Closed right now. Open ${T.hoursOf(f.market)}.`, 440);
-    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard out back, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
+    this.text(c, 190, top + 104, `The co-op buys from members only. Members can sell here, buy the log yard east of the co-op, and ride the grain cart to Hollis Bend. Sell here often to rise from Bronze to Gold standing, for better prices.\n\n${this.fernSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 280, '', 15, C.amber, 580);
     const bottom = top + 440 - 76;
     const join = this.button(c, 200, bottom, 300, 56, `Join the co-op ($${p.price})`, () => {
@@ -2396,7 +2420,7 @@ export class MapScene extends Phaser.Scene {
   /** The signpost at the road out of Fernhollow: what's down the road, and what it takes. */
   private openValleySign() {
     const been = this.s.visited.includes('hollisbend');
-    const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns and a grain elevator.', 460);
+    const { c, close, top } = this.modal('East road  →  Hollis Bend', 'A farm valley of golden fields, red barns, and a grain elevator.', 460);
     const walk = been ? 'Fast travel there from any town sign.' : 'Walk east along the road. Your first trip is on foot; after that, the town signs can take you.';
     this.text(c, 190, top + 96, this.roadSignBody('valley', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
@@ -2493,7 +2517,7 @@ export class MapScene extends Phaser.Scene {
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: bought ? `The log yard · level ${level} of ${items.length}` : 'The log yard',
-      subtitle: (bought ? 'Your log yard behind the mill.' : 'For sale, behind the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
+      subtitle: (bought ? 'Your log yard, east of the mill.' : 'For sale, east of the mill.') + ' Log kits and yard gear are sold at the co-op and the general store.',
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),

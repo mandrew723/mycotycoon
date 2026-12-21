@@ -129,9 +129,11 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  */
 export function storeItems(s: GameState): ShopItem[] {
   const have = roomsOwned(s);
-  return ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id))
+  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id))
     // An automation add-on only shows once you own both the gear and the space it fits it to
     && !(i.addOnFor && (!have.includes(i.addOnFor) || !s.owned.includes(i.requires ?? ''))));
+  // The Pocket field guide leads the list until it's bought, then leaves the shop (Andrew, 20 Dec)
+  return [...list.filter((i) => i.id === 'field_guide'), ...list.filter((i) => i.id !== 'field_guide')];
 }
 
 /** How many home-made bags open the store's kits (economy.json 'storeKitsAfterHomemade'). */

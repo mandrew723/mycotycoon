@@ -63,7 +63,7 @@ export function buyStraw(s: GameState, n: number): string {
   if (s.money < cost) return `You need $${cost - s.money} more.`;
   s.money -= cost;
   sup.straw += n;
-  const msg = `You buy ${n} straw bundle${n === 1 ? '' : 's'} from ${f.name} for $${cost}. You have ${sup.straw}. Back home, Prep the next batch (Activities) to chop and soak them into straw bags.`;
+  const msg = `You buy ${n} straw bundle${n === 1 ? '' : 's'} from ${f.name} for $${cost}. You have ${sup.straw}. Back at the cabin, Prep the next batch (Activities) to chop and soak them into straw bags.`;
   log(s, msg);
   return msg;
 }
