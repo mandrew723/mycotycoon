@@ -109,7 +109,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 4. **Wren's cottage.** Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.
 6. **Job board.** One odd job a day for a little cash, if you're ever short.
-7. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
+7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
 8. **The dock.** The old cannery is boarded up and for sale. Something for later.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
@@ -117,14 +117,14 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 2. **Harbour market.** It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.
 3. **Tess's café.** Tess can vouch for you. Talk to her (open {cafe}).
 4. **The net loft.** An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
-5. **Signpost.** Fast travel to Saltmere is unlocked.
+5. **Town sign.** Fast travel to Saltmere is unlocked: use this town sign.
 
 **Fernhollow** (first walk into `fernhollow`, id `welcome_fernhollow`)
 1. **Fernhollow.** A mill village on the river, inland from Port Bellows.
 2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.
 3. **The log yard.** Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
-5. **Signpost.** Fast travel to Fernhollow is unlocked.
+5. **Town sign.** Fast travel to Fernhollow is unlocked: use this town sign.
 
 **Hollis Bend** (first walk into `hollisbend`, id `welcome_hollisbend`)
 1. **Hollis Bend.** A farm valley east of Fernhollow. Big buyers, big rules.
@@ -133,7 +133,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 4. **Feed & seed.** The same kits and gear as the general store.
 5. **The big red barn.** The Pruitts will sell it, but only to a certified grower.
 6. **The old oak.** Locals say something special grows at its roots now and then.
-7. **Signpost.** Fast travel to Hollis Bend is unlocked.
+7. **Town sign.** Fast travel to Hollis Bend is unlocked: use this town sign.
 
 ## 3. Paths through the first days
 
