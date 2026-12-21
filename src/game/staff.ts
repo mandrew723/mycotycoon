@@ -108,7 +108,8 @@ export function letGo(s: GameState, id: string): string {
   return msg;
 }
 
-function mistakeChance(daysWorked: number) {
+/** How likely someone is to slip up on a job (new hires more, settled ones less). */
+export function mistakeChance(daysWorked: number) {
   const m = STAFF.mistake;
   return Math.max(m.floor, m.start - m.perDay * daysWorked);
 }

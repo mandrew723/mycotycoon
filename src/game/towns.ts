@@ -57,6 +57,7 @@ interface TownsConfig {
   audits: {
     everyDays: number; warnDays: number; banDays: number;
     gus: AuditWords; bea: AuditWords;
+    deepClean: { perRackWithCleaner: number; perRack: number; thanks: string; booked: string; short: string; none: string; done: string };
   };
 }
 interface AuditWords { who: string; place: string; warn: string; pass: string; fail: string; banned: string; short: string }
@@ -528,8 +529,8 @@ function contractMorning(s: GameState): string[] {
   }
   return lines;
 }
-onMorning(auditMorning); // before the contracts, so a failed audit clears the day's offer
-onMorning(contractMorning);
+onMorning(auditMorning, 'last'); // after your cleaners' shift, and before the contracts, so a failed audit clears the day's offer
+onMorning(contractMorning, 'last');
 
 /** Deliver Gus's contract at the grocer. */
 export function deliverContract(s: GameState): string {
@@ -721,6 +722,14 @@ function auditMorning(s: GameState): string[] {
   for (const l of lines) log(s, l);
   if (lines.length) s.auditNoteDay = s.day;
   return lines;
+}
+
+/** The next visit that has been announced (its two-day heads-up is out), soonest first. */
+export function nextAnnouncedAudit(s: GameState): { who: string; day: number } | undefined {
+  const due = (['gus', 'bea'] as Buyer[])
+    .map((b) => ({ who: AUDITS[b].who, day: auditOf(s, b)?.next ?? Infinity }))
+    .filter((a) => s.day < a.day && s.day >= a.day - AUDITS.warnDays);
+  return due.sort((x, y) => x.day - y.day)[0];
 }
 
 /** Audit news for the Orders page: when an auditor is coming, and who has stopped buying. */
