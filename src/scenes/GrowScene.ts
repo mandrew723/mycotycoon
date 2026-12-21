@@ -31,8 +31,8 @@ interface KitCard {
   id: string;
   store: number;
   home: number;
-  goStore: () => string;
-  goHome: () => string;
+  goStore: (compost: boolean) => string;
+  goHome: (compost: boolean) => string;
 }
 
 const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
@@ -330,8 +330,8 @@ export class GrowScene extends Phaser.Scene {
         id,
         store: ids.includes(id) ? this.s.kitStock[id] : 0,
         home: home.includes(id) ? Math.min(sup.strawBags, sup.spawn[id] ?? 0) : 0,
-        goStore: () => G.startKit(this.s, id),
-        goHome: () => H.startHomemade(this.s, id),
+        goStore: (mix) => G.startKit(this.s, id, mix),
+        goHome: (mix) => H.startHomemade(this.s, id, mix),
       }));
       if (!cards.length) this.act(G.startKit(this.s, all[0]));
       else this.chooseKit(cards);
@@ -877,6 +877,7 @@ export class GrowScene extends Phaser.Scene {
    */
   private chooseKit(cards: KitCard[]) {
     if (this.overlay) return;
+    let mix = true; // mix rich compost into this grow if you have any (the switch near the bottom turns it off)
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
     const perRow = cards.length <= 3 ? cards.length : cards.length <= 8 ? 4 : 5;
@@ -885,8 +886,10 @@ export class GrowScene extends Phaser.Scene {
     const cw = Math.min(200, Math.floor((900 - gap * (perRow + 1)) / perRow));
     const ch = rows > 2 ? 150 : 200;
     const compact = ch < 200;
-    const w = perRow * cw + (perRow + 1) * gap;
-    const h = 56 + rows * (ch + gap) + 70;
+    const cardsW = perRow * cw + (perRow + 1) * gap;
+    const w = Math.max(cardsW, 400); // wide enough for the compost switch even with one card
+    const sup = G.supplies(this.s);
+    const h = 56 + rows * (ch + gap) + 70 + 64;
     const left = (960 - w) / 2;
     const top = Math.max(8, (540 - h) / 2);
     const box = framePanel(this, left, top, w, h);
@@ -901,13 +904,13 @@ export class GrowScene extends Phaser.Scene {
       this.act(go());
     };
     cards.forEach((k, n) => {
-      const x = left + gap + (n % perRow) * (cw + gap);
+      const x = left + (w - cardsW) / 2 + gap + (n % perRow) * (cw + gap);
       const y = top + 52 + Math.floor(n / perRow) * (ch + gap);
       const sp = G.species(k.id);
       c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
       // The whole tile is tappable (Andrew, 19 Dec): store kit if you have one, otherwise the home-made bag.
       // Added before the picture and buttons, so they still sit on top and keep their own taps.
-      const wholeTap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+      const wholeTap = k.store > 0 ? () => k.goStore(mix) : k.home > 0 ? () => k.goHome(mix) : undefined;
       if (wholeTap) {
         const zone = this.add.rectangle(x, y, cw, ch, 0xffffff, 0).setOrigin(0).setInteractive({ useHandCursor: true });
         zone.on('pointerdown', () => zone.setFillStyle(0xffffff, 0.12))
@@ -920,7 +923,7 @@ export class GrowScene extends Phaser.Scene {
       if (art && this.textures.exists(art)) {
         const pic = this.add.image(x + cw / 2, y + 8, art).setOrigin(0.5, 0).setScale(scale);
         // Tap the picture to start that kit: the store kit if you have one, otherwise the home-made bag
-        const tap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+        const tap = k.store > 0 ? () => k.goStore(mix) : k.home > 0 ? () => k.goHome(mix) : undefined;
         if (tap) {
           pic.setInteractive({ useHandCursor: true })
             .on('pointerdown', () => pic.setTint(0xcccccc))
@@ -934,12 +937,35 @@ export class GrowScene extends Phaser.Scene {
       const bh = compact ? 30 : 36;
       let by = y + ch - 8 - bh;
       if (k.home > 0) {
-        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(k.goHome), C.plain, C.plainEdge));
+        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge));
         by -= bh + 4;
       }
-      if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(k.goStore), C.button, C.buttonEdge));
+      if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(() => k.goStore(mix)), C.button, C.buttonEdge));
     });
     c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge));
+    // Rich compost (Andrew, 21 Dec): always in view. With compost you can switch it on or off for the next grow;
+    // without, a line says how to get some. Mushroom-by-mushroom amounts come from homemade.json.
+    const ids = cards.map((k) => k.id);
+    const bed = G.HOMEMADE.bedding, boost = G.HOMEMADE.boost;
+    const cremini = ids.some((id) => bed.species.includes(id));
+    const yTop = top + h - 62 - 62;
+    if (sup.compost > 0) {
+      let btn: Button | undefined;
+      let detail: Phaser.GameObjects.Text | undefined;
+      const draw = () => {
+        btn?.destroy();
+        const pct = (f: number) => `+${Math.round((f - 1) * 100)}%`;
+        const how = cremini ? `cremini trays take ${bed.scoops} scoops (${pct(bed.yieldFactor)}), other kits ${boost.scoops} scoop (${pct(boost.yieldFactor)})` : `${boost.scoops} scoop in this grow (${pct(boost.yieldFactor)})`;
+        detail?.destroy();
+        detail = this.add.text(480, yTop + 38, how, { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: w - 24 } }).setOrigin(0.5, 0);
+        c.add(detail);
+        btn = new Button(this, 480 - (w - 24) / 2, yTop, w - 24, 34, `Rich compost: ${mix ? 'ON' : 'OFF'}  ·  ${sup.compost} scoop${sup.compost === 1 ? '' : 's'}`, () => { mix = !mix; draw(); }, mix ? C.button : C.plain, mix ? C.buttonEdge : C.plainEdge);
+        c.add(btn);
+      };
+      draw();
+    } else {
+      c.add(this.add.text(480, yTop + 4, 'Tip: no rich compost yet. Compost a spent kit, then Tend the compost (Activities), and new kits grow bigger.', { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: w - 40 } }).setOrigin(0.5, 0));
+    }
     this.overlay = c;
   }
 
