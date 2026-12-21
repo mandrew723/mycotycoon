@@ -46,7 +46,7 @@ export interface Grow {
   contamination: { type: string; spottedDay: number } | null;
   lostTo?: string; // which contaminant ruined it, when stage is 'lost'
   homemade?: boolean; // a bag you made yourself from straw and spawn (a bit more likely to get mold)
-  rich?: boolean; // rich compost was mixed in (bigger harvests)
+  rich?: boolean; // the tray was bedded with your own rich compost (bigger harvests)
 }
 
 export interface ContaminantConfig {
@@ -222,7 +222,7 @@ export interface GameState {
   // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
   guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
-  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number> };
+  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
   stats?: Stats;
   homemadeStarted?: number; // home-made bags started so far; store kits open after a few (20 Dec). Missing in older saves = kits already open
