@@ -26,7 +26,7 @@ const SCREENS = {
   coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
   cafe: menu('openCafe()'), marge: menu('openMarge()'), travel: menu('openTravel()'),
   shedRepairs: menu('openShed()', 'bare'), loftUpgrades: menu('openLoft()', 'bare'), jobs: menu('openJobs()'),
-  kits: page('kits'), basket: page('basket'), notebook: page('notebook'), catalog: page('catalog'),
+  alerts: menu('showAlerts()'), kits: page('kits'), basket: page('basket'), notebook: page('notebook'), catalog: page('catalog'),
   orders: page('orders'), goals: page('goals'), badges: page('badges'), fieldguide: page('fieldguide'),
 };
 
@@ -50,7 +50,18 @@ function inspect(calmBanner) {
         if (o.constructor.name && o.list && o.bg && o.label) { // a Button
           items.push({ kind: 'button', name: o.label.text, x, y, w: o.bw, h: o.bh });
           if (o.label.text && (o.label.width > o.bw - 4 || o.label.height > o.bh + 4)) items.push({ kind: 'spill', name: o.label.text });
-        } else if (o.type === 'Container') walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls);
+        } else if (o.type === 'Container') {
+          const from = items.length;
+          walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls);
+          const clip = o.getData('clip'); // a scrolling list: only what's inside its window counts
+          if (clip) {
+            items.splice(from, Infinity, ...items.slice(from).flatMap((i) => {
+              if (i.kind === 'spill') return [i];
+              const t = Math.max(i.y, clip.top), h = Math.min(i.y + i.h, clip.bottom) - t;
+              return h > 8 ? [{ ...i, y: t, h, pad: i.pad && { ...i.pad, top: 0, bottom: 0 } }] : [];
+            }));
+          }
+        }
         else if (o.type === 'Text' && o.text.trim() && o.text !== '!') { // '!' is a badge that sits on a tab on purpose
           items.push({ kind: 'text', name: o.text.replace(/\n/g, ' ').slice(0, 40), x: x - o.displayOriginX, y: y - o.displayOriginY, w: o.width, h: o.height, pad: o.padding, boxed: !!o.style.backgroundColor, world: sf === 1 && cam.scrollX + cam.scrollY > 0 });
         }

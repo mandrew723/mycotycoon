@@ -520,29 +520,88 @@ export class MapScene extends Phaser.Scene {
       fernhollow: { stop: 'fernhollow', label: 'The log yard in Fernhollow' },
       hollisbend: { stop: 'hollisbend', label: 'The barn in Hollis Bend' },
     };
-    const MAXLINES = 4;
     const groups = Object.keys(PLACE).map((town) => ({
       town, ...PLACE[town],
       items: list.filter((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === town),
     })).filter((g) => g.items.length);
-    const rows = groups.reduce((n, g) => n + Math.min(g.items.length, MAXLINES) + (g.items.length > MAXLINES ? 1 : 0), 0);
-    const h = Math.min(520, 150 + groups.length * 92 + rows * 24);
-    const { c, close, top } = this.modal('Your mushrooms need you', 'Tap a place to fast travel there.', h);
-    let y = top + 88;
+    // The list is laid out first, so we know how tall it is. Anything that doesn't fit scrolls.
+    const rows = this.add.container(0, 0);
+    let y = 0;
+    let dragged = false;
+    let close = () => {};
     for (const g of groups) {
-      this.text(c, 180, y, g.label, 18, C.cream, 600);
+      this.text(rows, 180, y, g.label, 18, C.cream, 590);
       y += 28;
-      g.items.slice(0, MAXLINES).forEach((a) => { this.text(c, 196, y, '\u2022 ' + a.text, 15, C.tan, 590); y += 24; });
-      if (g.items.length > MAXLINES) { this.text(c, 196, y, `...and ${g.items.length - MAXLINES} more`, 15, C.dim, 590); y += 24; }
+      for (const a of g.items) y += this.text(rows, 196, y, '\u2022 ' + a.text, 15, C.tan, 570).height + 6;
       const here = this.area().id === g.stop;
       const known = g.stop === 'cabin' || this.s.visited.includes(g.stop);
-      if (here) this.text(c, 196, y, 'You are here. Go inside to take care of it.', 15, C.amber, 590);
-      else if (!known) this.text(c, 196, y, 'Walk there once first, then you can fast travel.', 15, C.amber, 590);
-      else this.button(c, 196, y - 2, 320, 40, `Go to ${MAP.places[g.stop].name} · ${this.travelMinutes(g.stop)} min`, () => { close(); this.fastTravel(g.stop); }, C.button, C.buttonEdge);
+      if (here) this.text(rows, 196, y, 'You are here. Go inside to take care of it.', 15, C.amber, 570);
+      else if (!known) this.text(rows, 196, y, 'Walk there once first, then you can fast travel.', 15, C.amber, 570);
+      else this.button(rows, 196, y - 2, 320, 40, `Go to ${MAP.places[g.stop].name} · ${this.travelMinutes(g.stop)} min`, () => {
+        if (dragged) return; // a swipe to scroll isn't a tap
+        close();
+        this.fastTravel(g.stop);
+      }, C.button, C.buttonEdge);
       y += 44;
     }
+    const h = Math.min(520, y + 162);
+    const modal = this.modal('Your mushrooms need you', 'Tap a place to fast travel there.', h);
+    const { c, top } = modal;
+    close = modal.close;
+    c.add(rows);
+    this.scrollRows(c, rows, top + 82, h - 82 - 74, y - 4, (d) => { dragged = d; });
     this.button(c, 480 - 100, top + h - 62, 200, 48, 'Close', close);
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
+  }
+
+  /**
+   * Shows a menu's rows in a window from viewTop, viewH tall. When they're taller than that, they scroll
+   * by swiping, dragging, the mouse wheel, or the up and down keys, with a bar on the right.
+   */
+  private scrollRows(c: Phaser.GameObjects.Container, rows: Phaser.GameObjects.Container, viewTop: number, viewH: number, contentH: number, setDragged: (dragged: boolean) => void) {
+    rows.setY(viewTop);
+    const overflow = contentH - viewH;
+    if (overflow <= 0) return;
+    const maskShape = this.make.graphics({ x: c.x, y: c.y }, false).fillRect(150, viewTop, 660, viewH);
+    rows.setMask(maskShape.createGeometryMask());
+    rows.setData('clip', { top: viewTop, bottom: viewTop + viewH }); // read by tools/check-layout.cjs
+    const track = this.add.rectangle(790, viewTop, 8, viewH, C.track, 1).setOrigin(0.5, 0);
+    const bar = this.add.rectangle(790, viewTop, 8, Math.max(30, viewH * viewH / contentH), C.tan, 1).setOrigin(0.5, 0);
+    c.add([track, bar]);
+    const scrollTo = (to: number) => {
+      const gone = Phaser.Math.Clamp(to, 0, overflow);
+      rows.setY(viewTop - gone);
+      bar.setY(viewTop + (gone / overflow) * (viewH - bar.height));
+      // Buttons scrolled out of the window are hidden, so they can't be tapped unseen
+      for (const o of rows.list) {
+        if (!(o instanceof Button)) continue;
+        const mid = o.area().centerY - gone;
+        o.setVisible(mid > 0 && mid < viewH);
+      }
+    };
+    const scrolled = () => viewTop - rows.y;
+    let start: { y: number; scroll: number } | undefined;
+    // Screen positions match the menu's own, because the camera holds still while it's open
+    const down = (p: Phaser.Input.Pointer) => {
+      setDragged(false);
+      start = p.y >= viewTop && p.y <= viewTop + viewH ? { y: p.y, scroll: scrolled() } : undefined;
+    };
+    const move = (p: Phaser.Input.Pointer) => {
+      if (!start || !p.isDown) return;
+      if (Math.abs(p.y - start.y) > 8) setDragged(true);
+      scrollTo(start.scroll + start.y - p.y);
+    };
+    const wheel = (_p: unknown, _o: unknown, _dx: number, dy: number) => scrollTo(scrolled() + dy);
+    const keyDown = () => scrollTo(scrolled() + 40);
+    const keyUp = () => scrollTo(scrolled() - 40);
+    this.input.on('pointerdown', down).on('pointermove', move).on('wheel', wheel);
+    this.input.keyboard?.on('keydown-DOWN', keyDown).on('keydown-UP', keyUp);
+    rows.once('destroy', () => {
+      this.input.off('pointerdown', down).off('pointermove', move).off('wheel', wheel);
+      this.input.keyboard?.off('keydown-DOWN', keyDown).off('keydown-UP', keyUp);
+      maskShape.destroy();
+    });
+    scrollTo(0);
   }
 
   private say(text: string) {
