@@ -5,7 +5,7 @@ import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, roomsOwned, specie
 import type { GameState, Grade } from './types';
 
 type Role = 'picker' | 'keeper';
-interface Person { id: string; frame: number; tint?: string; name: string; role: Role; wage: number; about: string }
+interface Person { id: string; frame: number; name: string; role: Role; wage: number; about: string }
 interface StaffConfig {
   unlockedBy: string[]; // owning any one of these (a grow building in a second town) unlocks staff
   mistake: { start: number; perDay: number; floor: number };
@@ -108,7 +108,8 @@ export function letGo(s: GameState, id: string): string {
   return msg;
 }
 
-function mistakeChance(daysWorked: number) {
+/** How likely someone is to slip up on a job (new hires more, settled ones less). */
+export function mistakeChance(daysWorked: number) {
   const m = STAFF.mistake;
   return Math.max(m.floor, m.start - m.perDay * daysWorked);
 }

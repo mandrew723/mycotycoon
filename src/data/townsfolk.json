@@ -430,7 +430,7 @@
    ]
   },
   "nextGate": {
-   "rule": "The next big step you haven't done yet. People don't mention a gate in their own town. Gates in order: Saltmere (Tess's trial), Fernhollow (Wren's letter), Hollis Bend (the certificate). After Hollis Bend comes Cinder Ridge: the rockslide, cleared by delivering Gus's contracts (21 Dec).",
+   "rule": "The next big step you haven't done yet. People don't mention a gate in their own town. Gates in order: Saltmere (Tess's trial), Fernhollow (Wren's letter), Hollis Bend (the towns grown, co-op membership, then the certificate). After Hollis Bend comes Cinder Ridge: the rockslide, cleared by delivering Gus's contracts (21 Dec).",
    "gates": [
     {
      "id": "saltmere",
@@ -460,9 +460,9 @@
      "lines": [
       "The grocer in Hollis Bend only buys from certified growers. My brother passed his inspection on the second try.",
       "Down in Hollis Bend, the grocer buys by the crate. They just want to see a clean record first.",
-      "The grain cart rides down to Hollis Bend every morning. The co-op members get a seat.",
+      "The grain cart down to Hollis Bend only seats co-op members. It waits until all the towns have something to send.",
       "The Hollis Bend grocer wants to see paperwork before she'll buy. Passes the inspection, gets the crate.",
-      "They say the road to Hollis Bend only opens to the co-op's own. Might be worth joining."
+      "The grain cart to Hollis Bend only runs when Port Bellows, Saltmere, and Fernhollow are all doing well. Funny how a mushroom stall helps."
      ]
     },
     {

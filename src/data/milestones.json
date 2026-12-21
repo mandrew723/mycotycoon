@@ -70,7 +70,7 @@
       "name": "The basics",
       "tip": true,
       "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
-      "map": "That's the basics! Come back to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
   ],
@@ -126,7 +126,7 @@
       "id": "compost_ready",
       "name": "Rich compost",
       "tip": true,
-      "text": "Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more.",
+      "text": "Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. When you tap + to plant, a Rich compost switch shows it. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more.",
       "gotIt": true
     },
     {
@@ -179,14 +179,14 @@
     {
       "id": "two_kits",
       "name": "Two kits growing",
-      "text": "Two kits going! Mist and fan each one by hand for now. Humidifiers and fans that do it for you come once the old shed is fixed up.",
-      "point": "shed",
+      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). Until the old shed is fixed up, mist and fan by hand.",
+      "point": "store",
       "gotIt": true
     },
     {
       "id": "rack",
       "name": "A shelving rack",
-      "text": "More shelf space! When the shelf is full, a grow tent for the spare room is next, at the general store.",
+      "text": "Your shelf is full again! For more room, the next step is a grow tent for the spare room, at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
@@ -214,7 +214,7 @@
     {
       "id": "town_level",
       "name": "A town grows",
-      "text": "{town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there.",
+      "text": "{town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there. If a town falls behind the others, its market pays more until it catches up.",
       "gotIt": true
     },
     {
@@ -278,8 +278,15 @@
     {
       "id": "member",
       "name": "Co-op member",
-      "text": "You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
+      "text": "You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to raise your standing for better prices. The grain cart takes members to Hollis Bend once {valley_towns} are all town level {valley_level}.",
       "point": "fern-logyard",
+      "gotIt": true
+    },
+    {
+      "id": "valley_open",
+      "name": "The valley road opens",
+      "text": "{valley_towns} have all grown, so the grain cart is rolling! Hollis Bend is a farm valley down the road east of Fernhollow, with a grocer who buys by the crate.",
+      "point": "sign-valley",
       "gotIt": true
     },
     {
@@ -352,13 +359,13 @@
     {
       "id": "audit_soon",
       "name": "An auditor is coming",
-      "text": "An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. If they find any mold, that buyer stops buying from you for a week. Check every room, and cut out any spot.",
+      "text": "An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. Any mold, and that buyer stops buying for a week. For a sure pass, book a deep clean: go into any grow room and tap Activities.",
       "gotIt": true
     },
     {
       "id": "audit_failed",
       "name": "A failed audit",
-      "text": "The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. Clean every room; the auditor looks again the day the week is up.",
+      "text": "The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. The auditor looks again the day the week is up. Two days before, book a deep clean in a grow room's Activities.",
       "gotIt": true
     }
   ],
@@ -376,7 +383,7 @@
       "name": "Port Bellows",
       "pages": [
         { "title": "Port Bellows", "text": "A small town with friendly people. Tap Next and I'll point out each place." },
-        { "title": "Farmers' market", "text": "That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day.", "point": "market" },
+        { "title": "Farmers' market", "text": "That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.", "point": "market" },
         { "title": "General store", "text": "The general store has kits, growing guides, and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
         { "title": "Marge's cottage", "text": "And that's my cottage! When I ask you for mushrooms, bring them here to me.", "point": "house2" },
@@ -407,7 +414,7 @@
         { "title": "River co-op", "text": "That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.", "point": "fern-coop" },
         { "title": "The log yard", "text": "East of the co-op is the log yard. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.", "point": "fern-logyard" },
         { "title": "The mossy woods", "text": "Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.", "point": "sign-mosswood" },
-        { "title": "Forage around the mill", "text": "Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky." },
+        { "title": "Forage by the mill", "text": "Sparkles in the ferns and old forest around the village are wild mushrooms. Black trumpets, a big cauliflower mushroom, and a glowing bitter oyster if you're lucky." },
         { "title": "Town sign", "text": "Fast travel to Fernhollow is unlocked: use this town sign.", "point": "sign-fernhollow" }
       ]
     },
@@ -433,30 +440,30 @@
       "pages": [
         {
           "title": "Cinder Ridge",
-          "text": "A cold mountain town on an old mining slope: pines, snow on the peaks and a fire-scarred ridge. The end of the road, for now."
+          "text": "A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now."
         },
         {
           "title": "The lodge",
-          "text": "Bea the chef only buys from proven suppliers. Bring her three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. Open {lodge}.",
+          "text": "That's my lodge. I only buy from proven suppliers. Bring me three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. I'm open {lodge}.",
           "point": "ridge-lodge"
         },
         {
           "title": "Trading post",
-          "text": "The same kits and gear as the general store, up the mountain. Open {post}.",
+          "text": "The trading post has the same kits and gear as the general store, up the mountain. Open {post}.",
           "point": "ridge-post"
         },
         {
           "title": "The old mine",
-          "text": "Boarded up, cold and dark. A sign says: Lodge suppliers only. Something for later.",
+          "text": "The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later.",
           "point": "ridge-mine"
         },
         {
           "title": "Under the trees",
-          "text": "Locals say the foothills below town keep a secret buried under the trees. Ask around."
+          "text": "Folks say the foothills below town keep a secret buried under the trees. Ask around."
         },
         {
-          "title": "Signpost",
-          "text": "Fast travel to Cinder Ridge is unlocked.",
+          "title": "Town sign",
+          "text": "One last thing: the town sign. Fast travel to Cinder Ridge is unlocked.",
           "point": "sign-cinder"
         }
       ]

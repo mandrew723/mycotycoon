@@ -1,10 +1,11 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
+import stallData from '../data/stall.json';
 import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
-import { addTownXp, demandScale, grocerBonus } from './townLevels';
+import { LEVELS, addTownXp, demandScale, grocerBonus, townLevel } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
 import type { Audit, BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
@@ -57,6 +58,7 @@ interface TownsConfig {
   audits: {
     everyDays: number; warnDays: number; banDays: number;
     gus: AuditWords; bea: AuditWords;
+    deepClean: { perRackWithCleaner: number; perRack: number; thanks: string; booked: string; short: string; none: string; done: string };
   };
 }
 interface AuditWords { who: string; place: string; warn: string; pass: string; fail: string; banned: string; short: string }
@@ -86,6 +88,19 @@ export function hoursOf(h: Hours) {
 
 /** Grams of a mushroom this market still buys at full price today. Undefined = no limit (wild finds). */
 export function demandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
+  const usual = usualDemandLeft(s, m, speciesId);
+  return usual === undefined ? undefined : usual + signDemand(s, m, speciesId);
+}
+
+/** The extra full-price grams today's stall sign brings to Port Bellows (the visiting stall, src/data/stall.json). */
+function signDemand(s: GameState, m: MarketId, speciesId: string): number {
+  if (m !== 'port_bellows' || s.stall?.day !== s.day || !s.stall.sign) return 0;
+  const extra = stallData.stalls.find((v) => v.id === 'sign')?.extraDemand ?? 0;
+  const max = (TOWNS.demand[m]?.[speciesId]?.max ?? 0) * demandScale(s, m);
+  return Math.max(0, Math.round(max * extra) - (s.stall.signSold?.[speciesId] ?? 0));
+}
+
+function usualDemandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
   // The lodge takes the same small amount of every kind at its luxury price
   const base = m === 'cinderridge' ? { max: RIDGE.lodge.market.fullGrams, perDay: RIDGE.lodge.market.perDay } : TOWNS.demand[m]?.[speciesId];
   if (!base) return undefined;
@@ -104,8 +119,11 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
   // Bring every species up to today first, so the recovery isn't counted twice
   const left: Record<string, number> = {};
   const ids = new Set([...Object.keys(TOWNS.demand[m] ?? {}), ...Object.keys(s.demand[m]?.left ?? {})]); // (the lodge has no fixed list: it remembers each kind sold)
-  for (const id of ids) left[id] = demandLeft(s, m, id) ?? 0;
-  left[speciesId] = Math.max(0, (left[speciesId] ?? 0) - grams);
+  for (const id of ids) left[id] = usualDemandLeft(s, m, id) ?? 0;
+  // The stall sign's extra customers buy first, so they don't use up the market's usual appetite
+  const extra = Math.min(grams, signDemand(s, m, speciesId));
+  if (extra > 0) (s.stall!.signSold ??= {})[speciesId] = (s.stall!.signSold?.[speciesId] ?? 0) + extra;
+  left[speciesId] = Math.max(0, (left[speciesId] ?? 0) - (grams - extra));
   s.demand[m] = { day: s.day, left };
 }
 
@@ -145,6 +163,29 @@ export function surgeFactor(s: GameState, m: MarketId, speciesId: string): numbe
   return u && u.day === s.day && u.market === m && u.speciesId === speciesId ? u.factor : 1;
 }
 
+// ---------- Catch-up price (Andrew, 21 Dec, Q-79: towns grow alongside each other) ----------
+
+/** What a market pays on top because its town is behind the biggest one you sell in (0.1 = 10% more). */
+export function catchUpBonus(s: GameState, m: MarketId): number {
+  const cfg = LEVELS.catchUp;
+  const selling = cfg.towns.filter((t) => t === 'port_bellows' || (t === 'saltmere' ? saltmere(s).permit : fernhollow(s).member));
+  if (!selling.includes(m)) return 0;
+  const behind = Math.max(...selling.map((t) => townLevel(s, t))) - townLevel(s, m);
+  return Math.min(cfg.max, behind * cfg.perLevel);
+}
+
+/** Morning: one line when a town has newly fallen behind (or further behind), so you hear about the better price. */
+function catchUpNews(s: GameState): string[] {
+  const cfg = LEVELS.catchUp;
+  const before = s.catchUpSeen ?? {};
+  const now: Record<string, number> = {};
+  for (const t of cfg.towns) now[t] = catchUpBonus(s, t);
+  s.catchUpSeen = now;
+  const fresh = cfg.towns.filter((t) => now[t] > (before[t] ?? 0));
+  return fresh.map((t) => cfg.news.replace('{town}', LEVELS.names[t]).replace('{percent}', String(Math.round(now[t] * 100))));
+}
+onMorning(catchUpNews);
+
 export function kg(grams: number) {
   return grams >= 1000 ? `${(grams / 1000).toFixed(1)} kg` : `${Math.round(grams)} g`;
 }
@@ -181,6 +222,8 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
   }
   // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
   if (m === 'fernhollow') total *= 1 + coopPriceBonus(s);
+  // Catch-up price: a town that's behind pays a little more until it has caught up
+  total *= 1 + catchUpBonus(s, m);
   return { value: Math.round(total), cheapGrams };
 }
 
@@ -528,8 +571,8 @@ function contractMorning(s: GameState): string[] {
   }
   return lines;
 }
-onMorning(auditMorning); // before the contracts, so a failed audit clears the day's offer
-onMorning(contractMorning);
+onMorning(auditMorning, 'last'); // after your cleaners' shift, and before the contracts, so a failed audit clears the day's offer
+onMorning(contractMorning, 'last');
 
 /** Deliver Gus's contract at the grocer. */
 export function deliverContract(s: GameState): string {
@@ -721,6 +764,14 @@ function auditMorning(s: GameState): string[] {
   for (const l of lines) log(s, l);
   if (lines.length) s.auditNoteDay = s.day;
   return lines;
+}
+
+/** The next visit that has been announced (its two-day heads-up is out), soonest first. */
+export function nextAnnouncedAudit(s: GameState): { who: string; day: number } | undefined {
+  const due = (['gus', 'bea'] as Buyer[])
+    .map((b) => ({ who: AUDITS[b].who, day: auditOf(s, b)?.next ?? Infinity }))
+    .filter((a) => s.day < a.day && s.day >= a.day - AUDITS.warnDays);
+  return due.sort((x, y) => x.day - y.day)[0];
 }
 
 /** Audit news for the Orders page: when an auditor is coming, and who has stopped buying. */

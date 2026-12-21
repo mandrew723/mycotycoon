@@ -202,6 +202,7 @@ export interface GameState {
   wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
   selfIds?: string[]; // wild species you identified yourself with the field guide (3 earn Wren's letter, Andrew 20 Dec)
   recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
+  stall?: { day: number; sign?: boolean; jar?: boolean; signSold?: Record<string, number> }; // today's buys at the visiting stall (see src/game/stall.ts)
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
   ordersDone?: string[]; // ids of orders delivered or missed, in order
@@ -209,6 +210,7 @@ export interface GameState {
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
+  catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
   towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
@@ -222,7 +224,7 @@ export interface GameState {
   // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
   guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
-  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
+  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; coffee?: number; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
   stats?: Stats;
   homemadeStarted?: number; // home-made bags started so far; store kits open after a few (20 Dec). Missing in older saves = kits already open
@@ -230,6 +232,7 @@ export interface GameState {
   // Hen of the woods at the Hollis Bend oak (see src/game/oak.ts): the first 28-day cycle it can show up in, and the last cycle you picked it.
   oak?: { firstCycle?: number; pickedCycle?: number };
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once
+  deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first

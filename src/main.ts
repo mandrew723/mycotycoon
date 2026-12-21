@@ -11,6 +11,7 @@ import { MiniGameScene } from './scenes/MiniGameScene';
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
 import './ui/digits.css';
+import './ui/nineSliceFix'; // stops buttons being drawn with pieces missing
 import './ui/fitText'; // adds text.fitLines(): shrink or trim words so no menu text is cut off
 
 // The game is laid out on a 960x540 landscape canvas and scaled to fit
@@ -28,6 +29,8 @@ Promise.race([fontsReady, timeout]).then(() => {
     type: Phaser.AUTO,
     parent: 'game',
     backgroundColor: '#7a5a40',
+    // Let a second finger tap while the first is still down, so quick tapping (Mist, Fan) isn't lost
+    input: { activePointers: 3 },
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,

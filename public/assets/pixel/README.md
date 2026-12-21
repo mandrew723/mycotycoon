@@ -24,7 +24,11 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-tiles.png | 21 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend), snowy pine, burned ground, snow, rock on burn, charred trunk (Cinder Ridge, frames 16-20) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
-| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map (Cinder Ridge's is waiting for that town to merge) |
+| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map |
+| ui-stall.png | 3 x 48x48 | visiting stall items: coffee grounds, painted sign, mystery spawn jar ('art' in stall.json) | market |
+| portraits-stall.png | 3 x 64x64 | visiting sellers: Ada, Theo, Fitch ('art' in stall.json) | market |
+| travel-map.png | 960x540 | the whole land for the travel map: buildings, roads, river, and coast, painted by ChatGPT (request #98) over the layout of the earlier version, with no signs or words. Drawn at 1x, not 2x, and smoothed. Moving something on it means moving its place in `src/data/travelMap.json` too | travel map (town signs) |
+| travel-fog.png | 5 x 480x270 (2 across, 3 down, last one empty) | fog over a town you haven't walked to: Saltmere, Fernhollow, Hollis Bend, Cinder Ridge, Port Bellows. Drawn 2x over the whole screen | travel map |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
 | mush-*.png | 48x48 | one mushroom each (listed in src/data/catalog.json) | catalog and basket cards; shown as a dark shadow until discovered |
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
@@ -34,7 +38,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48, map-feedstore.png 72x48 | | | map: Hollis Bend farm valley |
 | map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are art #86); each row same order as map-player | map: wandering townsfolk |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
-| portraits-staff.png | 8 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87)) | Hire help |
+| portraits-staff.png | 12 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87); Tess, Bram, Dot, Fenn are frames 8-11 (art #94)) | Hire help |
 | map-lodge.png | 96x72 | Cinder Ridge lodge | map |
 | map-tradingpost.png | 72x48 | Cinder Ridge trading post | map |
 | map-mine.png | 72x72 | old mine entrance | map |

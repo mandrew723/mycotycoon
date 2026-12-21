@@ -236,17 +236,17 @@ export class GuideScene extends Phaser.Scene {
       this.point = wel.w.pages[wel.page].point; // the arrow stays so you can still find the way
       return;
     }
-    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } });
+    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } }).fitLines(1, 16); // one line, so it never runs into the words
     const count = this.add.text(w - pad - 84, 14, T.pageOf.replace('{n}', String(wel.page + 1)).replace('{total}', String(wel.w.pages.length)), {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(1, 0);
     const body = this.add.text(pad, 44, p.text, {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
     });
-    // The town's key person is the one talking: their name sits under their words
-    const who = wel.w.host ? this.add.text(w - pad, 44 + Math.max(body.height, 72) + 2, `– ${wel.w.host}`, {
+    // The town's key person is the one talking: their name sits under their words, on the left (the arrow often lands on the right)
+    const who = wel.w.host ? this.add.text(pad, 44 + Math.max(body.height, 72) + 2, `– ${wel.w.host}`, {
       fontFamily: SERIF, fontSize: '17px', color: hex(C.tan),
-    }).setOrigin(1, 0) : null;
+    }) : null;
     const rowY = 44 + Math.max(body.height, 72) + (who ? 28 : 12);
     const h = rowY + 44 + 12;
     const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.96).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
@@ -299,7 +299,12 @@ export class GuideScene extends Phaser.Scene {
     }
     const down = r.y > 90; // arrow above the target pointing down, or below it pointing up when the target is tucked at the top
     const tip = down ? r.y - 8 + bob : r.bottom + 8 - bob;
-    this.ptr.setFrame(glow > 0.85 ? 1 : 0).setRotation(down ? Math.PI / 2 : -Math.PI / 2).setPosition(cx, tip + (down ? -32 : 32)).setVisible(true);
+    let py = tip + (down ? -32 : 32);
+    // Never sit on top of the card's words: if the thing is tucked behind the card, point up at it from just under the card
+    const cb = this.card?.getBounds();
+    const covered = !!cb && cx > cb.x - 24 && cx < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24;
+    if (covered && cb) py = Math.min(515, cb.bottom + 40 - bob);
+    this.ptr.setFrame(glow > 0.85 ? 1 : 0).setRotation(covered ? -Math.PI / 2 : down ? Math.PI / 2 : -Math.PI / 2).setPosition(cx, py).setVisible(true);
   }
 
   /** A small amber arrow just inside the screen edge, pointing the way to something off screen. */

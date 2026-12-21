@@ -20,6 +20,8 @@ export class Button extends Phaser.GameObjects.Container {
   private bh: number;
   private tint?: number;
   private lastPress = -Infinity;
+  /** A second press sooner than this (in milliseconds) is ignored. Mist and Fan lower it: tapping them repeatedly is normal. */
+  repeatGapMs = 250;
   private hit: Phaser.GameObjects.Zone;
   /** True when the button shows only a centred picture (the page arrows), no words. */
   private centredArt = false;
@@ -76,7 +78,7 @@ export class Button extends Phaser.GameObjects.Container {
       // Ignore a second press within a quarter second, so a double-tap or double-click
       // doesn't buy twice (playtest fix, 16 Dec). Normal quick tapping still works.
       const now = scene.time.now;
-      if (now - this.lastPress < 250) return;
+      if (now - this.lastPress < this.repeatGapMs) return;
       this.lastPress = now;
       if (this.enabledState) onPress();
       else this.onDisabledPress?.();
@@ -138,6 +140,13 @@ export class Button extends Phaser.GameObjects.Container {
   /** The words on the button. */
   caption(): string {
     return this.label.text;
+  }
+
+  /** Let taps count a little outside the drawn button (used by Mist and Fan). */
+  padTap(pad: number) {
+    this.hit.setPosition(-pad, -pad).setSize(this.bw + 2 * pad, this.bh + 2 * pad);
+    this.hit.input!.hitArea.setSize(this.bw + 2 * pad, this.bh + 2 * pad);
+    return this;
   }
 
   /** Change the button's size (used by the small buttons that sit on each grow bag). */

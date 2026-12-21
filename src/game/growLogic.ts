@@ -334,7 +334,7 @@ export function compostFactor(g: Grow): number {
   return HOMEMADE.bedding.species.includes(g.speciesId) ? HOMEMADE.bedding.yieldFactor : HOMEMADE.boost.yieldFactor;
 }
 
-export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
+export function startKit(s: GameState, speciesId = kitsInStock(s)[0], useCompost = true): string {
   if (cur(s)) return 'That shelf spot is already in use.';
   if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy more at a store, or make your own in Activities.';
   const sp = species(speciesId);
@@ -349,7 +349,7 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
   };
-  const rich = addCompost(s, speciesId);
+  const rich = useCompost ? addCompost(s, speciesId) : '';
   const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
@@ -628,10 +628,21 @@ export function advanceClock(s: GameState, gameMinutes: number): boolean {
 // ---------- Sleeping: ends the day, checks overnight conditions, grows things. ----------
 
 /** Things that happen each morning outside the grow spaces (staff working, cannery batches finishing). */
-const morningHooks: ((s: GameState) => string[])[] = [];
-/** Adds a morning step. Its lines go in the morning report. (Lets staff and the cannery live in their own files.) */
-export function onMorning(hook: (s: GameState) => string[]) {
-  morningHooks.push(hook);
+type MorningHook = (s: GameState) => string[];
+const morningHooks: Record<'first' | 'normal' | 'last', MorningHook[]> = { first: [], normal: [], last: [] };
+/**
+ * Adds a morning step. Its lines go in the morning report. (Lets staff and the cannery live in their own files.)
+ * 'when' matters if one step depends on another: the auditor comes 'last', after your cleaners have finished.
+ * (Without it the order depended on which file loaded first, and the auditor beat the cleaners: Andrew, 21 Dec.)
+ */
+export function onMorning(hook: MorningHook, when: 'first' | 'normal' | 'last' = 'normal') {
+  morningHooks[when].push(hook);
+}
+/** Runs every morning step in order. The 'last' ones (audit news) are the big news, so their lines come first. */
+function runMorning(s: GameState): string[] {
+  const run = (hooks: MorningHook[]) => hooks.flatMap((hook) => hook(s));
+  const first = run(morningHooks.first), normal = run(morningHooks.normal), last = run(morningHooks.last);
+  return [...last, ...first, ...normal];
 }
 
 /** Ends the day. Returns the lines of the next morning's report. */
@@ -659,7 +670,7 @@ export function sleep(s: GameState): string[] {
   if (report.length === 0) report.push('A quiet night. The shelf is empty.');
   report.push(...meltCheck(s, true));
   // Staff and the cannery (see onMorning) go first, so their news isn't cut off the short morning summary
-  report.unshift(...morningHooks.flatMap((hook) => hook(s)));
+  report.unshift(...runMorning(s));
   s.news = []; // the morning report covers anything that happened yesterday
   const wx = Wx.today(s);
   report.push(`${surprise ? surprise + ' ' : ''}Weather today: ${Wx.describe(wx)}. ${Wx.tip(wx)}`);

@@ -17,6 +17,7 @@ import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
 import * as Staff from '../game/staff';
+import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
@@ -30,8 +31,8 @@ interface KitCard {
   id: string;
   store: number;
   home: number;
-  goStore: () => string;
-  goHome: () => string;
+  goStore: (compost: boolean) => string;
+  goHome: (compost: boolean) => string;
 }
 
 const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
@@ -57,6 +58,11 @@ const MAX_SPRITES = 8;
 /** Bottom bar and the info panel at the top right. */
 const BAR_Y = 468;
 const INFO = { x: 340, y: 58, w: 604, h: 98 };
+/** Mist and Fan on each bag: big enough for a thumb, and never tucked under the info panel (Andrew, 21 Dec). */
+const CARE_SIZE = 48;
+/** Extra tappable edge round each of them, so a thumb that lands just off the button still counts. */
+const CARE_PAD = 5;
+const CARE_TOP = INFO.y + INFO.h + 3;
 
 interface SlotArt {
   bag: Phaser.GameObjects.Image;
@@ -156,7 +162,7 @@ export class GrowScene extends Phaser.Scene {
       const mold = this.add.image(0, 0, 'mold', MOLD.spot).setScale(PX).setVisible(false);
       const label = this.add.text(0, 0, '', {
         fontFamily: SERIF, fontSize: '15px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 6, y: 2 },
-      }).setOrigin(0.5, 0).setDepth(2);
+      }).setOrigin(0.5, 0).setDepth(4.5); // above the Mist and Fan of the shelf below, so its number stays readable
       // Tapping the bag itself picks it, so its details show at the top right
       const hit = this.add.zone(0, 0, 110, 130).setInteractive({ useHandCursor: true });
       hit.on('pointerup', () => this.tapBag(i));
@@ -166,8 +172,12 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
-      slot.fan = new Button(this, 0, 0, 40, 40, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
+      slot.mist.repeatGapMs = 60;
+      slot.mist.padTap(CARE_PAD);
+      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.fan.repeatGapMs = 60;
+      slot.fan.padTap(CARE_PAD);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
       slot.ready = this.add.text(0, 0, 'Ready!', { fontFamily: SANS, fontSize: '12px', color: hex(C.amber) }).setOrigin(0.5).setDepth(2).setVisible(false);
       this.tweens.add({ targets: slot.ready, alpha: { from: 1, to: 0.45 }, duration: 600, yoyo: true, repeat: -1 });
@@ -329,8 +339,8 @@ export class GrowScene extends Phaser.Scene {
         id,
         store: ids.includes(id) ? this.s.kitStock[id] : 0,
         home: home.includes(id) ? Math.min(sup.strawBags, sup.spawn[id] ?? 0) : 0,
-        goStore: () => G.startKit(this.s, id),
-        goHome: () => H.startHomemade(this.s, id),
+        goStore: (mix) => G.startKit(this.s, id, mix),
+        goHome: (mix) => H.startHomemade(this.s, id, mix),
       }));
       if (!cards.length) this.act(G.startKit(this.s, all[0]));
       else this.chooseKit(cards);
@@ -441,7 +451,8 @@ export class GrowScene extends Phaser.Scene {
       slot.label.setVisible(has && multi).setPosition(x, baseY + 4);
       if (has && multi) {
         const sel = i === s.selected;
-        slot.label.setText(`${sel ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
+        // In two-row spaces the label sits between the Mist and Fan below it, so it stays short: the frame shows the pick
+        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
@@ -453,7 +464,10 @@ export class GrowScene extends Phaser.Scene {
     });
   }
 
-  /** Helpers you've hired for this grow space stand by the left wall, so you can see they're really there. */
+  /**
+   * Helpers you've hired for this grow space, in a strip right of the place tabs (a long list of tabs used to
+   * cover them: Andrew, 21 Dec). Tap one for their card. More than three: the last tile counts the rest.
+   */
   private drawHelpers(roomId: string) {
     const crew = Staff.hired(this.s).filter((h) => Staff.STAFF.places[h.place]?.rooms.includes(roomId));
     const key = `${roomId}|${crew.map((h) => h.id + (h.off ? '-off' : '')).join(',')}`;
@@ -461,18 +475,107 @@ export class GrowScene extends Phaser.Scene {
     this.helperKey = key;
     this.helperArt.forEach((o) => o.destroy());
     this.helperArt = [];
-    crew.forEach((h, k) => {
+    const ids = crew.map((h) => h.id);
+    const faces = crew.length > 3 ? 2 : crew.length;
+    const tile = (k: number, label: string) => {
+      const x = 170 + k * 62;
+      this.helperArt.push(this.add.text(x, 110, label, {
+        fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
+      }).setOrigin(0.5, 0).setDepth(3));
+      const hit = this.add.zone(x, 95, 60, 74).setDepth(4).setInteractive({ useHandCursor: true });
+      hit.on('pointerup', () => !this.overlay && this.showWorker(ids, k));
+      this.helperArt.push(hit);
+      return x;
+    };
+    crew.slice(0, faces).forEach((h, k) => {
       const p = Staff.person(h.id);
       if (!p) return;
-      const x = 44 + (k % 2) * 76, y = 300 + Math.floor(k / 2) * 84;
-      const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(52, 52).setDepth(3);
-      if (p.tint) face.setTint(Number(p.tint));
-      if (h.off) face.setTint(0x555555).setAlpha(0.6);
-      const name = this.add.text(x, y + 28, h.off ? `${p.name}\nday off` : p.name, {
-        fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
-      }).setOrigin(0.5, 0).setDepth(3);
-      this.helperArt.push(face, name);
+      this.helperArt.push(this.workerFace(h, tile(k, h.off ? 'Day off' : p.name), 84, 48).setDepth(3));
     });
+    if (crew.length > faces) {
+      const x = tile(faces, 'More');
+      this.helperArt.push(this.add.rectangle(x, 84, 48, 48, C.panel, 0.9).setStrokeStyle(2, C.panelEdge).setDepth(3));
+      this.helperArt.push(this.add.text(x, 84, `+${crew.length - faces}`, { fontFamily: SERIF, fontSize: '20px', color: hex(C.cream) }).setOrigin(0.5).setDepth(3));
+    }
+  }
+
+  /** A helper's portrait: greyed on a day off. */
+  private workerFace(h: { id: string; off?: boolean }, x: number, y: number, size: number) {
+    const p = Staff.person(h.id)!;
+    const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(size, size);
+    if (h.off) face.setTint(0x777777);
+    return face;
+  }
+
+  /**
+   * One helper's card (Andrew, 21 Dec): a big picture, what they do, where they work, and the choices about them.
+   * 'ids' are the helpers to flip through; it stays the same while the card is open, even if you move someone.
+   */
+  private showWorker(ids: string[], at: number, message = '', firing = false) {
+    const s = this.s;
+    const h = Staff.hiredAs(s, ids[at]);
+    const p = h && Staff.person(h.id);
+    if (!h || !p) return;
+    const role = Staff.STAFF.roles[p.role];
+    const c = this.add.container(0, 0).setDepth(10);
+    this.overlay = c;
+    const close = () => { c.destroy(); this.overlay = undefined; };
+    const reopen = (msg: string, i = at, list = ids, fire = false) => {
+      close();
+      saveGame(s);
+      this.refresh();
+      if (list.length) this.showWorker(list, i, msg, fire);
+      else this.setFeedback(msg);
+    };
+    const words = (x: number, y: number, t: string, size: number, color: number, w: number) => {
+      const o = this.add.text(x, y, t, { fontFamily: SANS, fontSize: `${size}px`, color: hex(color), wordWrap: { width: w } });
+      c.add(o);
+      return o;
+    };
+    c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 130, 14, 700, 516)]);
+    c.add([framePanel(this, 156, 44, 212, 212, UI.paperPanel), this.workerFace(h, 262, 150, 192)]);
+    c.add(this.add.text(392, 46, p.name, { fontFamily: SERIF, fontSize: '30px', color: hex(C.cream) }));
+    const n = Staff.roomsAt(s, h.place);
+    words(392, 86, `${role.name}  ·  $${Staff.wageFor(s, h)} a day  ·  ${n} rack${n === 1 ? '' : 's'} or room${n === 1 ? '' : 's'}`, 17, C.amber, 410).fitLines(1);
+    words(392, 114, p.about, 16, C.tan, 410).fitLines(2);
+    words(392, 160, p.role === 'picker' ? 'Picks every ready bag each morning, into your basket.' : role.does, 16, C.cream, 410).fitLines(2);
+    const slip = Math.round(Staff.mistakeChance(h.daysWorked) * 100);
+    words(392, 206, h.off ? "Took today off: you couldn't pay the wage." : `Worked ${h.daysWorked} day${h.daysWorked === 1 ? '' : 's'} for you. Slips up about ${slip} time${slip === 1 ? '' : 's'} in 100.`, 16, h.off ? C.amber : C.tan, 410).fitLines(2);
+
+    // Where they work: every place you can send them, with the current one pushed in
+    const places = Staff.places(s);
+    words(160, 268, 'Works at', 16, C.tan, 200);
+    const pw = Math.floor((640 - 10 * (places.length - 1)) / Math.max(2, places.length));
+    places.forEach((pl, i) => {
+      const here = pl.id === h.place;
+      c.add(new Button(this, 160 + i * (pw + 10), 290, pw, 48, pl.short, () => { if (!here) reopen(Staff.hire(s, p.id, pl.id)); },
+        here ? C.button : C.plain, here ? C.buttonEdge : C.plainEdge).setSelected(here));
+    });
+    if (p.role === 'picker' && h.place === 'hollisbend') {
+      // Cremini left two days open into portobellos: the choice is for every picker in the barn
+      const wait = Staff.pickPortobellos(s);
+      words(160, 346, 'Cremini trays (all barn pickers)', 16, C.tan, 640);
+      const pick = (x: number, label: string, on: boolean) => c.add(new Button(this, x, 368, 315, 48, label,
+        () => { if (on !== wait) reopen(Staff.setPickPortobellos(s, on)); }, on === wait ? C.button : C.plain, on === wait ? C.buttonEdge : C.plainEdge).setSelected(on === wait));
+      pick(160, 'Pick as cremini', false);
+      pick(485, `Wait for portobellos +$${Staff.STAFF.portobelloExtra}/day`, true);
+    } else if (p.role === 'keeper') {
+      const deep = this.deepCleanButton(160, 368, 640, 48, (msg) => reopen(msg));
+      if (deep) c.add(deep);
+    }
+    words(160, 422, firing ? `Fire ${p.name}? You can hire them again at the job board.` : message, 15, C.amber, 640).fitLines(2);
+    c.add(new Button(this, 160, 462, 170, 46, firing ? 'Fire now' : 'Fire', () => {
+      if (!firing) return reopen('', at, ids, true);
+      const rest = ids.filter((id) => id !== p.id);
+      reopen(Staff.letGo(s, p.id), Math.min(at, rest.length - 1), rest);
+    }, C.danger, C.dangerEdge));
+    if (ids.length > 1) {
+      const flip = (d: number) => reopen('', (at + d + ids.length) % ids.length);
+      c.add(new Button(this, 385, 462, 60, 46, '◀', () => flip(-1), C.plain, C.plainEdge));
+      c.add(this.add.text(480, 485, `${at + 1} of ${ids.length}`, { fontFamily: SERIF, fontSize: '17px', color: hex(C.cream) }).setOrigin(0.5));
+      c.add(new Button(this, 515, 462, 60, 46, '▶', () => flip(1), C.plain, C.plainEdge));
+    }
+    c.add(new Button(this, 630, 462, 170, 46, firing ? 'Keep' : 'Back', () => (firing ? reopen('') : close()), C.plain, C.plainEdge));
   }
 
   /** Gear on the walls and floor, the rack number, and the shed's air filter. */
@@ -563,8 +666,9 @@ export class GrowScene extends Phaser.Scene {
 
     // Once the bag is open: Mist and Fan in its top corners, and two little bars along its bottom
     if (G.needsCare(g)) {
-      mist.setPosition(x - 56, top - 8).setVisible(true);
-      fan.setPosition(x + 16, top - 8).setVisible(true);
+      const careY = Math.max(top - 8, CARE_TOP);
+      mist.setPosition(x - 16 - CARE_SIZE, careY).setVisible(true);
+      fan.setPosition(x + 16, careY).setVisible(true);
       const bar = (y: number, value: number, goodMin: number, goodMax: number) => {
         const bx = x - 44, w = 88, h = 8;
         const ok = value >= goodMin && value <= goodMax;
@@ -655,7 +759,7 @@ export class GrowScene extends Phaser.Scene {
   private cleanState(): { spot: boolean; dirty: boolean; where: string; note: string } {
     const s = this.s;
     const r = G.currentRoom(s);
-    const where = r === 'shelf' ? 'shelf' : G.room(r).name.toLowerCase();
+    const where = r === 'shelf' ? 'shelf' : G.room(r).name.toLowerCase().replace(/^the /, '');
     const live = G.spotsIn(s, r).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const spot = live.some((k) => k.contamination);
     const dirty = live.some((k) => k.cleanliness < 100);
@@ -784,6 +888,7 @@ export class GrowScene extends Phaser.Scene {
    */
   private chooseKit(cards: KitCard[]) {
     if (this.overlay) return;
+    let mix = true; // mix rich compost into this grow if you have any (the switch near the bottom turns it off)
     const c = this.add.container(0, 0).setDepth(10);
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive();
     const perRow = cards.length <= 3 ? cards.length : cards.length <= 8 ? 4 : 5;
@@ -792,8 +897,10 @@ export class GrowScene extends Phaser.Scene {
     const cw = Math.min(200, Math.floor((900 - gap * (perRow + 1)) / perRow));
     const ch = rows > 2 ? 150 : 200;
     const compact = ch < 200;
-    const w = perRow * cw + (perRow + 1) * gap;
-    const h = 56 + rows * (ch + gap) + 70;
+    const cardsW = perRow * cw + (perRow + 1) * gap;
+    const w = Math.max(cardsW, 400); // wide enough for the compost switch even with one card
+    const sup = G.supplies(this.s);
+    const h = 56 + rows * (ch + gap) + 70 + 64;
     const left = (960 - w) / 2;
     const top = Math.max(8, (540 - h) / 2);
     const box = framePanel(this, left, top, w, h);
@@ -808,13 +915,13 @@ export class GrowScene extends Phaser.Scene {
       this.act(go());
     };
     cards.forEach((k, n) => {
-      const x = left + gap + (n % perRow) * (cw + gap);
+      const x = left + (w - cardsW) / 2 + gap + (n % perRow) * (cw + gap);
       const y = top + 52 + Math.floor(n / perRow) * (ch + gap);
       const sp = G.species(k.id);
       c.add(framePanel(this, x, y, cw, ch, UI.woodPanel));
       // The whole tile is tappable (Andrew, 19 Dec): store kit if you have one, otherwise the home-made bag.
       // Added before the picture and buttons, so they still sit on top and keep their own taps.
-      const wholeTap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+      const wholeTap = k.store > 0 ? () => k.goStore(mix) : k.home > 0 ? () => k.goHome(mix) : undefined;
       if (wholeTap) {
         const zone = this.add.rectangle(x, y, cw, ch, 0xffffff, 0).setOrigin(0).setInteractive({ useHandCursor: true });
         zone.on('pointerdown', () => zone.setFillStyle(0xffffff, 0.12))
@@ -827,7 +934,7 @@ export class GrowScene extends Phaser.Scene {
       if (art && this.textures.exists(art)) {
         const pic = this.add.image(x + cw / 2, y + 8, art).setOrigin(0.5, 0).setScale(scale);
         // Tap the picture to start that kit: the store kit if you have one, otherwise the home-made bag
-        const tap = k.store > 0 ? k.goStore : k.home > 0 ? k.goHome : undefined;
+        const tap = k.store > 0 ? () => k.goStore(mix) : k.home > 0 ? () => k.goHome(mix) : undefined;
         if (tap) {
           pic.setInteractive({ useHandCursor: true })
             .on('pointerdown', () => pic.setTint(0xcccccc))
@@ -841,12 +948,35 @@ export class GrowScene extends Phaser.Scene {
       const bh = compact ? 30 : 36;
       let by = y + ch - 8 - bh;
       if (k.home > 0) {
-        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(k.goHome), C.plain, C.plainEdge));
+        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge));
         by -= bh + 4;
       }
-      if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(k.goStore), C.button, C.buttonEdge));
+      if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(() => k.goStore(mix)), C.button, C.buttonEdge));
     });
     c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge));
+    // Rich compost (Andrew, 21 Dec): always in view. With compost you can switch it on or off for the next grow;
+    // without, a line says how to get some. Mushroom-by-mushroom amounts come from homemade.json.
+    const ids = cards.map((k) => k.id);
+    const bed = G.HOMEMADE.bedding, boost = G.HOMEMADE.boost;
+    const cremini = ids.some((id) => bed.species.includes(id));
+    const yTop = top + h - 62 - 62;
+    if (sup.compost > 0) {
+      let btn: Button | undefined;
+      let detail: Phaser.GameObjects.Text | undefined;
+      const draw = () => {
+        btn?.destroy();
+        const pct = (f: number) => `+${Math.round((f - 1) * 100)}%`;
+        const how = cremini ? `cremini trays take ${bed.scoops} scoops (${pct(bed.yieldFactor)}), other kits ${boost.scoops} scoop (${pct(boost.yieldFactor)})` : `${boost.scoops} scoop in this grow (${pct(boost.yieldFactor)})`;
+        detail?.destroy();
+        detail = this.add.text(480, yTop + 38, how, { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: w - 24 } }).setOrigin(0.5, 0);
+        c.add(detail);
+        btn = new Button(this, 480 - (w - 24) / 2, yTop, w - 24, 34, `Rich compost: ${mix ? 'ON' : 'OFF'}  ·  ${sup.compost} scoop${sup.compost === 1 ? '' : 's'}`, () => { mix = !mix; draw(); }, mix ? C.button : C.plain, mix ? C.buttonEdge : C.plainEdge);
+        c.add(btn);
+      };
+      draw();
+    } else {
+      c.add(this.add.text(480, yTop + 4, 'Tip: no rich compost yet. Compost a spent kit, then Tend the compost (Activities), and new kits grow bigger.', { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: w - 40 } }).setOrigin(0.5, 0));
+    }
     this.overlay = c;
   }
 
@@ -901,8 +1031,19 @@ export class GrowScene extends Phaser.Scene {
       b.setEnabled(a.hours <= left && !blocked);
       c.add(b);
     });
+    // An auditor is on the way: pay for a deep clean, so nothing that turns up overnight can fail you (Andrew, 21 Dec)
+    const deep = this.deepCleanButton(200, 376, 560, 48, (msg) => { close(); this.act(msg); });
+    if (deep) c.add(deep);
     c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
+  }
+
+  /** The Deep clean button, only while an auditor's visit is announced. */
+  private deepCleanButton(x: number, y: number, w: number, h: number, done: (msg: string) => void): Button | undefined {
+    const o = deepCleanOffer(this.s);
+    if (!o) return undefined;
+    const label = o.booked ? `Deep clean booked for ${o.who}'s auditor` : `Deep clean for ${o.who}'s auditor  ·  $${o.price}`;
+    return new Button(this, x, y, w, h, label, () => done(bookDeepClean(this.s)), C.activity, C.activityEdge).setEnabled(!o.booked);
   }
 
   private setRiskText() {

@@ -4,12 +4,12 @@
 import MS from '../data/milestones.json';
 import MAPDATA from '../data/map.json';
 import { hoursText } from './economy';
-import { needsCare, ECON, species } from './growLogic';
+import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
-import { ROADS, roadOpen } from './roads';
+import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
 import { unlocked as staffUnlocked } from './staff';
 import type { GameState } from './types';
 
@@ -148,8 +148,9 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   first_wild: (s) => (s.stats?.wildPicked ?? 0) > 0,
   field_guide: (s) => own(s, 'field_guide'),
   first_lost: firstLost,
-  two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
-  rack: () => false, // retired (Andrew, 20 Dec): right after buying a rack, a card about buying more space only repeated the purchase
+  two_kits: (s) => !own(s, 'shelf_rack') && s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
+  // Not right after buying the rack (Andrew retired that, 20 Dec), but once its new spots are filled (Andrew, 21 Dec)
+  rack: (s) => own(s, 'shelf_rack') && !own(s, 'grow_tent') && spotsIn(s, 'shelf').every((i) => s.grows[i]),
   tent: (s) => own(s, 'grow_tent'),
   shed: (s) => own(s, 'shed_roof'),
   shed_sealed: (s) => own(s, 'shed_walls'),
@@ -166,6 +167,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   letter: (s) => !!s.towns?.fernhollow?.letter,
   letter_ready: (s) => T.selfIdCount(s) >= T.FERN.letter.selfIds && !s.towns?.fernhollow?.letter,
   member: (s) => !!s.towns?.fernhollow?.member,
+  valley_open: (s) => !!s.roadsOpened?.includes('valley') && keyMet(s, 'valley'), // (not for older saves whose road opened with membership alone)
   logyard: (s) => own(s, 'logyard_buy'),
   booked: (s) => booked(s) !== undefined && !inspectionFailed(s),
   failed: inspectionFailed,
@@ -198,6 +200,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   goals: (s) => has(s, 'opened_cards'), // you've opened the Mycopedia
   first_wild: (s) => Object.keys(s.found ?? {}).length > 0, // Wren has confirmed a find
   first_lost: (s) => growing(s) || harvested(s),
+  two_kits: (s) => own(s, 'shelf_rack'),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => own(s, 'shed_humidifier') || own(s, 'shed_fan') || own(s, 'shed_climate'),
@@ -209,6 +212,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
   letter_ready: (s) => !!s.towns?.fernhollow?.letter,
   member: (s) => own(s, 'logyard_buy') || has(s, 'read_valley'),
+  valley_open: (s) => s.visited.includes('hollisbend') || has(s, 'read_valley'),
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
   certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
@@ -246,6 +250,8 @@ function fill(text: string, s: GameState, id: string): string | null {
     lodge: () => hoursOf(T.RIDGE.lodge),
     post: () => hoursOf(T.RIDGE.tradingPost),
     gate_grams: () => String(T.RIDGE.lodge.gate.grams),
+    valley_towns: () => levelTowns('valley'),
+    valley_level: () => String(Math.max(...Object.values(ROADS.valley.needs.townLevels ?? {}))),
     ridge_need: () => String(ROADS.ridge.needs.contracts),
     ridge_have: () => String(Math.min(ROADS.ridge.needs.contracts ?? 0, T.contractsDone(s))),
     audit_days: () => String(T.AUDITS.everyDays),
