@@ -35,13 +35,13 @@
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
 | **Doorbell Doug** | Original (was Knock-Knoki) | Enoki | 1 / 1 / 1 | A tutorial helper. Knocks on its tub when it needs something (water, air, harvest). Grows at room temperature, unlike its fussy parent. *"Who's there? Lunch."* |
-| **Puffball McGee** | Original | Giant puffball | 2 / ✕ / 1 | Doubles in size every in-game hour. Wait too long and it pops, covering the area in spores (and new puffballs next week). *"Bigger. Bigger. BIGGER. Pop."* |
+| **Puffball McGee** (🟡 found wild in Hollis Bend meadows, v0.43: journal piece only, none of its behaviour yet) | Original | Giant puffball | 2 / ✕ / 1 | Doubles in size every in-game hour. Wait too long and it pops, covering the area in spores (and new puffballs next week). *"Bigger. Bigger. BIGGER. Pop."* |
 
 ## 🟢 Uncommon
 
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
-| **Grumpus** | Original (was Lion's Meh) | Lion's mane | 3 / 2 / 2 | A cranky cousin. Yields less every time you check on it, more if you leave it alone. Rewards idle play. *"Do you mind?"* |
+| **Grumpus** (🟡 found wild around Fernhollow's mill, v0.43: journal piece only, none of its behaviour yet) | Original (was Lion's Meh) | Lion's mane | 3 / 2 / 2 | A cranky cousin. Yields less every time you check on it, more if you leave it alone. Rewards idle play. *"Do you mind?"* |
 | **Trailboots Tilly** | Original (was Shiitake-a-Hike) | Shiitake | 3 / 3 / 2 | Found on fallen logs along hiking trails (unlike its parent, it does grow wild). Only grows on logs you carried home from a hike yourself. Longer hikes = better logs. Ties foraging to growing. *"Earned, not bought."* |
 
 ## 🔵 Rare

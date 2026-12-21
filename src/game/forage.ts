@@ -18,6 +18,8 @@ export interface FindConfig {
   kind: 'edible' | 'curiosity' | 'fantastical';
   grams: [number, number];
   perHundredGrams?: number;
+  tint?: string; // colour for the stand-in picture until the real art arrives
+  zoneOnly?: boolean; // only grows in a town's own forage patch (FORAGE.zones), never at the cabin woods' spots
   onlyAt?: string; // only grows at one place (hen of the woods: the old oak), never at ordinary forage spots
   found: string;
   expertLine: string;
@@ -34,6 +36,7 @@ interface ForageConfig {
   finds: FindConfig[];
   headland: Zone;
   mosswood: Zone;
+  zones: Record<string, Zone>; // the towns' own forage patches (Saltmere, Fernhollow, Hollis Bend)
   oak: { tile: [number, number]; everyDays: number; staysDays: number; find: string; note: string; upNote: string; nextNote: string };
 }
 /** A patch with its own forage spots and finds (the headland, the mossy woods). */
@@ -57,6 +60,7 @@ export function forageState(s: GameState) {
   s.forage ??= { day: 0, spots: [], sinceUncommon: 0, sinceRare: 0 };
   s.forage.headSpots ??= [];
   s.forage.mossSpots ??= [];
+  s.forage.zoneSpots ??= {};
   s.finds ??= [];
   s.found ??= {};
   // Saves from before the ID puzzle: what you'd already found stays recognized, and Wren won't pay you again
@@ -77,22 +81,32 @@ function scatter(candidates: [number, number][], count: number): [number, number
  * Each morning, scatters fresh forage spots over the woods tiles and the headland's grass.
  * Rain and fog bring out more mushrooms.
  */
-export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = [], moss: [number, number][] = []) {
+export function refreshSpots(s: GameState, woods: [number, number][], headland: [number, number][] = [], moss: [number, number][] = [], zones: Record<string, [number, number][]> = {}) {
+  // A save from before a town's patch existed gets today's spots right away, not tomorrow
+  const had = new Set(Object.keys(s.forage?.zoneSpots ?? {}));
   const f = forageState(s);
-  if (f.day === s.day) return;
   const wx = Wx.today(s);
+  const roll = (id: string) => {
+    const z = FORAGE.zones[id];
+    f.zoneSpots![id] = scatter(zones[id] ?? [], z.spotsPerDay + (z.extraSpotsWhen[wx.type] ?? 0));
+  };
+  if (f.day === s.day) {
+    for (const id of Object.keys(FORAGE.zones)) if (!had.has(id)) roll(id);
+    return;
+  }
   f.spots = scatter(woods, FORAGE.spotsPerDay + (FORAGE.extraSpotsWhen[wx.type] ?? 0));
   const h = FORAGE.headland;
   f.headSpots = scatter(headland, h.spotsPerDay + (h.extraSpotsWhen[wx.type] ?? 0));
   const mw = FORAGE.mosswood;
   f.mossSpots = scatter(moss, mw.spotsPerDay + (mw.extraSpotsWhen[wx.type] ?? 0));
+  for (const id of Object.keys(FORAGE.zones)) roll(id);
   f.day = s.day;
 }
 
 /** Every forage spot showing today, in the woods and on the headland. */
 export function allSpots(s: GameState): [number, number][] {
   const f = forageState(s);
-  return [...f.spots, ...f.headSpots!, ...f.mossSpots!];
+  return [...f.spots, ...f.headSpots!, ...f.mossSpots!, ...Object.values(f.zoneSpots!).flat()];
 }
 
 export function spotAt(s: GameState, x: number, y: number): boolean {
@@ -105,7 +119,7 @@ function rollFind(s: GameState): FindConfig {
   let minRank = 0;
   if (f.sinceUncommon + 1 >= FORAGE.uncommonEvery) minRank = 1;
   if (f.sinceRare + 1 >= FORAGE.rareEvery) minRank = 2;
-  const pool = FORAGE.finds.filter((x) => !x.onlyAt && RANK[x.rarity] >= minRank);
+  const pool = FORAGE.finds.filter((x) => !x.onlyAt && !x.zoneOnly && RANK[x.rarity] >= minRank);
   // Pick a rarity by weight, then a species of that rarity
   const rarities = [...new Set(pool.map((x) => x.rarity))];
   const total = rarities.reduce((n, r) => n + FORAGE.rarityWeights[r], 0);
@@ -157,12 +171,14 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
   let size: [number, number];
   const h = f.headSpots!.findIndex(same);
   const mw = f.mossSpots!.findIndex(same);
-  if (h >= 0 || mw >= 0) {
-    // The headland (bigger clumps of shaggy mane) or the mossy woods (chanterelles and look-alikes).
+  const zoneId = Object.keys(f.zoneSpots!).find((id) => f.zoneSpots![id].some(same));
+  if (h >= 0 || mw >= 0 || zoneId) {
+    // The headland (bigger clumps of shaggy mane), the mossy woods (chanterelles and look-alikes) or one of the towns' own patches (Saltmere, Fernhollow, Hollis Bend).
     // These have their own finds and don't touch the woods' bad-luck counters.
     if (h >= 0) f.headSpots!.splice(h, 1);
-    else f.mossSpots!.splice(mw, 1);
-    const pickOne = rollZone(h >= 0 ? FORAGE.headland : FORAGE.mosswood);
+    else if (mw >= 0) f.mossSpots!.splice(mw, 1);
+    else f.zoneSpots![zoneId!] = f.zoneSpots![zoneId!].filter((sp) => !same(sp));
+    const pickOne = rollZone(h >= 0 ? FORAGE.headland : mw >= 0 ? FORAGE.mosswood : FORAGE.zones[zoneId!]);
     find = findConfig(pickOne.id)!;
     size = pickOne.grams;
   } else {

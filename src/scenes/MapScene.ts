@@ -57,6 +57,7 @@ interface MapData {
   tileSize: number;
   stepMs: number;
   woodsToX: number;
+  forageBoxes: Record<string, { fromX: number; toX: number; fromY: number; toY: number; skip: string }>;
   areas: Area[];
   start: Record<string, number[]>;
   places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
@@ -278,7 +279,7 @@ export class MapScene extends Phaser.Scene {
       F.forageState(this.s).day = -1;
       this.s.mapRows = ROWS;
     }
-    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'));
+    F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'), this.zoneTiles());
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
     // Hen of the woods at the old oak's roots, every 28 days
@@ -660,7 +661,7 @@ export class MapScene extends Phaser.Scene {
       } else if (sp.underside === 'pores') {
         g.fillStyle(dark, 1);
         for (let x = -56; x <= 56; x += 10) for (let y = -56; y <= 56; y += 10) if (x * x + y * y < 58 * 58) g.fillCircle(cx + x, cy + y, 2.5);
-      } else {
+      } else if (sp.underside === 'teeth') {
         g.fillStyle(dark, 1);
         for (let x = -52; x <= 52; x += 14) for (let y = -52; y <= 52; y += 14) if (x * x + y * y < 56 * 56) g.fillTriangle(cx + x - 4, cy + y - 5, cx + x + 4, cy + y - 5, cx + x, cy + y + 6);
       }
@@ -700,29 +701,37 @@ export class MapScene extends Phaser.Scene {
         this.openIdentify(findIdx, { ...st, msg: Id.W('wrong').replace('{n}', String(Id.MISS_MINUTES)) });
       };
       if (pics) {
-        const TW = 156, TH = 110, PIC = 78; // starts low enough for a two-line "look again" message above
+        // Two to a row; five answers (the 'smooth' one, art #80) go three to a row so they clear the book's pictures below
+        const per = q.options.length > 4 ? 3 : 2;
+        const TW = per === 3 ? 102 : 156, TH = per === 3 ? 108 : 110, PIC = 78; // starts low enough for a two-line "look again" message above
         q.options.forEach((o, i) => {
-          const x = qx + (i % 2) * (TW + 8), y = top + 150 + Math.floor(i / 2) * (TH + 8);
+          const x = qx + (i % per) * (TW + 8), y = top + 150 + Math.floor(i / per) * (TH + 8);
           this.button(c, x, y, TW, TH, '', () => answer(o));
           c.add(this.add.image(x + TW / 2, y + 6 + PIC / 2, sheet!, o.frame).setScale(PIC / 192));
-          c.add(this.add.text(x + TW / 2, y + TH - 16, o.label, {
+          // A long answer ('Smooth: nothing underneath') shows its short name ('short' in idkey.json) on the tile
+          c.add(this.add.text(x + TW / 2, y + TH - 16, o.short ?? o.label, {
             fontFamily: SANS, fontSize: '17px', color: '#fff6e2', fontStyle: 'bold', stroke: '#4a2814', strokeThickness: 4,
           }).setOrigin(0.5));
         });
       } else {
-        q.options.forEach((o, i) => this.button(c, qx, top + 160 + i * 54, 320, 48, o.label, () => answer(o)));
+        // Five answers (the 'smooth' one) sit a little tighter so they clear the book's pictures below
+        const tight = q.options.length > 4;
+        q.options.forEach((o, i) => this.button(c, qx, top + (tight ? 148 + i * 46 : 160 + i * 54), 320, tight ? 42 : 48, o.label, () => answer(o)));
       }
     }
     // The book's pictures: each wild mushroom it covers, greyed out once it no longer fits
     const ids = Object.keys(Id.ID.species);
-    const gap = 58, x0 = 480 - ((ids.length - 1) * gap) / 2;
+    // Up to 12 fit in one big row; with more kinds in the book they wrap into two rows of small tiles
+    const many = ids.length > 12;
+    const cols = many ? Math.ceil(ids.length / 2) : ids.length;
+    const gap = many ? 38 : 58, tile = many ? 34 : 54, x0 = 480 - ((cols - 1) * gap) / 2;
     ids.forEach((id, i) => {
       const k = artFor(id);
       const fits = left.includes(id);
-      const x = x0 + i * gap, y = top + 410;
-      c.add(this.add.rectangle(x, y, 54, 54, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
+      const x = x0 + (i % cols) * gap, y = many ? top + 396 + Math.floor(i / cols) * 38 : top + 410;
+      c.add(this.add.rectangle(x, y, tile, tile, 0xefe4c8, fits ? 0.9 : 0.25).setStrokeStyle(2, fits ? C.amber : 0x6b6455));
       if (k && this.textures.exists(k)) {
-        const img = this.add.image(x, y, k).setScale(48 / this.textures.get(k).getSourceImage().width);
+        const img = this.add.image(x, y, k).setScale((tile - 6) / this.textures.get(k).getSourceImage().width);
         if (fits) img.setTintFill(0x2f3b36).setAlpha(left.length === 1 ? 1 : 0.85); else img.setTintFill(0x888888).setAlpha(0.3);
         c.add(img);
       }
@@ -1223,7 +1232,7 @@ export class MapScene extends Phaser.Scene {
       this.say('The headland! Sea grass and wind. Shaggy manes pop up here, more after rain.\nThey melt into ink within hours, so sell them the same day.');
     } else if (a.id === 'saltmere') {
       G.log(this.s, 'You walked the coast road to Saltmere for the first time. Fast travel is now open at the town signs.');
-      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks.\nFast travel is now open at the town signs.');
+      if (!welcome) this.say('Welcome to Saltmere! A harbour market, and Tess\'s café, where Marge\'s sister cooks. Look for sparkles in the sea grass: mushrooms grow here too.\nFast travel is now open at the town signs.');
     } else if (a.id === 'riverroad') {
       this.say('The river road. Ferns as tall as you, the river talking to itself, and Fernhollow somewhere ahead to the north.');
     } else if (a.id === 'mosswood') {
@@ -1305,6 +1314,19 @@ export class MapScene extends Phaser.Scene {
     for (let y = a.fromY ?? 0; y <= Math.min(ROWS - 1, a.toY ?? ROWS); y++) for (let x = a.fromX; x <= a.toX; x++) {
       const ch = MAP.rows[y][x];
       if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b') out.push([x, y]);
+    }
+    return out;
+  }
+
+  /** Each town's own forage patch (the 'forageBoxes' in map.json): walkable tiles inside its box, off the tile letters it says to skip and off doors. */
+  private zoneTiles(): Record<string, [number, number][]> {
+    const doors = new Set(MAP.objects.filter((o) => o.door).map((o) => `${o.door![0]},${o.door![1]}`));
+    const out: Record<string, [number, number][]> = {};
+    for (const [id, b] of Object.entries(MAP.forageBoxes)) {
+      out[id] = [];
+      for (let y = b.fromY; y <= Math.min(ROWS - 1, b.toY); y++) for (let x = b.fromX; x <= b.toX; x++) {
+        if (this.isFree(x, y) && !b.skip.includes(MAP.rows[y][x]) && !doors.has(`${x},${y}`)) out[id].push([x, y]);
+      }
     }
     return out;
   }
