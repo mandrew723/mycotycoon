@@ -24,7 +24,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-tiles.png | 21 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend), snowy pine, burned ground, snow, rock on burn, charred trunk (Cinder Ridge, frames 16-20) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
-| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map (Cinder Ridge's is waiting for that town to merge) |
+| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
 | mush-*.png | 48x48 | one mushroom each (listed in src/data/catalog.json) | catalog and basket cards; shown as a dark shadow until discovered |
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |

@@ -85,7 +85,7 @@ const TILE_FRAME: Record<string, number> = {
 };
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
-const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend'];
+const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
 const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
@@ -1249,8 +1249,8 @@ export class MapScene extends Phaser.Scene {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the town signs.');
       if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns, and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the town signs.');
     } else if (a.id === 'cinderridge') {
-      G.log(this.s, 'You climbed the mountain road to Cinder Ridge for the first time. Fast travel is now open at the signpost here.');
-      if (!welcome) this.say('Welcome to Cinder Ridge! A cold mountain town with a lodge, a trading post, and an old mine.\nFast travel is now open at the signpost here.');
+      G.log(this.s, 'You climbed the mountain road to Cinder Ridge for the first time. Fast travel is now open at the town signs.');
+      if (!welcome) this.say('Welcome to Cinder Ridge! A cold mountain town with a lodge, a trading post, and an old mine.\nFast travel is now open at the town signs.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the town signs.');
       if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the town signs.');
@@ -2557,7 +2557,7 @@ export class MapScene extends Phaser.Scene {
   private openRidgeSign() {
     const been = this.s.visited.includes('cinderridge');
     const { c, close, top } = this.modal('East road  →  Cinder Ridge', 'A cold mountain town on an old mining slope. The lodge chef buys only the best.', 460);
-    const walk = been ? 'Fast travel there from any signpost.' : 'Walk east up the mountain road. Your first trip is on foot; after that, the signposts can take you.';
+    const walk = been ? 'Fast travel there from any town sign.' : 'Walk east up the mountain road. Your first trip is on foot; after that, the town signs can take you.';
     this.text(c, 190, top + 96, this.roadSignBody('ridge', walk), 16, C.tan, 580);
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }

@@ -190,7 +190,7 @@
   "TTTTTTTT..,.##......~~####.,..........##*...,..TT.,..o........####.......fggggggggggffwwwwwwwwwwwwwwwwwwf..TTTTT....##...####........##....###.....PPP",
   "TTTTTTTT.*u..,......~~.cc.*...,............*T..TTT....*.##....####...###.fggggggggggffwwwwwwwwwwwwwwwwwwfTTTTTTT....##...####...###..##....###.....PPP",
   "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTTTT.........####...###...*.....=.xxxxxxPP",
-  "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#........#...*.....................=*xrxxxxPP",
+  "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#............*.....................=*xrxxxxPP",
   "TTTTTTTT.........u*.~~,...ccccccccccccccc..==================================================================================================.xxyxxrTT",
   "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
   "T,....mT,...,....mT,~~,TTTTTT,=.TTTT,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
@@ -746,18 +746,18 @@
   },
   {
    "id": "sign-cinder",
-   "sprite": "map-sign",
-   "x": 114,
-   "y": 7,
-   "w": 1,
-   "h": 1,
+   "sprite": "map-townsign-cinderridge",
+   "x": 112,
+   "y": 5,
+   "w": 3,
+   "h": 2,
    "door": [
-    114,
-    8
+    113,
+    7
    ],
    "action": "travel",
-   "prompt": "Read the signpost",
-   "label": "Signpost"
+   "label": "Town sign",
+   "prompt": "Use the town sign"
   },
   {
    "id": "ridge-lodge",
