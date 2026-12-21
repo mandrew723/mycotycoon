@@ -209,6 +209,7 @@ export interface GameState {
   // Coast towns (see src/game/towns.ts). Optional so older saves still load.
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
+  catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
   towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id

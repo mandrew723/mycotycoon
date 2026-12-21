@@ -214,7 +214,7 @@
     {
       "id": "town_level",
       "name": "A town grows",
-      "text": "{town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there.",
+      "text": "{town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there. If a town falls behind the others, its market pays more until it catches up.",
       "gotIt": true
     },
     {
@@ -278,8 +278,15 @@
     {
       "id": "member",
       "name": "Co-op member",
-      "text": "You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open.",
+      "text": "You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to raise your standing for better prices. The grain cart takes members to Hollis Bend once {valley_towns} are all town level {valley_level}.",
       "point": "fern-logyard",
+      "gotIt": true
+    },
+    {
+      "id": "valley_open",
+      "name": "The valley road opens",
+      "text": "{valley_towns} have all grown, so the grain cart is rolling! Hollis Bend is a farm valley down the road east of Fernhollow, with a grocer who buys by the crate.",
+      "point": "sign-valley",
       "gotIt": true
     },
     {

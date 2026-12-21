@@ -73,7 +73,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `tent` | A grow tent | Grow tent bought | Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
 | `shed` | The shed is open | Shed roof and door fixed | The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}). | General store | You buy any shed humidifier, fan or climate system |
 | `shed_sealed` | Shed walls sealed | Shed walls sealed | Sealed walls! The old cannery on the Port Bellows dock is for sale. It turns mushrooms into teas and dried packs. | Old cannery | Cannery bought |
-| `town_level` | A town grows | A town other than Port Bellows reaches level 2 (Port Bellows level 2 is told by `coast_open`) | {town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there. | – | Only Got it |
+| `town_level` | A town grows | A town other than Port Bellows reaches level 2 (Port Bellows level 2 is told by `coast_open`) | {town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there. If a town falls behind the others, its market pays more until it catches up. | – | Only Got it |
 | `road_closed` | A closed road | Retired (20 Dec): never shows. The sign panel already says what opens the road. | The road ahead is closed. The sign says what opens it, and the Journey tab keeps track. | – | Only Got it |
 
 ### 2d. Saltmere (chapter 2)
@@ -91,7 +91,8 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 |---|---|---|---|---|---|
 | `letter_ready` | Ready for Wren's letter | ✅ You've identified 3 different wild mushrooms yourself with the field guide (Andrew, 20 Dec), no letter yet | You've named {letter_ids} wild mushrooms yourself! Wren will want to hear about it. Visit her cottage in Port Bellows. | Wren's cottage | You get the letter |
 | `letter` | Wren's letter | You visit Wren after identifying 3 kinds yourself (she writes the letter) | Wren gave you a letter for Otis! With it, the gatekeeper will let you through the toll gate and up the River Road to Fernhollow. | River Road sign | You walk into Fernhollow, or read the open River Road sign |
-| `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to rise from Bronze to Gold standing for better prices. Members also ride the grain cart: the valley road to Hollis Bend is open. | Log yard | Log yard bought, or you read the open valley road sign |
+| `member` | Co-op member | Co-op share bought | You're a co-op member! Sell here, shop here, and buy the log yard east of the co-op. Keep selling here to raise your standing for better prices. The grain cart takes members to Hollis Bend once {valley_towns} are all town level {valley_level}. | Log yard | Log yard bought, or you read the open valley road sign |
+| `valley_open` | The valley road opens | ✅ You're a co-op member and Port Bellows, Saltmere, and Fernhollow are all town level 2 (Andrew, 21 Dec) | {valley_towns} have all grown, so the grain cart is rolling! Hollis Bend is a farm valley down the road east of Fernhollow, with a grocer who buys by the crate. | Valley road sign | You walk into Hollis Bend, or read the open valley road sign |
 | `logyard` | The log yard | Log yard bought | Logs take a while to start but fruit many times. Shiitake and pioppino notes are sold at the yard. | – | Only Got it |
 
 ### 2f. Hollis Bend (chapter 4)
@@ -201,14 +202,15 @@ The main path, then the side roads. Each arrow is one card.
 | Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch in the top bar) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
-**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft` → `hire_help` (next time outdoors). Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` (→ `hire_help` if this is your first second-town building) → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
+**Later chapters, in the usual order:** `two_kits` → `rack` → `tent` → `shed` (says if the coast bridge is still out) → `shed_sealed` → Port Bellows level 2: `coast_open` (one card for "town is growing" and "bridge fixed") → Saltmere welcome → `tess_asks` → `tess_done` → `permit` → `loft` → `hire_help` (next time outdoors). Field guide bought → identify 3 kinds yourself: `letter_ready` → visit Wren: `letter` → Fernhollow welcome → `member` → `logyard` (→ `hire_help` if this is your first second-town building) → Port Bellows, Saltmere, and Fernhollow all level 2: `valley_open` → Hollis Bend welcome → `booked` → `failed` or `certified` → `barn` → `contract`. A closed road's sign at any point: `road_closed` (once). Any other town reaching level 2: `town_level` (once).
 
 ## 4. Messages that are not cards (so cards don't repeat them)
 | Moment | Other message | Card |
 |---|---|---|
 | First walk into a town | Notebook line; the old pop-up shows only with tips off | Town welcome |
 | First wild find | Find note shows only with tips off | `first_wild` |
-| Road opens (letter, membership, bridge) | Pop-up line only with tips off; always in the notebook | `letter`, `member`, `coast_open` |
+| Road opens (letter, bridge, valley road) | Pop-up line only with tips off; always in the notebook | `letter`, `coast_open`, `valley_open` |
+| A town falls behind the biggest one | Morning-report line, once each time the gap grows; gold "+10% prices" at its market | `town_level` explains it (once) |
 | Town levels up | Sale result line + banner "now town level N" | `coast_open` (Port Bellows) or `town_level` (others) |
 | Goal reached | Goal banner + chime | `goals` (first time only: how to collect) |
 | Co-op rank up | Pop-up line | none (the `member` card mentions ranks) |
@@ -246,3 +248,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (market Buy):** the Port Bellows market's Hay cart button is now a Buy button in the bottom row. It opens a Buy list (src/data/marketBuy.json) with straw from Dell's hay cart for now.
 - **20 Dec (shops):** every shop (general store, co-op, shed, loft, log yard, barn, cannery) hides one-time items once bought; only kits and grain spawn stay on the shelf. A tab with nothing left disappears.
 - **21 Dec (v0.44.0):** ✅ Cinder Ridge (Q-72 step 1). New cards `ridge_hint`, `ridge_open`, `lodge_ask`, `lodge_supplier`, `audit_soon`, `audit_failed` and the Cinder Ridge welcome (6 pages); the ridge sign is a road-lock sign like the others; new badges.
+- **21 Dec (v0.48.0, Q-75):** ✅ the valley road now needs co-op membership and Port Bellows, Saltmere, and Fernhollow all at town level 2. New `valley_open` card; `member` no longer says the road is open; `town_level` explains the catch-up price.

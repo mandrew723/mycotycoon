@@ -4,7 +4,7 @@ import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
-import { addTownXp, demandScale, grocerBonus } from './townLevels';
+import { LEVELS, addTownXp, demandScale, grocerBonus, townLevel } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
 import type { Audit, BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
@@ -145,6 +145,29 @@ export function surgeFactor(s: GameState, m: MarketId, speciesId: string): numbe
   return u && u.day === s.day && u.market === m && u.speciesId === speciesId ? u.factor : 1;
 }
 
+// ---------- Catch-up price (Andrew, 21 Dec, Q-75: towns grow alongside each other) ----------
+
+/** What a market pays on top because its town is behind the biggest one you sell in (0.1 = 10% more). */
+export function catchUpBonus(s: GameState, m: MarketId): number {
+  const cfg = LEVELS.catchUp;
+  const selling = cfg.towns.filter((t) => t === 'port_bellows' || (t === 'saltmere' ? saltmere(s).permit : fernhollow(s).member));
+  if (!selling.includes(m)) return 0;
+  const behind = Math.max(...selling.map((t) => townLevel(s, t))) - townLevel(s, m);
+  return Math.min(cfg.max, behind * cfg.perLevel);
+}
+
+/** Morning: one line when a town has newly fallen behind (or further behind), so you hear about the better price. */
+function catchUpNews(s: GameState): string[] {
+  const cfg = LEVELS.catchUp;
+  const before = s.catchUpSeen ?? {};
+  const now: Record<string, number> = {};
+  for (const t of cfg.towns) now[t] = catchUpBonus(s, t);
+  s.catchUpSeen = now;
+  const fresh = cfg.towns.filter((t) => now[t] > (before[t] ?? 0));
+  return fresh.map((t) => cfg.news.replace('{town}', LEVELS.names[t]).replace('{percent}', String(Math.round(now[t] * 100))));
+}
+onMorning(catchUpNews);
+
 export function kg(grams: number) {
   return grams >= 1000 ? `${(grams / 1000).toFixed(1)} kg` : `${Math.round(grams)} g`;
 }
@@ -181,6 +204,8 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
   }
   // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
   if (m === 'fernhollow') total *= 1 + coopPriceBonus(s);
+  // Catch-up price: a town that's behind pays a little more until it has caught up
+  total *= 1 + catchUpBonus(s, m);
   return { value: Math.round(total), cheapGrams };
 }
 
