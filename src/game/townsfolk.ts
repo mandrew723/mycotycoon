@@ -4,7 +4,8 @@ import { oakUp } from './oak';
 import data from '../data/townsfolk.json';
 import { speciesName } from './forage';
 import { weekday, activeOrder } from './orders';
-import { weeklyOrder } from './towns';
+import { auditNotices, lodgeSupplier, weeklyOrder } from './towns';
+import { roadOpen } from './roads';
 import { townLevel } from './townLevels';
 import type { TownId } from './townLevels';
 import type { GameState } from './types';
@@ -12,7 +13,7 @@ import type { GameState } from './types';
 export interface Person {
   id: string;
   name: string;
-  town: string; // map area id: town, saltmere, fernhollow, hollisbend
+  town: string; // map area id: town, saltmere, fernhollow, hollisbend, cinderridge
   likes: string[];
   story: string[];
 }
@@ -39,8 +40,8 @@ interface Config {
 }
 
 export const FOLK = data as unknown as Config;
-const TOWN_NAMES: Record<string, string> = { town: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow', hollisbend: 'Hollis Bend' };
-const MARKET_OF: Record<string, string> = { town: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend' };
+const TOWN_NAMES: Record<string, string> = { town: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow', hollisbend: 'Hollis Bend', cinderridge: 'Cinder Ridge' };
+const MARKET_OF: Record<string, string> = { town: 'port_bellows', saltmere: 'saltmere', fernhollow: 'fernhollow', hollisbend: 'hollisbend', cinderridge: 'cinderridge' };
 export const FOLK_TOWNS = Object.keys(TOWN_NAMES);
 
 
@@ -98,11 +99,12 @@ function forecastDay(s: GameState, from: number, to: number, test: (d: GameState
   return undefined;
 }
 
-/** The step you haven't done yet, in order: Saltmere, Fernhollow, Hollis Bend. */
+/** The step you haven't done yet, in order: Saltmere, Fernhollow, Hollis Bend, Cinder Ridge. */
 function nextGateId(s: GameState): string | undefined {
   if (!s.towns?.saltmere?.trial) return 'saltmere';
   if (!s.towns?.fernhollow?.letter && !s.towns?.fernhollow?.member) return 'fernhollow';
   if (!s.towns?.hollisbend?.certified) return 'hollisbend';
+  if (!roadOpen(s, 'ridge')) return 'cinderridge';
   return undefined;
 }
 
@@ -145,6 +147,12 @@ function fittingHints(s: GameState, p: Person): [string, string][] {
   if (t?.booked !== undefined && !t.certified) add('inspection', H.inspection.lines!);
 
   if (oakUp(s) && H.oak) add('oak', H.oak.lines!);
+
+  // Cinder Ridge (21 Dec): the lodge, the auditors, and what's up the mountain
+  const ridgeUp = roadOpen(s, 'ridge');
+  if (ridgeUp && !lodgeSupplier(s) && H.lodge) add('lodge', H.lodge.lines!);
+  if (H.audit && auditNotices(s).length) add('audit', H.audit.lines!);
+  if (ridgeUp && H.ridgeLore) add('ridgeLore', H.ridgeLore.byTown?.[p.town] ?? H.ridgeLore.lines ?? []);
 
   const gate = H.nextGate.gates!.find((g) => g.id === nextGateId(s));
   if (gate && gate.town !== p.town) add('nextGate', gate.lines);

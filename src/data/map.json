@@ -1,5 +1,5 @@
 {
- "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'w' golden wheat field, 'g' dry golden grass, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s w g. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its town sign (Andrew, 20 Dec: signposts are for information only; each town's big town sign at its entrance is the fast travel point, 'map-townsign-*', 72x48, 3x2 tiles, lit from 6 PM). Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'miniMap.legs' are the minutes each stretch of road takes (a trip adds up the legs along the way, never less than fastTravelMinutes in economy.json), so a short hop like Hollis Bend to Fernhollow is quicker than the long way home. An object with a 'note' and no door says the note when tapped. An area with 'toX' is a box (from 'fromY' down to 'toY', or to the bottom), checked first, in the order listed: the headland, and up north the river road, the mossy woods and Fernhollow (added 17 Dec; the map grew 20 rows taller at the top for them). Headland forage spots appear on walkable tiles inside that box. 'prompt' is the button that appears when you stand at a building's door or in front of a sign (you tap it, or press Space/Enter, to go in or read it). 'mini' is where a place sits on the small signpost map (0-100 across, 0-100 down; the sea is along the bottom). 'miniMap.route' is the order of stops along the dotted road; 'landmarks' are extra spots drawn on the map once you've been to their area. Mossy-woods forage spots (chanterelles) appear on walkable tiles inside that box. 'miniMap.branches' are side roads off the main road, as pairs of stops (the river road from Port Bellows up to Fernhollow). HOLLIS BEND (added 18 Dec): the farm valley east of Fernhollow, columns 47 to 109 of rows 0 to 19 (a box area listed first). A road runs east from the log yard; a second road below it runs past the Pruitt farm, the barn, the grain elevator and the old oak. The barn and oak are only map notes for now (hooks for later).",
+ "_readme": "The walkable map. Each row is one line of 24x24 tiles (drawn 2x size). Legend: '.' grass, ',' tall grass, '*' flowers, '=' dirt path, 'c' cobblestones, 'b' bridge, 'd' dock, 's' sand, '~' water, 'w' golden wheat field, 'g' dry golden grass, 'T' tree, 'u' bush, 'o' rock, 'm' mossy log, 'f' fence, '#' under a building. You can walk on . , * = c b d s w g. Objects are buildings and signs; 'door' is the tile you stand on to use them. 'areas' names each stretch of the map from its 'fromX' column eastward (the woods, Port Bellows, the coast road, Saltmere); walking into an area for the first time unlocks fast travel to its town sign (Andrew, 20 Dec: signposts are for information only; each town's big town sign at its entrance is the fast travel point, 'map-townsign-*', 72x48, 3x2 tiles, lit from 6 PM). Forage spots appear on walkable woods tiles west of woodsToX (not on paths or the bridge). 'miniMap.legs' are the minutes each stretch of road takes (a trip adds up the legs along the way, never less than fastTravelMinutes in economy.json), so a short hop like Hollis Bend to Fernhollow is quicker than the long way home. An object with a 'note' and no door says the note when tapped. An area with 'toX' is a box (from 'fromY' down to 'toY', or to the bottom), checked first, in the order listed: the headland, and up north the river road, the mossy woods and Fernhollow (added 17 Dec; the map grew 20 rows taller at the top for them). Headland forage spots appear on walkable tiles inside that box. 'prompt' is the button that appears when you stand at a building's door or in front of a sign (you tap it, or press Space/Enter, to go in or read it). 'mini' is where a place sits on the small signpost map (0-100 across, 0-100 down; the sea is along the bottom). 'miniMap.route' is the order of stops along the dotted road; 'landmarks' are extra spots drawn on the map once you've been to their area. Town forage patches (20 Dec): 'forageBoxes' says where each town's own mushrooms come up (Saltmere's sea grass, the ferns and old forest around Fernhollow's mill, Hollis Bend's meadows and orchard edges): inside the box, on walkable tiles, skipping the tile letters in 'skip' and doors. Their finds and odds are in forage.json 'zones'. Mossy-woods forage spots (chanterelles) appear on walkable tiles inside that box. 'miniMap.branches' are side roads off the main road, as pairs of stops (the river road from Port Bellows up to Fernhollow). HOLLIS BEND (added 18 Dec): the farm valley east of Fernhollow, columns 47 to 109 of rows 0 to 19 (a box area listed first). A road runs east from the log yard; a second road below it runs past the Pruitt farm, the barn, the grain elevator and the old oak. The barn and oak are only map notes for now (hooks for later). CINDER RIDGE (21 Dec, Q-72 step 1): the mountain town east of Hollis Bend, columns 110 to 149 of rows 0 to 19 (a box area listed first; the map grew 40 columns wider, and the new columns below row 19 are only forest). The road runs east from Hollis Bend's end along row 8, through a 3-tile-tall gap in the trees where the rockslide blocks it (towns.json 'roads' ridge, column 107, rows 7 to 9). New tile letters: 'P' snowy pine (not walkable), 'x' burned ground (walkable), 'n' snow (walkable), 'r' a rock and 'y' a charred trunk on burned ground (not walkable). Buildings: the lodge, the trading post and the old mine entrance (a map note for now; the mine opens in step 2). The pine woods, the burned ridge (cols 142 to 147), the fir pasture (west of the path, rows 11 to 16) and the old orchard (east of the path) are areas only for now, filled in by steps 2 and 3.",
  "tileSize": 24,
  "stepMs": 150,
  "start": {
@@ -38,6 +38,10 @@
   "barn": [
    71,
    14
+  ],
+  "cinderridge": [
+   114,
+   8
   ]
  },
  "places": {
@@ -70,7 +74,8 @@
     32
    ],
    "mini": [
-    88, 58
+    88,
+    58
    ]
   },
   "fernhollow": {
@@ -80,7 +85,8 @@
     7
    ],
    "mini": [
-    65, 17
+    40,
+    8
    ]
   },
   "hollisbend": {
@@ -90,12 +96,50 @@
     8
    ],
    "mini": [
-    90, 17
+    62,
+    8
+   ]
+  },
+  "cinderridge": {
+   "name": "Cinder Ridge",
+   "tile": [
+    114,
+    8
+   ],
+   "mini": [
+    84,
+    8
    ]
   }
  },
  "miniMap": {
-  "legs": [["cabin", "town", 15], ["town", "saltmere", 30], ["town", "fernhollow", 35], ["fernhollow", "hollisbend", 25]],
+  "legs": [
+   [
+    "cabin",
+    "town",
+    15
+   ],
+   [
+    "town",
+    "saltmere",
+    30
+   ],
+   [
+    "town",
+    "fernhollow",
+    35
+   ],
+   [
+    "fernhollow",
+    "hollisbend",
+    25
+   ],
+   [
+    "hollisbend",
+    "cinderridge",
+    30
+   ]
+  ],
   "route": [
    "cabin",
    "town",
@@ -131,56 +175,60 @@
    [
     "fernhollow",
     "hollisbend"
+   ],
+   [
+    "hollisbend",
+    "cinderridge"
    ]
   ]
  },
  "rows": [
-  "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTT....*...,.~~.........*...,u........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTT........T*..~~####.......##...,.......TTTTTTTTTTTTTTTT.TTT.TT.T.TffffffffffffffffffffffffffffffffTTTTT",
-  "TTTTTTTT....##......~~####.......##..*##.,.....TT..................*.T.TTfggggggggggffwwwwwwwwwwwwwwwwwwf.TTTT",
-  "TTTTTTTT..,.##......~~####.,..........##*...,..TT.,..o........####.......fggggggggggffwwwwwwwwwwwwwwwwwwf..TTT",
-  "TTTTTTTT.*u..,......~~.cc.*...,............*T..TTT....*.##....####...###.fggggggggggffwwwwwwwwwwwwwwwwwwfTTTTT",
-  "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTT",
-  "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffffTTTTT",
-  "TTTTTTTT.........u*.~~,...ccccccccccccccc..==========================================================....TTTTT",
-  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.....TTTT",
-  "T,....mT,...,....mT,~~,TTTTTT,=.TTTT,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=fffffTTTT",
-  "T,...,....mT,...,...~~TTTTT,T.=,TT,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTT",
-  "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTT",
-  "T.,...umT,...,....mT~~.,..,..,=.,..,.,,..,..,TTTTT.....*..=...,.##.........*.....##............*..ww=wwwwfTTTT",
-  "TT,...,...umT,...,..bb=====================,TTTTT.........===========================================wwwwfTTTT",
-  "Tu..mT,...,...umT,..~~..,.,,..,..,..,..,,.=.TTTTTT......,.*.,........................,............wwwwwwwf.TTT",
-  "T..,.u..mT,...,...um~~TT,TTTTTT,TTTTTT,TT,=.T,TTTT..wwwwwwwwwwwwwwwTT..,...,..TTTT..gggggggggggggfffffffff.TTT",
-  "TmT,...,.u..mT,...,.~~,TTTTTT,TTTTTT,TTTT.=,TTTTT.T..TTTTT.TT.T..TTTTTTTT.TTT.T.TTTTTTT.TT.TTTT.TTTT.TT..TTTTT",
-  "T....mT,...,.u..mT,.~~TTTTT,TTTTTT,TTTTTT,=.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTT~~TTT,TTTTTT,TTTTTT,TT=TTT,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTT=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "T.,TT.TTTT..TT,u.TTT~~.TTTT.TTT.TTT,TTTTT.=,TTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTTTT,TT,TT,TT,TT,TT,TT,TT,TT,TT,TT",
-  "TT...........,.TTT,T~~T.TTT....................TTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT,,.............*.,.,.,.........T",
-  "T,.*.....,.m.TT.T,TT~~T,T,,T.u................uTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTTT,.,.,................*.,.,.,.T",
-  "Tu...###..##.T,T,TT.~~TTTuT..*.####........##..TTTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT,......*.,.,.,................T",
-  "TT...###..##*TTTTTu,~~,TTuTT...####...###..##..TTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTT..............*.,.,.,........T",
-  "TT.,.###.....TT,,,TT~~T.T,TT...####...###......T,TTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT.,.,.,................*.,.,.,T",
-  "T.*...=......TTTTTTT~~T.T,T......c.....c.......TTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTT.......*.c.,.,..c............T",
-  "T.....=.#..,.,..,TTT~~TT..TT.*...c.....c....fffT,,TTTTTTTTT,,TTTTTTTTT,,TTTTTTTT.........c.....*c,.,.,.......T",
-  "TT.o*.=...*..TT.TTT,~~TT,uu....cccc#cccccccc...TTTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TT*.,.ccccccccccccccccccc*.,.,.T",
-  "T.....=.......,,,...~~TTTTT....ccccccccccccc...TT,.,T,..T.u.T...To..T.*.T.,.T.......ccccccccccccccccccc......T",
-  "TuTTTT========.TT.TT~~T.T,.....ccccccccccccc.*.T..........*.,.,.,...................ccccccccccccccccccc......T",
-  "TTTTT,T.,.,,.=..u,T,~~TTT,====cccccccccccccc...=====================================ccccccccccccccccccc.*.,.,T",
-  "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T...*.,.,.,.....=..........*.,.,.....ccccccccccccccccccc......T",
-  "TTT,T.TT...T,=======bb=====T.##ccccccccccccc*..T......o....*.,.=.,....u......o..,...ccccccccccccccccccc,.....T",
-  "T.,TT.uTT.T..,,.,.TT~~,,..,..##ccccccccccccc...T,.,....u......o=...*.,.,.,....u...*.,.,.,....cc..........*.,.T",
-  "TT,Tu,TuT.,.TTT.T.T.~~,TTTTT..*.....c...##.....T....*.,.,.,....=......o....*.,.,..........*.,cc.,.....==.....T",
-  "Tu.u,TTTT,T.TTTTT,TT~~.,.TTTu.......c...##....uT..uu....u.o...u=.,.,u,....u......,...........cc...*.,.==,....T",
-  "T.TuTT,TTTT,TTTTTT.T~~T,uT.T........c..........Tssssss..,......=...*..,o,.sssssssssssssssssssddsssssssssssssss",
-  "TTTuT,TTT,TTT,TT.TTT~~.,TTssssssssssddssssssssssssss~~su.*....*=,,.....,.ssssss~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TT.,T,,.T,TT,TTu..Tu~~~~ss~~~~~~~~~~dd~~~~~~~~~~~~~~~~~s.,..,,.,.*,.u..,s~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TTTuT.,.T,.,TTTT.,TT~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~s...,,,*.,,,.s~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "TT,Tu,T.TTTTTT,uuTT,~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~s*o.,.,,us~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~",
-  "T,T,,TTT.TTT.T,u,TT.~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~",
-  "TTTTTTTTTTT.,T,uT.,T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+  "TTTTTTTTTT....*...,.~~.........*...,u........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+  "TTTTTTTT........T*..~~####.......##...,.......TTTTTTTTTTTTTTTT.TTT.TT.T.TffffffffffffffffffffffffffffffffTTTTTTTnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnPPP",
+  "TTTTTTTT....##......~~####.......##..*##.,.....TT..................*.T.TTfggggggggggffwwwwwwwwwwwwwwwwwwf.TTTTTT.nnnnnn.nnnnnn.nnnnnn.nnnnn###nnnnnPPP",
+  "TTTTTTTT..,.##......~~####.,..........##*...,..TT.,..o........####.......fggggggggggffwwwwwwwwwwwwwwwwwwf..TTTTT....##...####........##....###.....PPP",
+  "TTTTTTTT.*u..,......~~.cc.*...,............*T..TTT....*.##....####...###.fggggggggggffwwwwwwwwwwwwwwwwwwfTTTTTTT....##...####...###..##....###.....PPP",
+  "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTTTT.........####...###...*.....=.xxxxxxPP",
+  "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#........#...*.....................=*xrxxxxPP",
+  "TTTTTTTT.........u*.~~,...ccccccccccccccc..==================================================================================================.xxyxxrTT",
+  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
+  "T,....mT,...,....mT,~~,TTTTTT,=.TTTT,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
+  "T,...,....mT,...,...~~TTTTT,T.=,TT,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTTTTT..TT.T..T.*T.=..T..T..T..T...xxrxxxTT",
+  "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTTTT.TT..T..T..T..=...............xyxxrxTT",
+  "T.,...umT,...,....mT~~.,..,..,=.,..,.,,..,..,TTTTT.....*..=...,.##.........*.....##............*..ww=wwwwfTTTTTT..*...T.......=..T..T..T..T...xxxyxxTT",
+  "TT,...,...umT,...,..bb=====================,TTTTT.........===========================================wwwwfTTTTTTT..T..T..TT.T.=...............xrxxyxTT",
+  "Tu..mT,...,...umT,..~~..,.,,..,..,..,..,,.=.TTTTTT......,.*.,........................,............wwwwwwwf.TTTTT..T..T..T..T..=..T..T..T..T...yxxrxxTT",
+  "T..,.u..mT,...,...um~~TT,TTTTTT,TTTTTT,TT,=.T,TTTT..wwwwwwwwwwwwwwwTT..,...,..TTTT..gggggggggggggfffffffff.TTTTT*T..T..T.TT...=...............xxxxxxTT",
+  "TmT,...,.u..mT,...,.~~,TTTTTT,TTTTTT,TTTT.=,TTTTT.T..TTTTT.TT.T..TTTTTTTT.TTT.T.TTTTTTT.TT.TTTT.TTTT.TT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T....mT,...,.u..mT,.~~TTTTT,TTTTTT,TTTTTT,=.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTT~~TTT,TTTTTT,TTTTTT,TT=TTT,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTTTTTT=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.,TT.TTTT..TT,u.TTT~~.TTTT.TTT.TTT,TTTTT.=,TTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTTTT,TT,TT,TT,TT,TT,TT,TT,TT,TT,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT...........,.TTT,T~~T.TTT....................TTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT,,.............*.,.,.,.........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T,.*.....,.m.TT.T,TT~~T,T,,T.u................uTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTTT,.,.,................*.,.,.,.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "Tu...###..##.T,T,TT.~~TTTuT..*.####........##..TTTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT,......*.,.,.,................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT...###..##*TTTTTu,~~,TTuTT...####...###..##..TTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTTT..............*.,.,.,........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.,.###.....TT,,,TT~~T.T,TT...####...###......T,TTTTTTTTT,,TTTTTTTTT,,TTTTTTTTT.,.,.,................*.,.,.,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.*...=......TTTTTTT~~T.T,T......c.....c.......TTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TTT.......*.c.,.,..c............TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.....=.#..,.,..,TTT~~TT..TT.*...c.....c....fffT,,TTTTTTTTT,,TTTTTTTTT,,TTTTTTTT.........c.....*c,.,.,.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.o*.=...*..TT.TTT,~~TT,uu....cccc#cccccccc...TTTTTTT,,TTTTTTTTT,,TTTTTTTTT,,TT*.,.ccccccccccccccccccc*.,.,.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.....=.......,,,...~~TTTTT....ccccccccccccc...TT,.,T,..T.u.T...To..T.*.T.,.T.......ccccccccccccccccccc......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TuTTTT========.TT.TT~~T.T,.....ccccccccccccc.*.T..........*.,.,.,...................ccccccccccccccccccc......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTT,T.,.,,.=..u,T,~~TTT,====cccccccccccccc...=====================================ccccccccccccccccccc.*.,.,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTuTT.T,TTT,=,.....~~.,..=....ccccccccccccc...T...*.,.,.,.....=..........*.,.,.....ccccccccccccccccccc......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTT,T.TT...T,=======bb=====T.##ccccccccccccc*..T......o....*.,.=.,....u......o..,...ccccccccccccccccccc,.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.,TT.uTT.T..,,.,.TT~~,,..,..##ccccccccccccc...T,.,....u......o=...*.,.,.,....u...*.,.,.,....cc..........*.,.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT,Tu,TuT.,.TTT.T.T.~~,TTTTT..*.....c...##.....T....*.,.,.,....=......o....*.,.,..........*.,cc.,.....==.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "Tu.u,TTTT,T.TTTTT,TT~~.,.TTTu.......c...##....uT..uu....u.o...u=.,.,u,....u......,...........cc...*.,.==,....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.TuTT,TTTT,TTTTTT.T~~T,uT.T........c..........Tssssss..,......=...*..,o,.sssssssssssssssssssddsssssssssssssssTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTuT,TTT,TTT,TT.TTT~~.,TTssssssssssddssssssssssssss~~su.*....*=,,.....,.ssssss~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.,T,,.T,TT,TTu..Tu~~~~ss~~~~~~~~~~dd~~~~~~~~~~~~~~~~~s.,..,,.,.*,.u..,s~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTuT.,.T,.,TTTT.,TT~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~s...,,,*.,,,.s~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT,Tu,T.TTTTTT,uuTT,~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~s*o.,.,,us~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~dd~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T,T,,TTT.TTT.T,u,TT.~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTT.,T,uT.,T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
  ],
  "objects": [
   {
@@ -680,9 +728,112 @@
    "h": 2,
    "note": "A huge old oak at the edge of the orchard. Wren once said hen of the woods grows at its roots.",
    "label": "The old oak"
+  },
+  {
+   "id": "sign-ridge",
+   "sprite": "map-sign",
+   "x": 105,
+   "y": 7,
+   "w": 1,
+   "h": 1,
+   "door": [
+    105,
+    8
+   ],
+   "action": "ridgesign",
+   "prompt": "Read the Cinder Ridge sign",
+   "label": "Cinder Ridge"
+  },
+  {
+   "id": "sign-cinder",
+   "sprite": "map-sign",
+   "x": 114,
+   "y": 7,
+   "w": 1,
+   "h": 1,
+   "door": [
+    114,
+    8
+   ],
+   "action": "travel",
+   "prompt": "Read the signpost",
+   "label": "Signpost"
+  },
+  {
+   "id": "ridge-lodge",
+   "sprite": "map-lodge",
+   "x": 121,
+   "y": 4,
+   "w": 4,
+   "h": 3,
+   "door": [
+    122,
+    7
+   ],
+   "action": "lodge",
+   "prompt": "Go into the lodge",
+   "label": "Cinder Ridge lodge"
+  },
+  {
+   "id": "ridge-post",
+   "sprite": "map-tradingpost",
+   "x": 128,
+   "y": 5,
+   "w": 3,
+   "h": 2,
+   "door": [
+    129,
+    7
+   ],
+   "action": "tradingpost",
+   "prompt": "Go into the trading post",
+   "label": "Trading post"
+  },
+  {
+   "id": "ridge-cottage1",
+   "sprite": "map-house",
+   "x": 116,
+   "y": 4,
+   "w": 2,
+   "h": 2,
+   "note": "A mountain cottage with a woodpile taller than the door. Smoke curls from the chimney.",
+   "label": "A cottage"
+  },
+  {
+   "id": "ridge-cottage2",
+   "sprite": "map-house-blue",
+   "x": 133,
+   "y": 4,
+   "w": 2,
+   "h": 2,
+   "note": "A cottage with snow still on the roof. A pair of muddy boots waits on the step.",
+   "label": "A cottage"
+  },
+  {
+   "id": "ridge-mine",
+   "sprite": "map-mine",
+   "x": 139,
+   "y": 3,
+   "w": 3,
+   "h": 3,
+   "door": [
+    140,
+    6
+   ],
+   "action": "mine",
+   "prompt": "Look at the old mine",
+   "label": "The old mine"
   }
  ],
  "areas": [
+  {
+   "id": "cinderridge",
+   "fromX": 110,
+   "toX": 149,
+   "fromY": 0,
+   "toY": 19,
+   "name": "Cinder Ridge"
+  },
   {
    "id": "hollisbend",
    "fromX": 47,
@@ -745,8 +896,26 @@
  ],
  "woodsToX": 28,
  "forageBoxes": {
-  "saltmere": { "fromX": 80, "toX": 108, "fromY": 22, "toY": 37, "skip": "=sbcd" },
-  "fernhollow": { "fromX": 8, "toX": 45, "fromY": 1, "toY": 9, "skip": "=sbcd" },
-  "hollisbend": { "fromX": 47, "toX": 108, "fromY": 3, "toY": 16, "skip": "=sbcdwgf" }
+  "saltmere": {
+   "fromX": 80,
+   "toX": 108,
+   "fromY": 22,
+   "toY": 37,
+   "skip": "=sbcd"
+  },
+  "fernhollow": {
+   "fromX": 8,
+   "toX": 45,
+   "fromY": 1,
+   "toY": 9,
+   "skip": "=sbcd"
+  },
+  "hollisbend": {
+   "fromX": 47,
+   "toX": 108,
+   "fromY": 3,
+   "toY": 16,
+   "skip": "=sbcdwgf"
+  }
  }
 }

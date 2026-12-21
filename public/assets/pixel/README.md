@@ -21,7 +21,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-logyard.png / map-logyard-fixed.png | 48x48 | | map: Fernhollow log yard (fixed once you buy it) |
 | gear-humidifier.png | 36x48 | | grow screen, once owned |
 | gear-fan.png | 36x36 | | grow screen, once owned |
-| map-tiles.png | 16 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend) | map |
+| map-tiles.png | 21 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend), snowy pine, burned ground, snow, rock on burn, charred trunk (Cinder Ridge, frames 16-20) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map (Cinder Ridge's is waiting for that town to merge) |
@@ -32,9 +32,13 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | title-bg.png 480x270, title-logo.png 240x72 | | | title screen |
 | map-cannery.png / map-cannery-fixed.png 96x72, map-apothecary.png 48x48 | | | map (cannery fixed once bought) |
 | map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48, map-feedstore.png 72x48 | | | map: Hollis Bend farm valley |
-| map-folk.png | 10 rows x 12 frames of 24x32 (288x320) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty); each row same order as map-player | map: wandering townsfolk |
+| map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are art #86); each row same order as map-player | map: wandering townsfolk |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
-| portraits-staff.png | 4 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json) | Hire help |
+| portraits-staff.png | 8 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87)) | Hire help |
+| map-lodge.png | 96x72 | Cinder Ridge lodge | map |
+| map-tradingpost.png | 72x48 | Cinder Ridge trading post | map |
+| map-mine.png | 72x72 | old mine entrance | map |
+| map-rockslide.png | 2 frames of 48x48 (96x48) | rockslide blocker on the ridge road | map |
 | portrait-ida.png / portrait-wren.png / portrait-player.png | 64x64 | | apothecary, Wren's cottage; player portrait not used yet |
 | chore-items.png | 11 x 36x36 | straw bundle, chopped straw, jar, labelled jar, kitchen scraps, fish crate, log, compost lump, faded patch, fresh paint, crumbs | chore mini-games |
 | chore-targets.png | 5 x 140x115 | soak bucket, shelf, dock cart, woodpile, compost heap | chore mini-games (carry) |
@@ -64,3 +68,6 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
 | map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |
 | map-farmgate.png | 96x48 | 2 frames of 48x48: shut gate, swung open | road lock, valley road to Hollis Bend (art request #66) |
+
+| portrait-bea.png | 64x64 | Bea, the Cinder Ridge lodge chef (art #88), shown on her desk | map |
+| mush-*.png (11 inland cards) | 48x48 | amethyst deceiver, bitter oyster, black trumpet, bleeding tooth, cauliflower, devil's fingers, giant puffball, Grumpus, lobster, phoenix oyster, wine cap (art #76-78) | everywhere |

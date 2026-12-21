@@ -1,5 +1,5 @@
 {
-  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses. FERNHOLLOW (Andrew, 17 Dec: chapter 3, the first inland town): a mill village up the river road, north of Port Bellows. Its market is the river co-op, run by Otis out of the old mill. To sell there you need Wren's letter of introduction (Andrew, 20 Dec: she writes it once you have identified 'letter.selfIds' different wild mushrooms yourself with the field guide's ID puzzle; it used to be 5 she had confirmed), then a co-op membership share ('membership.price'). All numbers are guesses. Shiitake and pioppino (17 Dec, guesses): the Fernhollow co-op takes the most of both, since they're grown up the river. HOLLIS BEND (18 Dec, chapter 4, step 1; all numbers are guesses): the farm valley east of Fernhollow. 'office': the county office. Pay 'certificate.price' once and the inspector comes the next morning; if no grow spot in any room has mold that morning you pass and are certified for good. If there's mold she books herself again 'retryDays' later at no cost (never charged twice). 'grocer': the wholesale grocer buys GROWN mushrooms only (no wild finds, food safety), by the crate ('crateGrams'), with no daily limit, and every crate pays 'priceFactor' times the normal price (grades still count, no demand spikes). Only certified growers can sell there. 'feedStore': sells the same stock as the general store and the co-op. THE BARN (18 Dec, guesses): cremini, portobello and golden oyster are small at the coast and inland markets (the grocer takes any amount): cremini 600 g in Port Bellows, 400 g in Saltmere and Fernhollow; golden oyster 600 g in Port Bellows and Saltmere, 400 g in Fernhollow; portobello (my guess, not in the brief) 300 g everywhere. CONTRACTS (19 Dec, build brief step 4, all guesses): once you're certified, every 'offerWeekday' Gus at the Hollis grocer offers a contract: 'crates' crates of one mushroom you grow (cremini once you own the barn, otherwise any mushroom you have the growing guide for), due 'dueWeekday'. It pays every crate at 'payFactor' times its value (1 = the full price, not the grocer's usual share), plus 'streakBonus' (0.1 = +10%) for each contract in a row delivered on time, up to 'maxBonus'. Each contract in a streak asks for 'stepCrates' more crates, starting at 'startCrates', up to 'maxCrates'. Missing one costs nothing: the streak goes back to zero and the next one is smaller. TOWN LEVELS (19 Dec, Q-55, guesses): each market town has a level from 1 to 5. Money you earn selling at its market (or the grocer) plus orders delivered there fills it; 'thresholds' are the totals for levels 2, 3, 4 and 5. Each level above 1 raises that market's full-price limits ('max' and 'perDay') by 'demandPerLevel' (0.25 = 25%), and the Hollis grocer pays 'grocerPerLevel' more of the price (0.02 = 2%). 'news' is the line in your notebook when a town grows ({level} becomes the new level). LOCKED ROADS (20 Dec, Q-66, guesses): each road to the next town is blocked just past its signpost until you have its key: 'needs' is a town level (\"townLevel\": [town, level]), Wren's letter (\"letter\": true) or co-op membership (\"member\": \"fernhollow\"). 'blocks' are the road tiles the blocker stands on (it must seal the whole road, see map.json); 'label' is what the blocker says; 'closed'/'open' are the first line on the signpost ({need} is the level or number of mushrooms, {now} where you are); 'news' is the line shown when the road opens. A town you have already walked to keeps its road open, whatever the key. CO-OP RANKS (Andrew, 20 Dec, Q-67: a reason to sell at the co-op once you've paid the share; ranks, but standing must drop if you stop selling there; numbers are guesses): every dollar you make selling at the co-op is a standing point, and every morning points shrink by 'fadePerDay' (0.1 = 10%, so a week away loses about half). Each rank in 'list' starts at 'points'. 'priceBonus' (0.05 = the co-op pays you 5% more for everything) and 'demandBonus' (0.25 = the co-op takes 25% more of each mushroom at full price) apply while you hold the rank. Standing goes back down through the ranks as points fade, with a line in the morning report.",
+  "_readme": "Towns along the coast, and how much each market will buy. Change numbers here to rebalance; no coding needed. Port Bellows' market hours and the mushroom prices are in economy.json; Saltmere's are here. DEMAND (Andrew, 16 Dec: demand is the real limit): each market pays full price for only so much of each grown mushroom. 'max' is the most it will take at full price when it's had a rest, and 'perDay' is how much of that comes back each morning. Past that, it pays 'overflowFactor' of the price (0.5 = half). Wild finds and orders don't count against demand. SALTMERE (16 Dec): the harbour town up the coast road, where Marge's sister Tess runs a café. To sell at its market you first fill Tess's trial order (any mushroom you grow, at 'minGrade' or better, paid at 'payFactor' times the grade A price), then buy a stall permit. All numbers are guesses. TESS'S WEEKLY ORDER (16 Dec, step 2): once you own the chestnut notes, Tess wants 'grams' of chestnuts at 'minGrade' or better each week, due on 'dueWeekday' (at least 'minDays' away), paid at 'payFactor' times the grade A price. Hand it in at the café. A new one starts the day after one is delivered or missed; missing one costs nothing (see Q-34). DEMAND SPIKES (Andrew, 17 Dec): some mornings one market wants one mushroom more than usual. The morning news says so, and for that day only buyers there pay 'priceFactor' times the normal price for it (full-price and overflow alike). Most spikes pay 'priceFactor'; 'bigChance' of them (0.2 = 1 in 5) are big days paying 'bigFactor' instead (Andrew, 17 Dec). 'chancePerDay' is how often a spike happens (0.4 = about 2 days in 5); it picks one market you can sell at and one mushroom from 'species' that you know how to grow. Chance and which mushrooms are guesses. FERNHOLLOW (Andrew, 17 Dec: chapter 3, the first inland town): a mill village up the river road, north of Port Bellows. Its market is the river co-op, run by Otis out of the old mill. To sell there you need Wren's letter of introduction (Andrew, 20 Dec: she writes it once you have identified 'letter.selfIds' different wild mushrooms yourself with the field guide's ID puzzle; it used to be 5 she had confirmed), then a co-op membership share ('membership.price'). All numbers are guesses. Shiitake and pioppino (17 Dec, guesses): the Fernhollow co-op takes the most of both, since they're grown up the river. HOLLIS BEND (18 Dec, chapter 4, step 1; all numbers are guesses): the farm valley east of Fernhollow. 'office': the county office. Pay 'certificate.price' once and the inspector comes the next morning; if no grow spot in any room has mold that morning you pass and are certified for good. If there's mold she books herself again 'retryDays' later at no cost (never charged twice). 'grocer': the wholesale grocer buys GROWN mushrooms only (no wild finds, food safety), by the crate ('crateGrams'), with no daily limit, and every crate pays 'priceFactor' times the normal price (grades still count, no demand spikes). Only certified growers can sell there. 'feedStore': sells the same stock as the general store and the co-op. THE BARN (18 Dec, guesses): cremini, portobello and golden oyster are small at the coast and inland markets (the grocer takes any amount): cremini 600 g in Port Bellows, 400 g in Saltmere and Fernhollow; golden oyster 600 g in Port Bellows and Saltmere, 400 g in Fernhollow; portobello (my guess, not in the brief) 300 g everywhere. CONTRACTS (19 Dec, build brief step 4, all guesses): once you're certified, every 'offerWeekday' Gus at the Hollis grocer offers a contract: 'crates' crates of one mushroom you grow (cremini once you own the barn, otherwise any mushroom you have the growing guide for), due 'dueWeekday'. It pays every crate at 'payFactor' times its value (1 = the full price, not the grocer's usual share), plus 'streakBonus' (0.1 = +10%) for each contract in a row delivered on time, up to 'maxBonus'. Each contract in a streak asks for 'stepCrates' more crates, starting at 'startCrates', up to 'maxCrates'. Missing one costs nothing: the streak goes back to zero and the next one is smaller. TOWN LEVELS (19 Dec, Q-55, guesses): each market town has a level from 1 to 5. Money you earn selling at its market (or the grocer) plus orders delivered there fills it; 'thresholds' are the totals for levels 2, 3, 4 and 5. Each level above 1 raises that market's full-price limits ('max' and 'perDay') by 'demandPerLevel' (0.25 = 25%), and the Hollis grocer pays 'grocerPerLevel' more of the price (0.02 = 2%). 'news' is the line in your notebook when a town grows ({level} becomes the new level). LOCKED ROADS (20 Dec, Q-66, guesses): each road to the next town is blocked just past its signpost until you have its key: 'needs' is a town level (\"townLevel\": [town, level]), Wren's letter (\"letter\": true) or co-op membership (\"member\": \"fernhollow\"). 'blocks' are the road tiles the blocker stands on (it must seal the whole road, see map.json); 'label' is what the blocker says; 'closed'/'open' are the first line on the signpost ({need} is the level or number of mushrooms, {now} where you are); 'news' is the line shown when the road opens. A town you have already walked to keeps its road open, whatever the key. CO-OP RANKS (Andrew, 20 Dec, Q-67: a reason to sell at the co-op once you've paid the share; ranks, but standing must drop if you stop selling there; numbers are guesses): every dollar you make selling at the co-op is a standing point, and every morning points shrink by 'fadePerDay' (0.1 = 10%, so a week away loses about half). Each rank in 'list' starts at 'points'. 'priceBonus' (0.05 = the co-op pays you 5% more for everything) and 'demandBonus' (0.25 = the co-op takes 25% more of each mushroom at full price) apply while you hold the rank. Standing goes back down through the ranks as points fade, with a line in the morning report. CINDER RIDGE (21 Dec, Q-72 step 1, Andrew's decisions of 20 Dec; every number is a guess): the mountain town at the end of the road, east of Hollis Bend. THE ROAD: a rockslide blocks it until you have delivered 'needs.contracts' of Gus's weekly contracts on time (they need not be in a row; Andrew wanted 3 to 5, so it starts at 3 and is easy to raise here). THE LODGE (Bea, the chef): she only buys from proven suppliers. To become one, hand over everything at once: 'gate.kinds' different mushrooms, each at least grade 'gate.minGrade', 'gate.grams' grams of each, and you must already hold the Hollis Bend food-safety certificate. Grown and wild finds both count. It pays the lodge price for them. Once you're a supplier the lodge is a luxury market: it pays 'market.priceFactor' times the normal price, but at that price only takes 'market.fullGrams' grams a day of each kind ('market.perDay' comes back each morning; a bigger town takes more); past that the usual overflow share applies. Wild and rare finds get 'market.rareBonus' extra. It's a restaurant, so it's a delivery spot more than a stall. THE TRADING POST: the same stock as the general store. AUDITS ('audits', Andrew, 20 Dec): Gus and Bea each audit your food safety every 'everyDays' days, on their own clocks. 'warnDays' days before, the morning report, a small banner and the Orders page say when the auditor comes. The check is the same as Inspector Maple's: no mold in any grow spot you own on that morning. A pass sets the next audit 'everyDays' days away. A fail means that buyer won't buy from you for 'banDays' days (no sales, no Gus contract offered or due, and that week isn't counted as missed), then audits again, free. Your certificate and contract streak stay safe. Gus's clock starts the first morning he is on the books (30 days after you're certified, or after the update for older saves); Bea's starts the day you become her supplier. The ridge road (needs.contracts) opens by Gus's contracts.",
   "overflowFactor": 0.5,
   "surges": {
     "chancePerDay": 0.4,
@@ -130,7 +130,8 @@
         "max": 400,
         "perDay": 150
       }
-    }
+    },
+    "cinderridge": {}
   },
   "saltmere": {
     "market": {
@@ -210,10 +211,34 @@
     "ranks": {
       "fadePerDay": 0.1,
       "list": [
-        { "id": "member", "name": "Member", "points": 0, "priceBonus": 0, "demandBonus": 0 },
-        { "id": "bronze", "name": "Bronze", "points": 300, "priceBonus": 0.05, "demandBonus": 0.25 },
-        { "id": "silver", "name": "Silver", "points": 900, "priceBonus": 0.1, "demandBonus": 0.5 },
-        { "id": "gold", "name": "Gold", "points": 2000, "priceBonus": 0.15, "demandBonus": 0.75 }
+        {
+          "id": "member",
+          "name": "Member",
+          "points": 0,
+          "priceBonus": 0,
+          "demandBonus": 0
+        },
+        {
+          "id": "bronze",
+          "name": "Bronze",
+          "points": 300,
+          "priceBonus": 0.05,
+          "demandBonus": 0.25
+        },
+        {
+          "id": "silver",
+          "name": "Silver",
+          "points": 900,
+          "priceBonus": 0.1,
+          "demandBonus": 0.5
+        },
+        {
+          "id": "gold",
+          "name": "Gold",
+          "points": 2000,
+          "priceBonus": 0.15,
+          "demandBonus": 0.75
+        }
       ],
       "words": {
         "up": "Otis writes a new word next to your name in the green ledger: {rank}! Your co-op standing went up.",
@@ -282,8 +307,22 @@
       "town": "saltmere",
       "name": "Coast Road",
       "sign": "sign-coast",
-      "blocks": [[47, 32], [47, 39]],
-      "needs": { "townLevel": ["port_bellows", 2] },
+      "blocks": [
+        [
+          47,
+          32
+        ],
+        [
+          47,
+          39
+        ]
+      ],
+      "needs": {
+        "townLevel": [
+          "port_bellows",
+          2
+        ]
+      },
       "there": "Saltmere has a harbour market and Tess's café, where Marge's sister cooks. The old net loft by the harbour grows chestnuts in the cool sea air, and shaggy manes pop up in the sea grass on the headland.",
       "meanwhile": "Meanwhile, every mushroom you sell and every order you fill in Port Bellows helps the town grow.",
       "label": "Bridge out",
@@ -297,8 +336,15 @@
       "town": "fernhollow",
       "name": "River Road",
       "sign": "sign-river",
-      "blocks": [[42, 20]],
-      "needs": { "letter": true },
+      "blocks": [
+        [
+          42,
+          20
+        ]
+      ],
+      "needs": {
+        "letter": true
+      },
       "there": "Fernhollow's river co-op buys your mushrooms and sells you supplies. The log yard grows special mushrooms on logs, and the mossy woods across the river are a foraging spot.",
       "meanwhile": "Meanwhile, buy the Pocket field guide at the general store. Once Wren has checked a kind of mushroom twice, you can identify the next one you find yourself.",
       "label": "Toll gate",
@@ -312,8 +358,23 @@
       "town": "hollisbend",
       "name": "Valley road",
       "sign": "sign-valley",
-      "blocks": [[47, 7], [47, 8], [47, 9]],
-      "needs": { "member": "fernhollow" },
+      "blocks": [
+        [
+          47,
+          7
+        ],
+        [
+          47,
+          8
+        ],
+        [
+          47,
+          9
+        ]
+      ],
+      "needs": {
+        "member": "fernhollow"
+      },
       "there": "Hollis Bend has a wholesale grocer who buys by the crate, a county office, and a feed and seed store. The big barn grows cremini and portobello, and an old oak by the road drops hen of the woods now and then.",
       "meanwhile": "Meanwhile, walk up the river road to Fernhollow and join the co-op there.",
       "label": "Farm gate",
@@ -322,6 +383,36 @@
       "closed": "Road closed: the grain cart goes down to Hollis Bend every morning, and members of the Fernhollow river co-op ride along ({now}).",
       "open": "Road open: co-op members ride the grain cart down the valley road.",
       "news": "Members ride the grain cart: the valley road to Hollis Bend is open."
+    },
+    "ridge": {
+      "town": "cinderridge",
+      "name": "Ridge road",
+      "sign": "sign-ridge",
+      "blocks": [
+        [
+          107,
+          7
+        ],
+        [
+          107,
+          8
+        ],
+        [
+          107,
+          9
+        ]
+      ],
+      "needs": {
+        "contracts": 3
+      },
+      "there": "Cinder Ridge is a cold mountain town on an old mining slope. The lodge's chef buys only the very best, the old mine is boarded up, and the foothills hide something buried under the trees.",
+      "meanwhile": "Meanwhile, Gus at the Hollis Bend grocer offers a contract every Monday. Deliver them on time (they don't have to be in a row).",
+      "label": "Rockslide",
+      "look": "rockslide",
+      "note": "A rockslide blocks the mountain road. A sign says: Closed. The county clears it for growers who supply the valley.",
+      "closed": "Road closed: a rockslide. The county clears it for growers who supply the valley. Gus contracts delivered on time: {now} of {need}.",
+      "open": "Road open: the county cleared the rockslide.",
+      "news": "The county has cleared the rockslide! The mountain road to Cinder Ridge is open, east of Hollis Bend."
     }
   },
   "townLevels": {
@@ -337,13 +428,87 @@
       "port_bellows": "Port Bellows",
       "saltmere": "Saltmere",
       "fernhollow": "Fernhollow",
-      "hollisbend": "Hollis Bend"
+      "hollisbend": "Hollis Bend",
+      "cinderridge": "Cinder Ridge"
     },
     "news": {
       "port_bellows": "Port Bellows is growing (town level {level})! New faces at the farmers' market, and they want more mushrooms.",
       "saltmere": "More folks are moving to Saltmere (town level {level}). The harbour market wants more mushrooms now.",
       "fernhollow": "Fernhollow is growing (town level {level}). Otis says the co-op can take more of everything now.",
-      "hollisbend": "Hollis Bend is growing (town level {level}). Gus can pay a little more per crate now."
+      "hollisbend": "Hollis Bend is growing (town level {level}). Gus can pay a little more per crate now.",
+      "cinderridge": "Cinder Ridge is growing (town level {level}). Bea says the lodge can take more of the good stuff now."
+    }
+  },
+  "cinderridge": {
+    "lodge": {
+      "name": "Cinder Ridge lodge",
+      "owner": "Bea",
+      "openHour": 11,
+      "closeHour": 21,
+      "hello": "\"Welcome to the lodge. Bea. I cook, I choose the menu, and I choose who supplies it.\"",
+      "gate": {
+        "kinds": 3,
+        "grams": 500,
+        "minGrade": "A",
+        "ask": "Bea wipes her hands and studies you. \"A tasting is a matter of taste, so I want variety: three different mushrooms, all grade A, 500 grams of each, all delivered at once. And the county's food-safety certificate. Then I'll know you're serious.\"",
+        "needCertificate": "Bea taps the counter. \"No food-safety certificate, no supplier. The county office in Hollis Bend will give you one.\"",
+        "thanks": "Bea tastes each one in turn, saying nothing. Then she nods. \"Fine. You're my supplier. Bring me the good ones whenever you have them.\"",
+        "short": "Bea needs three different kinds, each grade A, {grams} g of each, handed over together. You have {ready} of {kinds} kinds ready."
+      },
+      "market": {
+        "priceFactor": 1.6,
+        "fullGrams": 300,
+        "perDay": 300,
+        "rareBonus": 0.2
+      },
+      "vendorLines": [
+        "Bea tastes a mushroom raw, frowns, tastes it again and says: \"Hm. Good.\" From Bea, that is a parade.",
+        "A guest at the corner table looks up at the smell of your mushrooms and asks the waiter what's on the menu tonight.",
+        "\"The ridge hikers eat like horses,\" Bea says, \"and the rich ones tip like kings.\"",
+        "Bea writes something in her little black book. You decide not to ask what."
+      ],
+      "after": [
+        "Bea: \"Rare finds sell best up here. People come all the way up the mountain for something they've never tasted.\"",
+        "Bea: \"I only buy what I'd put on my own plate. Bring me grade A and we'll get along.\"",
+        "Bea: \"There's an old mine up the slope. Cold, dark, steady. Mushrooms love that kind of place.\"",
+        "Bea: \"Something buried under the trees on the foothills fetches more than gold in my kitchen. I'll say no more.\""
+      ],
+      "banned": "Bea won't buy from you until day {day}. \"Clean up, then we'll talk. My auditor comes back that morning.\"",
+      "closedGate": "The lodge kitchen is closed. Bea is open {hours}."
+    },
+    "tradingPost": {
+      "name": "Ridge trading post",
+      "openHour": 7,
+      "closeHour": 18,
+      "owner": "the trading post keeper",
+      "hello": "\"Rope, lantern oil and everything in between. Mushroom kits too, if that's your thing.\""
+    },
+    "mine": {
+      "note": "The old mine entrance. Boarded up, with a cold breath coming through the cracks. A sign says: Lodge suppliers only."
+    },
+    "houseNote": "A mountain cottage with a woodpile taller than the door. Smoke curls from the chimney."
+  },
+  "audits": {
+    "everyDays": 30,
+    "warnDays": 2,
+    "banDays": 7,
+    "gus": {
+      "who": "Gus",
+      "place": "the Hollis grocer",
+      "warn": "Gus's auditor visits on {weekday} (day {day}). Keep every grow space free of mold.",
+      "pass": "Gus's auditor came by at dawn, looked over every grow space, and gave a thumbs up. \"Spotless. Same time next month.\"",
+      "fail": "Gus's auditor came by at dawn and found mold in {room}. Gus won't buy from you until day {day}. Your certificate and contract streak are safe, and she'll look again that morning.",
+      "banned": "Gus can't take your mushrooms until day {day}. \"Clean up, then we'll talk,\" he says. No contracts either, and the week doesn't count as missed.",
+      "short": "the Hollis grocer"
+    },
+    "bea": {
+      "who": "Bea",
+      "place": "the lodge",
+      "warn": "Bea's auditor visits on {weekday} (day {day}). Keep every grow space free of mold.",
+      "pass": "Bea's auditor came by at dawn, checked every grow space and left a note: \"Impeccable.\" Bea will keep buying.",
+      "fail": "Bea's auditor came by at dawn and found mold in {room}. Bea won't buy from you until day {day}. Your certificate is safe, and she'll look again that morning.",
+      "banned": "Bea won't buy from you until day {day}.",
+      "short": "the lodge"
     }
   }
 }

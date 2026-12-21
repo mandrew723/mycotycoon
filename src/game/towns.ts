@@ -2,14 +2,14 @@
 // All numbers live in src/data/towns.json.
 import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
-import { speciesName } from './forage';
+import { findConfig, speciesName } from './forage';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
 import { addTownXp, demandScale, grocerBonus } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
-import type { BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
+import type { Audit, BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
 
-export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend';
+export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge';
 
 interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
@@ -45,17 +45,33 @@ interface TownsConfig {
     };
     feedStore: Hours & { name: string; owner: string; hello: string };
   };
+  cinderridge: {
+    lodge: Hours & {
+      name: string; owner: string; hello: string; vendorLines: string[]; after: string[]; banned: string; closedGate: string;
+      gate: { kinds: number; grams: number; minGrade: Grade; ask: string; needCertificate: string; thanks: string; short: string };
+      market: { priceFactor: number; fullGrams: number; perDay: number; rareBonus: number };
+    };
+    tradingPost: Hours & { name: string; owner: string; hello: string };
+    mine: { note: string };
+  };
+  audits: {
+    everyDays: number; warnDays: number; banDays: number;
+    gus: AuditWords; bea: AuditWords;
+  };
 }
+interface AuditWords { who: string; place: string; warn: string; pass: string; fail: string; banned: string; short: string }
 
 export const TOWNS = townsData as unknown as TownsConfig;
 export const SALT = TOWNS.saltmere;
 export const FERN = TOWNS.fernhollow;
 export const HOLLIS = TOWNS.hollisbend;
+export const RIDGE = TOWNS.cinderridge;
+export const AUDITS = TOWNS.audits;
 
 // ---------- Opening hours ----------
 
 export function marketHours(m: MarketId): Hours & { name: string; vendorLines: string[] } {
-  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : ECON.market;
+  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
 }
 
 export function isOpenAt(h: Hours, minutes: number) {
@@ -70,7 +86,8 @@ export function hoursOf(h: Hours) {
 
 /** Grams of a mushroom this market still buys at full price today. Undefined = no limit (wild finds). */
 export function demandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
-  const base = TOWNS.demand[m]?.[speciesId];
+  // The lodge takes the same small amount of every kind at its luxury price
+  const base = m === 'cinderridge' ? { max: RIDGE.lodge.market.fullGrams, perDay: RIDGE.lodge.market.perDay } : TOWNS.demand[m]?.[speciesId];
   if (!base) return undefined;
   // A bigger town (town level) takes more at full price
   // Co-op rank (Q-67): Otis takes more from members in good standing
@@ -86,14 +103,15 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
   s.demand ??= {};
   // Bring every species up to today first, so the recovery isn't counted twice
   const left: Record<string, number> = {};
-  for (const id of Object.keys(TOWNS.demand[m] ?? {})) left[id] = demandLeft(s, m, id) ?? 0;
+  const ids = new Set([...Object.keys(TOWNS.demand[m] ?? {}), ...Object.keys(s.demand[m]?.left ?? {})]); // (the lodge has no fixed list: it remembers each kind sold)
+  for (const id of ids) left[id] = demandLeft(s, m, id) ?? 0;
   left[speciesId] = Math.max(0, (left[speciesId] ?? 0) - grams);
   s.demand[m] = { day: s.day, left };
 }
 
 // ---------- Demand spikes ----------
 
-const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow', hollisbend: 'Hollis Bend' };
+const TOWN_NAMES: Record<MarketId, string> = { port_bellows: 'Port Bellows', saltmere: 'Saltmere', fernhollow: 'Fernhollow', hollisbend: 'Hollis Bend', cinderridge: 'Cinder Ridge' };
 
 /**
  * Each morning, maybe one market wants one mushroom more than usual, for that day only.
@@ -156,7 +174,7 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) * (m === 'cinderridge' ? lodgeFactor(lot) : 1) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);
@@ -381,6 +399,7 @@ export function inspectionMorning(s: GameState): string[] {
   if (!moldy.length) {
     t.certified = true;
     t.booked = undefined;
+    t.audit ??= { next: s.day + AUDITS.everyDays }; // Gus's 30-day audit clock starts with the certificate
     log(s, o.pass);
     return [o.pass];
   }
@@ -409,6 +428,15 @@ export function contract(s: GameState): GrocerContract | undefined {
 /** Contracts delivered on time in a row. */
 export function contractStreak(s: GameState): number {
   return s.towns?.hollisbend?.contractStreak ?? 0;
+}
+
+/**
+ * Gus's contracts delivered on time, in all (never reset). It opens the Cinder Ridge road (Andrew, 20 Dec).
+ * Saves from before this counter start from the streak they already have.
+ */
+export function contractsDone(s: GameState): number {
+  const t = s.towns?.hollisbend;
+  return t?.contractsDone ?? t?.contractStreak ?? 0;
 }
 
 /** The bonus share for the next contract delivered (0.2 = +20%). */
@@ -476,6 +504,8 @@ function contractSpecies(s: GameState): string | undefined {
 function contractMorning(s: GameState): string[] {
   const t = s.towns?.hollisbend;
   if (!t?.certified) return [];
+  // While Gus has stopped buying after a failed audit, no contract is offered or due, and the week doesn't count as missed
+  if (banDay(s, 'gus') !== undefined) return [];
   const c = CONTRACT();
   const lines: string[] = [];
   if (t.contract && s.day > t.contract.dueDay) {
@@ -498,6 +528,7 @@ function contractMorning(s: GameState): string[] {
   }
   return lines;
 }
+onMorning(auditMorning); // before the contracts, so a failed audit clears the day's offer
 onMorning(contractMorning);
 
 /** Deliver Gus's contract at the grocer. */
@@ -505,6 +536,7 @@ export function deliverContract(s: GameState): string {
   const k = contract(s);
   const c = CONTRACT();
   if (!k) return c.none;
+  if (banDay(s, 'gus') !== undefined) return AUDITS.gus.banned.replace('{day}', String(banDay(s, 'gus')));
   if (!isOpenAt(HOLLIS.grocer, s.minutes)) return `The grocer is closed. It's open ${hoursOf(HOLLIS.grocer)}.`;
   const o = contractOrder(s)!;
   const have = contractGramsReady(s);
@@ -514,6 +546,7 @@ export function deliverContract(s: GameState): string {
   s.basket = s.basket.filter((l) => l.grams > 0);
   const t = hollisbend(s);
   t.contract = undefined;
+  t.contractsDone = contractsDone(s) + 1;
   t.contractStreak = (t.contractStreak ?? 0) + 1;
   s.money += pay;
   s.totalEarned += pay;
@@ -523,4 +556,194 @@ export function deliverContract(s: GameState): string {
   if (t.contractStreak > 1) celebrate(s, `Contract streak: ${t.contractStreak} in a row!`);
   const grew = addTownXp(s, 'hollisbend', pay);
   return `${c.thanks} (+$${pay}) That's ${t.contractStreak} in a row.${grew ? ' ' + grew : ''}`;
+}
+
+
+// ---------- Cinder Ridge: Bea's lodge, the supplier gate and the luxury market (Q-72, Andrew 20 Dec) ----------
+
+export function cinderridge(s: GameState) {
+  s.towns ??= {};
+  return (s.towns.cinderridge ??= {});
+}
+
+/** Has Bea taken you on as a supplier? */
+export function lodgeSupplier(s: GameState): boolean {
+  return !!s.towns?.cinderridge?.supplier;
+}
+
+const gradeOk = (l: BasketLot) => l.grade <= RIDGE.lodge.gate.minGrade; // 'A' < 'B' < 'C'
+const isRareLot = (l: BasketLot) => !!l.wild || ['rare', 'special'].includes(findConfig(l.speciesId)?.rarity ?? '');
+
+/** What the lodge pays for a lot, as a multiple of the normal price: luxury, plus a bonus for wild and rare finds. */
+export function lodgeFactor(l: BasketLot): number {
+  const m = RIDGE.lodge.market;
+  return m.priceFactor * (isRareLot(l) ? 1 + m.rareBonus : 1);
+}
+
+/** Grams of each kind of mushroom you have at the gate grade, best-stocked kinds first (grown and wild both count). */
+export function gateStock(s: GameState): { speciesId: string; grams: number }[] {
+  const by = new Map<string, number>();
+  for (const l of s.basket) if (gradeOk(l)) by.set(l.speciesId, (by.get(l.speciesId) ?? 0) + l.grams);
+  return [...by].map(([speciesId, grams]) => ({ speciesId, grams })).sort((a, b) => b.grams - a.grams);
+}
+
+/** The kinds that are ready for Bea's tasting: at least 500 g each (up to three, the best-stocked first). */
+export function gateReadyKinds(s: GameState): string[] {
+  const g = RIDGE.lodge.gate;
+  return gateStock(s).filter((k) => k.grams >= g.grams).slice(0, g.kinds).map((k) => k.speciesId);
+}
+
+/** Is Bea's gate waiting for a delivery (you've heard her ask and aren't a supplier yet)? */
+export function gateOpen(s: GameState): boolean {
+  return !!s.towns?.cinderridge?.asked && !lodgeSupplier(s) && !!s.towns?.hollisbend?.certified;
+}
+
+/** Bea's tasting kept back in the basket, like an order: one 500 g share for each kind that's ready. */
+export function gateOrders(s: GameState): { from: string; speciesId: string; grams: number; minGrade: Grade; wildOk: boolean }[] {
+  if (!gateOpen(s)) return [];
+  const g = RIDGE.lodge.gate;
+  return gateReadyKinds(s).map((speciesId) => ({ from: RIDGE.lodge.owner, speciesId, grams: g.grams, minGrade: g.minGrade, wildOk: true }));
+}
+
+/** The gate as a checklist: ☑ for each kind that's ready, ☐ for the rest, plus the certificate. */
+export function gateChecklist(s: GameState): string {
+  const g = RIDGE.lodge.gate;
+  const tick = (done?: boolean) => (done ? '✔' : '☐');
+  const ready = gateReadyKinds(s);
+  const have = Math.min(g.kinds, ready.length);
+  const stock = gateStock(s);
+  const lines: string[] = [];
+  for (let i = 0; i < g.kinds; i++) {
+    const id = ready[i];
+    const next = stock.filter((k) => !ready.includes(k.speciesId))[i - ready.length];
+    lines.push(id
+      ? `${tick(true)} ${speciesName(id)}: ${g.grams} g of grade ${g.minGrade}`
+      : next ? `${tick(false)} Kind ${i + 1}: ${speciesName(next.speciesId).toLowerCase()} ${next.grams} of ${g.grams} g (grade ${g.minGrade})` : `${tick(false)} Kind ${i + 1}: ${g.grams} g of grade ${g.minGrade}, a different mushroom`);
+  }
+  lines.push(`${tick(!!s.towns?.hollisbend?.certified)} The Hollis Bend food-safety certificate`);
+  return `${lines.join('\n')}\n${have} of ${g.kinds} kinds ready. Everything is handed over at once.`;
+}
+
+/** Hand over the tasting. Takes the best-stocked three kinds, 500 g of each, and pays the lodge price. */
+export function deliverGate(s: GameState): string {
+  const g = RIDGE.lodge.gate;
+  const t = cinderridge(s);
+  if (t.supplier) return "You're already Bea's supplier.";
+  if (!s.towns?.hollisbend?.certified) return g.needCertificate;
+  if (!isOpenAt(RIDGE.lodge, s.minutes)) return RIDGE.lodge.closedGate.replace('{hours}', hoursOf(RIDGE.lodge));
+  const kinds = gateReadyKinds(s);
+  if (kinds.length < g.kinds) return g.short.replace('{grams}', String(g.grams)).replace('{ready}', String(kinds.length)).replace('{kinds}', String(g.kinds));
+  let pay = 0;
+  for (const id of kinds) {
+    let need = g.grams;
+    // Grown and wild alike; take the worst of the grade-A lots first so any extra-fresh ones stay
+    for (const lot of s.basket.filter((l) => l.speciesId === id && gradeOk(l))) {
+      if (need <= 0) break;
+      const take = Math.min(need, lot.grams);
+      pay += lotValueOf({ ...lot, grams: take }) * lodgeFactor(lot);
+      lot.grams -= take;
+      need -= take;
+    }
+  }
+  s.basket = s.basket.filter((l) => l.grams > 0);
+  const money = Math.round(pay);
+  s.money += money;
+  s.totalEarned += money;
+  t.supplier = true;
+  t.audit = { next: s.day + AUDITS.everyDays };
+  recordOrder(s);
+  recordSale(s, money);
+  log(s, `You delivered Bea's tasting at the Cinder Ridge lodge for $${money}. You're her supplier now.`);
+  celebrate(s, "You're Bea's supplier at the Cinder Ridge lodge!");
+  const grew = addTownXp(s, 'cinderridge', money);
+  return `${g.thanks} (+$${money})${grew ? ' ' + grew : ''}`;
+}
+
+/** The value of a lot at the normal price (a copy of economy.lotValue: this file can't import economy). */
+function lotValueOf(lot: BasketLot): number {
+  const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
+  return (lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade] * (lot.priceFactor ?? 1);
+}
+
+/** The lodge desk's line while she has stopped buying. */
+export function lodgeBanText(s: GameState): string | undefined {
+  const day = banDay(s, 'bea');
+  return day === undefined ? undefined : RIDGE.lodge.banned.replace('{day}', String(day));
+}
+
+// ---------- Audits (Andrew, 20 Dec): Gus and Bea each check your food safety every 30 days ----------
+
+type Buyer = 'gus' | 'bea';
+
+function auditOf(s: GameState, b: Buyer): Audit | undefined {
+  return b === 'gus' ? s.towns?.hollisbend?.audit : s.towns?.cinderridge?.audit;
+}
+
+/** The day a buyer starts buying again, if they've stopped after a failed audit (otherwise undefined). */
+export function banDay(s: GameState, b: Buyer): number | undefined {
+  const a = auditOf(s, b);
+  return a?.banUntil !== undefined && s.day < a.banUntil ? a.banUntil : undefined;
+}
+
+/** Each morning: heads-up two days before, then the check itself. Returns the morning-report lines. */
+function auditMorning(s: GameState): string[] {
+  const lines: string[] = [];
+  // Gus's clock starts the first morning he's on the books (a game that's already certified, or a fresh certificate)
+  const gus = s.towns?.hollisbend;
+  if (gus?.certified && !gus.audit) gus.audit = { next: s.day + AUDITS.everyDays };
+  for (const b of ['gus', 'bea'] as Buyer[]) {
+    const a = auditOf(s, b);
+    if (!a) continue;
+    const w = AUDITS[b];
+    if (s.day >= a.next) {
+      const moldy = s.grows.map((g, i) => (g?.contamination ? i : -1)).filter((i) => i >= 0);
+      a.warned = false;
+      if (!moldy.length) {
+        a.passed = (a.passed ?? 0) + 1;
+        a.banUntil = undefined;
+        a.next = s.day + AUDITS.everyDays;
+        lines.push(w.pass);
+      } else {
+        const names = [...new Set(moldy.map((i) => room(roomOf(s, i)).name))];
+        const where = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+        a.banUntil = s.day + AUDITS.banDays;
+        a.next = a.banUntil; // she looks again the morning the week is up
+        if (b === 'gus' && gus) gus.contract = undefined; // no contract due this week, and it isn't a miss
+        lines.push(w.fail.replace('{room}', where).replace('{day}', String(a.banUntil)));
+      }
+    } else if (!a.warned && s.day >= a.next - AUDITS.warnDays) {
+      a.warned = true;
+      const line = w.warn.replace('{weekday}', weekday(a.next)).replace('{day}', String(a.next));
+      lines.push(line);
+      celebrate(s, line);
+    }
+  }
+  for (const l of lines) log(s, l);
+  if (lines.length) s.auditNoteDay = s.day;
+  return lines;
+}
+
+/** Audit news for the Orders page: when an auditor is coming, and who has stopped buying. */
+export function auditNotices(s: GameState): string[] {
+  const out: string[] = [];
+  for (const b of ['gus', 'bea'] as Buyer[]) {
+    const a = auditOf(s, b);
+    if (!a) continue;
+    const ban = banDay(s, b);
+    if (ban !== undefined) out.push(AUDITS[b].banned.replace('{day}', String(ban)));
+    if (s.day >= a.next - AUDITS.warnDays) out.push(AUDITS[b].warn.replace('{weekday}', weekday(a.next)).replace('{day}', String(a.next)));
+  }
+  return out;
+}
+
+/** True after a passed audit (for the "first audit passed" badge). */
+export function auditsPassed(s: GameState): number {
+  return (s.towns?.hollisbend?.audit?.passed ?? 0) + (s.towns?.cinderridge?.audit?.passed ?? 0);
+}
+
+/** Why a market won't buy right now after a failed audit (Gus's grocer or Bea's lodge), if it won't. */
+export function buyerBanText(s: GameState, m: MarketId): string | undefined {
+  const b: Buyer | undefined = m === 'hollisbend' ? 'gus' : m === 'cinderridge' ? 'bea' : undefined;
+  const day = b ? banDay(s, b) : undefined;
+  return b && day !== undefined ? AUDITS[b].banned.replace('{day}', String(day)) : undefined;
 }

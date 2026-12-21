@@ -48,7 +48,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine';
   label: string;
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
@@ -81,12 +81,13 @@ const ROWS = MAP.rows.length;
 /** Which picture in map-tiles.png each map letter uses. */
 const TILE_FRAME: Record<string, number> = {
   '.': 0, ',': 1, '*': 2, '=': 3, T: 4, '~': 5, s: 7, b: 8, d: 8, f: 9, o: 10, c: 11, u: 12, m: 13, '#': 0, w: 14, g: 15,
+  P: 16, x: 17, n: 18, r: 19, y: 20, // Cinder Ridge: snowy pine, burned ground, snow, a rock and a charred trunk on burned ground
 };
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
-const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g']);
+const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend'];
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore'];
-const PORTRAITS = ['portrait-ida', 'portrait-wren'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine'];
+const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
@@ -182,7 +183,7 @@ export class MapScene extends Phaser.Scene {
     // Town signs (fast travel points): two frames each, normal then lit, 72x48, shown 2x
     for (const t of TOWN_SIGNS) if (!this.textures.exists(t)) this.load.spritesheet(t, `assets/pixel/${t}.png`, { frameWidth: 72, frameHeight: 48 });
     // Road blockers: two frames each, closed then open (48x48 each, shown 2x)
-    for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate']) {
+    for (const k of ['map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide']) {
       if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 48, frameHeight: 48 });
     }
     // ID puzzle pictures: undersides, where it grew, flipped finds (48x48 frames), and the Flip it icon
@@ -198,7 +199,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1131,6 +1132,8 @@ export class MapScene extends Phaser.Scene {
       case 'inspector': return T.HOLLIS.office;
       case 'grocer': return T.HOLLIS.grocer;
       case 'feedstore': return T.HOLLIS.feedStore;
+      case 'lodge': return T.RIDGE.lodge;
+      case 'tradingpost': return T.RIDGE.tradingPost;
       case 'apothecary': return Can.APO;
       default: return undefined;
     }
@@ -1157,13 +1160,13 @@ export class MapScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(3);
     parts.push(g);
     const fake: MapObject = { id: `block-${id}`, sprite: '', x: 0, y: 0, w: 1, h: 1, label: r.label, note: r.note };
-    const art = { bridge: 'map-bridge-out', toll: 'map-tollgate', farm: 'map-farmgate' }[r.look];
+    const art = { bridge: 'map-bridge-out', toll: 'map-tollgate', farm: 'map-farmgate', rockslide: 'map-rockslide' }[r.look];
     const useArt = this.textures.exists(art);
     if (useArt) {
-      // Painted blocker (closed frame) standing on the blocked tile(s); the farm gate is drawn once, in the middle
-      const at = r.look === 'farm' ? [r.blocks[Math.floor(r.blocks.length / 2)]] : r.blocks;
+      // Painted blocker (closed frame) standing on the blocked tile(s); the farm gate and the rockslide are drawn once
+      const at = r.look === 'farm' ? [r.blocks[Math.floor(r.blocks.length / 2)]] : r.look === 'rockslide' ? [r.blocks[r.blocks.length - 1]] : r.blocks;
       for (const [bx, by] of at) {
-        const sc = r.look === 'farm' ? PX * 1.5 : r.look === 'toll' ? PX * 0.6 : PX;
+        const sc = r.look === 'farm' || r.look === 'rockslide' ? PX * 1.5 : r.look === 'toll' ? PX * 0.6 : PX;
         parts.push(this.add.image(bx * TS + TS / 2, by * TS + TS, art, 0).setOrigin(0.5, 1).setScale(sc).setDepth(3));
       }
     }
@@ -1178,6 +1181,10 @@ export class MapScene extends Phaser.Scene {
         g.fillStyle(0x7a5a3a, 1).fillRect(x + 2, y + 10, 18, 8).fillRect(x + 26, y + 24, 20, 8);
         g.lineStyle(3, 0xd8c79a, 1).lineBetween(x, y + 12, x + TS, y + 16);
         g.fillStyle(0x3a2a20, 1).fillRect(x + 2, y + 4, 4, TS - 8).fillRect(x + TS - 6, y + 4, 4, TS - 8);
+      } else if (r.look === 'rockslide') {
+        // A heap of grey boulders across the road, with a white board
+        g.fillStyle(0x54525a, 1).fillCircle(x + 14, y + 34, 15).fillCircle(x + 34, y + 28, 14).fillCircle(x + 24, y + 14, 12);
+        g.fillStyle(0x7a787e, 1).fillCircle(x + 10, y + 30, 8).fillCircle(x + 30, y + 24, 8).fillCircle(x + 22, y + 10, 6);
       } else if (r.look === 'toll') {
         g.fillStyle(0x3a2a20, 1).fillRect(x + 2, y + 2, 6, TS - 4).fillRect(x + TS - 8, y + 2, 6, TS - 4);
         for (let i = 0; i < 4; i++) g.fillStyle(i % 2 ? 0xf2ead8 : 0xb8412e, 1).fillRect(x + 8 + i * 8, y + 16, 8, 10);
@@ -1241,6 +1248,9 @@ export class MapScene extends Phaser.Scene {
     } else if (a.id === 'hollisbend') {
       G.log(this.s, 'You walked the road east of Fernhollow into Hollis Bend for the first time. Fast travel is now open at the town signs.');
       if (!welcome) this.say('Welcome to Hollis Bend! Golden fields, red barns, and a grain elevator. The wholesale grocer buys by the crate.\nFast travel is now open at the town signs.');
+    } else if (a.id === 'cinderridge') {
+      G.log(this.s, 'You climbed the mountain road to Cinder Ridge for the first time. Fast travel is now open at the signpost here.');
+      if (!welcome) this.say('Welcome to Cinder Ridge! A cold mountain town with a lodge, a trading post, and an old mine.\nFast travel is now open at the signpost here.');
     } else if (a.id === 'fernhollow') {
       G.log(this.s, 'You walked the river road to Fernhollow for the first time. Fast travel is now open at the town signs.');
       if (!welcome) this.say('Welcome to Fernhollow! A mill village in the old forest. Otis runs the river co-op in the old mill.\nFast travel is now open at the town signs.');
@@ -1281,6 +1291,14 @@ export class MapScene extends Phaser.Scene {
         return T.hollisbend(this.s).certified ? this.openMarket('hollisbend') : this.openGrocerDesk();
       case 'feedstore':
         return this.openFeedStore();
+      case 'ridgesign':
+        return this.openRidgeSign();
+      case 'lodge':
+        return this.openLodge();
+      case 'tradingpost':
+        return this.openTradingPost();
+      case 'mine':
+        return this.openMine();
       case 'barn':
         return this.openBarn();
       case 'loft':
@@ -1487,11 +1505,12 @@ export class MapScene extends Phaser.Scene {
   private openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
     const h = T.marketHours(m);
     const home = m === 'port_bellows';
-    const open = T.isOpenAt(h, this.s.minutes);
+    const ban = T.buyerBanText(this.s, m); // a failed audit: this buyer has stopped buying for a week
+    const open = T.isOpenAt(h, this.s.minutes) && !ban;
     // Marge may have a new order for you (after your first sale). She's only at the Port Bellows market.
     const ask = open && home && !message ? O.maybeOfferOrder(this.s) : undefined;
     if (ask) saveGame(this.s);
-    const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}. Pick how much of each to sell.` : `Closed right now. Open ${T.hoursOf(h)}.`, 520);
+    const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}. Pick how much of each to sell.` : ban ?? `Closed right now. Open ${T.hoursOf(h)}.`, 520);
     const reopen = (p: number, ch: Record<string, number>, msg = '') => {
       close();
       this.openMarket(m, p, ch, msg);
@@ -1564,6 +1583,9 @@ export class MapScene extends Phaser.Scene {
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
       orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+    } else if (m === 'cinderridge') {
+      const lm = T.RIDGE.lodge.market;
+      orderLine = this.text(c, 190, y, `🍽 ${T.RIDGE.lodge.owner} pays ${lm.priceFactor}x the normal price, but only for ${T.kg(lm.fullGrams)} of each kind a day. Wild and rare finds pay ${Math.round(lm.rareBonus * 100)}% more.`, 14, C.cream, 590);
     } else if (m === 'fernhollow') {
       orderLine = this.standingText(c, 190, y);
     } else if (a || tess) {
@@ -1916,21 +1938,26 @@ export class MapScene extends Phaser.Scene {
   // ---------- Staff (hired at the job board) ----------
 
   /** Named townsfolk you can hire. Each works one place and does one job every morning. */
-  private openStaff(message = '', tab: 'picker' | 'keeper' = 'picker') {
+  private openStaff(message = '', tab: 'picker' | 'keeper' = 'picker', page = 0) {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
     const { c, close, top } = this.modal('Hire help', 'Wages come out each morning, and grow with the racks and rooms someone looks after. Can\'t pay? They take the day off.', 520);
-    const reopen = (msg: string, t = tab) => { saveGame(s); close(); this.openStaff(msg, t); };
-    // Tabs: pickers and cleaners, with how many of each are hired
+    const reopen = (msg: string, t = tab, pg = page) => { saveGame(s); close(); this.openStaff(msg, t, pg); };
+    // Tabs: pickers and cleaners, with how many of each are hired. Four people show at a time; the Page button flips to the rest.
+    const PER = 4;
+    const mine = Staff.STAFF.people.filter((p) => p.role === tab);
+    const pages = Math.max(1, Math.ceil(mine.length / PER));
+    page = Math.min(page, pages - 1);
     (['picker', 'keeper'] as const).forEach((r, i) => {
       const all = Staff.STAFF.people.filter((p) => p.role === r);
       const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
       const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
-      const tb = this.button(c, 176 + i * 312, top + 90, 296, 36, label, () => { if (r !== tab) reopen('', r); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
+      const tb = this.button(c, 176 + i * 250, top + 90, 238, 36, label, () => { if (r !== tab) reopen('', r, 0); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
       tb.setSelected(r === tab); // the open tab looks pushed in; the other stays bright because you can tap it
     });
-    Staff.STAFF.people.filter((p) => p.role === tab).forEach((p, k) => {
+    if (pages > 1) this.button(c, 680, top + 90, 104, 36, `Page ${page + 1}/${pages}`, () => reopen('', tab, (page + 1) % pages), C.activity, C.activityEdge);
+    mine.slice(page * PER, page * PER + PER).forEach((p, k) => {
       const y = top + 130 + k * 70;
       const h = Staff.hiredAs(s, p.id);
       const role = Staff.STAFF.roles[p.role];
@@ -2522,6 +2549,83 @@ export class MapScene extends Phaser.Scene {
         },
       },
     });
+  }
+
+  // ---------- Cinder Ridge, the mountain town at the end of the road ----------
+
+  /** The signpost where the road leaves Hollis Bend: what's up the mountain, and what opens the road. */
+  private openRidgeSign() {
+    const been = this.s.visited.includes('cinderridge');
+    const { c, close, top } = this.modal('East road  →  Cinder Ridge', 'A cold mountain town on an old mining slope. The lodge chef buys only the best.', 460);
+    const walk = been ? 'Fast travel there from any signpost.' : 'Walk east up the mountain road. Your first trip is on foot; after that, the signposts can take you.';
+    this.text(c, 190, top + 96, this.roadSignBody('ridge', walk), 16, C.tan, 580);
+    this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
+  }
+
+  /** The lodge: Bea's tasting before you're a supplier, and her luxury market after. */
+  private openLodge() {
+    const s = this.s;
+    if (T.lodgeSupplier(s)) return this.openMarket('cinderridge');
+    this.openLodgeDesk();
+  }
+
+  /** Bea's desk: what she asks for, as a checklist, with a Hand over button that works only when everything is ready at once. */
+  private openLodgeDesk(message = '') {
+    const s = this.s;
+    const l = T.RIDGE.lodge;
+    const open = T.isOpenAt(l, s.minutes);
+    const certified = !!T.hollisbend(s).certified;
+    if (open) {
+      Guide.mark(s, 'lodge_asked'); // sets off the "Bea's tasting" card, and keeps the ready mushrooms back in the basket
+      if (!T.cinderridge(s).asked) { T.cinderridge(s).asked = true; saveGame(s); }
+    }
+    const { c, close, top } = this.modal(l.name, open ? l.hello : `Closed right now. Open ${T.hoursOf(l)}.`, 520);
+    this.text(c, 190, top + 92, open ? l.gate.ask : 'The chairs are up and the kitchen is dark. Come back when Bea is in.', 15, C.tan, 580).fitLines(open ? 5 : 2, 13);
+    const list = this.text(c, 190, top + 208, T.gateChecklist(s), 16, C.cream, 580);
+    const result = this.text(c, 190, top + 352, message || (certified ? 'Everything goes over the counter at once, so this can take a while to gather. Your ready mushrooms are kept back in the basket.' : l.gate.needCertificate), 15, message ? C.amber : C.tan, 580).fitLines(3, 13);
+    void list;
+    const ready = T.gateReadyKinds(s).length >= l.gate.kinds;
+    const bottom = top + 520 - 76;
+    const give = this.button(c, 200, bottom, 300, 56, `Hand over ${l.gate.kinds} x ${l.gate.grams} g`, () => {
+      const r = T.deliverGate(s);
+      saveGame(s);
+      this.refreshHud();
+      close();
+      if (T.lodgeSupplier(s)) { this.openLodgeThanks(r); } else this.openLodgeDesk(r);
+    }, C.activity, C.activityEdge);
+    give.setEnabled(open && certified && ready);
+    this.button(c, 560, bottom, 200, 56, 'Leave', close);
+    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 238, 'portrait-bea').setDisplaySize(112, 112));
+  }
+
+  /** Bea's thank-you after the tasting, then on to the lodge market. */
+  private openLodgeThanks(text: string) {
+    const l = T.RIDGE.lodge;
+    const { c, close, top } = this.modal(l.name, 'A tasting to remember.', 360);
+    this.text(c, 190, top + 96, text, 16, C.tan, 580);
+    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 215, 'portrait-bea').setDisplaySize(112, 112));
+    this.button(c, 350, top + 360 - 76, 260, 56, 'To the lodge market', () => { close(); this.openMarket('cinderridge'); });
+  }
+
+  /** The trading post: the same stock as the general store (one-shop rule), open 7 to 18. */
+  private openTradingPost(tab = 0, page = 0, message = '') {
+    const h = T.RIDGE.tradingPost;
+    const open = T.isOpenAt(h, this.s.minutes);
+    const stock = E.storeItems(this.s);
+    const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
+    this.shopPanel({
+      title: h.name,
+      subtitle: open ? h.hello : `Closed right now. Open ${T.hoursOf(h)}.`,
+      groups, tab, page, message, canBuy: open, buyWord: () => 'Add', ownedWord: () => 'Owned', where: 'coop', cart: true,
+      reopen: (t, p, m) => this.openTradingPost(t, p, m),
+    });
+  }
+
+  /** The old mine entrance: boarded up for now (it opens in a later build). */
+  private openMine() {
+    const { c, close, top } = this.modal('The old mine', 'Cold air creeps out between the boards.', 300);
+    this.text(c, 190, top + 100, T.RIDGE.mine.note, 16, C.tan, 580);
+    this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
   }
 
   /** The old log yard behind the Fernhollow mill: co-op members can buy it and grow shiitake and pioppino on logs. */

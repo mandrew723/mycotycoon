@@ -5,7 +5,7 @@ import { log } from './growLogic';
 import { celebrate, stats } from './stats';
 import type { GameState } from './types';
 
-export type TownId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend';
+export type TownId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge';
 
 interface LevelsConfig {
   thresholds: number[]; // money needed for level 2, 3, 4, 5

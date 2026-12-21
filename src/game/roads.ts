@@ -1,24 +1,24 @@
 // Locked roads (Q-66, Andrew 20 Dec): the road to each next town is blocked just past its signpost until you have its key
-// (a town level, Wren's letter, co-op membership). Words, keys and which tiles are blocked are in src/data/towns.json ('roads').
+// (a town level, Wren's letter, co-op membership, Gus's contracts). Words, keys and which tiles are blocked are in src/data/towns.json ('roads').
 // A town you've already walked to keeps its road open, so older saves never get locked out. The drawing is in MapScene.
 import townsData from '../data/towns.json';
 import { log, onMorning } from './growLogic';
 import { townLevel, townProgress, type TownId } from './townLevels';
-import { FERN, fernhollow, selfIdCount } from './towns';
+import { FERN, contractsDone, fernhollow, selfIdCount } from './towns';
 import type { GameState } from './types';
 
-export type RoadId = 'coast' | 'river' | 'valley';
+export type RoadId = 'coast' | 'river' | 'valley' | 'ridge';
 
 export interface RoadConfig {
   town: string; // the map place the road leads to (also its 'visited' id)
   name: string;
   sign: string;
   blocks: [number, number][];
-  needs: { townLevel?: [TownId, number]; letter?: boolean; member?: string };
+  needs: { townLevel?: [TownId, number]; letter?: boolean; member?: string; contracts?: number };
   label: string;
   there: string; // what's in the town up the road (shown on the sign once it's open)
   meanwhile: string; // what to do while it's shut
-  look: 'bridge' | 'toll' | 'farm';
+  look: 'bridge' | 'toll' | 'farm' | 'rockslide';
   note: string;
   closed: string;
   open: string;
@@ -34,6 +34,7 @@ export function keyMet(s: GameState, id: RoadId): boolean {
   if (n.townLevel) return townLevel(s, n.townLevel[0]) >= n.townLevel[1];
   if (n.letter) return !!fernhollow(s).letter;
   if (n.member) return !!fernhollow(s).member;
+  if (n.contracts) return contractsDone(s) >= n.contracts;
   return true;
 }
 
@@ -55,6 +56,7 @@ function progress(s: GameState, id: RoadId): { need: string; now: string } {
     return { need: String(n.townLevel[1]), now: `now level ${p.level}${p.to !== undefined ? `, $${p.xp} of $${p.to}` : ''}` };
   }
   if (n.letter) return { need: String(FERN.letter.selfIds), now: `${selfIdCount(s)} so far` };
+  if (n.contracts) return { need: String(n.contracts), now: String(Math.min(n.contracts, contractsDone(s))) };
   return { need: '', now: `a share costs $${FERN.membership.price}` };
 }
 

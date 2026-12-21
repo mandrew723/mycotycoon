@@ -9,7 +9,7 @@ import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
-import { roadOpen } from './roads';
+import { ROADS, roadOpen } from './roads';
 import { unlocked as staffUnlocked } from './staff';
 import type { GameState } from './types';
 
@@ -172,7 +172,18 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   certified,
   barn: (s) => own(s, 'barn_buy'),
   contract: (s) => !!T.contract(s),
+  // Cinder Ridge (21 Dec): the mountain road, Bea's tasting and the audits
+  ridge_hint: (s) => T.contractsDone(s) >= 1 && !roadOpen(s, 'ridge'),
+  ridge_open: (s) => !!s.roadsOpened?.includes('ridge'),
+  lodge_ask: (s) => has(s, 'lodge_asked') && !T.lodgeSupplier(s),
+  lodge_supplier: T.lodgeSupplier,
+  audit_soon: auditWarned,
+  audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
+
+function auditWarned(s: GameState): boolean {
+  return !!s.towns?.hollisbend?.audit?.warned || !!s.towns?.cinderridge?.audit?.warned;
+}
 
 /** Milestones that close by themselves once their "next step" is done, even if the player never tapped Got it. */
 const CLOSE: Record<string, (s: GameState) => boolean> = {
@@ -201,6 +212,10 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
   certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
+  ridge_hint: (s) => roadOpen(s, 'ridge') || s.visited.includes('cinderridge'),
+  ridge_open: (s) => s.visited.includes('cinderridge') || has(s, 'read_ridge'),
+  lodge_ask: T.lodgeSupplier,
+  audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
@@ -228,6 +243,12 @@ function fill(text: string, s: GameState, id: string): string | null {
     certificate: () => `$${T.HOLLIS.certificate.price}`,
     crate: () => `${T.HOLLIS.grocer.crateGrams / 1000} kg`,
     due: () => T.HOLLIS.contract.dueWeekday,
+    lodge: () => hoursOf(T.RIDGE.lodge),
+    post: () => hoursOf(T.RIDGE.tradingPost),
+    gate_grams: () => String(T.RIDGE.lodge.gate.grams),
+    ridge_need: () => String(ROADS.ridge.needs.contracts),
+    ridge_have: () => String(Math.min(ROADS.ridge.needs.contracts ?? 0, T.contractsDone(s))),
+    audit_days: () => String(T.AUDITS.everyDays),
     tess_day: () => T.SALT.cafe.weekly.dueWeekday,
     town: () => { const t = grownTown(s); return t ? LEVELS.names[t] : undefined; },
     grams: () => (id === 'tess_asks' ? String(T.SALT.cafe.trial.grams) : id === 'first_order' ? String(activeOrder(s)?.cfg.grams ?? '') : undefined),

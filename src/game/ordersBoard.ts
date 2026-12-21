@@ -3,7 +3,7 @@
 // Nothing here changes the game: it only reads the basket and the grow spots.
 import { compostFactor, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
-import { contract, contractBonus, contractOrder, weeklyOrder } from './towns';
+import { auditNotices, contract, contractBonus, contractOrder, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade } from './types';
 
 export interface OrderRow {
@@ -133,5 +133,6 @@ export function noOrdersText(s: GameState): string {
   else lines.push('Marge will ask again in a few days.');
   if (s.owned.includes('guide_chestnut')) lines.push('Tess at the Saltmere café starts a weekly chestnut order when you visit her.');
   if (s.towns?.hollisbend?.certified) lines.push('Gus at the Hollis Bend grocer offers a contract every Monday.');
+  lines.push(...auditNotices(s));
   return lines.join(' ');
 }
