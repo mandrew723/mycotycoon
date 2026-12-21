@@ -35,7 +35,8 @@ type Find = NonNullable<GameState['finds']>[number];
 const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
 import { showGoalNews } from '../ui/goalArt';
-import { townProgress } from '../game/townLevels';
+import { townLevel, townProgress, type TownId } from '../game/townLevels';
+import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
 
 // The walkable top-down map: the cabin clearing, a forest path, and the town of Port Bellows.
 // The layout lives in src/data/map.json (rows of letters), the art in public/assets/pixel/map-*.png.
@@ -60,8 +61,8 @@ interface MapData {
   forageBoxes: Record<string, { fromX: number; toX: number; fromY: number; toY: number; skip: string }>;
   areas: Area[];
   start: Record<string, number[]>;
-  places: Record<string, { name: string; tile: number[]; mini?: number[] }>;
-  miniMap: { legs: [string, string, number][]; route: string[]; branches?: string[][]; landmarks: { name: string; note?: string; icon?: string; area: string; at: number[] }[] };
+  places: Record<string, { name: string; tile: number[] }>;
+  miniMap: { legs: [string, string, number][] };
   rows: string[];
   objects: MapObject[];
 }
@@ -168,6 +169,7 @@ export class MapScene extends Phaser.Scene {
 
   preload() {
     loadSharedArt(this);
+    loadTravelMap(this);
     this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
     this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
     this.load.spritesheet('map-folk', 'assets/pixel/map-folk.png', { frameWidth: 24, frameHeight: 32 });
@@ -2151,101 +2153,39 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * The town sign (the fast travel point, Andrew 20 Dec): a small map with the places you can go as stops on a dotted road (Andrew, 17 Dec).
-   * Tap a stop you've walked to before to fast travel there. Places you haven't walked to yet show as
-   * "?" until you go there on foot. Stop positions and the road's order are in src/data/map.json (miniMap).
+   * The town sign (the fast travel point, Andrew 20 Dec): a full-screen painted map of the land (Andrew, 21 Dec).
+   * Tap a town you've walked to, then Travel. The drawing is in src/ui/travelMap.ts, its places in src/data/travelMap.json.
    */
   private openTravel() {
-    const here = this.area().id;
-    const H = 470;
-    const { c, close, top } = this.modal('Town sign', `Tap a place you've walked to before to fast travel there. Short hops are quick; the farther the town, the longer the trip.`, H);
-    // The little map
-    const mx = 180, my = top + 92, mw = 600, mh = 270;
-    const at = (p: number[]): [number, number] => [mx + (p[0] / 100) * mw, my + (p[1] / 100) * mh];
-    const g = this.add.graphics();
-    c.add(g);
-    g.fillStyle(0x31493d, 1).fillRect(mx, my, mw, mh);
-    // The sea along the bottom (the coast road runs beside it), with a few wave marks
-    const seaY = my + mh * 0.8;
-    g.fillStyle(0x3b6e7a, 1).fillRect(mx, seaY, mw, my + mh - seaY);
-    g.lineStyle(2, 0x6f9faa, 0.8);
-    for (let i = 0; i < 9; i++) {
-      const wx = mx + 30 + i * 66, wy = seaY + 14 + (i % 2) * 14;
-      g.lineBetween(wx, wy, wx + 10, wy - 4).lineBetween(wx + 10, wy - 4, wx + 20, wy);
-    }
-    g.lineStyle(3, 0x1c2a23, 1).strokeRect(mx, my, mw, mh);
-    c.add(this.add.text(mx + mw - 10, my + mh - 8, 'the sea', { fontFamily: SANS, fontSize: '14px', color: '#cfe3e6', fontStyle: 'italic' }).setOrigin(1, 1));
-
-    // The dotted road between stops, gently curved
-    const main = MAP.miniMap.route.filter((id) => MAP.places[id]?.mini);
-    // Side roads off the main road (the river road inland to Fernhollow)
-    const branches = (MAP.miniMap.branches ?? []).filter((b) => b.every((id) => MAP.places[id]?.mini));
-    const roads: string[][] = [...main.slice(1).map((id, i) => [main[i], id]), ...branches];
-    const route = [...new Set([...main, ...branches.flat()])];
-    g.fillStyle(0xe9dcc0, 1);
-    for (const [a, b] of roads) {
-      const [x1, y1] = at(MAP.places[a].mini!);
-      const [x2, y2] = at(MAP.places[b].mini!);
-      const bend = -18; // arcs upward, clear of the Go buttons under each stop
-      const curve = new Phaser.Curves.QuadraticBezier(
-        new Phaser.Math.Vector2(x1, y1), new Phaser.Math.Vector2((x1 + x2) / 2, (y1 + y2) / 2 + bend), new Phaser.Math.Vector2(x2, y2));
-      const n = Math.max(4, Math.round(curve.getLength() / 13));
-      for (const pt of curve.getSpacedPoints(n).slice(1, -1)) g.fillCircle(pt.x, pt.y, 2.5);
-    }
-
-    // Landmarks you've found along the way (not stops, just where they are)
-    for (const l of MAP.miniMap.landmarks) {
-      if (!this.s.visited.includes(l.area)) continue;
-      const [lx, ly] = at(l.at);
-      if (l.icon === 'tree') {
-        g.fillStyle(0x5f8f6a, 1).fillTriangle(lx - 8, ly + 4, lx + 8, ly + 4, lx, ly - 10).fillTriangle(lx - 6, ly - 2, lx + 6, ly - 2, lx, ly - 14);
-        g.fillStyle(0x6b4a2b, 1).fillRect(lx - 1.5, ly + 4, 3, 4);
-      } else {
-        g.fillStyle(0x84b08f, 1).fillTriangle(lx - 9, ly + 6, lx + 9, ly + 6, lx, ly - 8);
-      }
-      c.add(this.add.text(lx, ly + 10, l.name, { fontFamily: SANS, fontSize: '14px', color: '#d6e4da', fontStyle: 'italic', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
-      if (l.note) c.add(this.add.text(lx, ly + 28, l.note, { fontFamily: SANS, fontSize: '12px', color: '#a9c4b0', backgroundColor: '#1c2a23cc', padding: { x: 4, y: 1 } }).setOrigin(0.5, 0));
-    }
-
-    // The stops
-    for (const id of route) {
-      const p = MAP.places[id];
-      const [px, py] = at(p.mini!);
-      const isHere = id === here;
-      const known = this.s.visited.includes(id);
-      const name = p.name.charAt(0).toUpperCase() + p.name.slice(1);
-      g.fillStyle(0x1c2a23, 1).fillCircle(px, py, 13);
-      g.fillStyle(isHere ? C.amber : known ? C.cream : 0x6b7a72, 1).fillCircle(px, py, 10);
-      if (!known) c.add(this.add.text(px, py, '?', { fontFamily: SERIF, fontSize: '16px', color: '#22302b' }).setOrigin(0.5));
-      c.add(this.add.text(px, py - 18, known ? name : '???', {
-        fontFamily: SANS, fontSize: '15px', color: hex(C.cream), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 },
-      }).setOrigin(0.5, 1));
-      if (isHere) {
-        c.add(this.add.text(px, py + 18, 'You are here', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
-        continue;
-      }
-      const road = Roads.roadTo(id);
-      if (!known && road && !Roads.roadOpen(this.s, road)) {
-        c.add(this.add.text(px, py + 18, 'Road closed', { fontFamily: SANS, fontSize: '14px', color: hex(C.amber), backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
-        // A little padlock on the stop
-        g.fillStyle(0x3a2a20, 1).fillRoundedRect(px - 7, py - 3, 14, 11, 2).lineStyle(3, 0x3a2a20, 1).strokeRoundedRect(px - 5, py - 11, 10, 10, 4);
-        continue;
-      }
-      if (!known) {
-        c.add(this.add.text(px, py + 18, 'Walk there\nonce first', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan), align: 'center', backgroundColor: '#1c2a23cc', padding: { x: 5, y: 2 } }).setOrigin(0.5, 0));
-        continue;
-      }
-      // The trip takes as long as the farther end needs (Saltmere is a longer ride than cabin to town)
-      const mins = this.travelMinutes(id);
-      const bw = 128;
-      const bx = Phaser.Math.Clamp(px - bw / 2, mx + 4, mx + mw - bw - 4);
-      this.button(c, bx, py + 16, bw, 44, `Go · ${mins} min`, () => {
+    const cam = this.cameras.main;
+    cam.stopFollow(); // hold the camera still, as the other menus do
+    const c = this.add.container(Math.round(cam.scrollX), Math.round(cam.scrollY)).setDepth(20);
+    this.overlay = c;
+    const close = () => {
+      c.destroy();
+      this.overlay = undefined;
+      cam.startFollow(this.player, true, 0.2, 0.2);
+      this.refreshHud();
+    };
+    drawTravelMap(this, c, {
+      here: this.area().id,
+      visited: this.s.visited,
+      roadClosed: (id) => {
+        const road = Roads.roadTo(id);
+        return !!road && !Roads.roadOpen(this.s, road);
+      },
+      level: (town) => townLevel(this.s, town as TownId),
+      trip: (id) => {
+        const mins = this.travelMinutes(id);
+        const arrive = this.s.minutes + mins;
+        return arrive >= 24 * 60 ? `${mins} min trip, past midnight` : `${mins} min trip, arrive ${G.clockText(arrive)}`;
+      },
+      onTravel: (id) => {
         close();
         this.fastTravel(id);
-      }, C.button, C.buttonEdge);
-    }
-    c.add(this.add.text(480, my + mh + 10, 'Triangle and tree: wild places to forage. They are not fast-travel stops.', { fontFamily: SANS, fontSize: '13px', color: hex(C.tan) }).setOrigin(0.5, 0));
-    this.button(c, 350, top + H - 76, 260, 56, 'Stay here', close);
+      },
+      onClose: close,
+    });
     this.input.keyboard?.once('keydown-ESC', () => this.overlay === c && close());
   }
 
