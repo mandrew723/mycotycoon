@@ -115,7 +115,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 
 **Port Bellows** (first walk into `town`, id `welcome_town`)
 1. **Port Bellows.** A small town with friendly people. Tap Next and I'll point out each place.
-2. **Farmers' market.** That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day.
+2. **Farmers' market.** That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.
 3. **General store.** The general store has kits, growing guides, and gear. It's open {store}.
 4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** And that's my cottage! When I ask you for mushrooms, bring them here to me.
@@ -246,3 +246,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **20 Dec (market Buy):** the Port Bellows market's Hay cart button is now a Buy button in the bottom row. It opens a Buy list (src/data/marketBuy.json) with straw from Dell's hay cart for now.
 - **20 Dec (shops):** every shop (general store, co-op, shed, loft, log yard, barn, cannery) hides one-time items once bought; only kits and grain spawn stay on the shelf. A tab with nothing left disappears.
 - **21 Dec (v0.44.0):** ✅ Cinder Ridge (Q-72 step 1). New cards `ridge_hint`, `ridge_open`, `lodge_ask`, `lodge_supplier`, `audit_soon`, `audit_failed` and the Cinder Ridge welcome (6 pages); the ridge sign is a road-lock sign like the others; new badges.
+- **21 Dec (v0.48.0):** ✅ visiting stall at the Port Bellows market (Andrew). No new card: Marge's market welcome page now says a visiting stall comes every day.

@@ -202,6 +202,7 @@ export interface GameState {
   wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
   selfIds?: string[]; // wild species you identified yourself with the field guide (3 earn Wren's letter, Andrew 20 Dec)
   recognized?: Record<string, boolean>; // wild species you solved the ID puzzle for: later finds go straight to the basket
+  stall?: { day: number; sign?: boolean; jar?: boolean; signSold?: Record<string, number> }; // today's buys at the visiting stall (see src/game/stall.ts)
   // Orders from townsfolk (see src/game/orders.ts). Optional so older saves still load.
   order?: ActiveOrder | null;
   ordersDone?: string[]; // ids of orders delivered or missed, in order
@@ -222,7 +223,7 @@ export interface GameState {
   // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
   guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
-  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
+  supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; coffee?: number; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
   stats?: Stats;
   homemadeStarted?: number; // home-made bags started so far; store kits open after a few (20 Dec). Missing in older saves = kits already open
