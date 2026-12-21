@@ -108,38 +108,38 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 - *Gus:* "Afternoon! I'm Gus, I run the wholesale grocer. Welcome to Hollis Bend. Let me show you around."
 - *Bea:* "Hello. I'm Bea, head chef at the lodge. Welcome to Cinder Ridge. I only buy the very best, so keep your eyes open while I show you round."
 
-The page lists below are the same pages, now in the host's voice (greeting page not repeated); wording in the JSON is the source of truth.
+The page lists below are the pages after the greeting, in the host's voice; wording in the JSON is the source of truth.
 
 **Port Bellows** (first walk into `town`, id `welcome_town`)
-1. **Port Bellows.** Welcome to town! Here's a quick look at what's here. Tap Next and the arrow will show you each place.
-2. **Farmers' market.** Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.
-3. **General store.** Kits, growing guides and gear. It's open {store}.
-4. **Wren's cottage.** Wren is an expert forager. Bring her your wild finds and she'll tell you what they are.
-5. **Marge's cottage.** Marge has the stall next to yours at the market. When she asks you for mushrooms, bring them here to her cottage.
+1. **Port Bellows.** A small town with friendly people. Tap Next and I'll point out each place.
+2. **Farmers' market.** That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day.
+3. **General store.** The general store has kits, growing guides, and gear. It's open {store}.
+4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
+5. **Marge's cottage.** And that's my cottage! When I ask you for mushrooms, bring them here to me.
 6. **Job board.** One odd job a day for a little cash, if you're ever short.
-7. **Signpost.** You've walked here, so the signposts now let you travel fast between places you know.
-8. **The dock.** The old cannery is boarded up and for sale. Something for later.
+7. **Signpost.** Now you've walked here, the signposts will let you travel fast between places you know.
+8. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
-1. **Saltmere.** A harbour town up the coast. Its market buys a lot of blue oyster.
-2. **Harbour market.** It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.
-3. **Tess's café.** Tess can vouch for you. Talk to her (open {cafe}).
-4. **The net loft.** An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
+1. **Saltmere.** Our little harbour town. Folks here can't get enough blue oyster.
+2. **Harbour market.** It's open {saltmere_market}. You'll need a stall permit ({permit}), and a local has to vouch for you first.
+3. **Tess's café.** That's my café (open {cafe}). Come and talk to me and I'll happily vouch for you.
+4. **The net loft.** That old loft is for sale ({loft}). The sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
 5. **Signpost.** Fast travel to Saltmere is unlocked.
 
 **Fernhollow** (first walk into `fernhollow`, id `welcome_fernhollow`)
-1. **Fernhollow.** A mill village on the river, inland from Port Bellows.
-2. **River co-op.** Otis's co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only: a share costs {membership}.
-3. **The log yard.** Out back of the co-op. Grow shiitake and pioppino on logs that fruit again and again. For co-op members.
+1. **Fernhollow.** A mill village on the river, inland from Port Bellows. Quiet, but we like it.
+2. **River co-op.** That's my co-op: a market (open {coop}) and a shop with the same kits and gear as the general store. Members only, mind. A share costs {membership}.
+3. **The log yard.** Out back is the log yard. Grow shiitake and pioppino on logs that fruit again and again. Co-op members only.
 4. **The mossy woods.** Across the river. Chanterelles after rain, but mind the look-alike jack-o'-lanterns.
 5. **Signpost.** Fast travel to Fernhollow is unlocked.
 
 **Hollis Bend** (first walk into `hollisbend`, id `welcome_hollisbend`)
 1. **Hollis Bend.** A farm valley east of Fernhollow. Big buyers, big rules.
-2. **County office.** Book a food-safety inspection ({certificate}). If every grow spot is mold-free that morning, you're certified.
-3. **Wholesale grocer.** Gus buys grown mushrooms by the {crate} crate, any amount, at a lower price. Certified growers only. Open {grocer}.
+2. **County office.** That's the county office. Book a food-safety inspection ({certificate}). If every grow spot is mold-free that morning, you're certified.
+3. **Wholesale grocer.** That's my shop. I buy grown mushrooms by the {crate} crate, any amount, at a lower price. Certified growers only. I'm open {grocer}.
 4. **Feed & seed.** The same kits and gear as the general store.
-5. **The big red barn.** The Pruitts will sell it, but only to a certified grower.
+5. **The big red barn.** The Pruitts will sell you that barn, but only if you're a certified grower.
 6. **The old oak.** Locals say something special grows at its roots now and then.
 7. **Signpost.** Fast travel to Hollis Bend is unlocked.
 
