@@ -70,7 +70,7 @@
       "name": "The basics",
       "tip": true,
       "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
-      "map": "That's the basics! Come back to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
       "gotIt": true
     }
   ],
@@ -179,14 +179,14 @@
     {
       "id": "two_kits",
       "name": "Two kits growing",
-      "text": "Two kits going! Mist and fan each one by hand for now. Humidifiers and fans that do it for you come once the old shed is fixed up.",
-      "point": "shed",
+      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). Until the old shed is fixed up, mist and fan by hand.",
+      "point": "store",
       "gotIt": true
     },
     {
       "id": "rack",
       "name": "A shelving rack",
-      "text": "More shelf space! When the shelf is full, a grow tent for the spare room is next, at the general store.",
+      "text": "Your shelf is full again! For more room, the next step is a grow tent for the spare room, at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },

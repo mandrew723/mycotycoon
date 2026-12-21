@@ -4,7 +4,7 @@
 import MS from '../data/milestones.json';
 import MAPDATA from '../data/map.json';
 import { hoursText } from './economy';
-import { needsCare, ECON, species } from './growLogic';
+import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import { activeOrder } from './orders';
@@ -148,8 +148,9 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   first_wild: (s) => (s.stats?.wildPicked ?? 0) > 0,
   field_guide: (s) => own(s, 'field_guide'),
   first_lost: firstLost,
-  two_kits: (s) => s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
-  rack: () => false, // retired (Andrew, 20 Dec): right after buying a rack, a card about buying more space only repeated the purchase
+  two_kits: (s) => !own(s, 'shelf_rack') && s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost').length >= 2,
+  // Not right after buying the rack (Andrew retired that, 20 Dec), but once its new spots are filled (Andrew, 21 Dec)
+  rack: (s) => own(s, 'shelf_rack') && !own(s, 'grow_tent') && spotsIn(s, 'shelf').every((i) => s.grows[i]),
   tent: (s) => own(s, 'grow_tent'),
   shed: (s) => own(s, 'shed_roof'),
   shed_sealed: (s) => own(s, 'shed_walls'),
@@ -198,6 +199,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   goals: (s) => has(s, 'opened_cards'), // you've opened the Mycopedia
   first_wild: (s) => Object.keys(s.found ?? {}).length > 0, // Wren has confirmed a find
   first_lost: (s) => growing(s) || harvested(s),
+  two_kits: (s) => own(s, 'shelf_rack'),
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => own(s, 'shed_humidifier') || own(s, 'shed_fan') || own(s, 'shed_climate'),
