@@ -37,12 +37,13 @@ export interface Tip {
   point?: string;
 }
 
-export interface Welcome { id: string; name: string; pages: WelcomePage[] }
+export interface Welcome { id: string; name: string; host?: string; pages: WelcomePage[] }
 
 export const GUIDE_TEXT = MS as unknown as {
   title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
+  hosts?: Record<string, { name: string; greeting: string }>;
 };
 
 function has(s: GameState, flag: string): boolean {
@@ -329,7 +330,10 @@ function viewWelcome(s: GameState, w: WelcomeEntry): Welcome | null {
     if (text === null) return null; // a number can't be filled in: leave the card out
     pages.push({ title: p.title, text, point: p.point });
   }
-  return { id: w.id, name: w.name, pages };
+  // The town's key person leads the tour: their greeting is the first page
+  const host = GUIDE_TEXT.hosts?.[w.area];
+  if (host) pages.unshift({ title: w.name, text: host.greeting });
+  return { id: w.id, name: w.name, host: host?.name, pages };
 }
 
 /** The welcome for a map area, if this game still owes it (not turned off, not seen yet). */
