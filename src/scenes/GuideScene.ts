@@ -236,7 +236,7 @@ export class GuideScene extends Phaser.Scene {
       this.point = wel.w.pages[wel.page].point; // the arrow stays so you can still find the way
       return;
     }
-    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } });
+    const title = this.add.text(pad, 10, p.title, { fontFamily: SERIF, fontSize: '21px', color: hex(C.amber), wordWrap: { width: w - 190 } }).fitLines(1, 16); // one line, so it never runs into the words
     const count = this.add.text(w - pad - 84, 14, T.pageOf.replace('{n}', String(wel.page + 1)).replace('{total}', String(wel.w.pages.length)), {
       fontFamily: SANS, fontSize: '16px', color: hex(C.tan),
     }).setOrigin(1, 0);

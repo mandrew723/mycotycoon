@@ -570,7 +570,7 @@ export class MapScene extends Phaser.Scene {
       fontFamily: SANS, fontSize: '18px', color: '#fff6e2', backgroundColor: color, padding: { x: 12, y: 8 }, fixedWidth: w - 20, align: 'center',
     }).setOrigin(0, 1).setScrollFactor(0).setDepth(10).setInteractive({ useHandCursor: true }).on('pointerup', go);
     const toWren = mk(bottom - 8, Id.W('toWren'), hex(C.plain), () => { dismissedOffers.add(find); this.clearToast(); });
-    const keepOn = mk(bottom - 8 - toWren.height - 6, 'Continue foraging', hex(C.plain), () => {
+    const keepOn = mk(bottom - 8 - toWren.height - 6, Id.W('keepForaging'), hex(C.plain), () => {
       this.offerTimer?.remove(); this.offerMode = 'chip'; this.clearToast(); this.showNextOffer();
     });
     const ident = mk(keepOn.y - keepOn.height - 6, Id.W('identify'), hex(C.button), () => { this.clearToast(); dismissedOffers.add(find); const i = this.s.finds?.indexOf(find) ?? -1; if (i >= 0) this.openIdentify(i); });
@@ -634,8 +634,13 @@ export class MapScene extends Phaser.Scene {
       const where = inFern ? Id.W('whereCoop') : Id.W('whereStore');
       const { c, close, top } = this.modal(Id.W('title'), '', 330);
       this.text(c, 190, top + 80, Id.W('noBook').replace('{where}', where).replace('{price}', String(FG.fieldGuidePrice())), 18, C.tan, 580);
-      this.button(c, 190, top + 240, 280, 52, Id.W('takeMe'), () => { close(); this.guideWalk(inFern ? 'fern-coop' : 'store'); }, C.button, C.buttonEdge);
-      this.button(c, 500, top + 240, 270, 52, Id.W('toWren'), close);
+      // The find is remembered (Andrew, 21 Dec): unless you pick Take to Wren, it waits in the "to identify" chip until you have the book
+      dismissedOffers.delete(find);
+      this.offerTimer?.remove();
+      this.offerMode = 'chip';
+      this.button(c, 190, top + 240, 180, 52, Id.W('takeMe'), () => { close(); this.guideWalk(inFern ? 'fern-coop' : 'store'); }, C.button, C.buttonEdge);
+      this.button(c, 390, top + 240, 180, 52, Id.W('keepForaging'), close);
+      this.button(c, 590, top + 240, 180, 52, Id.W('toWren'), () => { dismissedOffers.add(find); close(); });
       return;
     }
     const sp = Id.ID.species[find.id];
