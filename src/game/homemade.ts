@@ -6,6 +6,7 @@
 // Dell Pruitt or the Fernhollow co-op.
 // Numbers live in src/data/homemade.json.
 import { ECON, HOMEMADE, addCompost, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
+import { addCoffee } from './stall';
 import { FERN, isOpenAt, marketHours } from './towns';
 import type { GameState } from './types';
 
@@ -41,8 +42,8 @@ export function startHomemade(s: GameState, speciesId: string): string {
   const need = ECON.storeKitsAfterHomemade ?? 0;
   const opens = s.homemadeStarted !== undefined && s.homemadeStarted + 1 === need;
   if (s.homemadeStarted !== undefined) s.homemadeStarted++;
-  const rich = addCompost(s, speciesId);
-  const msg = `${opens ? `That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now! ` : ''}You mix ${sp.name.toLowerCase()} spawn into a straw bag and tie it shut.${rich ? ` ${rich}` : ''} Your own bag! It needs about ${sp.colonizeDays} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
+  const rich = [addCompost(s, speciesId), addCoffee(s)].filter(Boolean).join(' ');
+  const msg = `${opens ? `That's ${need} bags of your own: the general store and the co-op will sell you ready-made kits now! ` : ''}You mix ${sp.name.toLowerCase()} spawn into a straw bag and tie it shut.${rich ? ` ${rich}` : ''} Your own bag! It needs about ${sp.colonizeDays - s.grows[s.selected]!.daysInStage} days to fill with white fuzz. Home-made bags catch mold a little more easily, so keep this spot clean.`;
   log(s, msg);
   return msg;
 }
