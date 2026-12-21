@@ -243,10 +243,10 @@ export class GuideScene extends Phaser.Scene {
     const body = this.add.text(pad, 44, p.text, {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
     });
-    // The town's key person is the one talking: their name sits under their words
-    const who = wel.w.host ? this.add.text(w - pad, 44 + Math.max(body.height, 72) + 2, `– ${wel.w.host}`, {
+    // The town's key person is the one talking: their name sits under their words, on the left (the arrow often lands on the right)
+    const who = wel.w.host ? this.add.text(pad, 44 + Math.max(body.height, 72) + 2, `– ${wel.w.host}`, {
       fontFamily: SERIF, fontSize: '17px', color: hex(C.tan),
-    }).setOrigin(1, 0) : null;
+    }) : null;
     const rowY = 44 + Math.max(body.height, 72) + (who ? 28 : 12);
     const h = rowY + 44 + 12;
     const bg = this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.96).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive();
