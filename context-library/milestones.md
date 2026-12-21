@@ -101,6 +101,15 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `contract` | First grocer contract | Gus's first grocer contract | Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row. | Mycopedia button | Only Got it |
 
 ### 2g. Town welcomes (multi-page; the arrow shows each place)
+✅ **Led by the town's key person** (Andrew, 20 Dec): each welcome opens with a greeting page from them, every page is their words with their name under it, and the arrow still shows each place. Hosts (`hosts` in `milestones.json`, keyed by town): Port Bellows **Marge**, Saltmere **Tess**, Fernhollow **Otis**, Hollis Bend **Gus**, Cinder Ridge **Bea**. A new town needs a host and a greeting.
+- *Marge:* "Hi there! You must be the new neighbour up at the cabin. I'm Marge, my stall is right next to yours at the market. Come on, I'll show you around."
+- *Tess:* "Well, hello! You're the mushroom grower from Port Bellows, aren't you? I'm Tess. Welcome to Saltmere! Come with me, I'll show you around."
+- *Otis:* "Well now, a new face! I'm Otis, I run the river co-op. Welcome to Fernhollow. Let me walk you round."
+- *Gus:* "Afternoon! I'm Gus, I run the wholesale grocer. Welcome to Hollis Bend. Let me show you around."
+- *Bea:* "Hello. I'm Bea, head chef at the lodge. Welcome to Cinder Ridge. I only buy the very best, so keep your eyes open while I show you round."
+
+The page lists below are the same pages, now in the host's voice (greeting page not repeated); wording in the JSON is the source of truth.
+
 **Port Bellows** (first walk into `town`, id `welcome_town`)
 1. **Port Bellows.** Welcome to town! Here's a quick look at what's here. Tap Next and the arrow will show you each place.
 2. **Farmers' market.** Sell what you grow and find. It's open {market}. Each market pays full price for only so much of each mushroom a day.
