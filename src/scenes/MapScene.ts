@@ -2158,7 +2158,7 @@ export class MapScene extends Phaser.Scene {
   private openTravel() {
     const here = this.area().id;
     const H = 470;
-    const { c, close, top } = this.modal('Town sign', `Tap a place you've walked to before to fast travel there. Short hops are quick; the farther the town, the longer the trip.`, H);
+    const { c, close, top } = this.modal(this.area().id === 'cabin' ? 'Signpost' : 'Town sign', `Tap a place you've walked to before to fast travel there. Short hops are quick; the farther the town, the longer the trip.`, H);
     // The little map
     const mx = 180, my = top + 92, mw = 600, mh = 270;
     const at = (p: number[]): [number, number] => [mx + (p[0] / 100) * mw, my + (p[1] / 100) * mh];
