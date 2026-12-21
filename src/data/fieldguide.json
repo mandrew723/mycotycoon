@@ -4,8 +4,8 @@
   "title": "Pocket Field Guide",
   "intro": "Every wild mushroom around Port Bellows, Saltmere and beyond. Tap a page to read it.",
   "locked": {
-    "title": "You don't have a field guide yet",
-    "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nThe general store in Port Bellows sells it for ${price}."
+    "title": "Buy the Pocket Field Guide",
+    "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nBuy it at the general store in Port Bellows for ${price}."
   },
   "sections": { "look": "How to know it", "find": "Where to look", "lookalikes": "Look-alikes", "grow": "Growing it" },
   "foundYes": "Found {n}×",
@@ -22,7 +22,7 @@
       "latin": "Coprinus comatus",
       "kind": "Edible",
       "where": "Paths and coast",
-      "look": "Tall, white and shaggy, shaped like a judge's wig. The bottom edge turns black as it ages.",
+      "look": "Tall, white, and shaggy, shaped like a judge's wig. The bottom edge turns black as it ages.",
       "find": "Beside paths in the woods by your cabin. Bigger clumps grow on the grassy headland south of the coast road, and in the sea grass around Saltmere.",
       "lookalikes": "Hard to mistake when fresh. Sell it the same day: it melts into black ink within hours.",
       "grow": "Wild only, for now."
@@ -42,7 +42,7 @@
       "latin": "Trametes versicolor",
       "kind": "Collection only",
       "where": "Stumps, dead wood",
-      "look": "Thin, leathery fans with brown, tan and blue stripes, like a turkey's tail. Tiny pores underneath.",
+      "look": "Thin, leathery fans with brown, tan, and blue stripes, like a turkey's tail. Tiny pores underneath.",
       "find": "On old stumps and dead branches in the woods by your cabin. One of the most common finds.",
       "lookalikes": "False turkey tail is smooth underneath, with no pores. Neither is good to eat: too tough.",
       "grow": "No. Keep it for your collection."

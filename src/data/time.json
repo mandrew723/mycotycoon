@@ -3,7 +3,7 @@
   "dayStartHour": 6,
   "bedtimeHour": 24,
   "sleepFromHour": 18,
-  "tooEarly": "Too early for bed! Go explore, forage or sell in town, and come back around {hour} if you want to turn in.",
+  "tooEarly": "Too early for bed! Go explore, forage, or sell in town, and come back around {hour} if you want to turn in.",
   "realSecondsPerGameHour": 11,
   "displayStepMinutes": 10,
   "sleepAnimationSeconds": 5

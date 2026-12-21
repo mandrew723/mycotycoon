@@ -205,7 +205,7 @@
     "hello": "Otis looks up from a sack of grain. \"New face. The co-op is for members only, I'm afraid.\"",
     "after": [
       "Otis: \"The mossy woods across the river are full of chanterelles after rain. Mind the jack-o'-lanterns.\"",
-      "Otis: \"That old log yard out back grew shiitake once. Maybe it will again.\"",
+      "Otis: \"That old log yard east of the mill grew shiitake once. Maybe it will again.\"",
       "Otis: \"Wren and I used to forage together, back when the river road was still a mule track.\""
     ],
     "ranks": {
@@ -284,7 +284,7 @@
       "openHour": 7,
       "closeHour": 17,
       "owner": "the feed & seed clerk",
-      "hello": "\"Seed, feed and everything in between.\""
+      "hello": "\"Seed, feed, and everything in between.\""
     },
     "contract": {
       "offerWeekday": "Monday",

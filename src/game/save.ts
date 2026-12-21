@@ -1,7 +1,7 @@
 // Auto-save to the browser, so the game picks up where you left off
 // (on the same device and browser). There are four save slots, so up to four
 // games can run side by side (Andrew, 17 Dec). Each slot is kept separately.
-import { ECON, addSpots, spotsIn } from './growLogic';
+import { ECON, addSpots, roomsOwned, spotsIn } from './growLogic';
 import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 import { quietStart } from './goals';
@@ -88,6 +88,13 @@ function upgrade(raw: string | null): GameState | null {
         const have = spotsIn(s, room).length;
         if (have > 0 && have < 8) addSpots(s, room, 8 - have);
       }
+    }
+    // 20 Dec: automation is now bought per space. Older saves keep it working everywhere it already reached,
+    // so nobody loses what they paid for; spaces added from now on need their own add-on.
+    if (!s.gearPerRoom) {
+      const have = roomsOwned(s);
+      for (const i of ECON.shop) if (i.addOnFor && i.requires && s.owned.includes(i.requires) && have.includes(i.addOnFor) && !s.owned.includes(i.id)) s.owned.push(i.id);
+      s.gearPerRoom = true;
     }
     if (!s.guide) seedGuide(s); // saves from before the guide: mark what they've passed done, so no flood of cards
     quietStart(s); // saves from before goals: count what they already did, without a pile of banners

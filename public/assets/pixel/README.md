@@ -24,6 +24,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-tiles.png | 21 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend), snowy pine, burned ground, snow, rock on burn, charred trunk (Cinder Ridge, frames 16-20) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
+| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map (Cinder Ridge's is waiting for that town to merge) |
 | map-mushrooms.png | 11 x 24x24 | pearl, blue oyster, lion's mane, chanterelle, chicken of the woods, hedgehog, shaggy mane, turkey tail, jack-o'-lantern, Doorbell Doug, Puffball McGee | not yet (foraging) |
 | mush-*.png | 48x48 | one mushroom each (listed in src/data/catalog.json) | catalog and basket cards; shown as a dark shadow until discovered |
 | ui-kit.png | 5 x 48x48 | wood panel, paper panel, button, button pressed, button off (8-pixel borders) | everywhere |
@@ -57,9 +58,11 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |
 | item-field-guide.png | 48x48 | the Pocket Field Guide book | Store Guides tab (economy.json 'art') and the Field guide tab before you own it (art request #70) |
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
-| id-undersides.png | 240x48 | 5 frames of 48x48: gills, ridges, pores, teeth, smooth (art #80) | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art request #72) |
+| id-undersides.png | 240x48 | 5 frames of 48x48: gills, ridges, pores, teeth, smooth | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art requests #72 and #80) |
 | id-habitat.png | 96x48 | 2 frames of 48x48: on wood, on the ground | ID puzzle "Where did it grow?" answers (art request #73) |
-| id-flipside.png | 1056x48 | 22 frames of 48x48 (frames 10-21 are the inland ones, art #79: amethyst deceiver, lobster, bitter oyster, black trumpet, bleeding tooth, cauliflower, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee); first 10: shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art request #74) |
+| id-flipside.png | 1056x48 | 22 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
+| mush-amethyst-deceiver.png / mush-lobster.png | 48x48 | | Saltmere wild finds: catalog, basket, field guide (art requests #76, #77) |
+| mush-bitter-oyster.png / mush-black-trumpet.png / mush-bleeding-tooth.png / mush-cauliflower.png / mush-grumpus.png / mush-giant-puffball.png / mush-wine-cap.png / mush-phoenix-oyster.png / mush-devils-fingers.png | 48x48 | | inland wild finds (Fernhollow, Hollis Bend): catalog, basket, field guide (art request #78) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |

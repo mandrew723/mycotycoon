@@ -17,9 +17,36 @@ export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
 export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig> }).rooms;
+
+/**
+ * Automation follows you only where you pay for it (Andrew, 20 Dec): a humidifier, fan or climate system with
+ * 'perExtraRoom' works in its own space, and every other space in its 'rooms' list gets an add-on item at that price
+ * ("Shed climate system: add Shed 2"), sold at the store and the co-op once you own that space.
+ */
+export function addOnId(gearId: string, roomId: string): string {
+  return `${gearId}+${roomId}`;
+}
+for (const item of [...ECON.shop]) {
+  if (item.perExtraRoom === undefined || !item.rooms) continue;
+  const home = item.room ?? 'shelf';
+  const extra = item.rooms.filter((r) => r !== home);
+  item.rooms = [home];
+  const base = item.name.replace(/\s*\(.*\)$/, '');
+  for (const r of extra) {
+    ECON.shop.push({
+      id: addOnId(item.id, r), name: `${base}: add ${ROOMS[r]?.short ?? r}`, price: item.perExtraRoom, kind: 'gear',
+      room: r, rooms: [r], requires: item.id, addOnFor: r,
+      ...(item.autoHumidity ? { autoHumidity: item.autoHumidity } : {}), ...(item.autoFreshAir ? { autoFreshAir: item.autoFreshAir } : {}),
+      description: `Fits your ${base.toLowerCase()} to ${ROOMS[r]?.name.toLowerCase() ?? r} too.`,
+    });
+  }
+}
 /** Home-made bags: straw, compost and spawn numbers (see the note in src/data/homemade.json). */
 export const HOMEMADE = homemadeData as {
-  scoopsPerSpentKit: number; heapMax: number; richMax: number; strawPerBag: number; species: string[]; moldFactor: number; compostYieldFactor: number;
+  scoopsPerSpentKit: number; heapMax: number; richMax: number; strawPerBag: number; species: string[]; moldFactor: number;
+  bedding: { species: string[]; scoops: number; yieldFactor: number }; // cremini trays: the big user of compost
+  boost: { scoops: number; yieldFactor: number }; // any other kit or bag: a small boost
+  compostBuyers: Record<'dell' | 'coop', { name: string; pricePerScoop: number; maxPerDay: number }>;
   farmer: { name: string; stall: string; hello: string; strawPrice: number; maxCarry: number };
 };
 
@@ -95,7 +122,7 @@ export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: ['second_spot'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: [], log: [] },
+    guide: { done: [], log: [] }, homemadeStarted: 0, gearPerRoom: true,
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);
@@ -284,6 +311,29 @@ export function canHarvest(g: Grow | null): boolean {
 
 // ---------- Player actions. Each returns a short message for the screen. ----------
 
+/**
+ * Mixes your own rich compost into the grow just started in the selected spot, if you have enough:
+ * a big dose (bedding) for cremini trays, a small one for every other kit or bag. Returns a sentence, or '' if none was used.
+ */
+export function addCompost(s: GameState, speciesId: string): string {
+  const sup = supplies(s);
+  const tray = HOMEMADE.bedding.species.includes(speciesId);
+  const { scoops, yieldFactor } = tray ? HOMEMADE.bedding : HOMEMADE.boost;
+  const grow = s.grows[s.selected];
+  if (!grow || sup.compost < scoops) return '';
+  sup.compost -= scoops;
+  grow.rich = true;
+  const pct = Math.round((yieldFactor - 1) * 100);
+  const n = `${scoops} scoop${scoops === 1 ? '' : 's'}`;
+  return tray ? `You spread ${n} of your own rich compost under it as bedding (about ${pct}% more mushrooms).` : `You mix in ${n} of rich compost (about ${pct}% more mushrooms).`;
+}
+
+/** How much bigger a grow's harvests are for the compost in it (1 = none). */
+export function compostFactor(g: Grow): number {
+  if (!g.rich) return 1;
+  return HOMEMADE.bedding.species.includes(g.speciesId) ? HOMEMADE.bedding.yieldFactor : HOMEMADE.boost.yieldFactor;
+}
+
 export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
   if (cur(s)) return 'That shelf spot is already in use.';
   if (!speciesId || (s.kitStock[speciesId] ?? 0) <= 0) return 'No grow kits left. Buy more at a store, or make your own in Activities.';
@@ -299,7 +349,8 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0]): string {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
   };
-  const msg = `You start the ${sp.kitName}. The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
+  const rich = addCompost(s, speciesId);
+  const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
 }
@@ -384,7 +435,7 @@ export function harvest(s: GameState, spot = s.selected): string {
   if (hot) yieldFactor *= hot.yieldFactor;
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
-  const richFactor = g.rich ? HOMEMADE.compostYieldFactor : 1; // rich compost mixed into a home-made bag
+  const richFactor = compostFactor(g); // your own rich compost mixed in
   const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
   const quality = g.quality;
@@ -906,8 +957,8 @@ export function attentionList(s: GameState): Attention[] {
     if (g.stage === 'ready') out.push({ slot: i, key: 'ready', text: `${who} is ready to harvest!`, short: `${who} is ready to pick` });
     if (needsCare(g)) {
       const sp = species(g.speciesId);
-      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head home and mist it.`, short: `${who} needs misting` });
-      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head home and fan it.`, short: `${who} needs fresh air` });
+      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to the cabin and mist it.`, short: `${who} needs misting` });
+      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to the cabin and fan it.`, short: `${who} needs fresh air` });
     }
   });
   return out;
