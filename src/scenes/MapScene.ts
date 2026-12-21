@@ -1993,7 +1993,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * The signpost: a small map with the places you can go as stops on a dotted road (Andrew, 17 Dec).
+   * The town sign (the fast travel point, Andrew 20 Dec): a small map with the places you can go as stops on a dotted road (Andrew, 17 Dec).
    * Tap a stop you've walked to before to fast travel there. Places you haven't walked to yet show as
    * "?" until you go there on foot. Stop positions and the road's order are in src/data/map.json (miniMap).
    */
