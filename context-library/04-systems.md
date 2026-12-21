@@ -297,6 +297,9 @@ The road to each next town is blocked just past its signpost until you have its 
 - Road key: 3 of Gus's grocer contracts delivered on time, not in a row (`towns.json` `roads.ridge.needs.contracts`; raise to 5 after playtest). Counter `towns.hollisbend.contractsDone`.
 - Lodge (Bea, 11 AM to 9 PM): one delivery of 3 different grade-A kinds at 500 g each, wild finds count, plus the food-safety certificate. The three kinds are kept back from other orders; paid at the lodge price. Afterwards she buys everything at 1.6x, 300 g/day full price per species, rare +20% (🟡).
 - Audits (`towns.json` `audits`): Gus and Bea each every 30 days, heads-up 2 days before (log + banner, and the Orders page), pass = next in 30 days, fail (mold in the rooms) = that buyer will not buy for 7 days, Gus's current contract is cleared, streak and certificate kept. Code: `src/game/towns.ts` (`auditMorning`).
+- Audit order (21 Dec, bug fix): each morning the cleaners work first, then the auditor looks. Before this the auditor came first, so cleaners could not help. A cleaner can still miss a spot (15% for a new hire, down to 2%).
+- Deep clean (✅ Andrew, 21 Dec, including the guaranteed pass and prices, Q-78): from the 2-day heads-up, pay in a grow room's Activities or on a cleaner's card. Every grow space is scrubbed the night before the visit, so that audit passes. $5 per rack with one of your cleaners, $12 without (`towns.json` `audits.deepClean`). Code: `src/game/deepClean.ts`.
+- Worker cards (✅ Andrew, 21 Dec): tap a worker in a grow room to see a bigger picture, reassign or fire them, and choose cremini or portobellos for all barn pickers.
 - Job board: 6 pickers, 6 cleaners (`staff.json`), shown 4 per page.
 - Map: map.json widened to 150 columns; Cinder Ridge at columns 110-149; signpost mini map spaced Fernhollow, Hollis Bend, Cinder Ridge.
 - Not yet: mine tunnel, morels, porcini, enoki, nameko (step 2); truffles, pigs, barn, oil (step 3).

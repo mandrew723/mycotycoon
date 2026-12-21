@@ -17,6 +17,7 @@ import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
 import * as Staff from '../game/staff';
+import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
 import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
@@ -453,7 +454,10 @@ export class GrowScene extends Phaser.Scene {
     });
   }
 
-  /** Helpers you've hired for this grow space stand by the left wall, so you can see they're really there. */
+  /**
+   * Helpers you've hired for this grow space, in a strip right of the place tabs (a long list of tabs used to
+   * cover them: Andrew, 21 Dec). Tap one for their card. More than three: the last tile counts the rest.
+   */
   private drawHelpers(roomId: string) {
     const crew = Staff.hired(this.s).filter((h) => Staff.STAFF.places[h.place]?.rooms.includes(roomId));
     const key = `${roomId}|${crew.map((h) => h.id + (h.off ? '-off' : '')).join(',')}`;
@@ -461,18 +465,108 @@ export class GrowScene extends Phaser.Scene {
     this.helperKey = key;
     this.helperArt.forEach((o) => o.destroy());
     this.helperArt = [];
-    crew.forEach((h, k) => {
+    const ids = crew.map((h) => h.id);
+    const faces = crew.length > 3 ? 2 : crew.length;
+    const tile = (k: number, label: string) => {
+      const x = 170 + k * 62;
+      this.helperArt.push(this.add.text(x, 110, label, {
+        fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
+      }).setOrigin(0.5, 0).setDepth(3));
+      const hit = this.add.zone(x, 95, 60, 74).setDepth(4).setInteractive({ useHandCursor: true });
+      hit.on('pointerup', () => !this.overlay && this.showWorker(ids, k));
+      this.helperArt.push(hit);
+      return x;
+    };
+    crew.slice(0, faces).forEach((h, k) => {
       const p = Staff.person(h.id);
       if (!p) return;
-      const x = 44 + (k % 2) * 76, y = 300 + Math.floor(k / 2) * 84;
-      const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(52, 52).setDepth(3);
-      if (p.tint) face.setTint(Number(p.tint));
-      if (h.off) face.setTint(0x555555).setAlpha(0.6);
-      const name = this.add.text(x, y + 28, h.off ? `${p.name}\nday off` : p.name, {
-        fontFamily: SERIF, fontSize: '13px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 4, y: 1 },
-      }).setOrigin(0.5, 0).setDepth(3);
-      this.helperArt.push(face, name);
+      this.helperArt.push(this.workerFace(h, tile(k, h.off ? 'Day off' : p.name), 84, 48).setDepth(3));
     });
+    if (crew.length > faces) {
+      const x = tile(faces, 'More');
+      this.helperArt.push(this.add.rectangle(x, 84, 48, 48, C.panel, 0.9).setStrokeStyle(2, C.panelEdge).setDepth(3));
+      this.helperArt.push(this.add.text(x, 84, `+${crew.length - faces}`, { fontFamily: SERIF, fontSize: '20px', color: hex(C.cream) }).setOrigin(0.5).setDepth(3));
+    }
+  }
+
+  /** A helper's portrait: tinted if they borrow a face, greyed on a day off. */
+  private workerFace(h: { id: string; off?: boolean }, x: number, y: number, size: number) {
+    const p = Staff.person(h.id)!;
+    const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(size, size);
+    if (p.tint) face.setTint(Number(p.tint));
+    if (h.off) face.setTint(0x777777);
+    return face;
+  }
+
+  /**
+   * One helper's card (Andrew, 21 Dec): a big picture, what they do, where they work, and the choices about them.
+   * 'ids' are the helpers to flip through; it stays the same while the card is open, even if you move someone.
+   */
+  private showWorker(ids: string[], at: number, message = '', firing = false) {
+    const s = this.s;
+    const h = Staff.hiredAs(s, ids[at]);
+    const p = h && Staff.person(h.id);
+    if (!h || !p) return;
+    const role = Staff.STAFF.roles[p.role];
+    const c = this.add.container(0, 0).setDepth(10);
+    this.overlay = c;
+    const close = () => { c.destroy(); this.overlay = undefined; };
+    const reopen = (msg: string, i = at, list = ids, fire = false) => {
+      close();
+      saveGame(s);
+      this.refresh();
+      if (list.length) this.showWorker(list, i, msg, fire);
+      else this.setFeedback(msg);
+    };
+    const words = (x: number, y: number, t: string, size: number, color: number, w: number) => {
+      const o = this.add.text(x, y, t, { fontFamily: SANS, fontSize: `${size}px`, color: hex(color), wordWrap: { width: w } });
+      c.add(o);
+      return o;
+    };
+    c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 130, 14, 700, 516)]);
+    c.add([framePanel(this, 156, 44, 212, 212, UI.paperPanel), this.workerFace(h, 262, 150, 192)]);
+    c.add(this.add.text(392, 46, p.name, { fontFamily: SERIF, fontSize: '30px', color: hex(C.cream) }));
+    const n = Staff.roomsAt(s, h.place);
+    words(392, 86, `${role.name}  ·  $${Staff.wageFor(s, h)} a day  ·  ${n} rack${n === 1 ? '' : 's'} or room${n === 1 ? '' : 's'}`, 17, C.amber, 410).fitLines(1);
+    words(392, 114, p.about, 16, C.tan, 410).fitLines(2);
+    words(392, 160, p.role === 'picker' ? 'Picks every ready bag each morning, into your basket.' : role.does, 16, C.cream, 410).fitLines(2);
+    const slip = Math.round(Staff.mistakeChance(h.daysWorked) * 100);
+    words(392, 206, h.off ? "Took today off: you couldn't pay the wage." : `Worked ${h.daysWorked} day${h.daysWorked === 1 ? '' : 's'} for you. Slips up about ${slip} time${slip === 1 ? '' : 's'} in 100.`, 16, h.off ? C.amber : C.tan, 410).fitLines(2);
+
+    // Where they work: every place you can send them, with the current one pushed in
+    const places = Staff.places(s);
+    words(160, 268, 'Works at', 16, C.tan, 200);
+    const pw = Math.floor((640 - 10 * (places.length - 1)) / Math.max(2, places.length));
+    places.forEach((pl, i) => {
+      const here = pl.id === h.place;
+      c.add(new Button(this, 160 + i * (pw + 10), 290, pw, 48, pl.short, () => { if (!here) reopen(Staff.hire(s, p.id, pl.id)); },
+        here ? C.button : C.plain, here ? C.buttonEdge : C.plainEdge).setSelected(here));
+    });
+    if (p.role === 'picker' && h.place === 'hollisbend') {
+      // Cremini left two days open into portobellos: the choice is for every picker in the barn
+      const wait = Staff.pickPortobellos(s);
+      words(160, 346, 'Cremini trays (all barn pickers)', 16, C.tan, 640);
+      const pick = (x: number, label: string, on: boolean) => c.add(new Button(this, x, 368, 315, 48, label,
+        () => { if (on !== wait) reopen(Staff.setPickPortobellos(s, on)); }, on === wait ? C.button : C.plain, on === wait ? C.buttonEdge : C.plainEdge).setSelected(on === wait));
+      pick(160, 'Pick as cremini', false);
+      pick(485, `Wait for portobellos +$${Staff.STAFF.portobelloExtra}/day`, true);
+    } else if (p.role === 'keeper') {
+      const deep = this.deepCleanButton(160, 368, 640, 48, (msg) => reopen(msg));
+      if (deep) c.add(deep);
+    }
+    words(160, 422, firing ? `Fire ${p.name}? You can hire them again at the job board.` : message, 15, C.amber, 640).fitLines(2);
+    c.add(new Button(this, 160, 462, 170, 46, firing ? 'Fire now' : 'Fire', () => {
+      if (!firing) return reopen('', at, ids, true);
+      const rest = ids.filter((id) => id !== p.id);
+      reopen(Staff.letGo(s, p.id), Math.min(at, rest.length - 1), rest);
+    }, C.danger, C.dangerEdge));
+    if (ids.length > 1) {
+      const flip = (d: number) => reopen('', (at + d + ids.length) % ids.length);
+      c.add(new Button(this, 385, 462, 60, 46, '◀', () => flip(-1), C.plain, C.plainEdge));
+      c.add(this.add.text(480, 485, `${at + 1} of ${ids.length}`, { fontFamily: SERIF, fontSize: '17px', color: hex(C.cream) }).setOrigin(0.5));
+      c.add(new Button(this, 515, 462, 60, 46, '▶', () => flip(1), C.plain, C.plainEdge));
+    }
+    c.add(new Button(this, 630, 462, 170, 46, firing ? 'Keep' : 'Back', () => (firing ? reopen('') : close()), C.plain, C.plainEdge));
   }
 
   /** Gear on the walls and floor, the rack number, and the shed's air filter. */
@@ -655,7 +749,7 @@ export class GrowScene extends Phaser.Scene {
   private cleanState(): { spot: boolean; dirty: boolean; where: string; note: string } {
     const s = this.s;
     const r = G.currentRoom(s);
-    const where = r === 'shelf' ? 'shelf' : G.room(r).name.toLowerCase();
+    const where = r === 'shelf' ? 'shelf' : G.room(r).name.toLowerCase().replace(/^the /, '');
     const live = G.spotsIn(s, r).map((i) => s.grows[i]).filter((k): k is Grow => !!k && k.stage !== 'spent' && k.stage !== 'lost');
     const spot = live.some((k) => k.contamination);
     const dirty = live.some((k) => k.cleanliness < 100);
@@ -901,8 +995,19 @@ export class GrowScene extends Phaser.Scene {
       b.setEnabled(a.hours <= left && !blocked);
       c.add(b);
     });
+    // An auditor is on the way: pay for a deep clean, so nothing that turns up overnight can fail you (Andrew, 21 Dec)
+    const deep = this.deepCleanButton(200, 376, 560, 48, (msg) => { close(); this.act(msg); });
+    if (deep) c.add(deep);
     c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
     this.overlay = c;
+  }
+
+  /** The Deep clean button, only while an auditor's visit is announced. */
+  private deepCleanButton(x: number, y: number, w: number, h: number, done: (msg: string) => void): Button | undefined {
+    const o = deepCleanOffer(this.s);
+    if (!o) return undefined;
+    const label = o.booked ? `Deep clean booked for ${o.who}'s auditor` : `Deep clean for ${o.who}'s auditor  ·  $${o.price}`;
+    return new Button(this, x, y, w, h, label, () => done(bookDeepClean(this.s)), C.activity, C.activityEdge).setEnabled(!o.booked);
   }
 
   private setRiskText() {
