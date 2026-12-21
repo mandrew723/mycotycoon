@@ -120,7 +120,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** And that's my cottage! When I ask you for mushrooms, bring them here to me.
 6. **Job board.** One odd job a day for a little cash, if you're ever short.
-7. **Signpost.** Now you've walked here, the signposts will let you travel fast between places you know.
+7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
 8. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
@@ -128,15 +128,6 @@ The page lists below are the pages after the greeting, in the host's voice; word
 2. **Harbour market.** It's open {saltmere_market}. You'll need a stall permit ({permit}), and a local has to vouch for you first.
 3. **Tess's café.** That's my café (open {cafe}). Come and talk to me and I'll happily vouch for you.
 4. **The net loft.** That old loft is for sale ({loft}). The sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
-5. **Signpost.** Fast travel to Saltmere is unlocked.
-7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
-8. **The dock.** The old cannery is boarded up and for sale. Something for later.
-
-**Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
-1. **Saltmere.** A harbour town up the coast. Its market buys a lot of blue oyster.
-2. **Harbour market.** It's open {saltmere_market}. You need a stall permit ({permit}), and a local has to vouch for you first.
-3. **Tess's café.** Tess can vouch for you. Talk to her (open {cafe}).
-4. **The net loft.** An old loft for sale ({loft}). Sea air keeps bags damp, and it's the only place chestnut mushrooms grow.
 5. **Sea grass.** Sparkles in the sea grass and flowers around town are wild mushrooms: shaggy mane, a purple little amethyst deceiver, and, if you're lucky, a lobster mushroom. More after rain. (v0.43.0)
 6. **Town sign.** Fast travel to Saltmere is unlocked: use this town sign.
 
@@ -174,7 +165,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 3. **Trading post.** The trading post has the same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
 4. **The old mine.** The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later. (`ridge-mine`)
 5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. Ask around.
-6. **Signpost.** One last thing: the signpost. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
+6. **Town sign.** One last thing: the town sign. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Steps 2 and 3 (the mine, morels and porcini, truffles, pigs) will add their own cards here.
 

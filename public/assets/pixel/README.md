@@ -24,7 +24,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-tiles.png | 21 x 24x24 | grass, tall grass, flowers, path, tree, water, water ripple, sand, planks, fence, rock, cobbles, bush, mossy log, golden wheat field, dry golden grass (Hollis Bend), snowy pine, burned ground, snow, rock on burn, charred trunk (Cinder Ridge, frames 16-20) | map |
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
-| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map (Cinder Ridge's is waiting for that town to merge) |
+| map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map |
 | ui-stall.png | 3 x 48x48 | visiting stall items: coffee grounds, painted sign, mystery spawn jar ('art' in stall.json) | market |
 | portraits-stall.png | 3 x 64x64 | visiting sellers: Ada, Theo, Fitch ('art' in stall.json) | market |
 | travel-map.png | 960x540 | the whole land for the travel map: buildings, roads, river, and coast, painted by ChatGPT (request #98) over the layout of the earlier version, with no signs or words. Drawn at 1x, not 2x, and smoothed. Moving something on it means moving its place in `src/data/travelMap.json` too | travel map (town signs) |

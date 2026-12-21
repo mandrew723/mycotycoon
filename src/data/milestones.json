@@ -455,8 +455,8 @@
           "text": "Folks say the foothills below town keep a secret buried under the trees. Ask around."
         },
         {
-          "title": "Signpost",
-          "text": "One last thing: the signpost. Fast travel to Cinder Ridge is unlocked.",
+          "title": "Town sign",
+          "text": "One last thing: the town sign. Fast travel to Cinder Ridge is unlocked.",
           "point": "sign-cinder"
         }
       ]
