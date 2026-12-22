@@ -323,6 +323,8 @@ The road to each next town is blocked just past its signpost until you have its 
 - **Selling:** truffles keep about 5 days at full price. White truffles sell only to Bea, any time.
 - **Choices made in the build, change if wrong:** stage 2 accepts both kinds from one grove; Wren's first check teaches a truffle (no ID puzzle); the mine stays shut and says so.
 - All numbers live in `src/data/truffles.json` and `src/data/towns.json`.
+- **Rested pig (✅ Andrew, 22 Dec; 🟡 numbers):** a trained pig that has slept a night in the home barn finds 4 a day, not 3, for 5 days, counted from the day she reaches a pen (a pig going up straight from training counts as rested). A bonus only; nothing happens if she stays in the pen. Shown on her card at the pen and the barn.
+
 
 ## 4.5n Cinder Ridge: the old mine and the ridge's wild finds ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
 - **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation.
