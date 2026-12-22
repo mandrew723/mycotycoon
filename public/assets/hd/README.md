@@ -11,6 +11,5 @@ How they are made: take the `__big.png` from `art-direction/inbox/` (drawn on ma
 | id-undersides.png | 960x192 | gills, ridges, pores, teeth, smooth (#80) | ID puzzle "What is under the cap?" picture tiles |
 | id-habitat.png | 384x192 | on wood, on the ground | ID puzzle "Where did it grow?" picture tiles |
 | id-flipside.png | 4224x192 | the 22 wild mushrooms turned over (order in ../pixel/README.md; frames 10-21 from id-flipside-inland, #79) | ID puzzle Flip it view |
-| travel-signs.png | 552x920 | one row per town (Port Bellows, Saltmere, Fernhollow, Hollis Bend, Cinder Ridge), unlit then lit, 276x184 each | the travel map's town signs, drawn at half size |
 
 The small pixel versions in `../pixel/` stay as a fallback.

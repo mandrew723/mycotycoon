@@ -53,6 +53,7 @@ When it's time to build, put this folder at the root of the code project and kee
 
 ## Changelog
 
+- **v0.51.1 (22 Dec 2026): the travel map in real pixel art.** ✅ Andrew: the painted map was jarring next to the game, and he wants it more pixel art. It is now built from the walking map's own tiles, buildings, and town signs. 🟡 Claude's layout; Stay here moved beside the trip bar so it doesn't cover Cinder Ridge.
 - **v0.1 (1 Dec 2026):** First skeleton drafted by Claude.
 - **v0.2 (1 Dec 2026):** Andrew's direction folded in: Oregon Trail meets idle/tycoon; flat UI prototype then pixel art; retention hooks as a priority; real + fantastical funny-named mushrooms with rarity tiers; big rewards for rare finds; high barriers to cultivation and market access. New questions Q-18 to Q-21.
 - **v0.3 (1 Dec 2026):** Species library v1: 65 species (real, fantastical, curiosities) rated on FIND, GROW and SELL. The old 15-species placeholder roster is replaced. New files `03a`, `03b`, `species-roster.csv`. New questions Q-22, Q-23.

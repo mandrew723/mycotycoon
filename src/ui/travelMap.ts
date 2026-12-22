@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
 import data from '../data/travelMap.json';
 import { C, PIXEL, hex } from './theme';
+import { ART_SCALE, crisp } from './pixel';
 
-// The travel map that opens from a town sign (Andrew, 21 Dec): one big painted picture of the land with the
+// The travel map that opens from a town sign (Andrew, 21 Dec): one big pixel-art picture of the land with the
 // towns' own signs on it. Tap a sign and its lantern lights, then tap Travel in the bar along the bottom.
 // Towns you haven't walked to yet are hidden in fog. Positions and words are in src/data/travelMap.json.
 // This file only draws the map; what's open, trip times and the trip itself come from MapScene.
+
+// The towns' own walking-map signs (72x48: unlit, then lit), in the order of 'sign' in travelMap.json
+const SIGNS = ['portbellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'].map((t) => `map-townsign-${t}`);
 
 type StopId = keyof typeof data.stops;
 interface Stop {
@@ -29,11 +33,13 @@ export function loadTravelMap(scene: Phaser.Scene) {
   if (!scene.textures.exists('travel-map')) scene.load.image('travel-map', 'assets/pixel/travel-map.png');
   if (!scene.textures.exists('travel-fog')) scene.load.spritesheet('travel-fog', 'assets/pixel/travel-fog.png', { frameWidth: 480, frameHeight: 270 });
   if (!scene.textures.exists('map-mushrooms')) scene.load.spritesheet('map-mushrooms', 'assets/pixel/map-mushrooms.png', { frameWidth: 24, frameHeight: 24 });
-  if (!scene.textures.exists('travel-signs')) scene.load.spritesheet('travel-signs', 'assets/hd/travel-signs.png', { frameWidth: 276, frameHeight: 184 });
+  for (const k of SIGNS) if (!scene.textures.exists(k)) scene.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 72, frameHeight: 48 });
 }
 
 /** Draws the whole map into a container (the caller places it on screen and removes it). */
 export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Container, info: TravelMapInfo) {
+  // Everything is drawn 2x with hard edges, the same pixel size as the walking map
+  crisp(scene, ['travel-map', 'travel-fog', 'map-mushrooms', 'map-player', ...SIGNS]);
   const text = (x: number, y: number, s: string, size: number, color: number, boxed = true) => {
     const t = scene.add.text(x, y, s, {
       fontFamily: PIXEL, fontSize: `${size}px`, color: hex(color),
@@ -49,12 +55,12 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
   };
 
   // The picture. It also catches taps, so nothing behind the map can be pressed.
-  c.add(scene.add.image(0, 0, 'travel-map').setOrigin(0).setInteractive());
+  c.add(scene.add.image(0, 0, 'travel-map').setOrigin(0).setScale(ART_SCALE).setInteractive());
   const ids = Object.keys(STOPS) as StopId[];
   const known = (id: StopId) => info.visited.includes(id);
   for (const id of ids) {
     const fog = STOPS[id].fog;
-    if (!known(id) && fog !== undefined) c.add(scene.add.image(0, 0, 'travel-fog', fog).setOrigin(0).setScale(2));
+    if (!known(id) && fog !== undefined) c.add(scene.add.image(0, 0, 'travel-fog', fog).setOrigin(0).setScale(ART_SCALE));
   }
 
   const glow = scene.add.graphics();
@@ -64,9 +70,9 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
   for (const l of data.landmarks) {
     if (!info.visited.includes(l.area)) continue;
     const [x, y] = l.at;
-    c.add(scene.add.image(x, y - 12, 'map-mushrooms', l.mushroom));
+    c.add(scene.add.image(x, y - 18, 'map-mushrooms', l.mushroom).setScale(ART_SCALE));
     text(x, y, l.name, 16, C.cream, false);
-    tapArea([x - 60, y - 26, 120, 48], () => select(undefined, l.text));
+    tapArea([x - 60, y - 38, 120, 60], () => select(undefined, l.text));
   }
 
   const signs: Partial<Record<StopId, Phaser.GameObjects.Image>> = {};
@@ -78,7 +84,7 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
       c.add(scene.add.text(mx, my, '?', { fontFamily: PIXEL, fontSize: '44px', color: '#3f5350' }).setOrigin(0.5));
       if (info.roadClosed(id)) c.add(scene.add.text(mx, my + 24, 'Road closed', { fontFamily: PIXEL, fontSize: '17px', color: '#3f5350' }).setOrigin(0.5, 0));
     } else if (p.sign !== undefined) {
-      const img = scene.add.image(x, y, 'travel-signs', p.sign * 2).setOrigin(0.5, 1).setScale(0.5);
+      const img = scene.add.image(x, y, SIGNS[p.sign]).setOrigin(0.5, 1).setScale(ART_SCALE);
       c.add(img);
       signs[id] = img;
       if (p.level) text(x, y + 2, `Level ${info.level(p.level)}`, 16, C.cream);
@@ -89,7 +95,7 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
   const here = STOPS[info.here as StopId];
   if (here) {
     const [x, y] = here.you;
-    c.add(scene.add.image(x, y, 'map-player', 0).setOrigin(0.5, 1));
+    c.add(scene.add.image(x, y, 'map-player', 0).setOrigin(0.5, 1).setScale(ART_SCALE));
     text(x, y + 2, 'You are here', 16, C.amber);
   }
 
@@ -113,13 +119,13 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
     return [box, t];
   };
   const go = flat(bar.x + bar.w - 116, bar.y + 4, 110, bar.h - 8, 'Travel', C.amber, C.frame, () => goal && info.onTravel(goal));
-  flat(824, 10, 124, 44, 'Stay here', C.panel, C.cream, info.onClose);
+  flat(824, 480, 124, 44, 'Stay here', C.panel, C.cream, info.onClose);
 
   /** Shows a stop (or a line of words) in the bar, and lights that town's lantern if you can go there. */
   function select(id?: StopId, words: string = data.words.hint) {
     goal = id && known(id) && id !== info.here ? id : undefined;
     glow.clear();
-    for (const k of ids) signs[k]?.setFrame(STOPS[k].sign! * 2 + (k === goal ? 1 : 0));
+    for (const k of ids) signs[k]?.setFrame(k === goal ? 1 : 0);
     if (goal) {
       const [x, y] = STOPS[goal].at;
       if (signs[goal]) for (let r = 100; r > 40; r -= 10) glow.fillStyle(0xffd678, 0.07).fillEllipse(x, y - 44, r * 2, r * 1.4);

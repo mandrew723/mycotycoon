@@ -1,5 +1,5 @@
 {
-  "_readme": "The travel map that opens from a town sign (Andrew, 21 Dec). Positions are in game pixels on the 960x540 screen and must match the picture public/assets/pixel/travel-map.png. For each stop: 'name' is the name shown, 'sign' is the row of the painted town sign in assets/hd/travel-signs.png with 'at' its bottom middle, 'level' is the town whose level shows under the sign, 'tap' is the area you can tap [left, top, width, height], 'you' is where the player stands when they're there, and 'fog' is the picture in travel-fog.png that hides a town you haven't walked to, with 'mark' the middle of its question mark. A landmark's 'mushroom' is its picture in map-mushrooms.png. Trip times are in map.json (miniMap legs).",
+  "_readme": "The travel map that opens from a town sign (Andrew, 21 Dec). Positions are in game pixels on the 960x540 screen and must match the picture public/assets/pixel/travel-map.png (480x270, drawn 2x, so a spot in the picture is half these numbers). For each stop: 'name' is the name shown, 'sign' picks the town's sign (0 Port Bellows, 1 Saltmere, 2 Fernhollow, 3 Hollis Bend, 4 Cinder Ridge) with 'at' its bottom middle, 'level' is the town whose level shows under the sign, 'tap' is the area you can tap [left, top, width, height], 'you' is where the player stands when they're there, and 'fog' is the picture in travel-fog.png that hides a town you haven't walked to, with 'mark' the middle of its question mark. A landmark's 'mushroom' is its picture in map-mushrooms.png. Trip times are in map.json (miniMap legs).",
   "words": {
     "hint": "Tap a town you've walked to before to travel there",
     "here": "You are here now",
@@ -8,14 +8,14 @@
   },
   "stops": {
     "cabin": { "name": "Your cabin", "at": [105, 303], "tap": [40, 220, 130, 112], "you": [165, 322] },
-    "town": { "name": "Port Bellows", "sign": 0, "at": [345, 392], "level": "port_bellows", "tap": [205, 245, 285, 175], "you": [438, 398], "fog": 4, "mark": [345, 325] },
-    "saltmere": { "name": "Saltmere", "sign": 1, "at": [805, 400], "level": "saltmere", "tap": [680, 262, 215, 165], "you": [705, 393], "fog": 0, "mark": [800, 345] },
-    "fernhollow": { "name": "Fernhollow", "sign": 2, "at": [258, 212], "level": "fernhollow", "tap": [160, 60, 205, 178], "you": [355, 205], "fog": 1, "mark": [250, 130] },
-    "hollisbend": { "name": "Hollis Bend", "sign": 3, "at": [560, 232], "level": "hollisbend", "tap": [425, 72, 270, 186], "you": [462, 224], "fog": 2, "mark": [565, 140] },
-    "cinderridge": { "name": "Cinder Ridge", "sign": 4, "at": [815, 214], "level": "cinderridge", "tap": [698, 58, 230, 182], "you": [722, 204], "fog": 3, "mark": [825, 135] }
+    "town": { "name": "Port Bellows", "sign": 0, "at": [345, 416], "level": "port_bellows", "tap": [205, 245, 285, 175], "you": [438, 412], "fog": 4, "mark": [345, 325] },
+    "saltmere": { "name": "Saltmere", "sign": 1, "at": [805, 420], "level": "saltmere", "tap": [680, 262, 215, 165], "you": [705, 410], "fog": 0, "mark": [800, 345] },
+    "fernhollow": { "name": "Fernhollow", "sign": 2, "at": [258, 232], "level": "fernhollow", "tap": [160, 60, 205, 178], "you": [412, 158], "fog": 1, "mark": [250, 130] },
+    "hollisbend": { "name": "Hollis Bend", "sign": 3, "at": [560, 248], "level": "hollisbend", "tap": [425, 72, 270, 186], "you": [462, 240], "fog": 2, "mark": [565, 140] },
+    "cinderridge": { "name": "Cinder Ridge", "sign": 4, "at": [808, 234], "level": "cinderridge", "tap": [698, 58, 230, 182], "you": [718, 232], "fog": 3, "mark": [825, 135] }
   },
   "landmarks": [
-    { "name": "the mossy woods", "text": "Wild place to forage: chanterelles grow here. Walk there from the river road.", "area": "mosswood", "mushroom": 3, "at": [84, 150] },
+    { "name": "the mossy woods", "text": "Wild place to forage: chanterelles grow here. Walk there from the river road.", "area": "mosswood", "mushroom": 3, "at": [70, 84] },
     { "name": "the headland", "text": "Wild place to forage: shaggy manes grow here. Walk there from the coast road.", "area": "headland", "mushroom": 6, "at": [612, 418] }
   ]
 }
