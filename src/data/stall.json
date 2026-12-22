@@ -12,8 +12,8 @@
       "stall": "Ada's coffee cart",
       "hello": "\"Used grounds, still fresh from this morning. Mushrooms love them!\"",
       "price": 3,
-      "rowText": "${price} a bag. Your next home-made bag is ready sooner.",
-      "about": "Mixed into your next home-made bag, so it fills with white fuzz {days} sooner.",
+      "rowText": "${price} a bag. Your next home-made bag is ready {days} sooner.",
+      "about": "Speeds up your next home-made bag: mixed in, it fills with white fuzz {days} sooner.",
       "daysSooner": 1,
       "maxCarry": 3
     },
@@ -25,8 +25,10 @@
       "stall": "Theo's paint easel",
       "hello": "\"A good sign stops people in their tracks. I'll paint yours while you wait.\"",
       "price": 6,
-      "rowText": "${price}. More customers buy at full price today.",
-      "about": "Today only, this market buys {percent}% more of each mushroom at full price. Worth it on a big harvest day.",
+      "rowText": "${price}. Advertising: this market buys {percent}% more at full price today.",
+      "about": "Advertising for one day: today, this market buys {percent}% more of each mushroom at full price.",
+      "bought": "Your sign is up! This market buys {percent}% more at full price today. People are stopping to look.",
+      "active": "Your sign: {percent}% more sells at full price today.",
       "extraDemand": 0.5
     },
     {
@@ -37,7 +39,7 @@
       "stall": "Fitch's jar table",
       "hello": "\"No labels, no peeking. It's good spawn, I promise you that much.\"",
       "price": 3,
-      "rowText": "${price}. Cheap grain spawn, but which kind?",
+      "rowText": "${price}. Cheap grain spawn, for a surprise oyster.",
       "about": "Grain spawn for an oyster you've already grown or found, and sometimes two bags. It costs less than at the general store. One jar a day.",
       "doubleChance": 0.25
     }

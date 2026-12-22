@@ -1601,7 +1601,7 @@ export class MapScene extends Phaser.Scene {
     // Marge may have a new order for you (after your first sale). She's only at the Port Bellows market.
     const ask = open && home && !message ? O.maybeOfferOrder(this.s) : undefined;
     if (ask) saveGame(this.s);
-    const hint = home && V.signUp(this.s) ? 'Your stall sign is up!' : 'Pick how much of each to sell.';
+    const hint = home && V.signUp(this.s) ? V.signNote() : 'Pick how much of each to sell.';
     const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}. ${hint}` : ban ?? `Closed right now. Open ${T.hoursOf(h)}.`, 520);
     const reopen = (p: number, ch: Record<string, number>, msg = '') => {
       close();
@@ -1779,7 +1779,7 @@ export class MapScene extends Phaser.Scene {
     c.add(this.add.rectangle(176, y - 4, 608, 72, 0x000000, 0.18).setOrigin(0));
     c.add(this.add.image(208, y + 32, 'ui-stall', v.art));
     this.text(c, 244, y, V.STALL_TEXT.rowName.replace('{item}', v.item), 18, C.gold, 380);
-    this.text(c, 244, y + 24, `${v.stall}. ${v.rowText.replace('{price}', String(v.price))}`, 14, C.tan, 380).fitLines(2);
+    this.text(c, 244, y + 24, `${v.stall}. ${V.rowText(v)}`, 14, C.tan, 380).fitLines(2);
     this.button(c, 640, y + 6, 130, 48, 'Open', () => { close(); this.openVisitor(); }, C.button, C.buttonEdge);
     this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
   }
