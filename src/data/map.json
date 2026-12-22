@@ -25,15 +25,15 @@
   ],
   "fernhollow": [
    31,
-   9
+   12
   ],
   "logyard": [
    41,
    8
   ],
   "hollisbend": [
-   55,
-   8
+   54,
+   12
   ],
   "barn": [
    71,
@@ -127,9 +127,9 @@
   "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTTTT.........####...###...*.....=.xxxxxxPP",
   "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#............*.....................=*xrxxxxPP",
   "TTTTTTTT.........u*.~~,...ccccccccccccccc..==================================================================================================.xxyxxrTT",
-  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
-  "T,....mT,...,....mT,~~,TTTTTT,=.TTTT,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
-  "T,...,....mT,...,...~~TTTTT,T.=,TT,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTTTTT..TT.T..T.*T.=..T..T..T..T...xxrxxxTT",
+  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.....=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
+  "T,....mT,...,....mT,~~,TTTTTT,=....T,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
+  "T,...,....mT,...,...~~TTTTT,T.=,..,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTTTTT..TT.T..T.*T.=..T..T..T..T...xxrxxxTT",
   "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTTTT.T...T..T..T..=...............xyxxrxTT",
   "T.,...umT,...,....mT~~.,..,..,=.,..,.,,..,..,TTTTT.....*..=...,.##.........*.....##............*..ww=wwwwfTTTTTT..*...T.......=..T..T..T..T...xxxyxxTT",
   "TT,...,...umT,...,..bb=====================,TTTTT.........===========================================wwwwfTTTTTTT..T..T..TT.T.=...............xrxxyxTT",
@@ -483,12 +483,12 @@
    "id": "sign-fernhollow",
    "sprite": "map-townsign-fernhollow",
    "x": 31,
-   "y": 7,
+   "y": 10,
    "w": 3,
    "h": 2,
    "door": [
     31,
-    9
+    12
    ],
    "action": "travel",
    "label": "Town sign",
@@ -568,12 +568,12 @@
    "id": "sign-hollis",
    "sprite": "map-townsign-hollisbend",
    "x": 53,
-   "y": 5,
+   "y": 10,
    "w": 3,
    "h": 2,
    "door": [
     54,
-    7
+    12
    ],
    "action": "travel",
    "label": "Town sign",
@@ -795,6 +795,7 @@
    "toY": 9,
    "name": "Fernhollow"
   },
+  { "id": "fernhollow", "fromX": 31, "toX": 34, "fromY": 10, "toY": 12, "name": "Fernhollow" },
   {
    "id": "riverroad",
    "fromX": 0,

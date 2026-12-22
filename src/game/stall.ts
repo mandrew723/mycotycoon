@@ -16,6 +16,8 @@ export interface Stall {
   price: number;
   rowText: string;
   about: string;
+  bought?: string; // said when you buy it
+  active?: string; // shown on the market while it's working
   daysSooner?: number;
   maxCarry?: number;
   extraDemand?: number;
@@ -44,11 +46,15 @@ export function signUp(s: GameState): boolean {
   return s.stall?.day === s.day && !!s.stall.sign;
 }
 
-/** "About": the item's description with its numbers filled in. */
-export function aboutText(v: Stall): string {
+/** A stall's words with its numbers filled in. */
+function fill(text: string, v: Stall): string {
   const days = v.daysSooner ?? 0;
-  return v.about.replace('{days}', `${days} day${days === 1 ? '' : 's'}`).replace('{percent}', String(Math.round((v.extraDemand ?? 0) * 100)));
+  return text.replace('{price}', String(v.price)).replace('{days}', `${days} day${days === 1 ? '' : 's'}`);
 }
+export const aboutText = (v: Stall): string => fill(v.about, v);
+export const rowText = (v: Stall): string => fill(v.rowText, v);
+/** The market's note while today's sign is up. */
+export const signNote = (): string => { const v = STALLS.find((x) => x.id === 'sign')!; return fill(v.active!, v); };
 
 /** Why you can't buy from today's seller right now, or undefined if you can. */
 export function stallBlock(s: GameState): string | undefined {
@@ -75,10 +81,10 @@ export function buyFromStall(s: GameState): string {
   let msg: string;
   if (v.id === 'coffee') {
     sup.coffee = (sup.coffee ?? 0) + 1;
-    msg = `You buy a bag of coffee grounds for $${v.price}. You have ${sup.coffee}. It goes into your next home-made bag.`;
+    msg = `You buy a bag of coffee grounds for $${v.price}. You have ${sup.coffee}. It goes into your next home-made bag, which will be ready ${v.daysSooner} day${v.daysSooner === 1 ? '' : 's'} sooner.`;
   } else if (v.id === 'sign') {
     today(s).sign = true;
-    msg = `You prop your new sign on the stall. People are stopping to look! Sell today for the extra customers.`;
+    msg = fill(v.bought!, v);
   } else {
     today(s).jar = true;
     const pool = jarChoices(s);
