@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { newGame } from '../game/growLogic';
 import { SLOT_COUNT, clearSlot, loadSlot, saveGame, setActiveSlot } from '../game/save';
 import type { GameState } from '../game/types';
+import { TEST_MODE } from '../game/testMode';
+import { STARTS, TEST_TEXT, buildStart, type TestStart } from '../game/testStarts';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
@@ -25,17 +27,21 @@ export class TitleScene extends Phaser.Scene {
 
     // The cabin at dawn in the foggy woods, with the logo in the sky
     this.add.image(0, 0, 'title-bg').setOrigin(0).setScale(ART_SCALE);
-    const logo = this.add.image(cx, 26, 'title-logo').setOrigin(0.5, 0).setScale(ART_SCALE);
-    this.tweens.add({ targets: logo, y: 32, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.add
-      .text(cx, 182, 'From forager to fungi mogul', {
-        fontFamily: SERIF, fontSize: '24px', color: '#5a3520', stroke: '#ffe8c8', strokeThickness: 4,
-      })
-      .setOrigin(0.5);
+    // Test mode needs the room for its starting points, so it leaves the logo off
+    if (!TEST_MODE) {
+      const logo = this.add.image(cx, 26, 'title-logo').setOrigin(0.5, 0).setScale(ART_SCALE);
+      this.tweens.add({ targets: logo, y: 32, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.add
+        .text(cx, 182, 'From forager to fungi mogul', {
+          fontFamily: SERIF, fontSize: '24px', color: '#5a3520', stroke: '#ffe8c8', strokeThickness: 4,
+        })
+        .setOrigin(0.5);
+    }
 
-    this.slotCards();
+    if (TEST_MODE) this.testCards();
+    else this.slotCards();
 
-    this.fullScreenOption();
+    if (!TEST_MODE) this.fullScreenOption();
 
     this.add
       .text(width - 12, height - 10, `v${__APP_VERSION__}`, {
@@ -68,6 +74,38 @@ export class TitleScene extends Phaser.Scene {
       });
       if (saved) this.restartButton(slot, x + 12, y + 168, w - 24);
     }
+  }
+
+  /**
+   * Test mode (?test): one button per ready-made starting point (src/data/testStarts.json). Tapping one builds it
+   * fresh, so it can be replayed as often as you like. Three to a row; the cards shrink to fit up to 12.
+   */
+  private testCards() {
+    const cols = 3, w = 296, gap = 12, top = 92;
+    const rows = Math.ceil(STARTS.length / cols);
+    const h = Math.min(130, Math.floor((370 - (rows - 1) * gap) / rows));
+    const left = (960 - (cols * w + (cols - 1) * gap)) / 2;
+    this.add.rectangle(left, 12, 960 - left * 2, 68, 0x1f2a24, 0.9).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
+    this.add.text(480, 18, TEST_TEXT.title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    this.add.text(480, 52, TEST_TEXT.about, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    STARTS.forEach((t, i) => {
+      const x = left + (i % cols) * (w + gap), y = top + Math.floor(i / cols) * (h + gap);
+      this.add.rectangle(x, y, w, h, 0x1f2a24, 0.85).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
+      new Button(this, x + 8, y + 8, w - 16, 44, t.name, () => this.startTest(t));
+      this.add.text(x + w / 2, y + 58, t.blurb, {
+        fontFamily: SANS, fontSize: '16px', color: hex(C.cream), align: 'center', wordWrap: { width: w - 20 },
+      }).setOrigin(0.5, 0).fitLines(Math.max(1, Math.floor((h - 62) / 20)), 14);
+    });
+    const saved = loadSlot(1);
+    if (saved) new Button(this, 188, 478, 284, 48, TEST_TEXT.resume.replace('{day}', String(saved.day)), () => this.play(1, saved));
+    new Button(this, saved ? 488 : 338, 478, 284, 48, TEST_TEXT.leave, () => { location.href = location.pathname; }, C.plain, C.plainEdge);
+  }
+
+  private startTest(t: TestStart) {
+    const s = buildStart(t.id);
+    setActiveSlot(1);
+    saveGame(s);
+    this.scene.start('Map', { state: s, at: t.at });
   }
 
   private slotSummary(s: GameState) {

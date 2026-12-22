@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { saveGame } from '../game/save';
+import { TEST_MODE } from '../game/testMode';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -25,7 +26,7 @@ export class MenuScene extends Phaser.Scene {
     const top = 120, h = 300;
     framePanel(this, 300, top, 360, h);
     this.add.text(480, top + 24, 'Menu', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
-    this.add.text(480, top + 60, 'Your game saves automatically.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    this.add.text(480, top + 60, TEST_MODE ? 'Test game: Games 1 to 4 are safe.' : 'Your game saves automatically.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
     new Button(this, 330, top + 96, 300, 52, 'Home screen', () => {
       saveGame(this.s);
       const sm = this.scene;
