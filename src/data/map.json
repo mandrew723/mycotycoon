@@ -32,8 +32,8 @@
    8
   ],
   "hollisbend": [
-   55,
-   8
+   54,
+   12
   ],
   "barn": [
    71,
@@ -127,7 +127,7 @@
   "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTTTT.........####...###...*.....=.xxxxxxPP",
   "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#............*.....................=*xrxxxxPP",
   "TTTTTTTT.........u*.~~,...ccccccccccccccc..==================================================================================================.xxyxxrTT",
-  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
+  "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.....=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
   "T,....mT,...,....mT,~~,TTTTTT,=....T,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
   "T,...,....mT,...,...~~TTTTT,T.=,..,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTTTTT..TT.T..T.*T.=..T..T..T..T...xxrxxxTT",
   "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTTTT.TT..T..T..T..=...............xyxxrxTT",
@@ -568,12 +568,12 @@
    "id": "sign-hollis",
    "sprite": "map-townsign-hollisbend",
    "x": 53,
-   "y": 5,
+   "y": 10,
    "w": 3,
    "h": 2,
    "door": [
     54,
-    7
+    12
    ],
    "action": "travel",
    "label": "Town sign",
