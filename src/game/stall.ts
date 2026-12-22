@@ -49,7 +49,7 @@ export function signUp(s: GameState): boolean {
 /** A stall's words with its numbers filled in. */
 function fill(text: string, v: Stall): string {
   const days = v.daysSooner ?? 0;
-  return text.replace('{price}', String(v.price)).replace('{days}', `${days} day${days === 1 ? '' : 's'}`).replace('{percent}', String(Math.round((v.extraDemand ?? 0) * 100)));
+  return text.replace('{price}', String(v.price)).replace('{days}', `${days} day${days === 1 ? '' : 's'}`);
 }
 export const aboutText = (v: Stall): string => fill(v.about, v);
 export const rowText = (v: Stall): string => fill(v.rowText, v);

@@ -1,5 +1,5 @@
 {
-  "_readme": "The visiting stall at the Port Bellows farmers' market (Andrew, 21 Dec). A different seller comes each day, taking turns in the order of 'stalls': day 1 is the first, day 2 the second, day 3 the third, day 4 the first again. It keeps the market's hours and sits in the market's Buy list. 'art' is the seller's face in portraits-stall.png and the item's picture in ui-stall.png (counted from 0). All prices and effects are guesses to tune after playtesting; no coding needed. COFFEE GROUNDS ('coffee'): the next home-made bag you start uses one up and fills with white fuzz 'daysSooner' days sooner. You can keep 'maxCarry' bags. (Compost makes harvests bigger; coffee only makes them sooner, so the two don't compete.) STALL SIGN ('sign'): for the rest of today the Port Bellows market buys 'extraDemand' more of each mushroom at full price (0.5 = half as much again). MYSTERY SPAWN JAR ('jar'): one a day. Holds grain spawn for one of the home-made oysters you have already grown or found, picked at random, and sometimes ('doubleChance', 0.25 = 1 in 4) two bags.",
+  "_readme": "The visiting stall at the Port Bellows farmers' market (Andrew, 21 Dec). A different seller comes each day, taking turns in the order of 'stalls': day 1 is the first, day 2 the second, day 3 the third, day 4 the first again. It keeps the market's hours and sits in the market's Buy list. 'art' is the seller's face in portraits-stall.png and the item's picture in ui-stall.png (counted from 0). All prices and effects are guesses to tune after playtesting; no coding needed. COFFEE GROUNDS ('coffee'): the next home-made bag you start uses one up and fills with white fuzz 'daysSooner' days sooner. You can keep 'maxCarry' bags. (Compost makes harvests bigger; coffee only makes them sooner, so the two don't compete.) STALL SIGN ('sign'): for the rest of today the Port Bellows market buys extra of each mushroom at full price: 'extraDemand' of the town level 1 limit (0.25 = a quarter as much again). It does not grow with the town level, so it is a nice boost early and a small one later (Andrew, 22 Dec). The words the player sees give no percentage. MYSTERY SPAWN JAR ('jar'): one a day. Holds grain spawn for one of the home-made oysters you have already grown or found, picked at random, and sometimes ('doubleChance', 0.25 = 1 in 4) two bags.",
   "rowName": "Visiting stall: {item}",
   "tomorrow": "Tomorrow: {item}.",
   "closed": "{seller} has packed up for the day.",
@@ -25,11 +25,11 @@
       "stall": "Theo's paint easel",
       "hello": "\"A good sign stops people in their tracks. I'll paint yours while you wait.\"",
       "price": 6,
-      "rowText": "${price}. Advertising: this market buys {percent}% more at full price today.",
-      "about": "Advertising for one day: today, this market buys {percent}% more of each mushroom at full price.",
-      "bought": "Your sign is up! This market buys {percent}% more at full price today. People are stopping to look.",
-      "active": "Your sign: {percent}% more sells at full price today.",
-      "extraDemand": 0.5
+      "rowText": "${price}. Advertise your stall: the market buys more of everything at full price today.",
+      "about": "Advertise your stall: today, this market buys more of everything at full price.",
+      "bought": "Your sign is up! The market buys more of everything at full price today. People are stopping to look.",
+      "active": "Your sign: more sells at full price today.",
+      "extraDemand": 0.25
     },
     {
       "id": "jar",
