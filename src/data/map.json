@@ -42,7 +42,7 @@
   "cinderridge": [
    114,
    8
-  ], "lodge": [122, 8]
+  ], "lodge": [122, 8], "pen": [123, 9]
  },
  "places": {
   "cabin": {
@@ -130,10 +130,10 @@
   "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.,*..=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
   "T,....mT,...,....mT,~~,TTTTTT,=.TTTT,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
   "T,...,....mT,...,...~~TTTTT,T.=,TT,TTTTTT,TTTTTTTT........=...........##.........##......T....T..fww=wwwwfTTTTTTT..TT.T..T.*T.=..T..T..T..T...xxrxxxTT",
-  "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTTTT.TT..T..T..T..=...............xyxxrxTT",
+  "T.umT,...,....mT,...~~TTT,TTT.=.,TTTTTT,TTTTTT,TTTT.......=.....##....##..,,.....##..........T*..fww=wwwwfTTTTTT.T...T..T..T..=...............xyxxrxTT",
   "T.,...umT,...,....mT~~.,..,..,=.,..,.,,..,..,TTTTT.....*..=...,.##.........*.....##............*..ww=wwwwfTTTTTT..*...T.......=..T..T..T..T...xxxyxxTT",
   "TT,...,...umT,...,..bb=====================,TTTTT.........===========================================wwwwfTTTTTTT..T..T..TT.T.=...............xrxxyxTT",
-  "Tu..mT,...,...umT,..~~..,.,,..,..,..,..,,.=.TTTTTT......,.*.,........................,............wwwwwwwf.TTTTT..T..T..T..T..=..T..T..T..T...yxxrxxTT",
+  "Tu..mT,...,...umT,..~~..,.,,..,..,..,..,,.=.TTTTTT......,.*.,........................,............wwwwwwwf.TTTTT..T..T.....T..=..T..T..T..T...yxxrxxTT",
   "T..,.u..mT,...,...um~~TT,TTTTTT,TTTTTT,TT,=.T,TTTT..wwwwwwwwwwwwwwwTT..,...,..TTTT..gggggggggggggfffffffff.TTTTT*T..T..T.TT...=...............xxxxxxTT",
   "TmT,...,.u..mT,...,.~~,TTTTTT,TTTTTT,TTTT.=,TTTTT.T..TTTTT.TT.T..TTTTTTTT.TTT.T.TTTTTTT.TT.TTTT.TTTT.TT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "T....mT,...,.u..mT,.~~TTTTT,TTTTTT,TTTTTT,=.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -624,16 +624,7 @@
    "prompt": "Go into the feed & seed",
    "label": "Feed & seed"
   },
-  {
-   "id": "hollis-farm",
-   "sprite": "map-farmhouse",
-   "x": 64,
-   "y": 11,
-   "w": 3,
-   "h": 3,
-   "note": "The Pruitt farm. Dell's family has worked this land for generations. They wave from the porch.",
-   "label": "The Pruitt farm"
-  },
+  {"id": "hollis-farm", "sprite": "map-farmhouse", "x": 64, "y": 11, "w": 3, "h": 3, "note": "The Pruitt farm. Dell's family has worked this land for generations. They wave from the porch.", "label": "The Pruitt farm", "action": "farm", "door": [65, 14], "prompt": "Visit the Pruitt farm"},
   {
    "id": "hollis-barn",
    "sprite": "map-barn",
@@ -763,8 +754,14 @@
    "action": "mine",
    "prompt": "Look at the old mine",
    "label": "The old mine"
-  }
- ],
+  },
+    {"id": "barn-plot", "sprite": "map-sign", "x": 11, "y": 29, "w": 1, "h": 1, "door": [11, 30], "action": "homebarn", "show": "plot", "label": "A flat spot", "prompt": "Look at the flat spot"},
+    {"id": "home-barn", "sprite": "map-homebarn", "x": 10, "y": 27, "w": 3, "h": 3, "door": [11, 30], "action": "homebarn", "show": "homebarn", "label": "Your pig barn", "prompt": "Go into the pig barn"},
+    {"id": "pen-spot-firpasture", "sprite": "map-sign", "x": 123, "y": 10, "w": 1, "h": 1, "door": [123, 9], "action": "pen", "show": "penspot", "grove": "firpasture", "label": "Pen spot", "prompt": "Look at the pen spot"},
+    {"id": "pen-firpasture", "sprite": "map-pen", "x": 122, "y": 10, "w": 2, "h": 1, "door": [123, 9], "action": "pen", "show": "pen", "grove": "firpasture", "label": "Pig pen", "prompt": "Go to the pig pen"},
+    {"id": "pen-spot-orchard", "sprite": "map-sign", "x": 129, "y": 10, "w": 1, "h": 1, "door": [129, 9], "action": "pen", "show": "penspot", "grove": "orchard", "label": "Pen spot", "prompt": "Look at the pen spot"},
+    {"id": "pen-orchard", "sprite": "map-pen", "x": 128, "y": 10, "w": 2, "h": 1, "door": [129, 9], "action": "pen", "show": "pen", "grove": "orchard", "label": "Pig pen", "prompt": "Go to the pig pen"}
+  ],
  "areas": [
   {
    "id": "cinderridge",

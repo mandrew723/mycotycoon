@@ -7,6 +7,7 @@ import { hoursText } from './economy';
 import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
+import * as Tr from './truffles';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
@@ -179,9 +180,22 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   ridge_open: (s) => !!s.roadsOpened?.includes('ridge'),
   lodge_ask: (s) => has(s, 'lodge_asked') && !T.lodgeSupplier(s),
   lodge_supplier: T.lodgeSupplier,
+  licence_booked: (s) => !!s.towns?.cinderridge?.licence?.visits?.length,
+  licence_passed: (s) => !!s.towns?.cinderridge?.licence?.passed && !T.lodgeSupplier(s),
+  // Truffles and pigs (Q-80)
+  grove_first: (s) => !!s.truffles?.seen,
+  raked_first: (s) => (s.truffles?.raked ?? 0) > 0,
+  barn_built: (s) => Tr.barnLevel(s) > 0,
+  pig_trained: (s) => !!trainedPig(s),
+  pig_hunt: (s) => !!pennedPig(s),
+  pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
+  mine_ready: (s) => !!s.towns?.cinderridge?.mineLease,
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
+
+const trainedPig = (s: GameState) => Tr.pigs(s).find(Tr.trained);
+const pennedPig = (s: GameState) => Tr.pigs(s).find((p) => Tr.trained(p) && p.place !== 'barn' && !p.move);
 
 function auditWarned(s: GameState): boolean {
   return !!s.towns?.hollisbend?.audit?.warned || !!s.towns?.cinderridge?.audit?.warned;
@@ -219,6 +233,13 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   ridge_hint: (s) => roadOpen(s, 'ridge') || s.visited.includes('cinderridge'),
   ridge_open: (s) => s.visited.includes('cinderridge') || has(s, 'read_ridge'),
   lodge_ask: T.lodgeSupplier,
+  licence_booked: (s) => !s.towns?.cinderridge?.licence?.visits?.length,
+  licence_passed: T.lodgeSupplier,
+  grove_first: (s) => Tr.hasRake(s) || Tr.barnLevel(s) > 0,
+  raked_first: (s) => Tr.barnLevel(s) > 0,
+  barn_built: (s) => Tr.pigs(s).length > 0,
+  pig_trained: (s) => !!pennedPig(s) || (s.truffles?.pigFinds ?? 0) > 0,
+  pig_hunt: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
 };
 
@@ -249,12 +270,17 @@ function fill(text: string, s: GameState, id: string): string | null {
     due: () => T.HOLLIS.contract.dueWeekday,
     lodge: () => hoursOf(T.RIDGE.lodge),
     post: () => hoursOf(T.RIDGE.tradingPost),
-    gate_grams: () => String(T.RIDGE.lodge.gate.grams),
     valley_towns: () => levelTowns('valley'),
     valley_level: () => String(Math.max(...Object.values(ROADS.valley.needs.townLevels ?? {}))),
     ridge_need: () => String(ROADS.ridge.needs.contracts),
     ridge_have: () => String(Math.min(ROADS.ridge.needs.contracts ?? 0, T.contractsDone(s))),
     audit_days: () => String(T.AUDITS.everyDays),
+    licence_days: () => T.licenceDays(s) || undefined,
+    rake: () => `$${Tr.rakePrice()}`,
+    piglet: () => `$${Tr.TRUFFLES.pig.price}`,
+    feed: () => `$${Tr.feedPrice()}`,
+    pig: () => (pennedPig(s) ?? trainedPig(s))?.name,
+    truffle_grams: () => String(T.RIDGE.lodge.truffle.grams),
     tess_day: () => T.SALT.cafe.weekly.dueWeekday,
     town: () => { const t = grownTown(s); return t ? LEVELS.names[t] : undefined; },
     grams: () => (id === 'tess_asks' ? String(T.SALT.cafe.trial.grams) : id === 'first_order' ? String(activeOrder(s)?.cfg.grams ?? '') : undefined),

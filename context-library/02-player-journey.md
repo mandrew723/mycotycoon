@@ -107,3 +107,5 @@ A small, quaint town: the hub for shops, the market, suppliers, and recurring ch
 ### Characters 🟡
 ✅ **Wren**, a retired forager in Port Bellows, is the expert who confirms wild finds.
 Recurring characters introduce new mechanics naturally: a mentor (an old forager, maybe the expert who confirms finds), a neighbor, a chef, a market vendor, a rival grower.
+
+✅ **Cinder Ridge late game (Andrew, 22 Dec, Q-80):** licence and big delivery → lodge supplier → truffle rake → home barn and pig → Bea's truffle delivery → (to build) the mine, truffle oil, and her tasting menu.

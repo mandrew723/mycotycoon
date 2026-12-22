@@ -27,9 +27,9 @@ black_trumpet,Black trumpet,Craterellus cornucopioides,real,,rare,4,x,4,Nearly i
 lobster,Lobster mushroom,Hypomyces lactifluorum,real,,rare,3,x,4,A mold wearing a mushroom,GUESS,Saltmere (v0.43)
 cordyceps,Orange cordyceps,Cordyceps militaris,real,,rare,5,4,4,Grows in jars under light; no health claims,GUESS,HELD (medicinal stage)
 morel,Morel,Morchella spp.,real,,epic,4,5,5,Spring and after-fire seasons; master project,GUESS,HELD for Cinder Ridge
-black_truffle,Black truffle,Tuber melanosporum,real,,epic,5,5,5,Orchard takes 5-10 years; truffle dog,GUESS,RESERVED for Cinder Ridge (truffle orchard, found with a pig; design thread)
+black_truffle,Black truffle,Tuber melanosporum,real,,epic,5,5,5,Orchard takes 5-10 years; truffle dog,DECIDED,Cinder Ridge truffle orchard (rake or pig)
 matsutake,Matsutake,Tricholoma matsutake,real,,epic,5,x,5,Forage-only luxury gift,GUESS,HELD for Larchmere
-white_truffle,White truffle,Tuber magnatum,real,,legendary,5,x,5,The one real legend; auction only,GUESS,RESERVED for Cinder Ridge (truffle orchard, found with a pig; design thread)
+white_truffle,White truffle,Tuber magnatum,real,,legendary,5,x,5,The one real legend; auction only,DECIDED,Cinder Ridge truffle orchard (rake or pig)
 bleeding_tooth,Bleeding tooth,Hydnellum peckii,curiosity,,rare,4,x,3,Oozes red droplets; collectors,GUESS,Fernhollow (v0.43)
 jack_o_lantern,Jack-o'-lantern,Omphalotus spp.,curiosity,,uncommon,2,x,2,TOXIC chanterelle look-alike; glows,GUESS,"Cabin woods, mossy woods"
 devils_fingers,Devil's fingers,Clathrus archeri,curiosity,,rare,4,x,3,Hatches from an egg; smells of rot,GUESS,Hollis Bend (v0.43)
@@ -64,3 +64,5 @@ truffle_shuffle,Truffle Shuffle,,fantastical,black_truffle,epic,5,5,5,Moves unde
 old_mother_mossy,Old Mother Mossy,,fantastical,morel,legendary,5,x,5,Triggers a fortune event,GUESS,
 myco_jagger,Myco Jagger,,fantastical,pearl_oyster,legendary,5,5,5,Fruits only with music,BENCH,
 humongous_fungus,The Humongous Fungus,Armillaria (inspired by),fantastical,(honey fungus),legendary,5,x,5,Reveals every secret spot,GUESS,
+oregon_white_truffle,Oregon white truffle,Tuber oregonense,real,,rare,4,x,4,Under young Douglas fir; rake or pig,DECIDED,Cinder Ridge fir pasture (rake or pig)
+oregon_black_truffle,Oregon black truffle,Leucangium carthusianum,real,,rare,4,x,4,Under young Douglas fir; rake or pig,DECIDED,Cinder Ridge fir pasture (rake or pig)

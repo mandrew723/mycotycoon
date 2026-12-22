@@ -2,7 +2,8 @@
 // Anything the game's own data decides (town level money, Bea's tasting, audit timing) is read from that data,
 // so the starting points stay right when it is tuned.
 import data from '../data/testStarts.json';
-import { ECON, addSpots, newGame, room, roomsOwned, spotsIn, supplies } from './growLogic';
+import { visitGroves } from './truffles';
+import { CONTAM, ECON, addSpots, newGame, room, roomsOwned, spotsIn, supplies } from './growLogic';
 import { markReached } from './goals';
 import { GUIDE_TEXT } from './guide';
 import { checkOpenings } from './roads';
@@ -35,7 +36,10 @@ export interface TestStart {
   grown: string[]; // mushrooms already in the journal
   kitStock: Record<string, number>;
   basket: Lot[];
-  tasting?: boolean; // fill the basket with what Bea's tasting asks for
+  tasting?: boolean; // fill the basket with what Bea's delivery asks for
+  truffles?: GameState['truffles']; // groves, barn, pigs and pens
+  mold?: boolean; // a couple of bags have mold to clean
+  licenceIn?: number; // licence inspections are booked, the first this many days away
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
 }
@@ -44,6 +48,7 @@ const FILE = data as unknown as {
   text: { title: string; about: string; resume: string; leave: string };
   crops: Record<string, string[]>; // what grows in each building's spots
   tastingKinds: string[];
+  wildKind: string;
   starts: (Partial<TestStart> & { id: string; name: string; blurb: string })[];
 };
 
@@ -114,6 +119,13 @@ export function buildStart(id: string): GameState {
   t.buy.forEach((item) => give(s, item));
   s.visited.push(...t.visited);
   s.towns = structuredClone(t.towns);
+  s.truffles = t.truffles ? structuredClone(t.truffles) : undefined;
+  for (const p of s.truffles?.pigs ?? []) Object.assign(p, { arrivesDay: s.day - 10, fedDay: s.day });
+  if (s.truffles?.seen) { const seen = s.truffles.seen; s.truffles.seen = false; visitGroves(s); s.truffles.seen = seen; }
+  if (t.licenceIn !== undefined) {
+    const first = s.day + t.licenceIn;
+    (s.towns!.cinderridge ??= {}).licence = { paid: true, visits: RIDGE.licence.visitDays.map((d) => first + d - RIDGE.licence.visitDays[0]) };
+  }
   // Buyers who check on you: their next visit is a full round away
   if (s.towns?.hollisbend?.certified) s.towns.hollisbend.audit = { next: s.day + AUDITS.everyDays };
   if (s.towns?.cinderridge?.supplier) s.towns.cinderridge.audit = { next: s.day + AUDITS.everyDays };
@@ -127,10 +139,13 @@ export function buildStart(id: string): GameState {
     s.harvests.push({ day: s.day - 1, speciesId: sp, grams: 300, grade: 'A' });
   }
   plant(s);
+  if (t.mold) s.grows.filter((g) => g && g.stage !== 'colonizing').slice(0, 2).forEach((g) => { g!.contamination = { type: Object.keys(CONTAM.contaminants)[0], spottedDay: s.day }; });
   s.kitStock = { ...t.kitStock };
   supplies(s);
+  // Bea's delivery: enough grown kinds, and the last one wild
   const lots: Lot[] = t.tasting
-    ? FILE.tastingKinds.slice(0, RIDGE.lodge.gate.kinds).map((speciesId) => ({ speciesId, grams: RIDGE.lodge.gate.grams, grade: RIDGE.lodge.gate.minGrade }))
+    ? [...FILE.tastingKinds.slice(0, RIDGE.lodge.gate.kinds - RIDGE.lodge.gate.wild), FILE.wildKind]
+      .map((speciesId) => ({ speciesId, grams: RIDGE.lodge.gate.grams, grade: RIDGE.lodge.gate.minGrade, wild: speciesId === FILE.wildKind }))
     : t.basket;
   s.basket = lots.map((l) => ({ ...l, day: s.day }));
   s.staff = t.staff.map((p) => ({ ...p, daysWorked: 20 }));

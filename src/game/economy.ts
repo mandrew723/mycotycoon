@@ -7,6 +7,7 @@ import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
+import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
 import { addStanding } from './coopRank';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
@@ -82,7 +83,8 @@ export interface OrderShortfall { from: string; speciesId: string; needGrams: nu
 
 /** What 'Sell all' would earn right now at this market, after its demand for today (leaving any order's mushrooms in the basket). */
 export function sellableValue(s: GameState, m: MarketId = 'port_bellows'): number {
-  return priceAtMarket(s, m, splitForOrder(s).sell, lotValue).value;
+  const sell = splitForOrder(s).sell.filter((l) => m === 'cinderridge' || !TRUFFLES.beaOnly.includes(l.speciesId));
+  return priceAtMarket(s, m, sell, lotValue).value;
 }
 
 /** Sell everything in the basket, except mushrooms kept back for an open order. */
@@ -92,7 +94,10 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
   const stopped = buyerBanText(s, m);
   if (stopped) return stopped;
-  const { keep, sell } = splitForOrder(s);
+  const split = splitForOrder(s);
+  const beaOnly = m === 'cinderridge' ? [] : split.sell.filter((l) => TRUFFLES.beaOnly.includes(l.speciesId));
+  const sell = split.sell.filter((l) => !beaOnly.includes(l));
+  const keep = [...split.keep, ...beaOnly];
   if (sell.length === 0) return 'Everything in your basket is kept back for an order. Deliver it instead.';
   const grams = sell.reduce((n, l) => n + l.grams, 0);
   const { value, cheapGrams } = priceAtMarket(s, m, sell, lotValue, true);
@@ -131,7 +136,7 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  */
 export function storeItems(s: GameState): ShopItem[] {
   const have = roomsOwned(s);
-  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && !(i.hideWhenOwned && s.owned.includes(i.id))
+  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && (i.kind !== 'feed' || feedOnSale(s)) && !(i.hideWhenOwned && s.owned.includes(i.id))
     // An automation add-on only shows once you own both the gear and the space it fits it to
     && !(i.addOnFor && (!have.includes(i.addOnFor) || !s.owned.includes(i.requires ?? ''))));
   // The Pocket field guide leads the list until it's bought, then leaves the shop (Andrew, 20 Dec)
@@ -161,7 +166,7 @@ export function shopItem(id: string): ShopItem | undefined {
 
 /** Gear, guides and shelf spots can only be bought once; kits and spawn as many times as you like. */
 export function alreadyOwned(s: GameState, item: ShopItem): boolean {
-  return item.kind !== 'kit' && item.kind !== 'spawn' && s.owned.includes(item.id);
+  return item.kind !== 'kit' && item.kind !== 'spawn' && item.kind !== 'feed' && s.owned.includes(item.id);
 }
 
 /** The item you still need to own before you can buy this one (e.g. the second spot before the rack). */
@@ -228,6 +233,9 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     const sup = supplies(s);
     sup.spawn[id] = (sup.spawn[id] ?? 0) + 1;
     msg = `You buy a bag of ${item.name.toLowerCase()} for $${item.price} (${sup.spawn[id]} at home). Mix it with a straw bag to start a home-made bag: tap + on an empty spot.${sup.strawBags + sup.straw === 0 ? ' Straw comes from the farmer\'s hay cart at the Port Bellows market.' : ''}`;
+  } else if (item.kind === 'feed') {
+    addFeed(s, 1);
+    msg = `You buy a scoop of pig feed for $${item.price} (${feedBin(s)} in your barn bin).`;
   } else if (item.kind === 'guide') {
     s.owned.push(item.id);
     const kit = ECON.shop.find((i) => i.kind === 'kit' && i.requires === item.id);
@@ -307,6 +315,7 @@ export function sellGroups(s: GameState, m?: MarketId, holdForOrders = false): S
   // the game warns you instead, see orderShortfalls). Wild finds go first, since orders only take grown ones.
   const lots = holdForOrders ? splitForOrder(s).sell : [...s.basket].sort((a, b) => Number(!!b.wild) - Number(!!a.wild));
   for (const lot of lots) {
+    if (m !== 'cinderridge' && TRUFFLES.beaOnly.includes(lot.speciesId)) continue;
     if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
     const key = groupKey(lot, m);
     const extra = (lot.priceFactor ?? 1) > 1;

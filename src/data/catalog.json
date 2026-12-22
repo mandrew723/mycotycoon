@@ -117,6 +117,22 @@
     {
       "id": "golden_oyster",
       "art": "mush-golden-oyster"
+    },
+    {
+      "id": "oregon_white_truffle",
+      "art": "mush-oregon-white-truffle"
+    },
+    {
+      "id": "oregon_black_truffle",
+      "art": "mush-oregon-black-truffle"
+    },
+    {
+      "id": "black_truffle",
+      "art": "mush-black-truffle"
+    },
+    {
+      "id": "white_truffle",
+      "art": "mush-white-truffle"
     }
   ]
 }

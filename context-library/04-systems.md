@@ -312,3 +312,14 @@ The road to each next town is blocked just past its signpost until you have its 
 - Job board: 6 pickers, 6 cleaners (`staff.json`), shown 4 per page.
 - Map: map.json widened to 150 columns; Cinder Ridge at columns 110-149; signpost mini map spaced Fernhollow, Hollis Bend, Cinder Ridge.
 - Not yet: mine tunnel, morels, porcini, enoki, nameko (step 2); truffles, pigs, barn, oil (step 3).
+
+## 4.5m Cinder Ridge: Bea's trust, truffles, and pigs ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
+- **Bea's trust** is three stages shown at the lodge. Stage 1: restaurant licence ($1,200; inspections 3, 6, and 9 days after booking; each announced 2 days ahead; any mold fails, rebook free after 7 days) plus one delivery of 5 grade A kinds, 1 kg each, one kind wild. Stage 2: 500 g grade A truffles, 2 kinds. Stage 3: listed, not built.
+- **Groves:** fir pasture (Oregon white and black) and truffle orchard (black, rare white). 8 spots each, about 15% a day to ripen, rot after 7 days.
+- **Rake** ($40): 30 minutes, 35% chance, half come up unripe; never better than grade B.
+- **Home barn** ($1,200, 2 stalls; $1,500 for 4). **Piglet** $250 from the Pruitts, 5 training days, name picked from a list. **Feed** $3 a scoop at the general store. No feed only means no hunting.
+- **Pens** $300 per grove. Dell's trailer $35 plus 7 scoops of feed.
+- **Hunt:** 3 finds a day; 2.5 seconds to tap Dig, or the pig eats the truffle and that spot rests 10 days. Pig truffles are grade A.
+- **Selling:** truffles keep about 5 days at full price. White truffles sell only to Bea, any time.
+- **Choices made in the build, change if wrong:** stage 2 accepts both kinds from one grove; Wren's first check teaches a truffle (no ID puzzle); the mine stays shut and says so.
+- All numbers live in `src/data/truffles.json` and `src/data/towns.json`.

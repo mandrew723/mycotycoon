@@ -242,6 +242,10 @@
       "find": "Very rarely, anywhere in the woods by your cabin.",
       "lookalikes": "A cousin of the enoki, but enoki don't knock.",
       "grow": "Not yet. Keep a piece alive: one day you might grow your own."
-    }
-  ]
+    },
+  {"id": "oregon_white_truffle", "latin": "Tuber oregonense", "kind": "Edible", "where": "Under young firs", "look": "A pale, knobbly lump, smelling of garlic and damp earth.", "find": "Under the young firs below Cinder Ridge. A rake finds some; a pig finds far more.", "lookalikes": "Poisonous look-alikes exist in real life. Let Wren check a new one.", "grow": "Wild only, for now."},
+  {"id": "oregon_black_truffle", "latin": "Leucangium carthusianum", "kind": "Edible", "where": "Under young firs", "look": "A dark, rough lump with a fruity, pineapple smell.", "find": "Under the young firs below Cinder Ridge. A rake finds some; a pig finds far more.", "lookalikes": "Poisonous look-alikes exist in real life. Let Wren check a new one.", "grow": "Wild only, for now."},
+  {"id": "black_truffle", "latin": "Tuber melanosporum", "kind": "Edible", "where": "Old orchard", "look": "A black, warty lump that smells of chocolate and earth.", "find": "Under the oaks and hazels of the old orchard below Cinder Ridge.", "lookalikes": "Poisonous look-alikes exist in real life. Let Wren check a new one.", "grow": "Wild only, for now."},
+  {"id": "white_truffle", "latin": "Tuber magnatum", "kind": "Edible", "where": "Old orchard", "look": "A smooth, pale gold lump with a very strong smell.", "find": "Very rarely, in the old orchard. Only Bea at the lodge will buy one.", "lookalikes": "Poisonous look-alikes exist in real life. Let Wren check a new one.", "grow": "Wild only, for now."}
+ ]
 }

@@ -25,6 +25,9 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map |
+| map-pig.png | 10 x 24x24 | down, down step, left x2, right x2, up x2, rooting, eating (stand-in until ChatGPT art) | map: the truffle pig |
+| map-homebarn.png 72x72, map-pen.png 48x24 | | stand-ins until ChatGPT art | map: your pig barn and the grove pens |
+| mush-oregon-white-truffle / -oregon-black-truffle / -black-truffle / -white-truffle .png | 48x48 | stand-ins until ChatGPT art | catalog, basket, field guide |
 | ui-stall.png | 3 x 48x48 | visiting stall items: coffee grounds, painted sign, mystery spawn jar ('art' in stall.json) | market |
 | portraits-stall.png | 3 x 64x64 | visiting sellers: Ada, Theo, Fitch ('art' in stall.json) | market |
 | travel-map.png | 960x540 | the whole land for the travel map: buildings, roads, river, and coast, painted by ChatGPT (request #98) over the layout of the earlier version, with no signs or words. Drawn at 1x, not 2x, and smoothed. Moving something on it means moving its place in `src/data/travelMap.json` too | travel map (town signs) |

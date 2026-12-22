@@ -230,7 +230,8 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     if (!cfg) continue;
     s.found![item.id] = (s.found![item.id] ?? 0) + 1;
     // A melting mushroom's clock starts once Wren hands it back
-    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A', wild: true }));
+    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: item.grade ?? 'A', wild: true }));
+    if (cfg.onlyAt === 'grove') s.recognized![item.id] = true; // one look from Wren and you know a truffle
     if (seen.has(item.id)) continue; // say each species once
     seen.add(item.id);
     // Several of one species in one visit count as ONE find toward the "third find" (Andrew, 20 Dec)

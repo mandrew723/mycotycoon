@@ -24,7 +24,7 @@ interface GoalsConfig {
 export const GOALS = goalsData as unknown as GoalsConfig;
 
 /** How many different wild mushrooms there are to find (the Field guide's "all"). */
-const ALL_WILD = FORAGE.finds.length;
+const ALL_WILD = FORAGE.finds.filter((f) => f.onlyAt !== 'grove').length; // truffles are their own hunt
 
 /** The number a track counts, right now. */
 export function trackValue(s: GameState, t: TrackConfig): number {
@@ -35,7 +35,7 @@ export function trackValue(s: GameState, t: TrackConfig): number {
     case 'earned': return s.totalEarned;
     case 'marketRun': return st.market.best;
     case 'wildPicked': return st.wildPicked;
-    case 'speciesFound': return speciesFound(s);
+    case 'speciesFound': return speciesFound(s) - Object.keys(s.found ?? {}).filter((id) => findConfig(id)?.onlyAt === 'grove').length;
     case 'ordersFilled': return st.ordersFilled;
     case 'cleanRun': return st.clean.best;
     default: return 0;
@@ -186,6 +186,10 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.permit) return !!towns?.saltmere?.permit;
   if (w.supplier) return lodgeSupplier(s);
   if (w.audit) return auditsPassed(s) > 0;
+  if (w.truffle) return (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0;
+  if (w.pigTruffle) return (s.truffles?.pigFinds ?? 0) > 0;
+  if (w.whiteTruffle) return !!s.truffles?.white;
+  if (w.pigNamed) return !!s.truffles?.named;
   if (w.contractStreak !== undefined) return contractStreak(s) >= Number(w.contractStreak);
   if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
   return false; // { goal: ... } badges come only from goal rewards

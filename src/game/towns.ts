@@ -4,11 +4,12 @@ import stallData from '../data/stall.json';
 import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
 import { findConfig, speciesName } from './forage';
+import { TRUFFLES, isTruffle } from './truffles';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
 import { LEVELS, addTownXp, demandScale, grocerBonus, townLevel } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
-import type { Audit, BasketLot, GameState, Grade, GrocerContract, OrderConfig } from './types';
+import type { Audit, BasketLot, GameState, Grade, GrocerContract, Licence, OrderConfig } from './types';
 
 export type MarketId = 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge';
 
@@ -49,11 +50,17 @@ interface TownsConfig {
   cinderridge: {
     lodge: Hours & {
       name: string; owner: string; hello: string; vendorLines: string[]; after: string[]; banned: string; closedGate: string;
-      gate: { kinds: number; grams: number; minGrade: Grade; ask: string; needCertificate: string; thanks: string; short: string };
+      gate: { kinds: number; wild: number; grams: number; minGrade: Grade; ask: string; needCertificate: string; needLicence: string; thanks: string; short: string; wildHint: string };
+      truffle: { grams: number; kinds: number; minGrade: Grade; ask: string; short: string; thanks: string };
+      stages: { name: string }[]; stageLater: string; whiteOffer: string;
       market: { priceFactor: number; fullGrams: number; perDay: number; rareBonus: number };
     };
     tradingPost: Hours & { name: string; owner: string; hello: string };
-    mine: { note: string };
+    mine: { note: string; leaseNote: string };
+    licence: {
+      name: string; price: number; visitDays: number[]; retryDays: number; who: string; booked: string; rebooked: string; warn: string; pass: string;
+      licensed: string; fail: string; needCertificate: string; waiting: string; retry: string;
+    };
   };
   audits: {
     everyDays: number; warnDays: number; banDays: number;
@@ -571,6 +578,7 @@ function contractMorning(s: GameState): string[] {
   }
   return lines;
 }
+onMorning(licenceMorning, 'last');
 onMorning(auditMorning, 'last'); // after your cleaners' shift, and before the contracts, so a failed audit clears the day's offer
 onMorning(contractMorning, 'last');
 
@@ -630,65 +638,177 @@ export function gateStock(s: GameState): { speciesId: string; grams: number }[] 
   return [...by].map(([speciesId, grams]) => ({ speciesId, grams })).sort((a, b) => b.grams - a.grams);
 }
 
-/** The kinds that are ready for Bea's tasting: at least 500 g each (up to three, the best-stocked first). */
-export function gateReadyKinds(s: GameState): string[] {
-  const g = RIDGE.lodge.gate;
-  return gateStock(s).filter((k) => k.grams >= g.grams).slice(0, g.kinds).map((k) => k.speciesId);
+/** The restaurant licence, if you've booked or passed it. */
+export function licenceOf(s: GameState): Licence {
+  return (cinderridge(s).licence ??= {});
 }
 
-/** Is Bea's gate waiting for a delivery (you've heard her ask and aren't a supplier yet)? */
+/** Licensed for good (old saves that are already Bea's supplier never needed it). */
+export function licensed(s: GameState): boolean {
+  return !!s.towns?.cinderridge?.licence?.passed || lodgeSupplier(s);
+}
+
+const dayList = (days: number[]) => days.map((d) => `day ${d}`).join(', ').replace(/, ([^,]*)$/, ', and $1');
+
+/** Book the county inspections: the county office in Hollis Bend and the lodge both do it. */
+export function bookLicence(s: GameState): string {
+  const c = RIDGE.licence;
+  if (licensed(s)) return "You're already licensed.";
+  if (!s.towns?.hollisbend?.certified) return c.needCertificate;
+  const l = licenceOf(s);
+  if (l.visits?.length) return c.waiting.replace('{days}', dayList(l.visits));
+  if (l.retryDay !== undefined && s.day < l.retryDay) return c.retry.replace('{day}', String(l.retryDay));
+  if (!l.paid && s.money < c.price) return `You need $${c.price - s.money} more for the licence.`;
+  const again = l.paid;
+  if (!l.paid) s.money -= c.price;
+  l.paid = true;
+  l.retryDay = undefined;
+  l.warned = undefined;
+  l.visits = c.visitDays.map((n) => s.day + n);
+  const msg = (again ? c.rebooked : c.booked).replace('{days}', dayList(l.visits));
+  log(s, msg);
+  return msg;
+}
+
+/** Why the licence can't be booked right now (undefined when it can). */
+export function licenceBlock(s: GameState): string | undefined {
+  const c = RIDGE.licence;
+  if (licensed(s)) return undefined;
+  if (!s.towns?.hollisbend?.certified) return c.needCertificate;
+  const l = s.towns?.cinderridge?.licence;
+  if (l?.visits?.length) return c.waiting.replace('{days}', dayList(l.visits));
+  if (l?.retryDay !== undefined && s.day < l.retryDay) return c.retry.replace('{day}', String(l.retryDay));
+  return undefined;
+}
+
+export const licencePrice = (s: GameState): number => (s.towns?.cinderridge?.licence?.paid ? 0 : RIDGE.licence.price);
+
+/** The upcoming visit days, as words: "day 12, day 15, and day 18". */
+export const licenceDays = (s: GameState): string => dayList(s.towns?.cinderridge?.licence?.visits ?? []);
+
+/** Each morning: a heads-up two days before each visit, then the visit itself. */
+function licenceMorning(s: GameState): string[] {
+  const l = s.towns?.cinderridge?.licence;
+  if (!l?.visits?.length) return [];
+  const c = RIDGE.licence;
+  const lines: string[] = [];
+  if (s.day >= l.visits[0]) {
+    const moldy = s.grows.map((g, i) => (g?.contamination ? i : -1)).filter((i) => i >= 0);
+    l.warned = undefined;
+    if (!moldy.length) {
+      l.visits.shift();
+      if (!l.visits.length) {
+        l.passed = true;
+        l.visits = undefined;
+        lines.push(c.licensed);
+        celebrate(s, c.licensed);
+      } else {
+        const left = l.visits.length;
+        lines.push(c.pass.replace('{left}', `${left} visit${left === 1 ? '' : 's'}`));
+      }
+    } else {
+      const names = [...new Set(moldy.map((i) => room(roomOf(s, i)).name))];
+      const where = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+      l.visits = undefined;
+      l.retryDay = s.day + c.retryDays;
+      lines.push(c.fail.replace('{room}', where).replace('{day}', String(l.retryDay)));
+    }
+  }
+  const next = l.visits?.[0];
+  if (next !== undefined && l.warned !== next && s.day >= next - AUDITS.warnDays) {
+    l.warned = next;
+    const line = c.warn.replace('{weekday}', weekday(next)).replace('{day}', String(next));
+    lines.push(line);
+    celebrate(s, line);
+  }
+  for (const line of lines) log(s, line);
+  if (lines.length) s.auditNoteDay = s.day;
+  return lines;
+}
+
+// ---------- Stage 1: the big delivery ----------
+
+/** Grams of this mushroom at the gate grade that are wild finds. */
+const wildGrams = (s: GameState, id: string) => s.basket.filter((l) => l.wild && l.speciesId === id && gradeOk(l)).reduce((n, l) => n + l.grams, 0);
+
+/**
+ * The kinds that are ready for Bea's delivery, at least 1 kg each: first the wild one (1 kg of it all wild),
+ * then the best-stocked of the rest. Without a wild kind, one place stays open for it.
+ */
+export function gateReadyKinds(s: GameState): string[] {
+  const g = RIDGE.lodge.gate;
+  const ready = gateStock(s).filter((k) => k.grams >= g.grams && !TRUFFLES.beaOnly.includes(k.speciesId)).map((k) => k.speciesId);
+  const wild = ready.filter((id) => wildGrams(s, id) >= g.grams).slice(0, g.wild);
+  const rest = ready.filter((id) => !wild.includes(id)).slice(0, g.kinds - Math.max(wild.length, g.wild));
+  return [...wild, ...rest];
+}
+
+/** Whether one of the ready kinds is the wild one. */
+export const gateHasWild = (s: GameState): boolean => gateReadyKinds(s).some((id) => wildGrams(s, id) >= RIDGE.lodge.gate.grams);
+
+/** Is Bea's delivery waiting (you've heard her ask and aren't a supplier yet)? */
 export function gateOpen(s: GameState): boolean {
   return !!s.towns?.cinderridge?.asked && !lodgeSupplier(s) && !!s.towns?.hollisbend?.certified;
 }
 
-/** Bea's tasting kept back in the basket, like an order: one 500 g share for each kind that's ready. */
+/** What Bea's current ask keeps back in the basket, like an order. */
 export function gateOrders(s: GameState): { from: string; speciesId: string; grams: number; minGrade: Grade; wildOk: boolean }[] {
-  if (!gateOpen(s)) return [];
-  const g = RIDGE.lodge.gate;
-  return gateReadyKinds(s).map((speciesId) => ({ from: RIDGE.lodge.owner, speciesId, grams: g.grams, minGrade: g.minGrade, wildOk: true }));
+  const from = RIDGE.lodge.owner;
+  if (gateOpen(s)) {
+    const g = RIDGE.lodge.gate;
+    return gateReadyKinds(s).map((speciesId) => ({ from, speciesId, grams: g.grams, minGrade: g.minGrade, wildOk: true }));
+  }
+  if (lodgeSupplier(s) && !s.towns?.cinderridge?.mineLease) {
+    return truffleTake(s).map((t) => ({ from, speciesId: t.speciesId, grams: t.grams, minGrade: RIDGE.lodge.truffle.minGrade, wildOk: true }));
+  }
+  return [];
 }
 
-/** The gate as a checklist: ☑ for each kind that's ready, ☐ for the rest, plus the certificate. */
-export function gateChecklist(s: GameState): string {
+export interface CheckLine { done: boolean; text: string }
+
+/** Bea's stage 1 as a checklist: the certificate, the licence, and five kinds (one of them wild). */
+export function gateChecklist(s: GameState): CheckLine[] {
   const g = RIDGE.lodge.gate;
-  const tick = (done?: boolean) => (done ? '✔' : '☐');
   const ready = gateReadyKinds(s);
-  const have = Math.min(g.kinds, ready.length);
-  const stock = gateStock(s);
-  const lines: string[] = [];
+  const stock = gateStock(s).filter((k) => !ready.includes(k.speciesId) && !isTruffle(k.speciesId));
+  const hasWild = gateHasWild(s);
+  const l = s.towns?.cinderridge?.licence;
+  const lines: CheckLine[] = [
+    { done: !!s.towns?.hollisbend?.certified, text: 'Food-safety certificate' },
+    { done: licensed(s), text: l?.visits?.length ? `Restaurant licence: ${l.visits.length} visit${l.visits.length === 1 ? '' : 's'} left` : `Restaurant licence ($${RIDGE.licence.price})` },
+  ];
   for (let i = 0; i < g.kinds; i++) {
     const id = ready[i];
-    const next = stock.filter((k) => !ready.includes(k.speciesId))[i - ready.length];
-    lines.push(id
-      ? `${tick(true)} ${speciesName(id)}: ${g.grams} g of grade ${g.minGrade}`
-      : next ? `${tick(false)} Kind ${i + 1}: ${speciesName(next.speciesId).toLowerCase()} ${next.grams} of ${g.grams} g (grade ${g.minGrade})` : `${tick(false)} Kind ${i + 1}: ${g.grams} g of grade ${g.minGrade}, a different mushroom`);
+    if (id) {
+      lines.push({ done: true, text: `${speciesName(id)}: 1 kg${wildGrams(s, id) >= g.grams ? ' (wild)' : ''}` });
+      continue;
+    }
+    // One place is kept for the wild kind until you have it
+    if (!hasWild && i === ready.length) {
+      const best = gateStock(s).filter((k) => !isTruffle(k.speciesId)).map((k) => ({ id: k.speciesId, grams: wildGrams(s, k.speciesId) })).sort((a, b) => b.grams - a.grams)[0];
+      lines.push({ done: false, text: best?.grams ? `${speciesName(best.id)} (wild): ${best.grams} of ${g.grams} g` : `A wild mushroom: ${g.grams} g` });
+      continue;
+    }
+    const next = stock.filter((k) => wildGrams(s, k.speciesId) < g.grams).shift();
+    if (next) stock.splice(stock.indexOf(next), 1);
+    lines.push({ done: false, text: next ? `${speciesName(next.speciesId)}: ${next.grams} of ${g.grams} g` : `Another kind: ${g.grams} g` });
   }
-  lines.push(`${tick(!!s.towns?.hollisbend?.certified)} The Hollis Bend food-safety certificate`);
-  return `${lines.join('\n')}\n${have} of ${g.kinds} kinds ready. Everything is handed over at once.`;
+  return lines;
 }
 
-/** Hand over the tasting. Takes the best-stocked three kinds, 500 g of each, and pays the lodge price. */
+/** Hand over stage 1: five kinds, 1 kg each, one of them wild. Pays the lodge price. */
 export function deliverGate(s: GameState): string {
   const g = RIDGE.lodge.gate;
   const t = cinderridge(s);
   if (t.supplier) return "You're already Bea's supplier.";
   if (!s.towns?.hollisbend?.certified) return g.needCertificate;
+  if (!licensed(s)) return g.needLicence;
   if (!isOpenAt(RIDGE.lodge, s.minutes)) return RIDGE.lodge.closedGate.replace('{hours}', hoursOf(RIDGE.lodge));
   const kinds = gateReadyKinds(s);
-  if (kinds.length < g.kinds) return g.short.replace('{grams}', String(g.grams)).replace('{ready}', String(kinds.length)).replace('{kinds}', String(g.kinds));
+  if (kinds.length < g.kinds || !gateHasWild(s)) return g.short.replace(/\{kinds\}/g, String(g.kinds)).replace('{wild}', String(g.wild)).replace('{grams}', String(g.grams)).replace('{ready}', String(kinds.length));
+  const wild = kinds.find((id) => wildGrams(s, id) >= g.grams);
   let pay = 0;
-  for (const id of kinds) {
-    let need = g.grams;
-    // Grown and wild alike; take the worst of the grade-A lots first so any extra-fresh ones stay
-    for (const lot of s.basket.filter((l) => l.speciesId === id && gradeOk(l))) {
-      if (need <= 0) break;
-      const take = Math.min(need, lot.grams);
-      pay += lotValueOf({ ...lot, grams: take }) * lodgeFactor(lot);
-      lot.grams -= take;
-      need -= take;
-    }
-  }
-  s.basket = s.basket.filter((l) => l.grams > 0);
+  for (const id of kinds) pay += takeForBea(s, id, g.grams, id === wild);
   const money = Math.round(pay);
   s.money += money;
   s.totalEarned += money;
@@ -696,10 +816,107 @@ export function deliverGate(s: GameState): string {
   t.audit = { next: s.day + AUDITS.everyDays };
   recordOrder(s);
   recordSale(s, money);
-  log(s, `You delivered Bea's tasting at the Cinder Ridge lodge for $${money}. You're her supplier now.`);
+  log(s, `You delivered Bea's five mushrooms to the Cinder Ridge lodge for $${money}. You're her supplier now.`);
   celebrate(s, "You're Bea's supplier at the Cinder Ridge lodge!");
   const grew = addTownXp(s, 'cinderridge', money);
   return `${g.thanks} (+$${money})${grew ? ' ' + grew : ''}`;
+}
+
+/** Takes grade A mushrooms of one kind out of the basket and returns what the lodge pays for them. */
+function takeForBea(s: GameState, id: string, grams: number, wildOnly = false): number {
+  let need = grams, pay = 0;
+  for (const lot of s.basket.filter((l) => l.speciesId === id && gradeOk(l) && (!wildOnly || l.wild))) {
+    if (need <= 0) break;
+    const take = Math.min(need, lot.grams);
+    pay += lotValueOf({ ...lot, grams: take }) * lodgeFactor(lot);
+    lot.grams -= take;
+    need -= take;
+  }
+  s.basket = s.basket.filter((l) => l.grams > 0);
+  return pay;
+}
+
+// ---------- Stage 2: truffles (the mine lease) ----------
+
+/** Grade A truffles in the basket by kind (white truffles are a treat, not part of the supply). */
+export function truffleStock(s: GameState): { speciesId: string; grams: number }[] {
+  return gateStock(s).filter((k) => isTruffle(k.speciesId) && !TRUFFLES.beaOnly.includes(k.speciesId));
+}
+
+/** How much of each kind goes into stage 2's delivery: enough of two kinds, up to the amount asked. */
+function truffleTake(s: GameState): { speciesId: string; grams: number }[] {
+  const need = RIDGE.lodge.truffle.grams;
+  const stock = truffleStock(s);
+  if (!stock.length) return [];
+  // Take a fair share of the second kind first, then fill up from the biggest
+  const out = new Map<string, number>();
+  let left = need;
+  stock.slice(1, RIDGE.lodge.truffle.kinds).forEach((k) => {
+    const n = Math.min(k.grams, Math.floor(need / RIDGE.lodge.truffle.kinds), left);
+    out.set(k.speciesId, n);
+    left -= n;
+  });
+  for (const k of stock) {
+    const n = Math.min(k.grams - (out.get(k.speciesId) ?? 0), left);
+    if (n > 0) { out.set(k.speciesId, (out.get(k.speciesId) ?? 0) + n); left -= n; }
+  }
+  return [...out].map(([speciesId, grams]) => ({ speciesId, grams }));
+}
+
+export function truffleReady(s: GameState): boolean {
+  const take = truffleTake(s);
+  return take.length >= RIDGE.lodge.truffle.kinds && take.reduce((n, t) => n + t.grams, 0) >= RIDGE.lodge.truffle.grams;
+}
+
+export function truffleChecklist(s: GameState): CheckLine[] {
+  const t = RIDGE.lodge.truffle;
+  const stock = truffleStock(s);
+  const total = stock.reduce((n, k) => n + k.grams, 0);
+  return [
+    { done: total >= t.grams, text: `Grade A truffles: ${Math.min(total, t.grams)} of ${t.grams} g` },
+    { done: stock.length >= t.kinds, text: `Kinds: ${Math.min(stock.length, t.kinds)} of ${t.kinds}` },
+  ];
+}
+
+export function deliverTruffles(s: GameState): string {
+  const t = RIDGE.lodge.truffle;
+  const town = cinderridge(s);
+  if (town.mineLease) return 'Bea already has her truffles.';
+  if (!isOpenAt(RIDGE.lodge, s.minutes)) return RIDGE.lodge.closedGate.replace('{hours}', hoursOf(RIDGE.lodge));
+  const stopped = banDay(s, 'bea');
+  if (stopped !== undefined) return AUDITS.bea.banned.replace('{day}', String(stopped));
+  if (!truffleReady(s)) return t.short.replace('{grams}', String(t.grams)).replace('{kinds}', String(t.kinds));
+  let pay = 0;
+  for (const k of truffleTake(s)) pay += takeForBea(s, k.speciesId, k.grams);
+  const money = Math.round(pay);
+  s.money += money;
+  s.totalEarned += money;
+  town.mineLease = true;
+  recordOrder(s);
+  recordSale(s, money);
+  log(s, `You brought Bea her truffles for $${money}. The mine lease is yours once the county signs it over.`);
+  const grew = addTownXp(s, 'cinderridge', money);
+  return `${t.thanks} (+$${money})${grew ? ' ' + grew : ''}`;
+}
+
+// ---------- White truffles: Bea buys them any day, supplier or not ----------
+
+const whiteLots = (s: GameState) => s.basket.filter((l) => TRUFFLES.beaOnly.includes(l.speciesId));
+export const whiteGrams = (s: GameState): number => whiteLots(s).reduce((n, l) => n + l.grams, 0);
+export const whiteValue = (s: GameState): number => Math.round(whiteLots(s).reduce((n, l) => n + lotValueOf(l) * lodgeFactor(l), 0));
+
+export function sellWhite(s: GameState): string {
+  const grams = whiteGrams(s);
+  if (!grams) return '';
+  if (!isOpenAt(RIDGE.lodge, s.minutes)) return RIDGE.lodge.closedGate.replace('{hours}', hoursOf(RIDGE.lodge));
+  const money = whiteValue(s);
+  s.basket = s.basket.filter((l) => !TRUFFLES.beaOnly.includes(l.speciesId));
+  s.money += money;
+  s.totalEarned += money;
+  recordSale(s, money);
+  log(s, `Bea bought your white truffle (${grams} g) for $${money}.`);
+  const grew = addTownXp(s, 'cinderridge', money);
+  return `${RIDGE.lodge.whiteOffer} (+$${money})${grew ? ' ' + grew : ''}`;
 }
 
 /** The value of a lot at the normal price (a copy of economy.lotValue: this file can't import economy). */
@@ -768,8 +985,10 @@ function auditMorning(s: GameState): string[] {
 
 /** The next visit that has been announced (its two-day heads-up is out), soonest first. */
 export function nextAnnouncedAudit(s: GameState): { who: string; day: number } | undefined {
+  const visit = s.towns?.cinderridge?.licence?.visits?.[0];
   const due = (['gus', 'bea'] as Buyer[])
-    .map((b) => ({ who: AUDITS[b].who, day: auditOf(s, b)?.next ?? Infinity }))
+    .map((b) => ({ who: AUDITS[b].who as string, day: auditOf(s, b)?.next ?? Infinity }))
+    .concat(visit !== undefined ? [{ who: RIDGE.licence.who, day: visit }] : [])
     .filter((a) => s.day < a.day && s.day >= a.day - AUDITS.warnDays);
   return due.sort((x, y) => x.day - y.day)[0];
 }
@@ -777,6 +996,8 @@ export function nextAnnouncedAudit(s: GameState): { who: string; day: number } |
 /** Audit news for the Orders page: when an auditor is coming, and who has stopped buying. */
 export function auditNotices(s: GameState): string[] {
   const out: string[] = [];
+  // Licence visits show as soon as they're booked
+  if (s.towns?.cinderridge?.licence?.visits?.length) out.push(RIDGE.licence.waiting.replace('{days}', licenceDays(s)));
   for (const b of ['gus', 'bea'] as Buyer[]) {
     const a = auditOf(s, b);
     if (!a) continue;

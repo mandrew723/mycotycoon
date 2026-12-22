@@ -12,6 +12,10 @@
   },
   "melting": {
     "shaggy_mane": { "freshHours": 4, "inkHours": 8, "lowestPrice": 0.3 },
+    "oregon_white_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your Oregon white truffle ({grams} g) went off. Truffles keep about a week." },
+    "oregon_black_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your Oregon black truffle ({grams} g) went off. Truffles keep about a week." },
+    "black_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your black truffle ({grams} g) went off. Truffles keep about a week." },
+    "white_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your white truffle ({grams} g) went off. Truffles keep about a week." },
     "golden_oyster": { "freshHours": 24, "inkHours": 48, "lowestPrice": 0.4, "overnight": false, "goneText": "Your golden oysters ({grams} g) have turned to mush. Sell them within a day of picking." }
   },
   "uncommonEvery": 6,
@@ -163,6 +167,10 @@
       "grams": [600, 1200], "perHundredGrams": 22,
       "found": "A huge frilly clump, grey-brown like a nesting hen, at the roots of the old oak.",
       "expertLine": "Hen of the woods! Maitake, the shops call it. It comes back to the same old oak, so remember that tree."
-    }
+    },
+    { "id": "oregon_white_truffle", "name": "Oregon white truffle", "rarity": "uncommon", "kind": "edible", "grams": [15, 60], "perHundredGrams": 40, "tint": "#d9cbb0", "onlyAt": "grove", "found": "A pale, knobbly lump that smells of garlic and damp earth.", "expertLine": "Oregon white truffle. It grows on the roots of young firs. Shave it over anything warm." },
+    { "id": "oregon_black_truffle", "name": "Oregon black truffle", "rarity": "uncommon", "kind": "edible", "grams": [15, 60], "perHundredGrams": 60, "tint": "#4a3a34", "onlyAt": "grove", "found": "A dark, rough lump with a smell like ripe pineapple.", "expertLine": "Oregon black truffle. Smells of fruit, of all things. Chefs adore it." },
+    { "id": "black_truffle", "name": "Black truffle", "rarity": "rare", "kind": "edible", "grams": [20, 90], "perHundredGrams": 110, "tint": "#2e2624", "onlyAt": "grove", "found": "A black, warty lump with a deep smell of chocolate and earth.", "expertLine": "Black truffle! Somebody planted those oaks a long time ago, and it paid off." },
+    { "id": "white_truffle", "name": "White truffle", "rarity": "special", "kind": "edible", "grams": [30, 150], "perHundredGrams": 350, "tint": "#e8d7a8", "onlyAt": "grove", "found": "A smooth, pale gold lump with the strongest smell you have ever met.", "expertLine": "A white truffle. I have seen two in my whole life. Take it to Bea and nobody else." }
   ]
 }
