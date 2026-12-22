@@ -153,6 +153,9 @@ export function buildStart(id: string): GameState {
   if (t.firstBag) {
     s.homemadeStarted = 0;
     s.guide.tour = 'waiting';
+    // The kit is only just started, so the tips from here on (Mist and Fan, harvest, first sale...) are still to come
+    const early = ['open_kit', 'wait'];
+    s.guide.done = s.guide.done.filter((id) => early.includes(id) || !GUIDE_TEXT.steps.some((x) => x.id === id));
     s.grows = s.grows.map((g, i) => (i === 0 && g ? { ...g, stage: 'colonizing' as const, daysInStage: 0 } : null));
   }
   updateForecast(s);
