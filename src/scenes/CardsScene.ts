@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
-import { ART_SCALE, ICON, UI, crisp, framePanel } from '../ui/pixel';
+import { ART_SCALE, CARE_ICON, ICON, UI, crisp, framePanel } from '../ui/pixel';
 import { saveGame } from '../game/save';
 import { attentionList, isCabinRoom, kitsInStock, roomsOwned, species, spotTag, spotsIn, stageLabel, supplies } from '../game/growLogic';
 import type { Attention } from '../game/growLogic';
@@ -84,7 +84,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...K.allArt(), 'ui-ribbons', 'item-field-guide', 'fieldguide-page', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
+    crisp(this, [...K.allArt(), 'ui-care', 'ui-ribbons', 'item-field-guide', 'fieldguide-page', ...PIXEL_SHEETS.map(([k]) => k), ...(this.textures.exists('ui-supplies') ? ['ui-supplies'] : [])]);
     this.events.once('shutdown', () => this.game.events.emit('cards-closed'));
     Guide.mark(this.s, 'opened_cards');
     if (FG.hasFieldGuide(this.s)) Guide.mark(this.s, 'opened_guide'); // closes the "Your own field guide" card
@@ -737,6 +737,7 @@ export class CardsScene extends Phaser.Scene {
 
     let name = W.empty, stage = W.free, color = INK_SOFT;
     let icon: number | 'warn' | undefined;
+    let sheet = 'ui-icons';
     if (!g) {
       // An empty spot: the dashed outline with a "+", greyed
       const gr = this.add.graphics();
@@ -750,7 +751,7 @@ export class CardsScene extends Phaser.Scene {
       const bag = this.add.image(cx, baseY + ART_SCALE, look.bagKey, look.bagFrame).setOrigin(0.5, 1).setScale(ART_SCALE);
       const top = baseY + ART_SCALE - bag.displayHeight;
       if (look.shroomKey !== undefined) {
-        const sh = this.add.image(cx, top + 50, look.shroomKey, look.shroomFrame).setScale(ART_SCALE);
+        const sh = this.add.image(cx, top + 50 - (look.shroomLift ?? 0) * ART_SCALE, look.shroomKey, look.shroomFrame).setScale(ART_SCALE);
         if (look.shroomTint !== undefined) sh.setTint(look.shroomTint);
       }
       if (look.mold) {
@@ -764,8 +765,8 @@ export class CardsScene extends Phaser.Scene {
       stage = sl.title;
       if (has('spot')) { stage = W.mold; color = KM.red; icon = 'warn'; }
       else if (has('lost')) { stage = W.ruined; color = KM.red; icon = 'warn'; }
-      else if (has('dry')) { stage = W.dry; color = KM.red; icon = ICON.drop; }
-      else if (has('stuffy')) { stage = W.air; color = KM.red; icon = ICON.fan; }
+      else if (has('dry')) { stage = W.dry; color = KM.red; icon = CARE_ICON.mist; sheet = 'ui-care'; }
+      else if (has('stuffy')) { stage = W.air; color = KM.red; icon = CARE_ICON.fan; sheet = 'ui-care'; }
       else if (g.stage === 'ready') {
         icon = ICON.harvest;
         if (sl.title === 'Ready!' || !!species(g.speciesId).ripens && sl.title.endsWith('!')) color = KM.green;
@@ -782,8 +783,8 @@ export class CardsScene extends Phaser.Scene {
     this.chip(x + 12, y + 10, spotTag(s, i), KM.lineSize);
     if (icon === 'warn') this.warnIcon(x + KM.cardW - 30, y + 28);
     else if (icon !== undefined) {
-      this.add.circle(x + KM.cardW - 30, y + 28, 19, 0x2a1a12, 0.85);
-      this.add.image(x + KM.cardW - 30, y + 28, 'ui-icons', icon).setScale(ART_SCALE);
+      this.add.circle(x + KM.cardW - 30, y + 28, sheet === 'ui-care' ? 23 : 19, 0x2a1a12, 0.85);
+      this.add.image(x + KM.cardW - 30, y + 28, sheet, icon).setScale(ART_SCALE);
     }
     this.fitLine(this.add.text(cx, y + 111, name, { fontFamily: SERIF, fontSize: `${KM.nameSize}px`, color: INK }).setOrigin(0.5, 0), KM.cardW - 28);
     this.fitLine(this.add.text(cx, y + 131, stage, { fontFamily: SANS, fontSize: `${KM.lineSize}px`, fontStyle: 'bold', color }).setOrigin(0.5, 0), KM.cardW - 28);

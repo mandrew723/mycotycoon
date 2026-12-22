@@ -104,6 +104,11 @@ export class Button extends Phaser.GameObjects.Container {
     this.icon?.destroy();
     this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(ART_SCALE).setOrigin(0, 0.5);
     this.addAt(this.icon, this.getIndex(this.hit));
+    // A button with no words shows its picture in the middle.
+    if (!this.label.text) {
+      this.icon.setOrigin(0.5);
+      this.centredArt = true;
+    }
     this.fit();
     this.draw(false);
     return this;

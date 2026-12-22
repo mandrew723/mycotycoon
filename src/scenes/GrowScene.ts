@@ -20,7 +20,7 @@ import * as Staff from '../game/staff';
 import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
-import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { ART_SCALE as PX, CARE_ICON, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
 // The grow screen. The room picture (480x270 pixel art, drawn 2x) fills the whole screen, and each
 // bag carries its own controls: humidity and fresh-air bars along its bottom, Mist and Fan in its top
@@ -129,7 +129,7 @@ export class GrowScene extends Phaser.Scene {
 
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
-    crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons', 'ui-care']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
     this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : r0.startsWith('mine') ? 'mine' : 'cabin';
@@ -173,10 +173,10 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
+      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.mist);
       slot.mist.repeatGapMs = 60;
       slot.mist.padTap(CARE_PAD);
-      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.fan);
       slot.fan.repeatGapMs = 60;
       slot.fan.padTap(CARE_PAD);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
@@ -660,7 +660,7 @@ export class GrowScene extends Phaser.Scene {
 
     // Mushrooms growing out of the cut in the bag
     if (look.shroomKey !== undefined) {
-      shroom.setTexture(look.shroomKey, look.shroomFrame).setPosition(x, top + 50).setVisible(true);
+      shroom.setTexture(look.shroomKey, look.shroomFrame).setPosition(x, top + 50 - (look.shroomLift ?? 0) * PX).setVisible(true);
       if (look.shroomTint !== undefined) shroom.setTint(look.shroomTint); else shroom.clearTint();
       if (look.overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
     }

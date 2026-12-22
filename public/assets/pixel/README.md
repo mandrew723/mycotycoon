@@ -67,7 +67,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
 | id-undersides.png | 240x48 | 5 frames of 48x48: gills, ridges, pores, teeth, smooth | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art requests #72 and #80) |
 | id-habitat.png | 96x48 | 2 frames of 48x48: on wood, on the ground | ID puzzle "Where did it grow?" answers (art request #73) |
-| id-flipside.png | 1056x48 | 22 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
+| id-flipside.png | 1296x48 | 27 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee; (22-26, from id-flipside-ridge, art #108, not used until those five get ID puzzle rows) morel, false morel, porcini, Captain Pinchworth, Old Mother Mossy | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
 | mush-amethyst-deceiver.png / mush-lobster.png | 48x48 | | Saltmere wild finds: catalog, basket, field guide (art requests #76, #77) |
 | mush-bitter-oyster.png / mush-black-trumpet.png / mush-bleeding-tooth.png / mush-cauliflower.png / mush-grumpus.png / mush-giant-puffball.png / mush-wine-cap.png / mush-phoenix-oyster.png / mush-devils-fingers.png | 48x48 | | inland wild finds (Fernhollow, Hollis Bend): catalog, basket, field guide (art request #78) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
@@ -82,3 +82,11 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags; stand-in (#104) | mine bottles |
 | enoki-stages.png / nameko-stages.png | 240x60 | pins, babies, ready, too late; stand-ins (#105) | on bottles |
 | mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy .png | 48x48 | stand-ins (#106, #107) | catalog, basket, field guide |
+| ui-care.png | 40x20 | 2 frames of 20x20: water droplet (Mist), fan blade (Fan) | Mist and Fan buttons on the grow screen, "needs water" and "needs air" badges in Your Kits (art request #102) |
+| map-pig.png | 240x24 | 10 frames of 24x24: down 2, left 2, right 2, up 2, rooting, chewing | map: the truffle pig (art #99) |
+| map-homebarn.png 72x72, map-pen.png 48x24 | | | map: home pig barn and grove pen (art #100) |
+| mush-oregon-white-truffle / -oregon-black-truffle / -black-truffle / -white-truffle.png | 48x48 | | catalog, market (art #101) |
+| mine-rack.png | 480x270 | | mine close-up background (art #103) |
+| grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags | mine bottles (art #104) |
+| enoki-stages.png / nameko-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on mine bottles (art #105) |
+| mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy.png | 48x48 | | catalog, market (art #106, #107) |

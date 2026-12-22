@@ -497,7 +497,8 @@ export class MapScene extends Phaser.Scene {
   private placePig(x: number, y: number, dir: Dir) {
     const h = this.hunt!;
     h.tile = [x, y];
-    h.sprite.setFrame(DIR_ROW[dir] * 2);
+    // Two walking pictures each way (art #99): swap between them tile by tile
+    h.sprite.setFrame(DIR_ROW[dir] * 2 + ((x + y) % 2));
     this.tweens.add({ targets: h.sprite, x: x * TS + TS / 2, y: y * TS + TS - 4, duration: MAP.stepMs });
   }
 

@@ -26,6 +26,11 @@ export const SPECIES_SHEET: Record<string, string> = {
   enoki: 'enoki-stages',
   nameko: 'nameko-stages',
 };
+/**
+ * How far (art pixels) to raise a mushroom picture, per frame, so its base sits where the others do.
+ * The enoki and nameko art (#105) was drawn low, which would hide the bottle they grow from.
+ */
+const LIFT: Record<string, number[]> = { enoki: [0, 6, 10, 10], nameko: [0, 4, 10, 10] };
 /** Every sheet the bags need: name, frame width, frame height. */
 export const PIXEL_SHEETS: [string, number, number][] = [
   ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
@@ -45,6 +50,8 @@ export interface BagLook {
   bagFrame: number;
   shroomKey?: string;
   shroomFrame?: number;
+  /** Art pixels to draw the mushroom picture higher than usual. */
+  shroomLift?: number;
   /** A colour for the mushroom picture; undefined = no tint. */
   shroomTint?: number;
   /** 'spot' = a small mold spot with a warning marker; 'lost' = mold all over a ruined bag. */
@@ -94,6 +101,7 @@ export function bagLook(g: Grow, roomId: string): BagLook {
     look.overripe = overripe;
     look.shroomKey = SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages';
     look.shroomFrame = frame;
+    look.shroomLift = LIFT[g.speciesId]?.[frame];
     // Mushrooms without their own pictures yet borrow the pearl oyster's, tinted (chestnut: brown)
     const tint = SPECIES_SHEET[g.speciesId] ? undefined : sp.tint; // own art needs no tint
     if (!overripe && !wideOpen && g.quality < 65) look.shroomTint = 0xe6dfd0; // a little dull
