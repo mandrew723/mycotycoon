@@ -1,5 +1,5 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). If the place is in a town the player hasn't walked to yet, there's no button: 'walkThereNote' is added to the card's words instead, so don't write 'walk there' into the card itself. A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits; {licence_days} is the licence visits still to come; {rake}, {piglet}, and {feed} are truffle prices; {pig} is your trained pig's name; {truffle_grams} is Bea's truffle delivery; {rested_finds} and {rested_days} are the rested-pig bonus. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). If the place is in a town the player hasn't walked to yet, there's no button: 'walkThereNote' is added to the card's words instead, so don't write 'walk there' into the card itself. A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {bag_cost} is what the straw and spawn you still need cost, and {money} is what you have; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits; {licence_days} is the licence visits still to come; {rake}, {piglet}, and {feed} are truffle prices; {pig} is your trained pig's name; {truffle_grams} is Bea's truffle delivery; {rested_finds} and {rested_days} are the rested-pig bonus. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. The first-bag tour (a forced step-by-step walk through making a grow bag) has its own file, bagTour.json. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
@@ -36,9 +36,7 @@
       "id": "care",
       "name": "The bag opens",
       "tip": true,
-      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.",
-      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head to the cabin to give it a Mist and a Fan.",
-      "point": "cabin"
+      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line."
     },
     {
       "id": "daily",
@@ -77,6 +75,22 @@
   ],
   "extras": [
     {
+      "id": "pins_out",
+      "name": "Something's happening",
+      "tip": true,
+      "map": "Something's happening at the cabin! Head back and take a look at your grow bag.",
+      "point": "cabin",
+      "gotIt": true
+    },
+    {
+      "id": "d2_jobs",
+      "name": "Odd jobs",
+      "tip": true,
+      "text": "Short on cash? Straw and grain spawn for a grow bag of your own cost {bag_cost}, and you have {money}. The job board has one odd job a day for a little pay.",
+      "point": "jobs",
+      "gotIt": true
+    },
+    {
       "id": "d2_forage",
       "name": "Forage while you wait",
       "tip": true,
@@ -93,18 +107,10 @@
       "gotIt": true
     },
     {
-      "id": "d2_jobs",
-      "name": "Odd jobs",
-      "tip": true,
-      "text": "Need cash while you wait? The job board in Port Bellows has one odd job a day for a little pay.",
-      "point": "jobs",
-      "gotIt": true
-    },
-    {
       "id": "d2_straw",
       "name": "Make your own bags",
       "tip": true,
-      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back at the cabin, tap Activities, then Prep the next batch, to make a grow bag of your own.",
+      "text": "Want to grow more? Start a bag of your own with straw from the farmers' market. It's open {market}.",
       "point": "market",
       "gotIt": true
     },
@@ -180,7 +186,7 @@
     {
       "id": "two_kits",
       "name": "Two kits growing",
-      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). Until the old shed is fixed up, mist and fan by hand.",
+      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
@@ -449,7 +455,6 @@
         { "title": "General store", "text": "The general store has kits, growing guides, and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
         { "title": "Marge's cottage", "text": "And that's my cottage! When I ask you for mushrooms, bring them here to me.", "point": "house2" },
-        { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
         { "title": "Town sign", "text": "You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.", "point": "sign-town" },
         { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later, maybe.", "point": "cannery" }
       ]

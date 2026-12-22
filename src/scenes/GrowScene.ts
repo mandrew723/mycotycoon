@@ -6,8 +6,9 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { showGuide } from './GuideScene';
+import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
+import { TOUR_PLACE, tourOn, tourStep } from '../game/bagTour';
 import { playChore } from './MiniGameScene';
 import { showCards, showMycopedia } from './CardsScene';
 import * as Goals from '../game/goals';
@@ -261,6 +262,18 @@ export class GrowScene extends Phaser.Scene {
         if (!point) return undefined;
         return point === 'mycopedia' ? this.goalsBtn.area() : this.outsideBtn.area();
     }
+  }
+
+  /** For the first-bag tour: the one thing to tap right now, or where to walk. */
+  tourSpot(): TourSpot {
+    const step = tourStep(this.s);
+    if (this.overlay) return overlaySpot(this.overlay, TOUR_BUTTONS[step] ?? []);
+    if (step === 'prep') return { moment: 'activities', rect: this.activitiesBtn.area() };
+    if (step === 'plant') {
+      const plus = this.slots.find((sl) => sl.action.visible && sl.action.caption() === '+');
+      return { moment: 'spot', rect: plus?.action.area() };
+    }
+    return { moment: 'walk', walkTo: TOUR_PLACE[step] };
   }
 
   guideBusy(): boolean {
@@ -700,6 +713,7 @@ export class GrowScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (this.overlay || popupOpen(this)) return; // the clock stops while a report or panel is open
+    if (tourOn(this.s)) return; // the first-bag tour stops the clock
     const t = this.clock.tick(this.s, delta);
     if (!t.moved) return;
     if (t.bedtime) {
@@ -949,12 +963,12 @@ export class GrowScene extends Phaser.Scene {
       const bh = compact ? 30 : 36;
       let by = y + ch - 8 - bh;
       if (k.home > 0) {
-        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge));
+        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge).setData('tour', 'home'));
         by -= bh + 4;
       }
       if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(() => k.goStore(mix)), C.button, C.buttonEdge));
     });
-    c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge).setData('tour', 'back'));
     // Rich compost (Andrew, 21 Dec): always in view. With compost you can switch it on or off for the next grow;
     // without, a line says how to get some. Mushroom-by-mushroom amounts come from homemade.json.
     const ids = cards.map((k) => k.id);
@@ -1029,13 +1043,13 @@ export class GrowScene extends Phaser.Scene {
           if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
         });
       }, C.plain, C.plainEdge);
-      b.setEnabled(a.hours <= left && !blocked);
+      b.setEnabled(a.hours <= left && !blocked).setData('tour', a.id);
       c.add(b);
     });
     // An auditor is on the way: pay for a deep clean, so nothing that turns up overnight can fail you (Andrew, 21 Dec)
     const deep = this.deepCleanButton(200, 376, 560, 48, (msg) => { close(); this.act(msg); });
     if (deep) c.add(deep);
-    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge).setData('tour', 'back'));
     this.overlay = c;
   }
 

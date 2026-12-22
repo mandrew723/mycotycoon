@@ -1,0 +1,46 @@
+{
+  "_readme": "THE FIRST-BAG TOUR (Andrew, 22 Dec): walks a new player through making their first grow bag, one step at a time, and only the glowing thing can be tapped until it's done. When it starts, and what counts as done, is in src/game/bagTour.ts. Every line here is a guess until Andrew has played it. Change any sentence without coding. 'title' has {n} of {total} filled in. Each step has a line for each moment: 'walk' (standing somewhere else: the card has a Take me there button), 'door' (standing at the right door), and then one for each button the player has to tap, by its name in the code. {market} and {store} are opening hours; {bags} is how many bags of your own open the store's kits; {days} is how long the bag takes to fill. 'recap' is what the Mycopedia's Journey tab keeps, so the steps can be looked up later.",
+  "name": "Your first bag",
+  "title": "Your first bag  ·  {n} of {total}",
+  "goLabel": "Let's go",
+  "walkLabel": "Take me there",
+  "doneLabel": "Done",
+  "walking": "On the way...",
+  "intro": "You can make a grow bag of your own! It takes straw, grain spawn, and an hour at the cabin. Let's do it together, one step at a time.",
+  "steps": {
+    "straw": {
+      "walk": "First, straw. Dell Pruitt sells it at the farmers' market.",
+      "door": "Here's the market. Tap the glowing button to go in.",
+      "shop": "This is where you sell. To buy something, tap Shop.",
+      "hay": "Straw comes from Dell's hay cart. Tap Open.",
+      "buy": "One bundle of straw makes one bag. Tap Buy 1."
+    },
+    "spawn": {
+      "back": "That's your straw! Tap Back.",
+      "leave": "Next up is the general store. Tap Leave.",
+      "walk": "Next, grain spawn. It's the mushroom's seed, and the general store sells it.",
+      "door": "Here's the general store. Tap the glowing button to go in.",
+      "tab": "Grain spawn is with the supplies. Tap Supplies.",
+      "add": "Tap Add to put one bag of spawn in your basket.",
+      "checkout": "Now tap Checkout to pay."
+    },
+    "prep": {
+      "back": "Tap Back.",
+      "leave": "You have everything you need! Tap Leave.",
+      "walk": "Now take it all back to the cabin.",
+      "door": "Here's your cabin. Tap the glowing button to go in.",
+      "activities": "The straw needs chopping and soaking first. Tap Activities.",
+      "prep": "Tap Prep the next batch. It takes an hour."
+    },
+    "plant": {
+      "back": "Tap Back.",
+      "leave": "Tap Leave.",
+      "walk": "Your straw bag is ready. Head to the cabin to plant it.",
+      "door": "Here's your cabin. Tap the glowing button to go in.",
+      "spot": "Your straw bag is ready! Tap the + on the empty spot.",
+      "home": "Tap Home-made to mix in the spawn and start your bag."
+    }
+  },
+  "done": "You made your own grow bag! It fills with white fuzz in about {days} days. Make {bags} bags of your own and the general store will sell you ready-made kits, too.",
+  "recap": "To make a grow bag: buy straw at the farmers' market (open {market}) and grain spawn at the general store (open {store}). In the cabin, tap Activities, then Prep the next batch. Then tap + on an empty spot."
+}

@@ -3,7 +3,8 @@
 // the full list is context-library/milestones.md. No drawing here (that's src/scenes/GuideScene.ts).
 import MS from '../data/milestones.json';
 import MAPDATA from '../data/map.json';
-import { hoursText } from './economy';
+import { hoursText, oddJobHoursOk, oddJobsLeftToday } from './economy';
+import { TOUR_TEXT, bagCost, canFinish, tourOwed, tourRecap } from './bagTour';
 import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
@@ -76,6 +77,10 @@ export const clockHeld = () => holdClock;
 let wanted = '';
 export const requestWelcome = (id: string) => { wanted = id; };
 
+// The map area the player is standing in (the map keeps this up to date as you walk).
+let here = '';
+export const setHere = (areaId: string) => { here = areaId; };
+
 const own = (s: GameState, id: string) => s.owned.includes(id);
 const anyGrow = (s: GameState) => s.grows.some((g) => g);
 const harvested = (s: GameState) => s.harvests.length > 0;
@@ -128,18 +133,42 @@ const READY: Record<string, (s: GameState) => boolean> = {
   wait: anyGrow, // tapping Got it on "Your first kit" must not bring up "Kit started!" before a kit is started
   bedtime: bedtimeNow,
   care: anyOpen,
+  daily: anyOpen, // it's about misting and fanning, so there has to be an open bag to do it to
   harvest: anyReady,
   sell: harvested, // tapping Got it on the harvest card early must not bring up "You've harvested your first bag!"
   store: harvested, // "First sale!" only once something has been picked (a first kit lost to mold gets the first_lost card instead)
 };
+
+/**
+ * A good moment for the first-bag tour: you've seen round Port Bellows, and there's nothing more pressing to do
+ * (the first kit is sealed, or its harvest is sold, or it was lost).
+ */
+const tourMoment = (s: GameState) => tourOwed(s) && has(s, 'welcome_town')
+  && (sealedFirst(s) || firstKitGone(s) || (harvested(s) && !anyReady(s) && !grownInBasket(s)));
+
+// Cards the tour may take over from: they say less about the same thing, or can wait
+const TOUR_REPLACES = ['d2_forage', 'd2_jobs', 'store', 'finale'];
+
+/** Start the first-bag tour now? Only in Port Bellows, when every step can be finished, and never over another card. */
+export function tourDue(s: GameState, place: GuidePlace, current = ''): boolean {
+  if (place !== 'map' || here !== 'town' || !s.guide || s.guide.off || !tourMoment(s) || !canFinish(s)) return false;
+  const tip = pick(s, place, false, current);
+  return !tip || TOUR_REPLACES.includes(tip.id);
+}
 
 /** When milestones show (besides not being closed yet). */
 const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   // Day 2 onwards while the first kit is sealed: a walk through what else there is to do (one card at a time, in this order)
   d2_forage: (s) => sealedFirst(s) && (s.stats?.wildPicked ?? 0) === 0,
   d2_market: (s) => sealedFirst(s) && wildInBasket(s) && has(s, 'first_wild'), // after Wren's card
-  d2_jobs: (s) => sealedFirst(s) && s.visited.includes('town'),
-  d2_straw: (s) => sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
+  // Your first bag starts to pin (or still needs its first Mist and Fan) while you're out: come and see.
+  // The Mist and Fan tip itself waits in the cabin (Andrew, 22 Dec)
+  pins_out: (s, place) => place === 'map' && anyOpen(s) && !anyReady(s) && !DONE.care(s) && !has(s, 'care'),
+  // In Port Bellows, when straw and spawn for your first bag cost more than you have and you've nothing to sell (22 Dec)
+  d2_jobs: (s, place) => place === 'map' && here === 'town' && tourMoment(s) && s.money < bagCost(s) && s.basket.length === 0
+    && oddJobsLeftToday(s) > 0 && oddJobHoursOk(s),
+  // Only for saves from before the first-bag tour, which teaches all of this step by step (Andrew, 22 Dec)
+  d2_straw: (s) => !s.guide?.tour && sealedFirst(s) && s.visited.includes('town') && strawLeft(s) === 0,
   mold: (s, place) => place === 'cabin' && s.grows.some((g) => g?.contamination),
   need_spawn: (s) => (s.supplies?.strawBags ?? 0) > 0 && !hasSpawn(s),
   compost_heap: (s) => (s.supplies?.heap ?? 0) > 0,
@@ -207,7 +236,8 @@ function auditWarned(s: GameState): boolean {
 const CLOSE: Record<string, (s: GameState) => boolean> = {
   d2_forage: (s) => (s.stats?.wildPicked ?? 0) > 0,
   d2_market: (s) => !wildInBasket(s),
-  d2_jobs: (s) => has(s, 'did_job') || has(s, 'welcome_town'),
+  pins_out: (s) => DONE.care(s) || has(s, 'care'),
+  d2_jobs: (s) => has(s, 'did_job'),
   d2_straw: (s) => strawLeft(s) > 0,
   need_spawn: (s) => hasSpawn(s) || (s.supplies?.strawBags ?? 0) === 0,
   compost_heap: (s) => !!s.supplies?.heapTurned || (s.supplies?.compost ?? 0) > 0 || (s.supplies?.heap ?? 0) === 0,
@@ -260,6 +290,8 @@ function fill(text: string, s: GameState, id: string): string | null {
   const vars: Record<string, () => string | undefined> = {
     market: () => hoursText('market'),
     store: () => hoursText('store'),
+    bag_cost: () => `$${bagCost(s)}`,
+    money: () => `$${s.money}`,
     own_bags: () => String(ECON.storeKitsAfterHomemade ?? 0),
     saltmere_market: () => hoursOf(T.SALT.market),
     cafe: () => hoursOf(T.SALT.cafe),
@@ -353,6 +385,7 @@ function pick(s: GameState, place: GuidePlace | 'any', ignoreOff = false, curren
   for (const step of GUIDE_TEXT.steps) {
     const done = DONE[step.id] ?? ((st: GameState) => has(st, step.id));
     if (done(s) || has(s, step.id)) continue; // (has: the player tapped Got it)
+    if (step.id === 'care' && place === 'map') continue; // waits in the cabin, but mustn't hold up "ready to pick" outdoors
     if (READY[step.id] && !READY[step.id](s)) return null;
     return toTip(step, s, place);
   }
@@ -432,6 +465,7 @@ export interface JourneyRow { id: string; day: number; name: string; text: strin
 export function journey(s: GameState): { next: string | null; rows: JourneyRow[] } {
   const next = pick(s, 'cabin', true) ?? pick(s, 'map', true) ?? pick(s, 'any', true);
   const rows = [...(s.guide?.log ?? [])].reverse().map((l): JourneyRow => {
+    if (l.id === 'bag_tour') return { id: l.id, day: l.day, name: TOUR_TEXT.name, text: tourRecap(), welcome: false };
     const w = GUIDE_TEXT.welcomes.find((x) => x.id === l.id);
     if (w) return { id: l.id, day: l.day, name: `Welcome to ${w.name}`, text: null, welcome: true };
     const e = [...GUIDE_TEXT.extras, ...GUIDE_TEXT.steps].find((x) => x.id === l.id);

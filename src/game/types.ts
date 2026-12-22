@@ -225,7 +225,8 @@ export interface GameState {
   // Wandering townsfolk (see src/game/townsfolk.ts): who you've talked to today, so each person gives one hint a day. Optional so older saves still load.
   talked?: { day: number; ids: string[] };
   // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
-  guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
+  // tour: the first-bag tour (src/game/bagTour.ts). Only games started since it was built have it.
+  guide?: { done: string[]; off?: boolean; tour?: 'waiting' | 'on' | 'done'; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
   supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; coffee?: number; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
