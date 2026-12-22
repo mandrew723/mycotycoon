@@ -6,11 +6,14 @@ import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 import { quietStart } from './goals';
 import { seed as seedGuide } from './guide';
+import { TEST_MODE } from './testMode';
 
 export const SLOT_COUNT = 4;
 // Before save slots there was one save under this name. It moves into slot 1.
 const OLD_KEY = 'mycotycoon-save-v1';
-const slotKey = (slot: number) => `mycotycoon-save-v1-slot${slot}`;
+// Test mode (?test) has one save of its own, whichever slot is asked for, so real games can't be touched.
+const TEST_KEY = 'mycotycoon-test-save';
+const slotKey = (slot: number) => (TEST_MODE ? TEST_KEY : `mycotycoon-save-v1-slot${slot}`);
 
 // The slot being played. Every save during play goes here.
 let activeSlot = 1;
@@ -21,6 +24,7 @@ export function setActiveSlot(slot: number) {
 
 /** Move a save from before slots existed into slot 1 (only if slot 1 is still empty). */
 function moveOldSave() {
+  if (TEST_MODE) return;
   try {
     const old = localStorage.getItem(OLD_KEY);
     if (old === null) return;

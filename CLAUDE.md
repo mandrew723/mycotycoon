@@ -21,6 +21,10 @@ MycoTycoon is a cozy mushroom farming game: forage, learn to grow mushrooms, the
 - Commands: `npm install` once, `npm run dev` to play locally, `npm run build` to check and package it into `dist/`.
 - Before saying a change is done, run `npm run build` and play the change in a browser (desktop size and a phone held sideways). A headless Chromium browser is enough; Chrome is not needed (Andrew, 21 Dec). With `npm run dev` going, also run `node tools/check-layout.cjs` to catch overlapping or cut-off text and buttons, and add new menus to its list.
 
+## Test mode (starting part-way through)
+- Add `?test` to any game or preview address to get ready-made starting points (for example https://mandrew723.github.io/mycotycoon/?test). It keeps its own save, so Games 1 to 4 are never touched.
+- The starting points are in `src/data/testStarts.json` (how to add one is explained at the top of that file). When a pull request adds a new stage, town, building, or gate that Andrew would want to replay, add or update a starting point in the same pull request, leave the new cards out of `seen`, and play it once.
+
 ## Workflow
 - Work on a branch, open a pull request with a plain-language summary and a link to try it. Andrew plays it and says "merge it".
 - Every open pull request gets a preview at `https://mandrew723.github.io/mycotycoon/preview/pr-<number>/` (built by `.github/workflows/publish.yml` a few minutes after each push). The main game lives at `https://mandrew723.github.io/mycotycoon/`.

@@ -233,15 +233,21 @@ export function takeNews(s: GameState): string[] {
   return out;
 }
 
+/** Marks every goal and badge already reached as seen, so no banners pop up for them. */
+export function markReached(s: GameState) {
+  const st = stats(s);
+  for (const t of GOALS.tracks) st.seen[t.id] = tiersReached(s, t);
+  for (const b of GOALS.badges) if (!st.badges.includes(b.id) && badgeEarned(s, b)) st.badges.push(b.id);
+}
+
 /**
  * For old saves: goals and badges already reached when goals arrive are marked as seen without a pile of banners
  * (their rewards still wait on the Goals page).
  */
 export function quietStart(s: GameState) {
   if (s.stats) return;
-  const st = stats(s);
-  for (const t of GOALS.tracks) st.seen[t.id] = tiersReached(s, t);
-  for (const b of GOALS.badges) if (badgeEarned(s, b)) st.badges.push(b.id);
+  stats(s);
+  markReached(s);
   const waiting = rewardsWaiting(s);
   celebrate(s, waiting ? `New: Goals and badges! ${waiting} goal reward${waiting === 1 ? ' is' : 's are'} waiting for you. Tap Goals to collect.` : 'New: Goals and badges! Tap Goals to see what to aim for next.');
 }
