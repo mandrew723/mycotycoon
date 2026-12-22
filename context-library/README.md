@@ -53,7 +53,6 @@ When it's time to build, put this folder at the root of the code project and kee
 
 ## Changelog
 
-- **22 Dec 2026, test starts (v0.51.0):** adding `?test` to the game address opens ready-made starting points (Saltmere, Fernhollow, Hollis Bend, Cinder Ridge, Bea's tasting, lodge open) with their own save. A tool for testing, not part of the game. Contents in `src/data/testStarts.json`.
 - **v0.1 (1 Dec 2026):** First skeleton drafted by Claude.
 - **v0.2 (1 Dec 2026):** Andrew's direction folded in: Oregon Trail meets idle/tycoon; flat UI prototype then pixel art; retention hooks as a priority; real + fantastical funny-named mushrooms with rarity tiers; big rewards for rare finds; high barriers to cultivation and market access. New questions Q-18 to Q-21.
 - **v0.3 (1 Dec 2026):** Species library v1: 65 species (real, fantastical, curiosities) rated on FIND, GROW and SELL. The old 15-species placeholder roster is replaced. New files `03a`, `03b`, `species-roster.csv`. New questions Q-22, Q-23.
@@ -155,3 +154,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.47.1 (21 Dec 2026): compost is visible when planting.** ✅ Andrew played v0.43.0 and never saw the compost option, because it was added silently and only if you already had rich compost. Now the "What will you grow?" picker always shows a Rich compost line: a switch (ON/OFF, scoops, boost) when you have compost, or a hint on how to get some when you don't. Works for store kits, home-made bags and cremini trays. Amounts unchanged (`homemade.json`).
 - **v0.47.1 (21 Dec 2026):** ✅ Andrew's early-tip fixes: the shelf-full card points to the shelving rack, the grow-tent card returns once the rack is filled, the no-book Identify message keeps the find waiting, and welcome titles stay on one line.
 - **v0.48.0 (21 Dec 2026): towns grow together (Q-79).** ✅ Andrew: Hollis Bend now needs co-op membership and Port Bellows, Saltmere, and Fernhollow all at town level 2. A town that falls behind pays 10% more per level, up to 30%, until it catches up. Roads already open stay open. See `04-systems.md` 4.5k.
+- **22 Dec 2026, test starts (v0.51.0):** adding `?test` to the game address opens ready-made starting points (Saltmere, Fernhollow, Hollis Bend, Cinder Ridge, Bea's tasting, lodge open) with their own save. A tool for testing, not part of the game. Contents in `src/data/testStarts.json`.
