@@ -51,10 +51,19 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
+| `d2_jobs` | Odd jobs | ✅ You're in Port Bellows with the welcome read, still owe yourself a first bag, can't afford the straw and spawn for it, and have nothing in your basket to sell; a job is still going today (Andrew, 22 Dec). Comes before `d2_forage`. | Short on cash? Straw and grain spawn for a grow bag of your own cost {bag_cost}, and you have {money}. The job board has one odd job a day for a little pay. *(outdoors only)* | Job board | You do an odd job, or its moment passes |
 | `d2_forage` | Forage while you wait | First kit sealed, you have been outside, nothing picked yet. Held back while the bedtime tip is due. | Cabin: The kit is still sealed, so now's a good time to forage. Tap Go outside, then look for sparkles in the woods. They're wild mushrooms.<br>Outdoors: The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms: walk to one and tap it to pick it. | – | You pick a wild mushroom |
 | `d2_market` | Selling wild finds | First kit sealed, after the wild-find card, a confirmed wild find in your basket | Wild finds sell at the farmers' market, open {market}. Mushrooms you grow pay better, and only those count for orders. | Farmers' market | Basket has no wild finds |
-| `d2_jobs` | Odd jobs | First kit sealed, you have been to Port Bellows | Need cash while you wait? The job board in Port Bellows has one odd job a day for a little pay. | Job board | You do an odd job, or you finish the Port Bellows welcome (so it almost never shows in a new game) |
-| `d2_straw` | Make your own bags | First kit sealed, you have been to Port Bellows, no straw | Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back at the cabin, tap Activities, then Prep the next batch, to make a grow bag of your own. | Farmers' market | You have straw or a straw bag |
+| `d2_straw` | Make your own bags | Only in saves from before the first-bag tour (v0.53.0): first kit sealed, you have been to Port Bellows, no straw | Want to grow more? Start a bag of your own with straw from the farmers' market. It's open {market}. | Farmers' market | You have straw or a straw bag |
+
+### 2b-2. The first-bag tour ✅ (Andrew, 22 Dec, Q-82; 🟡 words, in `src/data/bagTour.json`)
+A second tour, after Marge's: the player makes their first grow bag one step at a time and **can't do anything else until it's done**. The screen dims, the one thing to tap glows, and every other tap only makes the card hop.
+
+- **Starts when** all of these are true: a game started in v0.53.0 or later, standing in Port Bellows with Marge's welcome read, no home-made bag yet, the first kit is sealed (or its harvest is sold, or it was lost), an empty shelf spot, enough money for the straw and spawn, and the shops it needs are open. It waits for any other card to be closed first, except `d2_forage`, `d2_jobs`, `store`, and `finale`, which it replaces.
+- **Steps** (each finishes when you own the result, so anything you already have is skipped): "Let's go" → **1 Straw** (market, Shop, Dell's hay cart, Buy 1) → **2 Grain spawn** (general store, Supplies, Add, Checkout) → **3 Prep** (cabin, Activities, Prep the next batch and its chore) → **4 Plant** (+, Home-made) → "You made your own grow bag!", which says {own_bags} bags open the store's kits.
+- **Can't get stuck:** the clock stands still during the tour (the chore still takes its hour), so shops can't close and the day can't end. It carries on where it was after closing the game. If a step ever can't be finished, the tour lets go and waits for another chance.
+- **The way out:** the Menu button still works, and turning tips off there ends the tour.
+- The Journey tab keeps a short recap of the steps.
 
 ### 2c. Home and Port Bellows (chapter 1)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
@@ -121,9 +130,8 @@ The page lists below are the pages after the greeting, in the host's voice; word
 3. **General store.** The general store has kits, growing guides, and gear. It's open {store}.
 4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** And that's my cottage! When I ask you for mushrooms, bring them here to me.
-6. **Job board.** One odd job a day for a little cash, if you're ever short.
-7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
-8. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
+6. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
+7. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
 1. **Saltmere.** Our little harbour town. Folks here can't get enough blue oyster.
@@ -175,13 +183,13 @@ Other things that are **not** cards: the audit heads-up also shows as a morning-
 
 The main path, then the side roads. Each arrow is one card.
 
-**Main path:** start → `open_kit` (tap + on the shelf) → `wait` ("Kit started", go outside) → outside: `d2_forage` → pick a wild mushroom: `first_wild` (go see Wren) → walk into Port Bellows: **Port Bellows welcome** → `first_wild` comes back (you're in town now, next to Wren) → `d2_straw` → Wren confirms: `d2_market` → 9 PM day 1: `bedtime` → sleep (it skips the sealed days) → bag opens: `care` → `daily` → bag ready: `harvest` → `sell` (go to the market) → `store` (first sale; go to the store) → `finale`.
+**Main path:** start → `open_kit` (tap + on the shelf) → `wait` ("Kit started", go outside) → outside: `d2_forage` → pick a wild mushroom: `first_wild` (go see Wren) → walk into Port Bellows: **Port Bellows welcome** → `first_wild` comes back (you're in town now, next to Wren) → Wren confirms: `d2_market` → sell the finds → **first-bag tour** (or, with too little money and nothing to sell, `d2_jobs` → an odd job → the tour) → 9 PM day 1: `bedtime` → sleep (it skips the sealed days) → bag opens: `care` → `daily` → bag ready: `harvest` → `sell` (go to the market) → `store` (first sale; go to the store) → `finale`.
 
 **Side roads, and what happens:**
 | If the player... | Then |
 |---|---|
 | Goes outside before starting the kit | `open_kit` shows outdoors with Take me there to the cabin. Going out early doesn't count, so `wait` still shows once the kit is started. |
-| Goes to town before foraging | Welcome, then `d2_forage` (if still due), then `d2_straw`. `d2_jobs` is skipped because the welcome already showed the job board. |
+| Goes to town before foraging | Welcome, then `d2_jobs` (you start $1 short of a first bag). After the job, the first-bag tour starts if the shops are open. `d2_forage` shows once `d2_jobs` is closed. |
 | Picks wild mushrooms before going to town | `first_wild` stays on screen through the walk; the welcome shows on arrival; then `first_wild` comes back until Got it. |
 | Never goes outside on day 1 | `wait` stays up until 9 PM, then `bedtime`. |
 | Is still reading a "while you wait" card at 9 PM | That card stays until closed, then `bedtime` (the others hold back). |
@@ -191,6 +199,8 @@ The main path, then the side roads. Each arrow is one card.
 | The bag becomes ready while outdoors | `harvest` outdoors says head home to pick; then `sell` points to the market. |
 | Sells to Marge's order instead of the market | `sell` closes (basket empty), then `store`. |
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
+| Doesn't have the money, or the shops are shut, all through the first kit | The first-bag tour starts after the first sale instead, in place of the `store` card. |
+| Makes a bag on their own first | The tour never shows. |
 | Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch in the top bar) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
@@ -247,3 +257,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **21 Dec (v0.47.1):** ✅ `two_kits` now says the shelf is full and points to the shelving rack at the general store; `rack` is back, shown once the rack's spots are filled (not right after buying it); `finale` says "Go to the cabin". The no-book Identify message gains Continue foraging and keeps the find waiting.
 - **21 Dec (v0.48.0, Q-79):** ✅ the valley road now needs co-op membership and Port Bellows, Saltmere, and Fernhollow all at town level 2. New `valley_open` card; `member` no longer says the road is open; `town_level` explains the catch-up price.
 - **22 Dec (small playtest notes):** ✅ Port Bellows tour says to follow the arrows; cards about a town you haven't walked to yet ask you to walk there instead of offering Take me there; `sell` drops "so plan your walk" (Andrew).
+- **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).

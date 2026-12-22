@@ -137,6 +137,11 @@ export class Button extends Phaser.GameObjects.Container {
     return new Phaser.Geom.Rectangle(this.x, this.y, this.bw, this.bh);
   }
 
+  /** False while the button is greyed out. */
+  get isEnabled(): boolean {
+    return this.enabledState;
+  }
+
   /** The words on the button. */
   caption(): string {
     return this.label.text;

@@ -15,8 +15,9 @@ import * as V from '../game/stall';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { showGuide } from './GuideScene';
+import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
+import { TOUR_PLACE, tourOn, tourStep } from '../game/bagTour';
 import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -388,6 +389,16 @@ export class MapScene extends Phaser.Scene {
 
   guideBusy(): boolean {
     return !!this.overlay;
+  }
+
+  /** For the first-bag tour: the one thing to tap right now, or where to walk. */
+  tourSpot(): TourSpot {
+    const step = tourStep(this.s);
+    if (this.overlay) return overlaySpot(this.overlay, TOUR_BUTTONS[step] ?? []);
+    if (this.moving || this.path.length > 0) return { moment: 'walking' };
+    const goal = TOUR_PLACE[step];
+    if (goal && this.near?.id === goal) return { moment: 'door', rect: this.actBtn.getBounds() };
+    return { moment: 'walk', walkTo: goal };
   }
 
   /** A "Take me there" walk is under way (so the guide holds back a town welcome until you arrive or walk off yourself). */
@@ -860,6 +871,12 @@ export class MapScene extends Phaser.Scene {
     // A town welcome holds the clock while you stand and read, but you can still walk with it open
     // (Andrew, 20 Dec): the clock runs again while you're on the move, so walking is never free
     if (Guide.clockHeld() && !(this.path.length > 0 || this.moving || this.heldDir())) return;
+    // The first-bag tour stops the clock, so the shops can't close on you halfway; people still stroll about
+    if (tourOn(this.s)) {
+      this.updateFolk(delta);
+      if (!this.moving) this.nextStep();
+      return;
+    }
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
@@ -881,7 +898,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private heldDir(): Dir | undefined {
-    return this.readKeys();
+    return tourOn(this.s) ? undefined : this.readKeys(); // (the tour walks you there itself)
   }
 
   private readKeys(): Dir | undefined {
@@ -982,6 +999,11 @@ export class MapScene extends Phaser.Scene {
 
   /** Who or what you could use right now: the person you're facing, else a building or sign, else anyone beside you. */
   private nearTarget(): { o?: MapObject; f?: Folk } {
+    if (tourOn(this.s)) {
+      // Only the place this step of the tour is about
+      const goal = MAP.objects.find((o) => o.id === TOUR_PLACE[tourStep(this.s)]);
+      return goal?.door && goal.door[0] === this.tx && goal.door[1] === this.ty ? { o: goal } : {};
+    }
     const [dx, dy] = DIRS[this.facing];
     const ahead = this.folkAt(this.tx + dx, this.ty + dy) ?? this.folkAt(this.tx, this.ty);
     if (ahead) return { f: ahead };
@@ -1102,7 +1124,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private openCatalog() {
-    if (this.overlay || popupOpen(this)) return;
+    if (this.overlay || popupOpen(this) || tourOn(this.s)) return;
     showMycopedia(this, this.s);
   }
 
@@ -1309,6 +1331,7 @@ export class MapScene extends Phaser.Scene {
   private checkTown() {
     const a = this.area();
     if (this.placeText) this.setPlace(a.name);
+    Guide.setHere(a.id);
     // A town welcome (src/data/milestones.json) shows once per game, even in a save that knew the town before the guide
     const welcome = Guide.welcomeFor(this.s, a.id);
     if (welcome) Guide.requestWelcome(welcome.id);
@@ -1709,7 +1732,7 @@ export class MapScene extends Phaser.Scene {
       reopen(0, {}, r);
     }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
     // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Shop button (Andrew, 20 and 21 Dec)
-    if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
+    if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge).setData('tour', 'shop');
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
       this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
@@ -1725,7 +1748,7 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 674, bottom, 110, 54, 'Leave', close);
       return;
     }
-    this.button(c, 628, bottom, 156, 54, 'Leave', close);
+    this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
   }
 
   /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
@@ -1771,7 +1794,7 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 640, y + 6, 130, 48, 'Open', () => {
         close();
         if (it.stall === 'hay') this.openHayCart();
-      }, C.button, C.buttonEdge);
+      }, C.button, C.buttonEdge).setData('tour', it.stall);
     });
     // The visiting stall sits under the regular rows: a different seller every day
     const v = V.visitor(this.s.day);
@@ -1781,7 +1804,7 @@ export class MapScene extends Phaser.Scene {
     this.text(c, 244, y, V.STALL_TEXT.rowName.replace('{item}', v.item), 18, C.gold, 380);
     this.text(c, 244, y + 24, `${v.stall}. ${v.rowText.replace('{price}', String(v.price))}`, 14, C.tan, 380).fitLines(2);
     this.button(c, 640, y + 6, 130, 48, 'Open', () => { close(); this.openVisitor(); }, C.button, C.buttonEdge);
-    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); }).setData('tour', 'back');
   }
 
   /** Today's visiting stall at the Port Bellows market (src/data/stall.json). */
@@ -1818,7 +1841,7 @@ export class MapScene extends Phaser.Scene {
     const { c, close, top } = this.modal(f.stall, open ? f.hello : `${f.name} has packed up for the day. Back during market hours.`, 360);
     this.text(c, 190, top + 100, `Straw bundle  ·  $${f.strawPrice} each`, 19, C.cream);
     this.text(c, 190, top + 130, `You have ${sup.straw} bundle${sup.straw === 1 ? '' : 's'} and ${sup.strawBags} straw bag${sup.strawBags === 1 ? '' : 's'}, and $${s.money}. At home, Prep the next batch turns each bundle into a straw bag. Add grain spawn from the general store to start a home-made bag.`, 15, C.tan, 580);
-    this.text(c, 190, top + 214, message, 15, C.amber, 580).fitLines(2);
+    this.text(c, 190, top + 214, message, 15, C.amber, 430).fitLines(2);
     const reopen = (m: string) => { close(); this.openHayCart(m); };
     const room = f.maxCarry - sup.straw;
     for (const [k, n] of [1, 3].entries()) {
@@ -1827,9 +1850,9 @@ export class MapScene extends Phaser.Scene {
         saveGame(s);
         this.refreshHud();
         reopen(r);
-      }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice);
+      }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice).setData('tour', n === 1 ? 'buy' : '');
     }
-    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); }).setData('tour', 'back');
     this.button(c, 630, top + 200, 150, 54, 'Sell compost', () => { close(); this.openCompostSale('dell'); }, C.activity, C.activityEdge);
   }
 
@@ -1944,6 +1967,7 @@ export class MapScene extends Phaser.Scene {
       const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
       b.setSelected(on);
+      if (!on && g.items.some((i) => i.kind === 'spawn')) b.setData('tour', 'tab');
     });
     if (!items.length) this.text(c, 190, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
     // The items on this page
@@ -1979,6 +2003,7 @@ export class MapScene extends Phaser.Scene {
           o.reopen(tab, page, `${item.name} added to your basket.`);
         }, C.button, C.buttonEdge);
         ab.setEnabled(o.canBuy && !full && s.money >= cartTotal() + item.price);
+        if (item.kind === 'spawn') ab.setData('tour', 'add');
         return;
       }
       const b = this.button(c, 620, y + 8, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
@@ -2026,13 +2051,13 @@ export class MapScene extends Phaser.Scene {
         close();
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
-      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy);
+      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); });
+    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); }).setData('tour', 'leave');
   }
 
   private openJobs() {

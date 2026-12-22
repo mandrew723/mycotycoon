@@ -35,6 +35,7 @@ export interface TestStart {
   grown: string[]; // mushrooms already in the journal
   kitStock: Record<string, number>;
   basket: Lot[];
+  firstBag?: boolean; // day 1 again: the first kit is sealed, the other spot is empty, and no home-made bag yet (sets off the first-bag tour)
   tasting?: boolean; // fill the basket with what Bea's tasting asks for
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
@@ -70,8 +71,8 @@ function resolve(id: string): TestStart {
     at: 'cabin', day: 1, minutes: 600, money: 0, totalEarned: 0, buy: [], visited: [], roads: [], seen: [], townLevels: {}, towns: {},
     selfIds: [], grown: [], kitStock: {}, basket: [], staff: [], pantry: [],
   };
-  // 'tasting' belongs to the one start that has it, not to the ones built on it
-  return layer({ ...base, tasting: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
+  // 'tasting' and 'firstBag' belong to the one start that has them, not to the ones built on it
+  return layer({ ...base, tasting: false, firstBag: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
 }
 
 export const STARTS: TestStart[] = FILE.starts.map((t) => resolve(t.id));
@@ -149,6 +150,11 @@ export function buildStart(id: string): GameState {
   s.roadsOpened = [...t.roads];
   checkOpenings(s);
   s.log = [{ day: s.day, text: `Test start: ${t.name}.` }];
+  if (t.firstBag) {
+    s.homemadeStarted = 0;
+    s.guide.tour = 'waiting';
+    s.grows = s.grows.map((g, i) => (i === 0 && g ? { ...g, stage: 'colonizing' as const, daysInStage: 0 } : null));
+  }
   updateForecast(s);
   return s;
 }
