@@ -28,6 +28,16 @@ const SCREENS = {
   shedRepairs: menu('openShed()', 'bare'), loftUpgrades: menu('openLoft()', 'bare'), jobs: menu('openJobs()'),
   alerts: menu('showAlerts()'), kits: page('kits'), basket: page('basket'), notebook: page('notebook'), catalog: page('catalog'),
   orders: page('orders'), goals: page('goals'), badges: page('badges'), fieldguide: page('fieldguide'),
+  // Bea's stages, truffles, and pigs ('set' adjusts the save first, 'ui' calls a screen in src/scenes/truffleUI.ts)
+  beaStage1: { ...menu('openLodge()'), set: 'lodge1' }, beaStage1booked: { ...menu('openLodge()'), set: 'booked' },
+  beaStage2: { ...menu('openLodge()'), set: 'lodge2' }, beaStage3: { ...menu('openMarket("cinderridge")'), set: 'lodge3' },
+  countyOffice: { ...menu('openInspector()'), set: 'lodge1' }, mine: menu('openMine()'),
+  mineLeaseShop: { ...menu('openMine()'), set: 'lodge3' }, mineOpenShop: { ...menu('openMine()'), set: 'mineOpen' }, mineTunnel: { ...grow('mine', 'mine'), set: 'mineOpen' },
+  mineJobs: { ...menu('openJobs()'), set: 'mineOpen' }, mineKits: { ...page('kits'), set: 'mineOpen' }, mineStore: { ...menu('openStore(0)'), set: 'mineOpen' },
+  barnPlot: { ...menu(), ui: 'openHomeBarn(m)', set: 'seen' }, pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
+  penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
+  farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
+  dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
 };
 
 // Runs inside the game: lists every word and button you can see, then compares them.
@@ -109,6 +119,24 @@ function inspect(calmBanner) {
         for (const k of Object.keys(s.kitStock)) s.kitStock[k] = 3;
         s.basket = ['pearl_oyster', 'blue_oyster', 'lions_mane', 'chestnut', 'shiitake'].map((id) => ({ day: 1, speciesId: id, grams: 1200, grade: 'A' }));
         s.room = sc.room ?? 'shelf'; s.inside = sc.inside ?? 'cabin';
+        const pig = (id, name, place, trained) => ({ id, name, place, arrivesDay: 1, trained, fedDay: 1 });
+        const bea = (extra) => { s.towns = { hollisbend: { certified: true }, cinderridge: { asked: true, ...extra } }; };
+        if (sc.set === 'lodge1') bea({});
+        if (sc.set === 'booked') bea({ licence: { paid: true, visits: [4, 7, 10] } });
+        if (sc.set === 'lodge2') bea({ supplier: true });
+        if (sc.set === 'lodge3') bea({ supplier: true, mineLease: true });
+        if (sc.set === 'mineOpen') {
+          bea({ supplier: true, mineLease: true });
+          s.owned.push('mine_lease', 'mine_gallery', 'guide_enoki', 'guide_nameko');
+          for (const room of ['mine', 'mine2', 'mine3']) G.addSpots(s, room, 8);
+          let n = 0;
+          s.grows = s.grows.map((g, i) => (G.roomOf(s, i).startsWith('mine') ? { speciesId: n % 2 ? 'nameko' : 'enoki', stage: stages[n++ % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null } : g));
+          s.kitStock.enoki = 2; s.kitStock.nameko = 2;
+        }
+        if (sc.set === 'seen') s.truffles = { seen: true };
+        if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
+        if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
+        if (sc.set?.startsWith('lodge') || sc.set === 'booked') s.basket.push(...['oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 300, grade: 'A', wild: true })));
         const game = window.game;
         game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
         await new Promise((r) => setTimeout(r, 100));
@@ -120,6 +148,10 @@ function inspect(calmBanner) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
+        }
+        if (sc.ui) {
+          const Ui = await import('/src/scenes/truffleUI.ts');
+          new Function('Ui', 'm', `Ui.${sc.ui}`)(Ui, scene);
         }
         return true;
       }, sc);

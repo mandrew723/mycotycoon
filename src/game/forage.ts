@@ -2,7 +2,7 @@
 // All numbers live in src/data/forage.json. Nothing about drawing here.
 import forageData from '../data/forage.json';
 import catalogData from '../data/catalog.json';
-import { advanceClock, derivedName, log, species } from './growLogic';
+import { advanceClock, derivedName, log, onMorning, species } from './growLogic';
 import * as Wx from './weather';
 import { melts, stampPicked } from './melt';
 import { recordWildPick } from './stats';
@@ -29,6 +29,8 @@ interface ForageConfig {
   extraSpotsWhen: Record<string, number>;
   pickMinutes: number;
   uncommonEvery: number;
+  fairLuck: { picks: number; patches: Record<string, string> };
+  morelNews: string;
   rareEvery: number;
   rarityWeights: Record<Rarity, number>;
   expert: { name: string; title: string; minutes: number; hello: string; nothing: string };
@@ -40,7 +42,7 @@ interface ForageConfig {
   oak: { tile: [number, number]; everyDays: number; staysDays: number; find: string; note: string; upNote: string; nextNote: string };
 }
 /** A patch with its own forage spots and finds (the headland, the mossy woods). */
-interface Zone { spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number]; weight?: number }[] }
+interface Zone { onlyAfterRain?: boolean; spotsPerDay: number; extraSpotsWhen: Record<string, number>; finds: { id: string; grams: [number, number]; weight?: number }[] }
 
 export const FORAGE = forageData as unknown as ForageConfig;
 const RANK: Record<Rarity, number> = { common: 0, uncommon: 1, rare: 2, special: 3 };
@@ -88,7 +90,8 @@ export function refreshSpots(s: GameState, woods: [number, number][], headland: 
   const wx = Wx.today(s);
   const roll = (id: string) => {
     const z = FORAGE.zones[id];
-    f.zoneSpots![id] = scatter(zones[id] ?? [], z.spotsPerDay + (z.extraSpotsWhen[wx.type] ?? 0));
+    const count = z.onlyAfterRain && s.yesterdayWeather !== 'rainy' ? 0 : z.spotsPerDay + (z.extraSpotsWhen[wx.type] ?? 0);
+    f.zoneSpots![id] = scatter(zones[id] ?? [], count);
   };
   if (f.day === s.day) {
     for (const id of Object.keys(FORAGE.zones)) if (!had.has(id)) roll(id);
@@ -144,6 +147,23 @@ function rollZone(z: Zone) {
   return z.finds[z.finds.length - 1];
 }
 
+/**
+ * Fair luck for the made-up mushrooms: each has its own patch, and if it hasn't turned up by the 'picks'th pick
+ * there, that pick is it. Returns its id when this pick should be it, so nobody waits on bad luck forever.
+ */
+function fairLuck(s: GameState, patch: string, rolled: string): string {
+  const id = FORAGE.fairLuck.patches[patch];
+  if (!id || (s.found?.[id] ?? 0) > 0 || s.finds?.some((x) => x.id === id)) return rolled;
+  const luck = (forageState(s).fairLuck ??= {});
+  const n = (luck[patch] ?? 0) + 1;
+  const now = rolled === id || n >= FORAGE.fairLuck.picks;
+  luck[patch] = now ? 0 : n;
+  return now ? id : rolled;
+}
+
+/** The morning after rain, a word about the morels (once you know the way up the mountain). */
+onMorning((s) => (s.visited.includes('cinderridge') && s.yesterdayWeather === 'rainy' ? [FORAGE.morelNews] : []));
+
 /** True when you'd know this mushroom on sight: you solved its ID puzzle, or you've grown it. (Wren's checks no longer teach it: Andrew, 20 Dec.) */
 export function recognizes(s: GameState, id: string): boolean {
   if (!catalogData.recognizeAfterConfirmed) return false;
@@ -178,7 +198,12 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
     if (h >= 0) f.headSpots!.splice(h, 1);
     else if (mw >= 0) f.mossSpots!.splice(mw, 1);
     else f.zoneSpots![zoneId!] = f.zoneSpots![zoneId!].filter((sp) => !same(sp));
-    const pickOne = rollZone(h >= 0 ? FORAGE.headland : mw >= 0 ? FORAGE.mosswood : FORAGE.zones[zoneId!]);
+    const zone = h >= 0 ? FORAGE.headland : mw >= 0 ? FORAGE.mosswood : FORAGE.zones[zoneId!];
+    let pickOne = rollZone(zone);
+    if (zoneId) {
+      const id = fairLuck(s, zoneId, pickOne.id);
+      pickOne = zone.finds.find((x) => x.id === id) ?? pickOne;
+    }
     find = findConfig(pickOne.id)!;
     size = pickOne.grams;
   } else {
@@ -186,6 +211,7 @@ export function pick(s: GameState, x: number, y: number): { message: string; rar
     if (i < 0) return undefined;
     f.spots.splice(i, 1);
     find = rollFind(s);
+    find = findConfig(fairLuck(s, 'woods', find.id))!;
     size = find.grams;
     const r = RANK[find.rarity];
     f.sinceUncommon = r >= 1 ? 0 : f.sinceUncommon + 1;
@@ -230,7 +256,8 @@ export function confirmFinds(s: GameState): { lines: string[]; bedtime: boolean 
     if (!cfg) continue;
     s.found![item.id] = (s.found![item.id] ?? 0) + 1;
     // A melting mushroom's clock starts once Wren hands it back
-    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: 'A', wild: true }));
+    if (cfg.kind === 'edible') s.basket.push(stampPicked(s, { day: item.day, speciesId: item.id, grams: item.grams, grade: item.grade ?? 'A', wild: true }));
+    if (cfg.onlyAt === 'grove') s.recognized![item.id] = true; // one look from Wren and you know a truffle
     if (seen.has(item.id)) continue; // say each species once
     seen.add(item.id);
     // Several of one species in one visit count as ONE find toward the "third find" (Andrew, 20 Dec)

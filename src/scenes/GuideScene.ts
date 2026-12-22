@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import * as Guide from '../game/guide';
+import * as Tour from '../game/bagTour';
 import { saveGame } from '../game/save';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
@@ -7,6 +8,27 @@ import { bannerBusy } from '../ui/goalArt';
 import { crisp } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { popupOpen } from './PopupScene';
+
+/** What the first-bag tour is waiting for: the button to tap ('rect'), or a building to be walked to ('walkTo'). */
+export interface TourSpot { moment: string; rect?: Phaser.Geom.Rectangle; walkTo?: string }
+
+/** The buttons each step of the tour uses inside a menu, best first. The scenes tag them with setData('tour', name). */
+export const TOUR_BUTTONS: Partial<Record<Tour.TourStep, string[]>> = {
+  straw: ['buy', 'hay', 'shop', 'back', 'leave'],
+  spawn: ['checkout', 'add', 'tab', 'back', 'leave'],
+  prep: ['prep', 'back', 'leave'],
+  plant: ['home', 'back', 'leave'],
+};
+
+/** Finds the tour's next button in an open menu: the first of these that's there and not greyed out. */
+export function overlaySpot(menu: Phaser.GameObjects.Container, names: string[]): TourSpot {
+  const buttons = menu.list.filter((o): o is Button => o instanceof Button && o.isEnabled);
+  for (const n of names) {
+    const b = buttons.find((x) => x.getData('tour') === n);
+    if (b) return { moment: n, rect: b.area() };
+  }
+  return { moment: 'menu' };
+}
 
 /** What a screen tells the guide: where a button or building is (in screen coordinates), and whether a menu is covering the screen. */
 export interface GuideHost extends Phaser.Scene {
@@ -16,6 +38,8 @@ export interface GuideHost extends Phaser.Scene {
   guideWalk(point: string): void;
   /** True while a "Take me there" walk is under way: a town welcome waits until it ends. */
   guideWalking?(): boolean;
+  /** The first-bag tour: the one thing to tap right now on this screen. */
+  tourSpot(): TourSpot;
   /** Buttons on screen the card should keep clear of (the cabin's bag buttons). */
   guideAvoid?(): Phaser.Geom.Rectangle[];
 }
@@ -36,6 +60,7 @@ export class GuideScene extends Phaser.Scene {
   private point?: string;
   private welcomeFolded = false; // the town welcome is folded into a chip so you can walk on
   private lastTip = ''; // the card most recently put on screen
+  private tipText = ''; // its words
   private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
@@ -58,6 +83,11 @@ export class GuideScene extends Phaser.Scene {
     this.tipId = '';
     this.card = undefined;
     this.welcome = undefined;
+    // The first-bag tour dims the screen and swallows every tap, except in a gap around the thing to tap.
+    // (Four sheets round the gap, plus one over the top bar that leaves its Menu button free.)
+    this.sheets = Array.from({ length: 5 }, () => this.add.rectangle(0, 0, 1, 1, 0x000000, 1).setOrigin(0).setDepth(0).setVisible(false)
+      .setInteractive().on('pointerup', () => this.nudge()));
+    this.tourKey = '';
   }
 
   /** Called by each screen as it opens. */
@@ -68,6 +98,7 @@ export class GuideScene extends Phaser.Scene {
     this.since = 1000; // check straight away
     this.lastTip = ''; // a card left behind on the other screen isn't "pushed aside"
     this.welcome = undefined;
+    this.tourKey = '';
     Guide.setClockHeld(false);
     this.clearCard();
   }
@@ -75,6 +106,7 @@ export class GuideScene extends Phaser.Scene {
   update(_t: number, delta: number) {
     const host = this.host, s = this.s;
     if (!host || !s || !this.outline) return;
+    if (this.runTour(host, s)) return;
     const hidden = !host.sys.isActive() || host.guideBusy() || popupOpen(host) || bannerBusy(host);
     this.since += delta;
     if (this.since >= 250) {
@@ -84,9 +116,15 @@ export class GuideScene extends Phaser.Scene {
         // A town welcome the map asked for goes first, once nothing is in the way
         const w = !hidden && this.place === 'map' && !host.guideWalking?.() ? Guide.takeWelcomeRequest(s) : null;
         if (w) this.openWelcome(w);
-        else {
+        else if (!hidden && !host.guideWalking?.() && Guide.tourDue(s, this.place, this.lastTip)) {
+          Tour.startTour(s);
+          Guide.shown(s, 'bag_tour');
+          saveGame(s);
+          return; // the tour takes over from the next frame
+        } else {
           const tip = hidden ? null : Guide.currentTip(s, this.place, this.lastTip);
-          if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
+          // (new words too: once you've walked to its town, a card swaps its walking note for Take me there)
+          if ((tip?.id ?? '') !== this.tipId || (tip && (!this.card || tip.text !== this.tipText))) this.showTip(tip);
         }
       }
     }
@@ -131,9 +169,10 @@ export class GuideScene extends Phaser.Scene {
     if (this.lastTip && this.lastTip !== tip.id && Guide.isExtra(this.lastTip)) Guide.mark(this.s, this.lastTip);
     this.lastTip = tip.id;
     this.tipId = tip.id;
+    this.tipText = tip.text;
     this.point = tip.point;
     // A place on the map gets a Take me there button; a button on this screen still gets the glowing frame
-    this.walkable = Guide.isPlace(tip.point) && !(this.place === 'cabin' && tip.point === 'cabin');
+    this.walkable = tip.walk && !(this.place === 'cabin' && tip.point === 'cabin');
     Guide.shown(this.s, tip.id);
     const T = Guide.GUIDE_TEXT;
     const { x, y, w } = CARD[this.place];
@@ -198,6 +237,108 @@ export class GuideScene extends Phaser.Scene {
     // Slide in gently
     c.setAlpha(0);
     this.tweens.add({ targets: c, alpha: 1, duration: 300 });
+    this.card = c;
+  }
+
+  // ---------- The first-bag tour: one step at a time, and only the glowing thing works ----------
+
+  private sheets: Phaser.GameObjects.Rectangle[] = [];
+  private tourKey = ''; // which card is up: the step, the moment and where the card sits
+
+  /** Runs the tour while it's on. True if it has the screen (no other card shows then). */
+  private runTour(host: GuideHost, s: GameState): boolean {
+    if (!Tour.tourOn(s) || Tour.releaseIfStuck(s)) {
+      if (this.tourKey) this.endTour();
+      return false;
+    }
+    // Something of its own is open on top (the chore game, the Menu): stay out of the way
+    if (!host.sys.isActive() || popupOpen(host)) {
+      this.sheets.forEach((r) => r.setVisible(false));
+      this.card?.setVisible(false);
+      this.drawPoint(undefined);
+      return true;
+    }
+    const step = Tour.tourStep(s);
+    const talking = step === 'intro' || step === 'done'; // just words and a button
+    const spot = host.tourSpot();
+    // A menu with nothing to tap for this step (it shouldn't happen): leave it usable rather than trap the player
+    const free = host.guideBusy() && !spot.rect;
+    const target = talking || free ? undefined : spot.rect;
+    const moment = talking ? step : spot.moment;
+    this.cover(target, free, moment === 'walking' ? 0 : 0.35);
+    const key = `${step}:${moment}:${target ? `${Math.round(target.x)},${Math.round(target.y)}` : ''}`;
+    if (free) this.clearCard();
+    else if (key !== this.tourKey || !this.card) this.drawTourCard(host, s, step, moment, target, talking ? undefined : spot.walkTo);
+    this.tourKey = key;
+    this.card?.setVisible(!bannerBusy(host) || host.guideBusy());
+    this.drawPoint(target);
+    return true;
+  }
+
+  private endTour() {
+    this.tourKey = '';
+    this.sheets.forEach((r) => r.setVisible(false));
+    this.clearCard();
+    this.lastTip = '';
+  }
+
+  /** Dims the screen and blocks taps everywhere but the target. */
+  private cover(target: Phaser.Geom.Rectangle | undefined, free: boolean, dim: number) {
+    const TOP = 56, MENU_X = 868; // the top bar, and where its Menu button starts
+    const r = target ? Phaser.Geom.Rectangle.Inflate(Phaser.Geom.Rectangle.Clone(target), 4, 4) : new Phaser.Geom.Rectangle(480, 540, 0, 0);
+    const boxes: [number, number, number, number][] = [
+      [0, 0, MENU_X, TOP],
+      [0, TOP, 960, r.y - TOP],
+      [0, r.y, r.x, r.height],
+      [r.right, r.y, 960 - r.right, r.height],
+      [0, r.bottom, 960, 540 - r.bottom],
+    ];
+    boxes.forEach(([x, y, w, h], i) => {
+      const on = !free && w > 0 && h > 0;
+      const sheet = this.sheets[i].setVisible(on);
+      if (!on) return;
+      sheet.setPosition(x, y).setSize(w, h).setFillStyle(0x000000, Math.max(dim, 0.001));
+      sheet.input!.hitArea.setSize(w, h);
+    });
+  }
+
+  /** A tap somewhere else: the card gives a little hop, so the eye goes back to it. */
+  private nudge() {
+    const c = this.card;
+    if (!c || this.tweens.isTweening(c)) return;
+    this.tweens.add({ targets: c, y: c.y - 8, duration: 90, yoyo: true, repeat: 1 });
+  }
+
+  private drawTourCard(host: GuideHost, s: GameState, step: Tour.TourStep, moment: string, target?: Phaser.Geom.Rectangle, walkTo?: string) {
+    this.clearCard();
+    const T = Tour.TOUR_TEXT;
+    const inMenu = host.guideBusy();
+    const pad = 14;
+    const w = inMenu ? 620 : CARD[this.place].w;
+    const title = this.add.text(pad, 10, Tour.tourTitle(step), { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) }).fitLines(1, 15);
+    const body = this.add.text(pad, 38, Tour.tourWords(step, moment), {
+      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
+    });
+    const next = step === 'intro' ? T.goLabel : step === 'done' ? T.doneLabel : '';
+    const label = next || (walkTo ? T.walkLabel : '');
+    const h = 38 + body.height + 12 + (label ? 54 : 0);
+    const c = this.add.container(0, 0).setDepth(2);
+    c.add([this.add.rectangle(0, 0, w, h, 0x1f2a24, 0.97).setOrigin(0).setStrokeStyle(3, C.amber, 0.9).setInteractive(), title, body]);
+    if (label) {
+      c.add(new Button(this, pad, h - 54, w - pad * 2, 44, label, () => {
+        if (walkTo) return host.guideWalk(walkTo);
+        Tour.tourNext(s);
+        saveGame(s);
+      }));
+    }
+    // The card never covers the thing to tap, or the arrow above it
+    const spots = inMenu
+      ? [{ x: 170, y: 532 - h }, { x: 170, y: 8 }]
+      : this.place === 'map' ? [{ x: CARD.map.x, y: CARD.map.y }] : [{ x: 16, y: 66 }, { x: 960 - 16 - w, y: 66 }];
+    const keep = target && new Phaser.Geom.Rectangle(target.x - 8, target.y - 52, target.width + 16, target.height + 60);
+    const at = spots.find((p) => !keep || !Phaser.Geom.Rectangle.Overlaps(keep, new Phaser.Geom.Rectangle(p.x, p.y, w, h))) ?? spots[spots.length - 1];
+    c.setPosition(at.x, at.y).setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: 200 });
     this.card = c;
   }
 

@@ -1,11 +1,12 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). If the place is in a town the player hasn't walked to yet, there's no button: 'walkThereNote' is added to the card's words instead, so don't write 'walk there' into the card itself. A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {bag_cost} is what the straw and spawn you still need cost, and {money} is what you have; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits; {licence_days} is the licence visits still to come; {rake}, {piglet}, and {feed} are truffle prices; {pig} is your trained pig's name; {truffle_grams} is Bea's truffle delivery; {rested_finds} and {rested_days} are the rested-pig bonus. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. The first-bag tour (a forced step-by-step walk through making a grow bag) has its own file, bagTour.json. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
   "skipConfirm": "Turn off tips and milestones? Tap again",
   "gotItLabel": "Got it",
   "walkLabel": "Take me there",
+  "walkThereNote": "Walk down the road to {place} to find it.",
   "welcomeButtons": { "back": "Back", "next": "Next", "done": "Done", "pageOf": "{n} of {total}", "readAgain": "Read again" },
   "caughtUp": "You're all caught up! Tend your kits, sell at the market, and explore.",
   "steps": [
@@ -35,9 +36,7 @@
       "id": "care",
       "name": "The bag opens",
       "tip": true,
-      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.",
-      "map": "Your grow bag has opened, and tiny mushrooms are on the way! Head to the cabin to give it a Mist and a Fan.",
-      "point": "cabin"
+      "cabin": "The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line."
     },
     {
       "id": "daily",
@@ -55,7 +54,7 @@
     {
       "id": "sell",
       "name": "First harvest",
-      "text": "You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk.",
+      "text": "You've harvested your first bag! Now take it to the farmers' market. It's open {market}.",
       "point": "market"
     },
     {
@@ -76,6 +75,22 @@
   ],
   "extras": [
     {
+      "id": "pins_out",
+      "name": "Something's happening",
+      "tip": true,
+      "map": "Something's happening at the cabin! Head back and take a look at your grow bag.",
+      "point": "cabin",
+      "gotIt": true
+    },
+    {
+      "id": "d2_jobs",
+      "name": "Odd jobs",
+      "tip": true,
+      "text": "Short on cash? Straw and grain spawn for a grow bag of your own cost {bag_cost}, and you have {money}. The job board has one odd job a day for a little pay.",
+      "point": "jobs",
+      "gotIt": true
+    },
+    {
       "id": "d2_forage",
       "name": "Forage while you wait",
       "tip": true,
@@ -92,18 +107,10 @@
       "gotIt": true
     },
     {
-      "id": "d2_jobs",
-      "name": "Odd jobs",
-      "tip": true,
-      "text": "Need cash while you wait? The job board in Port Bellows has one odd job a day for a little pay.",
-      "point": "jobs",
-      "gotIt": true
-    },
-    {
       "id": "d2_straw",
       "name": "Make your own bags",
       "tip": true,
-      "text": "Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back at the cabin, tap Activities, then Prep the next batch, to make a grow bag of your own.",
+      "text": "Want to grow more? Start a bag of your own with straw from the farmers' market. It's open {market}.",
       "point": "market",
       "gotIt": true
     },
@@ -179,7 +186,7 @@
     {
       "id": "two_kits",
       "name": "Two kits growing",
-      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). Until the old shed is fixed up, mist and fan by hand.",
+      "text": "Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
@@ -344,18 +351,79 @@
     },
     {
       "id": "lodge_ask",
-      "name": "Bea's tasting",
-      "text": "Bea wants a tasting before she buys: three different mushrooms, all grade A, {gate_grams} g of each, delivered together, plus your food-safety certificate. Wild finds count too. The lodge is open {lodge}.",
+      "name": "Bea's delivery",
+      "text": "Bea wants two things. First, the county restaurant licence, booked at the lodge or the county office. Then five mushrooms, all grade A, 1 kg each, at least one of them wild, delivered together. The lodge is open {lodge}.",
       "point": "ridge-lodge",
       "gotIt": true
     },
     {
       "id": "lodge_supplier",
       "name": "Bea's supplier",
-      "text": "You're Bea's supplier! The lodge pays luxury prices for small amounts, and extra for rare and wild finds. Open {lodge}. Her auditor visits every {audit_days} days: keep every grow space free of mold.",
+      "text": "You're Bea's supplier! The lodge pays luxury prices for small amounts. Her next ask is grade A truffles, which grow under the trees below town. Keep mold away: her auditor visits every {audit_days} days.",
       "point": "ridge-lodge",
       "gotIt": true
     },
+    {
+      "id": "licence_booked",
+      "name": "Licence inspections",
+      "text": "Inspections booked for {licence_days}. Each one needs every grow space free of mold. For a sure pass, book a deep clean up to two days before: go into any grow room and tap Activities.",
+      "gotIt": true
+    },
+    {
+      "id": "licence_passed",
+      "name": "Restaurant licence",
+      "text": "Licensed! Now bring Bea five mushrooms, all grade A, 1 kg each, at least one of them wild, all at once.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "grove_first",
+      "name": "Truffle groves",
+      "text": "Truffles grow under these trees! Start with a truffle rake from the trading post or general store ({rake}), and look for scratch marks. Later, a pig finds far more.",
+      "point": "ridge-post",
+      "gotIt": true
+    },
+    {
+      "id": "raked_first",
+      "name": "Your first truffle",
+      "text": "A truffle! Show a new kind to Wren first. Raked ones are never better than grade B, and Bea wants grade A. That takes a pig: there's a flat spot for a barn by your cabin.",
+      "point": "barn-plot",
+      "gotIt": true
+    },
+    {
+      "id": "barn_built",
+      "name": "Your pig barn",
+      "text": "Your barn is up. Buy a piglet at the Pruitt farm in Hollis Bend ({piglet}), and pig feed at the general store ({feed} a scoop). No feed just means no hunting.",
+      "point": "hollis-farm",
+      "gotIt": true
+    },
+    {
+      "id": "pig_trained",
+      "name": "A trained pig",
+      "text": "{pig} is trained! Build a pen at a truffle grove below Cinder Ridge, then have Dell's trailer drive {pig} there. A night in your barn rests a pig: {rested_finds} finds a day for {rested_days} days.",
+      "gotIt": true
+    },
+    {
+      "id": "pig_hunt",
+      "name": "The truffle hunt",
+      "text": "{pig} is at the pen. Tap the pen, then Hunt, and walk among the trees. When {pig} roots, tap Dig fast, or the truffle gets eaten.",
+      "gotIt": true
+    },
+    {
+      "id": "pig_first",
+      "name": "A pig's truffle",
+      "text": "A pig truffle! Bea wants {truffle_grams} g of grade A, two kinds, at once. A truffle keeps about five days before it loses value.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "mine_ready",
+      "name": "The mine lease",
+      "text": "Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it.",
+      "point": "ridge-mine",
+      "gotIt": true
+    },
+    { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
     {
       "id": "audit_soon",
       "name": "An auditor is coming",
@@ -382,12 +450,11 @@
       "area": "town",
       "name": "Port Bellows",
       "pages": [
-        { "title": "Port Bellows", "text": "A small town with friendly people. Tap Next and I'll point out each place." },
+        { "title": "Port Bellows", "text": "A small town with friendly people. Tap Next and follow the arrows to see each place." },
         { "title": "Farmers' market", "text": "That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.", "point": "market" },
         { "title": "General store", "text": "The general store has kits, growing guides, and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },
         { "title": "Marge's cottage", "text": "And that's my cottage! When I ask you for mushrooms, bring them here to me.", "point": "house2" },
-        { "title": "Job board", "text": "One odd job a day for a little cash, if you're ever short.", "point": "jobs" },
         { "title": "Town sign", "text": "You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.", "point": "sign-town" },
         { "title": "The dock", "text": "The old cannery is boarded up and for sale. Something for later, maybe.", "point": "cannery" }
       ]
@@ -444,7 +511,7 @@
         },
         {
           "title": "The lodge",
-          "text": "That's my lodge. I only buy from proven suppliers. Bring me three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. I'm open {lodge}.",
+          "text": "That's my lodge. I only buy from proven suppliers, so expect to earn it: a restaurant licence first, then a very big delivery. I'm open {lodge}.",
           "point": "ridge-lodge"
         },
         {
@@ -454,12 +521,12 @@
         },
         {
           "title": "The old mine",
-          "text": "The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later.",
+          "text": "The old mine is boarded up, cold, and dark. I hold the lease. Bring me truffles and we'll talk about it.",
           "point": "ridge-mine"
         },
         {
           "title": "Under the trees",
-          "text": "Folks say the foothills below town keep a secret buried under the trees. Ask around."
+          "text": "Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain."
         },
         {
           "title": "Town sign",

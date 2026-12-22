@@ -25,6 +25,9 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-player.png | 12 x 24x32 | down x3, left x3, right x3, up x3 (stand, step, step) | map |
 | map-cabin.png 72x72, map-store.png 96x72, map-market.png 72x48, map-house(-blue).png 48x48, map-board.png / map-sign.png 24x24 | | | map |
 | map-townsign-portbellows / -saltmere / -fernhollow / -hollisbend / -cinderridge .png | 2 x 72x48 each | town sign at the town entrance: normal, then lit (shown from 6 PM to 6 AM); the fast travel point | map |
+| map-pig.png | 10 x 24x24 | down, down step, left x2, right x2, up x2, rooting, eating (stand-in until ChatGPT art) | map: the truffle pig |
+| map-homebarn.png 72x72, map-pen.png 48x24 | | stand-ins until ChatGPT art | map: your pig barn and the grove pens |
+| mush-oregon-white-truffle / -oregon-black-truffle / -black-truffle / -white-truffle .png | 48x48 | stand-ins until ChatGPT art | catalog, basket, field guide |
 | ui-stall.png | 3 x 48x48 | visiting stall items: coffee grounds, painted sign, mystery spawn jar ('art' in stall.json) | market |
 | portraits-stall.png | 3 x 64x64 | visiting sellers: Ada, Theo, Fitch ('art' in stall.json) | market |
 | travel-map.png | 960x540 | the whole land for the travel map: buildings, roads, river, and coast, painted by ChatGPT (request #98) over the layout of the earlier version, with no signs or words. Drawn at 1x, not 2x, and smoothed. Moving something on it means moving its place in `src/data/travelMap.json` too | travel map (town signs) |
@@ -64,7 +67,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
 | id-undersides.png | 240x48 | 5 frames of 48x48: gills, ridges, pores, teeth, smooth | ID puzzle "What is under the cap?" answers (frame numbers in idkey.json, art requests #72 and #80) |
 | id-habitat.png | 96x48 | 2 frames of 48x48: on wood, on the ground | ID puzzle "Where did it grow?" answers (art request #73) |
-| id-flipside.png | 1056x48 | 22 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
+| id-flipside.png | 1296x48 | 27 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee; (22-26, from id-flipside-ridge, art #108) morel, false morel, porcini, Captain Pinchworth, Old Mother Mossy | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
 | mush-amethyst-deceiver.png / mush-lobster.png | 48x48 | | Saltmere wild finds: catalog, basket, field guide (art requests #76, #77) |
 | mush-bitter-oyster.png / mush-black-trumpet.png / mush-bleeding-tooth.png / mush-cauliflower.png / mush-grumpus.png / mush-giant-puffball.png / mush-wine-cap.png / mush-phoenix-oyster.png / mush-devils-fingers.png | 48x48 | | inland wild finds (Fernhollow, Hollis Bend): catalog, basket, field guide (art request #78) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
@@ -75,3 +78,15 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 
 | portrait-bea.png | 64x64 | Bea, the Cinder Ridge lodge chef (art #88), shown on her desk | map |
 | mush-*.png (11 inland cards) | 48x48 | amethyst deceiver, bitter oyster, black trumpet, bleeding tooth, cauliflower, devil's fingers, giant puffball, Grumpus, lobster, phoenix oyster, wine cap (art #76-78) | everywhere |
+| mine-rack.png | 480x270 | stand-in until ChatGPT art (request #103) | mine close-up background |
+| grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags; stand-in (#104) | mine bottles |
+| enoki-stages.png / nameko-stages.png | 240x60 | pins, babies, ready, too late; stand-ins (#105) | on bottles |
+| mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy .png | 48x48 | stand-ins (#106, #107) | catalog, basket, field guide |
+| ui-care.png | 40x20 | 2 frames of 20x20: water droplet (Mist), fan blade (Fan) | Mist and Fan buttons on the grow screen, "needs water" and "needs air" badges in Your Kits (art request #102) |
+| map-pig.png | 240x24 | 10 frames of 24x24: down 2, left 2, right 2, up 2, rooting, chewing | map: the truffle pig (art #99) |
+| map-homebarn.png 72x72, map-pen.png 48x24 | | | map: home pig barn and grove pen (art #100) |
+| mush-oregon-white-truffle / -oregon-black-truffle / -black-truffle / -white-truffle.png | 48x48 | | catalog, market (art #101) |
+| mine-rack.png | 480x270 | | mine close-up background (art #103) |
+| grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags | mine bottles (art #104) |
+| enoki-stages.png / nameko-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on mine bottles (art #105) |
+| mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy.png | 48x48 | | catalog, market (art #106, #107) |

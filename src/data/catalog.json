@@ -78,6 +78,7 @@
       "id": "lobster",
       "art": "mush-lobster"
     },
+    { "id": "captain_pinchworth", "art": "mush-captain-pinchworth" },
     {
       "id": "hen_of_the_woods",
       "art": "mush-hen-of-the-woods"
@@ -117,6 +118,28 @@
     {
       "id": "golden_oyster",
       "art": "mush-golden-oyster"
-    }
+    },
+    {
+      "id": "oregon_white_truffle",
+      "art": "mush-oregon-white-truffle"
+    },
+    {
+      "id": "oregon_black_truffle",
+      "art": "mush-oregon-black-truffle"
+    },
+    {
+      "id": "black_truffle",
+      "art": "mush-black-truffle"
+    },
+    {
+      "id": "white_truffle",
+      "art": "mush-white-truffle"
+    },
+    { "id": "enoki", "art": "mush-enoki" },
+    { "id": "nameko", "art": "mush-nameko" },
+    { "id": "porcini", "art": "mush-porcini" },
+    { "id": "morel", "art": "mush-morel" },
+    { "id": "old_mother_mossy", "art": "mush-old-mother-mossy" },
+    { "id": "false_morel", "art": "mush-false-morel" }
   ]
 }

@@ -20,6 +20,7 @@ Status: built and playtested through game v0.44.0 (21 Dec 2026; Cinder Ridge add
 - ✅ **Got it on every card**, plus **Hide** (folds it to a small chip) and **Skip tips** (two taps; turns off tips, milestones and welcomes; the Journey tab still works).
 - ✅ **No sleep tips before evening.** The only bedtime tip is on day 1 from 9 PM.
 - ✅ **Take me there.** A card about a building or sign has a button that walks you to its door (from the cabin it steps outside first). A card about a button on screen (Mycopedia, Mist) gets a glowing frame instead.
+- ✅ **Walk to town first** (Andrew, 22 Dec): until you've walked into a town, a card about a place there has **no** Take me there button; it ends with "Walk down the road to {place} to find it." instead, and the town's welcome shows you around when you arrive. After that visit the same card (even one still open) has the button and drops the extra line. Cards about your cabin and shed always have the button.
 - 🟡 **Priority.** Milestones ("extras") come before starter steps; among milestones, the first one in the file wins. Starter steps show in order, and a step that is waiting for its moment (bedtime, harvest...) shows nothing in the meantime.
 - 🟡 **Hidden behind menus.** Cards wait while a shop, pop-up, mini-game or goal banner is open.
 - 🟡 **Town welcomes** pause the clock while you stand and read; ✅ you can still walk with one open (Andrew, 20 Dec), and the clock runs while you move. Taps on the card itself go to the card. They wait until a Take me there walk has arrived. ✅ After a Take me there walk (Andrew, 20 Dec) the welcome also waits while you stand at that door and while you're inside, and shows when you come back out (e.g. first wild find → Take me there to Wren → Wren's cottage → then the Port Bellows welcome). Walk away from the door instead and it shows straight away. Each shows once per game.
@@ -38,10 +39,10 @@ Columns: **Shows when** = what has to be true for the card to come up. **Closes 
 | `open_kit` | Your first kit | New game, no kit started yet | Cabin: Welcome to your cabin! Your first grow kit is ready. Tap the + on the shelf to open it.<br>Outdoors: Your first grow kit is waiting on the cabin shelf. Walk back to the cabin and go inside to start it. | Cabin (shelf / buttons) | A kit is started |
 | `wait` | Kit started | First kit started (cabin only) | Kit started! It stays sealed for a few days while the white fuzz fills the bag. Nothing to do yet, so go outside and explore: the woods have wild mushrooms and Port Bellows is down the road. *(cabin only)* | – | You go outside after starting the kit, or it's 9 PM on day 1 |
 | `bedtime` | Bedtime | Day 1, from 9 PM, kit still sealed | Cabin: It's getting late! Tap the moon to sleep. Your kit keeps growing overnight, and you can skip days until the bag opens.<br>Outdoors: It's getting late! Head to the cabin and tap the moon to sleep. Your kit keeps growing overnight. | Cabin (shelf / buttons) | You sleep, or it is day 2 |
-| `care` | The bag opens | The bag opens and needs Mist/Fan | Cabin: The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line.<br>Outdoors: Your grow bag has opened, and tiny mushrooms are on the way! Head to the cabin to give it a Mist and a Fan. | Cabin (shelf / buttons) | You've tapped both Mist and Fan once |
-| `daily` | Your daily routine | Right after the Mist and Fan tip (cabin only) | Mushrooms grow overnight. Each morning, give them a Mist and a Fan. Bags dry out a little at night, so another Mist in the evening helps. *(cabin only)* | – | You sleep once, or the bag is ready |
+| `care` | The bag opens | ✅ A bag has started to pin, and you're in the cabin (Andrew, 22 Dec) | The bag is open and tiny mushrooms are on the way! Under the bag are two bars: moisture on top, fresh air below. Tap Mist (the drop) and Fan to keep both bars past the white line. *(cabin only)* | Cabin (shelf / buttons) | You've tapped both Mist and Fan once |
+| `daily` | Your daily routine | Right after the Mist and Fan tip, while a bag is open (cabin only) | Mushrooms grow overnight. Each morning, give them a Mist and a Fan. Bags dry out a little at night, so another Mist in the evening helps. *(cabin only)* | – | You sleep once, or the bag is ready |
 | `harvest` | Ready to harvest | A bag says Ready! | Cabin: Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)<br>Outdoors: Your mushrooms are ready to pick! Head to the cabin to harvest them. | Cabin (shelf / buttons) | You harvest |
-| `sell` | First harvest | Just after the first harvest | You've harvested your first bag! Now take it to the farmers' market in Port Bellows. The market is open {market}, so plan your walk. | Farmers' market | No grown mushrooms left in your basket (sold, or used on an order) |
+| `sell` | First harvest | Just after the first harvest | You've harvested your first bag! Now take it to the farmers' market. It's open {market}. | Farmers' market | No grown mushrooms left in your basket (sold, or used on an order) |
 | `store` | First sale | After the first harvest is gone from the basket | First sale, the hobby is earning! Spend it on straw and grain spawn to make more bags of your own. The general store (open {store}) sells ready-made kits once you've made {own_bags}. Your bag will rest, then fruit again. | General store | You walk to the general store |
 | `finale` | The basics | After the store tip | Cabin: That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!<br>Outdoors: That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing! | – | Only Got it |
 
@@ -50,14 +51,24 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
+| `d2_jobs` | Odd jobs | ✅ You're in Port Bellows with the welcome read, still owe yourself a first bag, can't afford the straw and spawn for it, and have nothing in your basket to sell; a job is still going today (Andrew, 22 Dec). Comes before `d2_forage`. | Short on cash? Straw and grain spawn for a grow bag of your own cost {bag_cost}, and you have {money}. The job board has one odd job a day for a little pay. *(outdoors only)* | Job board | You do an odd job, or its moment passes |
 | `d2_forage` | Forage while you wait | First kit sealed, you have been outside, nothing picked yet. Held back while the bedtime tip is due. | Cabin: The kit is still sealed, so now's a good time to forage. Tap Go outside, then look for sparkles in the woods. They're wild mushrooms.<br>Outdoors: The kit is still sealed, so now's a good time to forage. Sparkles in the woods are wild mushrooms: walk to one and tap it to pick it. | – | You pick a wild mushroom |
 | `d2_market` | Selling wild finds | First kit sealed, after the wild-find card, a confirmed wild find in your basket | Wild finds sell at the farmers' market, open {market}. Mushrooms you grow pay better, and only those count for orders. | Farmers' market | Basket has no wild finds |
-| `d2_jobs` | Odd jobs | First kit sealed, you have been to Port Bellows | Need cash while you wait? The job board in Port Bellows has one odd job a day for a little pay. | Job board | You do an odd job, or you finish the Port Bellows welcome (so it almost never shows in a new game) |
-| `d2_straw` | Make your own bags | First kit sealed, you have been to Port Bellows, no straw | Want to grow more? A farmer sells straw at the farmers' market (open {market}), and the general store sells grain spawn. Back at the cabin, tap Activities, then Prep the next batch, to make a grow bag of your own. | Farmers' market | You have straw or a straw bag |
+| `d2_straw` | Make your own bags | Only in saves from before the first-bag tour (v0.53.0): first kit sealed, you have been to Port Bellows, no straw | Want to grow more? Start a bag of your own with straw from the farmers' market. It's open {market}. | Farmers' market | You have straw or a straw bag |
+
+### 2b-2. The first-bag tour ✅ (Andrew, 22 Dec, Q-82; 🟡 words, in `src/data/bagTour.json`)
+A second tour, after Marge's: the player makes their first grow bag one step at a time and **can't do anything else until it's done**. The screen dims, the one thing to tap glows, and every other tap only makes the card hop.
+
+- **Starts when** all of these are true: a game started in v0.53.0 or later, standing in Port Bellows with Marge's welcome read, no home-made bag yet, the first kit is sealed (or its harvest is sold, or it was lost), an empty shelf spot, enough money for the straw and spawn, and the shops it needs are open. It waits for any other card to be closed first, except `d2_forage`, `d2_jobs`, `store`, and `finale`, which it replaces.
+- **Steps** (each finishes when you own the result, so anything you already have is skipped): "Let's go" → **1 Straw** (market, Shop, Dell's hay cart, Buy 1) → **2 Grain spawn** (general store, Supplies, Add, Checkout) → **3 Prep** (cabin, Activities, Prep the next batch and its chore) → **4 Plant** (+, Home-made) → "You made your own grow bag!", which says {own_bags} bags open the store's kits.
+- **Can't get stuck:** the clock stands still during the tour (the chore still takes its hour), so shops can't close and the day can't end. It carries on where it was after closing the game. If a step ever can't be finished, the tour lets go and waits for another chance.
+- **The way out:** the Menu button still works, and turning tips off there ends the tour.
+- The Journey tab keeps a short recap of the steps.
 
 ### 2c. Home and Port Bellows (chapter 1)
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
+| `pins_out` | Something's happening | ✅ Your first bag starts to pin while you're out, or you leave before giving it a Mist and a Fan (Andrew, 22 Dec) | Something's happening at the cabin! Head back and take a look at your grow bag. *(outdoors only)* | Cabin | You've done the Mist and Fan tip |
 | `need_spawn` | Grain spawn | ✅ You have a straw bag (from Prep the next batch) but no grain spawn (Andrew, 20 Dec) | Your first straw bag is ready! To turn it into a grow bag, it needs grain spawn (the mushroom's seed). Buy a bag at the general store (open {store}), then tap + on an empty shelf spot. | General store | You have spawn, or no straw bag left |
 | `compost_heap` | Your compost heap | ✅ A spent kit is on the compost heap (scoops waiting; Andrew, 20 Dec) | A spent kit on the heap becomes compost. Tap Activities, then Tend the compost, and by morning it's rich compost. It's good for growing: 2 scoops under cremini trays in the barn, 1 scoop in any other kit. | – | You tend the heap, or you have rich compost, or the heap is empty |
 | `compost_ready` | Rich compost | ✅ You have rich compost in the bin (Andrew, 20 Dec) | Rich compost! Spread 2 scoops under a cremini tray in the barn for a big harvest. Any other kit takes 1 scoop for a small boost. When you tap + to plant, a Rich compost switch shows it. Or sell scoops: Dell Pruitt's hay cart pays more but takes only 2 a day, and the Fernhollow co-op pays less but takes more. | – | Only Got it |
@@ -68,7 +79,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 | `order_done` | First order delivered | First order delivered | Order filled! Orders pay better than the market, so keep an eye out for more. | – | Only Got it |
 | `first_wild` | First wild find | First wild mushroom picked (replaces the usual find note) | A wild find! Wild mushrooms start out "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage | Wren confirms a find (or Got it) |
 | `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | You open the Mycopedia (or Got it) |
-| `two_kits` | Two kits growing | Two kits growing at once, before you own the shelving rack | Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). Until the old shed is fixed up, mist and fan by hand. | General store | You buy the shelving rack (or Got it) |
+| `two_kits` | Two kits growing | Two kits growing at once, before you own the shelving rack | Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). | General store | You buy the shelving rack (or Got it) |
 | `rack` | A shelving rack | ✅ You own the shelving rack, its new spots are filled, and you have no grow tent yet (Andrew, 21 Dec) | Your shelf is full again! For more room, the next step is a grow tent for the spare room, at the general store (open {store}). | General store | Grow tent bought |
 | `tent` | A grow tent | Grow tent bought | Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
 | `shed` | The shed is open | Shed roof and door fixed | The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}). | General store | You buy any shed humidifier, fan or climate system |
@@ -115,14 +126,13 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 The page lists below are the pages after the greeting, in the host's voice; wording in the JSON is the source of truth.
 
 **Port Bellows** (first walk into `town`, id `welcome_town`)
-1. **Port Bellows.** A small town with friendly people. Tap Next and I'll point out each place.
+1. **Port Bellows.** A small town with friendly people. Tap Next and follow the arrows to see each place.
 2. **Farmers' market.** That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.
 3. **General store.** The general store has kits, growing guides, and gear. It's open {store}.
 4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
 5. **Marge's cottage.** And that's my cottage! When I ask you for mushrooms, bring them here to me.
-6. **Job board.** One odd job a day for a little cash, if you're ever short.
-7. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
-8. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
+6. **Town sign.** You've walked here, so this big town sign now lets you travel fast between towns you know. Every town has one.
+7. **The dock.** The old cannery is boarded up and for sale. Something for later, maybe.
 
 **Saltmere** (first walk into `saltmere`, id `welcome_saltmere`)
 1. **Saltmere.** Our little harbour town. Folks here can't get enough blue oyster.
@@ -155,41 +165,53 @@ The page lists below are the pages after the greeting, in the host's voice; word
 |---|---|---|---|---|---|
 | `ridge_hint` | The mountain road | You have delivered at least one of Gus's contracts on time and the ridge road is still shut | Contract delivered! The county is watching: deliver {ridge_need} of Gus's contracts on time (they don't have to be in a row) and it clears the rockslide on the mountain road past Hollis Bend. You've done {ridge_have}. | The ridge sign (`sign-ridge`) | The road opens, or you have been to Cinder Ridge |
 | `ridge_open` | The mountain road opens | The 3rd contract is delivered on time (the rockslide is cleared; the notebook line says so too) | The county cleared the rockslide! Cinder Ridge is a cold mountain town up the road, east of Hollis Bend. The lodge's chef buys only the very best. | The ridge sign | You walk into Cinder Ridge, or read the open sign |
-| `lodge_ask` | Bea's tasting | You open Bea's desk while the lodge is open, and you aren't her supplier yet | Bea wants a tasting before she buys: three different mushrooms, all grade A, {gate_grams} g of each, delivered together, plus your food-safety certificate. Wild finds count too. The lodge is open {lodge}. | The lodge (`ridge-lodge`) | You become her supplier |
-| `lodge_supplier` | Bea's supplier | You hand over the tasting | You're Bea's supplier! The lodge pays luxury prices for small amounts, and extra for rare and wild finds. Open {lodge}. Her auditor visits every {audit_days} days: keep every grow space free of mold. | The lodge | Only Got it |
+| `lodge_ask` | Bea's delivery | You open the lodge desk while it is open, and you aren't her supplier yet | Bea wants two things. First, the county restaurant licence, booked at the lodge or the county office. Then five mushrooms, all grade A, 1 kg each, at least one of them wild, delivered together. The lodge is open {lodge}. | The lodge (`ridge-lodge`) | You become her supplier |
+| `lodge_supplier` | Bea's supplier | You hand over stage 1's delivery | You're Bea's supplier! The lodge pays luxury prices for small amounts. Her next ask is grade A truffles, which grow under the trees below town. Keep mold away: her auditor visits every {audit_days} days. | The lodge | Only Got it |
 | `audit_soon` | An auditor is coming | The first time any auditor's two-day heads-up is given (Gus or Bea) | An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. Any mold, and that buyer stops buying for a week. For a sure pass, book a deep clean: go into any grow room and tap Activities. | – | Only Got it |
 | `audit_failed` | A failed audit | The first time a buyer stops buying after a failed audit | The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. The auditor looks again the day the week is up. Two days before, book a deep clean in a grow room's Activities. | – | The week is up |
+| `licence_booked` | Licence inspections | You book the three licence inspections | Inspections booked for {licence_days}. Each one needs every grow space free of mold. For a sure pass, book a deep clean up to two days before: go into any grow room and tap Activities. | – | Only Got it, or the visits end |
+| `licence_passed` | Restaurant licence | The third clean inspection | Licensed! Now bring Bea five mushrooms, all grade A, 1 kg each, at least one of them wild, all at once. | The lodge (`ridge-lodge`) | You become her supplier |
+| `grove_first` | Truffle groves | Your first walk into a truffle grove | Truffles grow under these trees! Start with a truffle rake from the trading post or general store ({rake}), and look for scratch marks. Later, a pig finds far more. | The trading post (`ridge-post`) | You own a rake or a barn |
+| `raked_first` | Your first truffle | Your first raked truffle | A truffle! Show a new kind to Wren first. Raked ones are never better than grade B, and Bea wants grade A. That takes a pig: there's a flat spot for a barn by your cabin. | Flat spot by the cabin (`barn-plot`) | Your barn is built |
+| `barn_built` | Your pig barn | The home barn is built | Your barn is up. Buy a piglet at the Pruitt farm in Hollis Bend ({piglet}), and pig feed at the general store ({feed} a scoop). No feed just means no hunting. | The Pruitt farm (`hollis-farm`) | You own a piglet |
+| `pig_trained` | A trained pig | A pig finishes its 5 days of training | {pig} is trained! Build a pen at a truffle grove below Cinder Ridge, then have Dell's trailer drive {pig} there. A night in your barn rests a pig: {rested_finds} finds a day for {rested_days} days. | – | The pig is at a pen, or has found a truffle |
+| `pig_hunt` | The truffle hunt | A trained pig is standing at a pen | {pig} is at the pen. Tap the pen, then Hunt, and walk among the trees. When {pig} roots, tap Dig fast, or the truffle gets eaten. | – | The pig finds its first truffle |
+| `pig_first` | A pig's truffle | The pig's first truffle | A pig truffle! Bea wants {truffle_grams} g of grade A, two kinds, at once. A truffle keeps about five days before it loses value. | The lodge | Only Got it |
+| `mine_ready` | The mine lease | Bea's truffle delivery is handed over (and the tunnel is not leased yet) | Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it. | `ridge-mine` | The tunnel lease is bought |
+| `mine_open` | The mine tunnel | The tunnel lease is bought | The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits. | `ridge-post` | A bottle is started in the tunnel |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
 1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
-2. **The lodge.** That's my lodge. I only buy from proven suppliers. Bring me three different grade A mushrooms, {gate_grams} g of each, plus your food-safety certificate. I'm open {lodge}. (`ridge-lodge`)
+2. **The lodge.** That's my lodge. I only buy from proven suppliers, so expect to earn it: a restaurant licence first, then a very big delivery. I'm open {lodge}. (`ridge-lodge`)
 3. **Trading post.** The trading post has the same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
-4. **The old mine.** The old mine is boarded up, cold, and dark. The sign says lodge suppliers only. Something for later. (`ridge-mine`)
-5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. Ask around.
+4. **The old mine.** The old mine is boarded up, cold, and dark. I hold the lease. Bring me truffles and we'll talk about it. (`ridge-mine`)
+5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain.
 6. **Town sign.** One last thing: the town sign. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
-Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Steps 2 and 3 (the mine, morels and porcini, truffles, pigs) will add their own cards here.
+Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
 
-**Main path:** start → `open_kit` (tap + on the shelf) → `wait` ("Kit started", go outside) → outside: `d2_forage` → pick a wild mushroom: `first_wild` (go see Wren) → walk into Port Bellows: **Port Bellows welcome** → `first_wild` comes back (you're in town now, next to Wren) → `d2_straw` → Wren confirms: `d2_market` → 9 PM day 1: `bedtime` → sleep (it skips the sealed days) → bag opens: `care` → `daily` → bag ready: `harvest` → `sell` (go to the market) → `store` (first sale; go to the store) → `finale`.
+**Main path:** start → `open_kit` (tap + on the shelf) → `wait` ("Kit started", go outside) → outside: `d2_forage` → pick a wild mushroom: `first_wild` (go see Wren) → walk into Port Bellows: **Port Bellows welcome** → `first_wild` comes back (you're in town now, next to Wren) → Wren confirms: `d2_market` → sell the finds → **first-bag tour** (or, with too little money and nothing to sell, `d2_jobs` → an odd job → the tour) → 9 PM day 1: `bedtime` → sleep (it skips the sealed days) → bag opens: `care` → `daily` → bag ready: `harvest` → `sell` (go to the market) → `store` (first sale; go to the store) → `finale`.
 
 **Side roads, and what happens:**
 | If the player... | Then |
 |---|---|
 | Goes outside before starting the kit | `open_kit` shows outdoors with Take me there to the cabin. Going out early doesn't count, so `wait` still shows once the kit is started. |
-| Goes to town before foraging | Welcome, then `d2_forage` (if still due), then `d2_straw`. `d2_jobs` is skipped because the welcome already showed the job board. |
+| Goes to town before foraging | Welcome, then `d2_jobs` (you start $1 short of a first bag). After the job, the first-bag tour starts if the shops are open. `d2_forage` shows once `d2_jobs` is closed. |
 | Picks wild mushrooms before going to town | `first_wild` stays on screen through the walk; the welcome shows on arrival; then `first_wild` comes back until Got it. |
 | Never goes outside on day 1 | `wait` stays up until 9 PM, then `bedtime`. |
 | Is still reading a "while you wait" card at 9 PM | That card stays until closed, then `bedtime` (the others hold back). |
 | Loses the first kit to mold before picking | `mold` first (cabin), then `first_lost` (start a fresh kit, or buy one). The steps then pick up again with the next kit (`care`, `harvest`, `sell`...), only for the steps not yet learned. "First sale" never shows without a harvest. |
 | Gets Marge's order while another card is up | `first_order` waits its turn, then shows next (it's high in the list). |
-| The bag opens while outdoors | `care` shows outdoors ("head home") with Take me there to the cabin. |
+| The bag pins while outdoors | `pins_out` says something is happening at the cabin; `care` waits there. Got it on `pins_out` doesn't use up `care`. |
 | The bag becomes ready while outdoors | `harvest` outdoors says head home to pick; then `sell` points to the market. |
 | Sells to Marge's order instead of the market | `sell` closes (basket empty), then `store`. |
 | Has already visited the store before the first sale | `store` is skipped (its next step is done) and `finale` shows. |
+| Doesn't have the money, or the shops are shut, all through the first kit | The first-bag tour starts after the first sale instead, in place of the `store` card. |
+| Makes a bag on their own first | The tour never shows. |
 | Preps a straw bag without any grain spawn | `need_spawn`: buy spawn at the store, then tap + on an empty spot. |
 | Turns tips off (Skip tips, or the Menu switch in the top bar) | No cards or welcomes. The Journey tab still lists past cards and the next step. |
 
@@ -206,11 +228,11 @@ The main path, then the side roads. Each arrow is one card.
 | Goal reached | Goal banner + chime | `goals` (first time only: how to collect) |
 | Co-op rank up | Pop-up line | none (the `member` card mentions ranks) |
 | Ridge road opens (3rd contract) | Pop-up line only with tips off; always in the notebook | `ridge_open` |
-| Auditor due in 2 days | Morning-report line, banner, Orders page line | `audit_soon` (first time only) |
+| Auditor due in 2 days (licence inspector too) | Morning-report line, banner, Orders page line | `audit_soon` (first time only) |
 | Audit passed or failed | Morning-report line, notebook, Orders page | `audit_failed` (first fail only); pass has the badge "Spotless" |
 
 ## 5. Not decided yet
-Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Cinder Ridge's mine, wild finds, truffles and pigs (steps 2 and 3 of Q-72) will add their cards when they are built.
+Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Truffle oil, Bea's stage 3, the deep chamber, and the five puzzles will add their cards when they are built.
 
 ## Changelog
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.
@@ -245,3 +267,9 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **21 Dec (v0.47.1):** ✅ `compost_ready` mentions the Rich compost switch in the planting picker (Andrew: compost was too hard to notice).
 - **21 Dec (v0.47.1):** ✅ `two_kits` now says the shelf is full and points to the shelving rack at the general store; `rack` is back, shown once the rack's spots are filled (not right after buying it); `finale` says "Go to the cabin". The no-book Identify message gains Continue foraging and keeps the find waiting.
 - **21 Dec (v0.48.0, Q-79):** ✅ the valley road now needs co-op membership and Port Bellows, Saltmere, and Fernhollow all at town level 2. New `valley_open` card; `member` no longer says the road is open; `town_level` explains the catch-up price.
+- **22 Dec (Cinder Ridge truffles, Q-80):** `lodge_ask` and `lodge_supplier` rewritten; new cards `licence_booked`, `licence_passed`, `grove_first`, `raked_first`, `barn_built`, `pig_trained`, `pig_hunt`, `pig_first`, `mine_ready`; Cinder Ridge welcome lodge and mine pages reworded; four truffle field guide pages and four badges. `{gate_grams}` is gone; new placeholders `{licence_days}`, `{rake}`, `{piglet}`, `{feed}`, `{pig}`, and `{truffle_grams}`.
+- **22 Dec (rested pig, Andrew):** `pig_trained` now says a night in the home barn rests a pig: 4 finds a day for 5 days. No new card. Placeholders `{rested_finds}` and `{rested_days}`.
+- **22 Dec (Cinder Ridge mine, Q-80 part A):** `mine_ready` now sends you to the mine; new card `mine_open`; the Cinder Ridge welcome mentions morels.
+- **22 Dec (small playtest notes):** ✅ Port Bellows tour says to follow the arrows; cards about a town you haven't walked to yet ask you to walk there instead of offering Take me there; `sell` drops "so plan your walk" (Andrew).
+- **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
+- **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.

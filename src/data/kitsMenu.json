@@ -37,7 +37,8 @@
       { "id": "shed", "label": "Shed", "prefixes": ["shed"] },
       { "id": "loft", "label": "Loft", "prefixes": ["loft"] },
       { "id": "logyard", "label": "Log yard", "prefixes": ["logyard"] },
-      { "id": "barn", "label": "Barn", "prefixes": ["barn"] }
+      { "id": "barn", "label": "Barn", "prefixes": ["barn"] },
+      { "id": "mine", "label": "Mine", "prefixes": ["mine"] }
     ],
     "words": {
       "empty": "Empty",

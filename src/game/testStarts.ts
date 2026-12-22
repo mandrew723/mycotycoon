@@ -2,7 +2,8 @@
 // Anything the game's own data decides (town level money, Bea's tasting, audit timing) is read from that data,
 // so the starting points stay right when it is tuned.
 import data from '../data/testStarts.json';
-import { ECON, addSpots, newGame, room, roomsOwned, spotsIn, supplies } from './growLogic';
+import { visitGroves } from './truffles';
+import { CONTAM, ECON, addSpots, newGame, room, roomsOwned, spotsIn, supplies } from './growLogic';
 import { markReached } from './goals';
 import { GUIDE_TEXT } from './guide';
 import { checkOpenings } from './roads';
@@ -35,7 +36,12 @@ export interface TestStart {
   grown: string[]; // mushrooms already in the journal
   kitStock: Record<string, number>;
   basket: Lot[];
-  tasting?: boolean; // fill the basket with what Bea's tasting asks for
+  firstBag?: boolean; // day 1 again: the first kit is sealed, the other spot is empty, and no home-made bag yet (sets off the first-bag tour)
+  tasting?: boolean; // fill the basket with what Bea's delivery asks for
+  truffles?: GameState['truffles']; // groves, barn, pigs and pens
+  mold?: boolean; // a couple of bags have mold to clean
+  rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
+  licenceIn?: number; // licence inspections are booked, the first this many days away
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
 }
@@ -44,6 +50,7 @@ const FILE = data as unknown as {
   text: { title: string; about: string; resume: string; leave: string };
   crops: Record<string, string[]>; // what grows in each building's spots
   tastingKinds: string[];
+  wildKind: string;
   starts: (Partial<TestStart> & { id: string; name: string; blurb: string })[];
 };
 
@@ -70,8 +77,8 @@ function resolve(id: string): TestStart {
     at: 'cabin', day: 1, minutes: 600, money: 0, totalEarned: 0, buy: [], visited: [], roads: [], seen: [], townLevels: {}, towns: {},
     selfIds: [], grown: [], kitStock: {}, basket: [], staff: [], pantry: [],
   };
-  // 'tasting' belongs to the one start that has it, not to the ones built on it
-  return layer({ ...base, tasting: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
+  // 'tasting' and 'firstBag' belong to the one start that has them, not to the ones built on it
+  return layer({ ...base, tasting: false, firstBag: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
 }
 
 export const STARTS: TestStart[] = FILE.starts.map((t) => resolve(t.id));
@@ -83,7 +90,7 @@ function give(s: GameState, id: string) {
   const item = ECON.shop.find((i) => i.id === id);
   if (!item) throw new Error(`Test start: no shop item called ${id}`);
   if (!s.owned.includes(id)) s.owned.push(id);
-  if (item.kind === 'slot') addSpots(s, item.room ?? 'shelf', item.addsSpots ?? 1);
+  if (item.kind === 'slot') for (const r of [item.room ?? 'shelf', ...(item.alsoRooms ?? [])]) addSpots(s, r, item.addsSpots ?? 1);
 }
 
 /** Puts bags in some of your spots, a few at each stage, leaving a couple empty. */
@@ -114,6 +121,13 @@ export function buildStart(id: string): GameState {
   t.buy.forEach((item) => give(s, item));
   s.visited.push(...t.visited);
   s.towns = structuredClone(t.towns);
+  s.truffles = t.truffles ? structuredClone(t.truffles) : undefined;
+  for (const p of s.truffles?.pigs ?? []) Object.assign(p, { arrivesDay: s.day - 10, fedDay: s.day });
+  if (s.truffles?.seen) { const seen = s.truffles.seen; s.truffles.seen = false; visitGroves(s); s.truffles.seen = seen; }
+  if (t.licenceIn !== undefined) {
+    const first = s.day + t.licenceIn;
+    (s.towns!.cinderridge ??= {}).licence = { paid: true, visits: RIDGE.licence.visitDays.map((d) => first + d - RIDGE.licence.visitDays[0]) };
+  }
   // Buyers who check on you: their next visit is a full round away
   if (s.towns?.hollisbend?.certified) s.towns.hollisbend.audit = { next: s.day + AUDITS.everyDays };
   if (s.towns?.cinderridge?.supplier) s.towns.cinderridge.audit = { next: s.day + AUDITS.everyDays };
@@ -127,10 +141,13 @@ export function buildStart(id: string): GameState {
     s.harvests.push({ day: s.day - 1, speciesId: sp, grams: 300, grade: 'A' });
   }
   plant(s);
+  if (t.mold) s.grows.filter((g) => g && g.stage !== 'colonizing').slice(0, 2).forEach((g) => { g!.contamination = { type: Object.keys(CONTAM.contaminants)[0], spottedDay: s.day }; });
   s.kitStock = { ...t.kitStock };
   supplies(s);
+  // Bea's delivery: enough grown kinds, and the last one wild
   const lots: Lot[] = t.tasting
-    ? FILE.tastingKinds.slice(0, RIDGE.lodge.gate.kinds).map((speciesId) => ({ speciesId, grams: RIDGE.lodge.gate.grams, grade: RIDGE.lodge.gate.minGrade }))
+    ? [...FILE.tastingKinds.slice(0, RIDGE.lodge.gate.kinds - RIDGE.lodge.gate.wild), FILE.wildKind]
+      .map((speciesId) => ({ speciesId, grams: RIDGE.lodge.gate.grams, grade: RIDGE.lodge.gate.minGrade, wild: speciesId === FILE.wildKind }))
     : t.basket;
   s.basket = lots.map((l) => ({ ...l, day: s.day }));
   s.staff = t.staff.map((p) => ({ ...p, daysWorked: 20 }));
@@ -149,6 +166,15 @@ export function buildStart(id: string): GameState {
   s.roadsOpened = [...t.roads];
   checkOpenings(s);
   s.log = [{ day: s.day, text: `Test start: ${t.name}.` }];
+  if (t.firstBag) {
+    s.homemadeStarted = 0;
+    s.guide.tour = 'waiting';
+    // The kit is only just started, so the tips from here on (Mist and Fan, harvest, first sale...) are still to come
+    const early = ['open_kit', 'wait'];
+    s.guide.done = s.guide.done.filter((id) => early.includes(id) || !GUIDE_TEXT.steps.some((x) => x.id === id));
+    s.grows = s.grows.map((g, i) => (i === 0 && g ? { ...g, stage: 'colonizing' as const, daysInStage: 0 } : null));
+  }
   updateForecast(s);
+  if (t.rained) s.yesterdayWeather = 'rainy';
   return s;
 }

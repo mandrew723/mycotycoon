@@ -15,8 +15,9 @@ import * as V from '../game/stall';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { showGuide } from './GuideScene';
+import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
+import { TOUR_PLACE, tourOn, tourStep } from '../game/bagTour';
 import * as Roads from '../game/roads';
 import { playChore } from './MiniGameScene';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -30,6 +31,9 @@ import * as Tf from '../game/townsfolk';
 import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
 import * as Id from '../game/idpuzzle';
+import * as Tr from '../game/truffles';
+import { meltText } from '../game/melt';
+import * as Ui from './truffleUI';
 
 type Find = NonNullable<GameState['finds']>[number];
 /** Identify offers you've answered (Identify it yourself or Take to Wren), so they don't show again this visit. */
@@ -50,8 +54,10 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm';
   label: string;
+  show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
+  grove?: Tr.GroveId; // which grove a pen belongs to
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
 }
@@ -88,7 +94,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -102,7 +108,7 @@ const signTown = (sprite: string): TownId | undefined =>
 
 const STORE_TABS: { label: string; kinds: ShopItem['kind'][] }[] = [
   { label: 'Grow kits', kinds: ['kit'] },
-  { label: 'Supplies', kinds: ['spawn'] },
+  { label: 'Supplies', kinds: ['spawn', 'feed'] },
   { label: 'Guides', kinds: ['guide'] },
   { label: 'Gear', kinds: ['gear'] },
   { label: 'More space', kinds: ['slot'] },
@@ -114,7 +120,11 @@ const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
 
 export class MapScene extends Phaser.Scene {
-  private s!: GameState;
+  s!: GameState;
+  private objectParts = new Map<string, Phaser.GameObjects.GameObject[]>(); // what each truffle-dependent object drew
+  private scratches?: Phaser.GameObjects.Graphics;
+  private penPigs: Phaser.GameObjects.Sprite[] = [];
+  private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
 
   private player!: Phaser.GameObjects.Sprite;
@@ -183,6 +193,7 @@ export class MapScene extends Phaser.Scene {
     loadTravelMap(this);
     this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: MAP.tileSize, frameHeight: MAP.tileSize });
     this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
+    this.load.spritesheet('map-pig', 'assets/pixel/map-pig.png', { frameWidth: 24, frameHeight: 24 });
     this.load.spritesheet('map-folk', 'assets/pixel/map-folk.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     // Cannery products, staff faces and portraits
@@ -214,7 +225,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -249,32 +260,8 @@ export class MapScene extends Phaser.Scene {
     this.townSigns = [];
     this.levelTags = [];
     this.hoursBadges = [];
-    for (const o of MAP.objects) {
-      // The old shed looks run-down until its roof and door are fixed
-      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
-      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
-      const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
-      if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
-      if (this.hoursFor(o)) {
-        const text = this.add.text(o.x * TS + (o.w * TS) / 2, (o.y + o.h) * TS - 6, '', {
-          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#8a2f2fe6', padding: { x: 6, y: 3 },
-        }).setOrigin(0.5, 1).setDepth(3).setVisible(false);
-        this.hoursBadges.push({ o, img, text });
-      }
-      for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
-        this.blocked[y][x] = true;
-        this.objectAt[y][x] = o;
-      }
-      const town = signTown(sprite) ?? (o.action ? SELLS_IN[o.action] : undefined);
-      const labelled = (o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note;
-      if (labelled || town) {
-        const text = this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
-          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
-        }).setOrigin(0.5, 1).setDepth(3);
-        // A town sign shows just the level; a selling place shows its name, then the level
-        if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
-      }
-    }
+    this.objectParts.clear();
+    for (const o of MAP.objects) if (this.visible(o)) this.addObject(o);
 
     // Locked roads: a gate, bridge or barrier across the road until you have what it needs (src/game/roads.ts)
     this.roadBlocks = {};
@@ -366,14 +353,199 @@ export class MapScene extends Phaser.Scene {
       this.tapAt(p.worldX, p.worldY);
     });
 
+    this.hunt = undefined;
+    this.scratches = undefined;
+    this.penPigs = [];
+    this.refreshTruffles();
     this.refreshHud();
     this.refreshHoursBadges();
     this.checkTown();
+    this.checkGrove();
     Guide.wentOutside(this.s);
     showGuide(this, this.s, 'map');
     // Sent here by a "Take me there" button in the cabin
     const wanted = Guide.takeWalkRequest();
     if (wanted) this.time.delayedCall(400, () => this.guideWalk(wanted));
+  }
+
+  /** Is this object on the map at all yet? (The barn plot, barn and pens wait for truffles.) */
+  private visible(o: MapObject): boolean {
+    const s = this.s;
+    switch (o.show) {
+      case 'plot': return !!s.truffles?.seen && !Tr.barnLevel(s);
+      case 'homebarn': return Tr.barnLevel(s) > 0;
+      case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
+      case 'pen': return Tr.hasPen(s, o.grove!);
+      default: return true;
+    }
+  }
+
+  private addObject(o: MapObject) {
+      // The old shed looks run-down until its roof and door are fixed
+      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
+      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
+      const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
+      const parts: Phaser.GameObjects.GameObject[] = [img];
+      if (o.show) this.objectParts.set(o.id, parts);
+      if (this.hoursFor(o)) {
+        const text = this.add.text(o.x * TS + (o.w * TS) / 2, (o.y + o.h) * TS - 6, '', {
+          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#8a2f2fe6', padding: { x: 6, y: 3 },
+        }).setOrigin(0.5, 1).setDepth(3).setVisible(false);
+        this.hoursBadges.push({ o, img, text });
+      }
+      for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
+        this.blocked[y][x] = true;
+        this.objectAt[y][x] = o;
+      }
+      const town = signTown(sprite) ?? (o.action ? SELLS_IN[o.action] : undefined);
+      const labelled = (o.action && o.action !== 'travel' && o.action !== 'jobs') || o.note;
+      if (labelled || town) {
+        const text = this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
+          fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
+        }).setOrigin(0.5, 1).setDepth(4.8); // over strolling townsfolk (4.5), so names and town levels stay readable
+        parts.push(text);
+        // A town sign shows just the level; a selling place shows its name, then the level
+        if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
+      }
+  }
+
+  /** Puts up or takes down the barn plot, barn and pens, the pigs in their pens, and the rakers' scratch marks. */
+  refreshTruffles() {
+    for (const o of MAP.objects.filter((x) => x.show)) {
+      const up = this.objectParts.has(o.id);
+      const want = this.visible(o);
+      if (up === want) continue;
+      for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
+        if (this.objectAt[y][x] === o) { this.objectAt[y][x] = undefined; this.blocked[y][x] = !WALKABLE.has(MAP.rows[y][x] ?? '.'); }
+      }
+      this.objectParts.get(o.id)?.forEach((p) => p.destroy());
+      this.objectParts.delete(o.id);
+    }
+    // Put up the new ones after everything old is down (they can share tiles)
+    for (const o of MAP.objects.filter((x) => x.show)) if (!this.objectParts.has(o.id) && this.visible(o)) this.addObject(o);
+    for (const p of this.penPigs) p.destroy();
+    this.penPigs = [];
+    if (this.hunt) return;
+    const waiting: Partial<Record<Tr.GroveId, number>> = {};
+    for (const p of Tr.pigs(this.s)) {
+      if (p.place === 'barn' || p.move || !Tr.arrived(this.s, p)) continue;
+      const g = p.place as Tr.GroveId;
+      const n = waiting[g] = (waiting[g] ?? 0) + 1;
+      const o = MAP.objects.find((x) => x.show === 'pen' && x.grove === g);
+      if (o) this.penPigs.push(this.add.sprite((o.x + 0.5 + (n - 1) * 0.6) * TS, (o.y + 0.8) * TS, 'map-pig', 0).setScale(PX).setDepth(4));
+    }
+    this.drawScratches();
+  }
+
+  /** Little squirrel scratches beside each ripe truffle, for anyone carrying a rake. */
+  private drawScratches() {
+    const g = (this.scratches ??= this.add.graphics().setDepth(2));
+    g.clear();
+    if (!Tr.hasRake(this.s)) return;
+    g.lineStyle(3, 0x4a3320, 0.75);
+    for (const p of Tr.ripeSpots(this.s)) {
+      const x = (p.x + ((p.x + p.y) % 2 ? 0.75 : -0.15)) * TS, y = (p.y + 0.6) * TS;
+      for (let i = 0; i < 3; i++) g.lineBetween(x + i * 6, y - 5, x + i * 6 + 4, y + 7);
+    }
+  }
+
+  /** Walking into a grove: the first time, the truffle story starts. */
+  private checkGrove() {
+    const g = Tr.groveAt(this.tx, this.ty);
+    if (!g) return;
+    this.setPlace(Tr.TRUFFLES.groveNames[g]);
+    if (Tr.visitGroves(this.s)) { saveGame(this.s); this.refreshTruffles(); }
+  }
+
+  private rakeHere() {
+    const r = Tr.rake(this.s, this.tx, this.ty);
+    saveGame(this.s);
+    this.refreshHud();
+    this.checkGrove();
+    this.drawScratches();
+    this.forageNote(r.message);
+    if (r.bedtime) this.goToBed('Midnight. You trudge home from the groves and fall into bed.');
+  }
+
+  // ---------- The pig hunt ----------
+
+  startHunt(pig: Tr.Pig_, grove: Tr.GroveId) {
+    this.endHunt(false);
+    for (const p of this.penPigs) p.destroy();
+    this.penPigs = [];
+    const sprite = this.add.sprite(0, 0, 'map-pig', 0).setScale(PX).setOrigin(0.5, 1).setDepth(4.8);
+    const chip = this.add.text(948, 488, '', { fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 12, y: 10 } })
+      .setOrigin(1, 1).setScrollFactor(0).setDepth(9).setInteractive({ useHandCursor: true }).on('pointerup', () => this.endHunt(true));
+    const nose = this.add.text(0, 0, '', { fontFamily: SANS, fontSize: '26px', color: '#fff3c4', stroke: '#22302b', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(6);
+    this.hunt = { pig, grove, sprite, tile: [this.tx, this.ty], chip, nose };
+    this.placePig(this.tx, this.ty, this.facing);
+    this.say(Tr.W('huntStart', { name: pig.name }));
+    this.sniff();
+  }
+
+  private endHunt(say: boolean, line = 'huntEnd') {
+    const h = this.hunt;
+    if (!h) return;
+    this.hunt = undefined;
+    h.sprite.destroy();
+    h.chip.destroy();
+    h.nose.destroy();
+    if (say) this.say(Tr.W(line, { name: h.pig.name }));
+    this.refreshTruffles();
+  }
+
+  private placePig(x: number, y: number, dir: Dir) {
+    const h = this.hunt!;
+    // She faces the way she's going, which after a turn isn't the way you're going
+    const dx = x - h.tile[0], dy = y - h.tile[1];
+    const way: Dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : dy > 0 ? 'down' : dir;
+    h.tile = [x, y];
+    // Two walking pictures each way (art #99): swap between them tile by tile
+    h.sprite.setFrame(DIR_ROW[way] * 2 + ((x + y) % 2)).setFlipX(false);
+    this.tweens.add({ targets: h.sprite, x: x * TS + TS / 2, y: y * TS + TS - 4, duration: MAP.stepMs });
+  }
+
+  private huntChip() {
+    const h = this.hunt!;
+    const left = Tr.findsLeft(this.s, h.pig);
+    h.chip.setText(`${h.pig.name} is hunting · ${left} find${left === 1 ? '' : 's'} left  ✕ Stop`);
+  }
+
+  /** After each step: does the pig smell anything? Right next to it, she roots. */
+  private sniff() {
+    const h = this.hunt;
+    if (!h) return;
+    const g = Tr.TRUFFLES.groves[h.grove];
+    if (this.tx < g.fromX - 4 || this.tx > g.toX + 4 || this.ty < g.fromY - 5 || this.ty > g.toY + 2) return this.endHunt(true);
+    this.huntChip();
+    const spot = Tr.ripeNear(this.s, h.grove, this.tx, this.ty, Tr.TRUFFLES.hunt.smell);
+    if (!spot) { h.nose.setText(''); return; }
+    const dx = spot.x - this.tx, dy = spot.y - this.ty;
+    const arrow = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? '→' : dx < 0 ? '←' : '↓') : dy > 0 ? '↓' : '↑';
+    if (!h.nose.text) this.say(Tr.W('sniff', { name: h.pig.name }));
+    h.nose.setText(`! ${arrow}`).setPosition(h.tile[0] * TS + TS / 2, h.tile[1] * TS);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 1) return;
+    this.path = [];
+    this.pathGoal = undefined;
+    this.marker.clear();
+    // The rooting picture faces left: turn it round for a truffle to her right
+    h.sprite.setFrame(8).setFlipX(spot.x > h.tile[0]);
+    Ui.openDig(this, h.pig.name, (share) => {
+      const r = Tr.dig(this.s, h.pig, spot, share);
+      saveGame(this.s);
+      this.refreshHud();
+      this.drawScratches();
+      this.forageNote(r.message);
+      if (Tr.findsLeft(this.s, h.pig) <= 0) {
+        this.endHunt(false);
+        this.say(Tr.W('tired', { name: h.pig.name }));
+      } else {
+        h.sprite.setFrame(r.eaten ? 9 : 0).setFlipX(false);
+        h.nose.setText('');
+        this.huntChip();
+      }
+    });
   }
 
   /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
@@ -388,6 +560,16 @@ export class MapScene extends Phaser.Scene {
 
   guideBusy(): boolean {
     return !!this.overlay;
+  }
+
+  /** For the first-bag tour: the one thing to tap right now, or where to walk. */
+  tourSpot(): TourSpot {
+    const step = tourStep(this.s);
+    if (this.overlay) return overlaySpot(this.overlay, TOUR_BUTTONS[step] ?? []);
+    if (this.moving || this.path.length > 0) return { moment: 'walking' };
+    const goal = TOUR_PLACE[step];
+    if (goal && this.near?.id === goal) return { moment: 'door', rect: this.actBtn.getBounds() };
+    return { moment: 'walk', walkTo: goal };
   }
 
   /** A "Take me there" walk is under way (so the guide holds back a town welcome until you arrive or walk off yourself). */
@@ -474,10 +656,11 @@ export class MapScene extends Phaser.Scene {
     while (this.placeText.width > 280 && size > 13) this.placeText.setFontSize(--size);
   }
 
-  private refreshHud() {
+  refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
     this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
-    this.setPlace(this.area().name);
+    const grove = Tr.groveAt(this.tx, this.ty);
+    this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
     this.status.refresh();
     this.refreshAlerts();
     this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
@@ -860,6 +1043,12 @@ export class MapScene extends Phaser.Scene {
     // A town welcome holds the clock while you stand and read, but you can still walk with it open
     // (Andrew, 20 Dec): the clock runs again while you're on the move, so walking is never free
     if (Guide.clockHeld() && !(this.path.length > 0 || this.moving || this.heldDir())) return;
+    // The first-bag tour stops the clock, so the shops can't close on you halfway; people still stroll about
+    if (tourOn(this.s)) {
+      this.updateFolk(delta);
+      if (!this.moving) this.nextStep();
+      return;
+    }
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
@@ -881,7 +1070,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private heldDir(): Dir | undefined {
-    return this.readKeys();
+    return tourOn(this.s) ? undefined : this.readKeys(); // (the tour walks you there itself)
   }
 
   private readKeys(): Dir | undefined {
@@ -944,6 +1133,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private stepTo(nx: number, ny: number, dir: Dir) {
+    if (this.hunt) this.placePig(this.tx, this.ty, dir);
     this.moving = true;
     this.facing = dir;
     this.stepCount++;
@@ -959,7 +1149,10 @@ export class MapScene extends Phaser.Scene {
         this.moving = false;
         if (!this.heldDir() && this.path.length === 0) this.player.setFrame(DIR_ROW[dir] * 3);
         this.checkTown();
+        this.checkGrove();
         if (this.tryPick()) return;
+        this.sniff();
+        if (this.overlay) return;
         this.nextStep();
       },
     });
@@ -977,11 +1170,16 @@ export class MapScene extends Phaser.Scene {
     const [dx, dy] = DIRS[this.facing];
     const ahead = this.objectAt[this.ty + dy]?.[this.tx + dx];
     if (ahead?.action) return ahead;
-    return MAP.objects.find((o) => o.action && o.door && o.door[0] === this.tx && o.door[1] === this.ty);
+    return MAP.objects.find((o) => o.action && o.door && o.door[0] === this.tx && o.door[1] === this.ty && this.visible(o));
   }
 
   /** Who or what you could use right now: the person you're facing, else a building or sign, else anyone beside you. */
   private nearTarget(): { o?: MapObject; f?: Folk } {
+    if (tourOn(this.s)) {
+      // Only the place this step of the tour is about
+      const goal = MAP.objects.find((o) => o.id === TOUR_PLACE[tourStep(this.s)]);
+      return goal?.door && goal.door[0] === this.tx && goal.door[1] === this.ty ? { o: goal } : {};
+    }
     const [dx, dy] = DIRS[this.facing];
     const ahead = this.folkAt(this.tx + dx, this.ty + dy) ?? this.folkAt(this.tx, this.ty);
     if (ahead) return { f: ahead };
@@ -1003,8 +1201,17 @@ export class MapScene extends Phaser.Scene {
       if (o) this.actBtn.setText(`${o.prompt ?? o.label}  \u25B6${key}`);
       if (f) this.actBtn.setText(`Talk to ${f.p.name}  \u25B6${key}`);
     }
-    this.actBtn.setVisible(!!(o || f));
-    this.hint.setVisible(!(o || f));
+    const raking = !busy && !o && !f && this.canRake();
+    if (raking && this.actBtn.getData('rake') !== true) {
+      this.actBtn.setText(`Rake here (${Tr.TRUFFLES.rake.minutes} min)  \u25B6${this.sys.game.device.input.touch ? '' : '   [Space]'}`).setData('rake', true);
+    }
+    if (!raking && this.actBtn.getData('rake')) { this.actBtn.setData('rake', false); this.near = undefined; this.nearF = undefined; }
+    this.actBtn.setVisible(!!(o || f || raking));
+    this.hint.setVisible(!(o || f || raking));
+  }
+
+  private canRake(): boolean {
+    return !this.hunt && !!Tr.groveAt(this.tx, this.ty) && Tr.hasRake(this.s);
   }
 
   /** The button, or Space / Enter / E: go into the building, read the sign or talk to the person you're at. */
@@ -1013,6 +1220,7 @@ export class MapScene extends Phaser.Scene {
     const { o, f } = this.nearTarget();
     if (f) this.talkTo(f);
     else if (o) this.use(o);
+    else if (this.canRake()) this.rakeHere();
   }
 
   // ---------- Wandering townsfolk ----------
@@ -1102,7 +1310,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private openCatalog() {
-    if (this.overlay || popupOpen(this)) return;
+    if (this.overlay || popupOpen(this) || tourOn(this.s)) return;
     showMycopedia(this, this.s);
   }
 
@@ -1309,6 +1517,7 @@ export class MapScene extends Phaser.Scene {
   private checkTown() {
     const a = this.area();
     if (this.placeText) this.setPlace(a.name);
+    Guide.setHere(a.id);
     // A town welcome (src/data/milestones.json) shows once per game, even in a save that knew the town before the guide
     const welcome = Guide.welcomeFor(this.s, a.id);
     if (welcome) Guide.requestWelcome(welcome.id);
@@ -1384,6 +1593,12 @@ export class MapScene extends Phaser.Scene {
         return this.openTradingPost();
       case 'mine':
         return this.openMine();
+      case 'homebarn':
+        return Ui.openHomeBarn(this);
+      case 'pen':
+        return Ui.openPen(this, o.grove!);
+      case 'farm':
+        return Ui.openFarm(this);
       case 'barn':
         return this.openBarn();
       case 'loft':
@@ -1549,7 +1764,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Menus ----------
 
   /** A centred panel that pauses the clock. Returns the container and a close function. */
-  private modal(title: string, subtitle: string, h = 420) {
+  modal(title: string, subtitle: string, h = 420) {
     // The menu is placed where the camera is looking, and the camera holds still while it's open.
     // (Tap areas inside a fixed-to-screen container don't line up once the camera has scrolled.)
     const cam = this.cameras.main;
@@ -1576,13 +1791,13 @@ export class MapScene extends Phaser.Scene {
     this.text(c, 176, top + 20, `Town level ${townLevel(this.s, town)}`, 14, C.cream, 140);
   }
 
-  private button(c: Phaser.GameObjects.Container, x: number, y: number, w: number, h: number, label: string, onPress: () => void, color = C.plain, edge = C.plainEdge) {
+  button(c: Phaser.GameObjects.Container, x: number, y: number, w: number, h: number, label: string, onPress: () => void, color = C.plain, edge = C.plainEdge) {
     const b = new Button(this, x, y, w, h, label, onPress, color, edge);
     c.add(b);
     return b;
   }
 
-  private text(c: Phaser.GameObjects.Container, x: number, y: number, s: string, size = 17, color = C.tan, width = 600) {
+  text(c: Phaser.GameObjects.Container, x: number, y: number, s: string, size = 17, color = C.tan, width = 600) {
     const t = this.add.text(x, y, s, { fontFamily: SANS, fontSize: `${size}px`, color: hex(color), wordWrap: { width } });
     c.add(t);
     return t;
@@ -1593,7 +1808,7 @@ export class MapScene extends Phaser.Scene {
    * pick how much of each to sell, and the weight and price add up before you tap Sell
    * (Andrew, 16 Dec). Marge asks for orders at the Port Bellows market; you hand them in at her cottage (openMarge).
    */
-  private openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
+  openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
     const h = T.marketHours(m);
     const home = m === 'port_bellows';
     const ban = T.buyerBanText(this.s, m); // a failed audit: this buyer has stopped buying for a week
@@ -1601,7 +1816,7 @@ export class MapScene extends Phaser.Scene {
     // Marge may have a new order for you (after your first sale). She's only at the Port Bellows market.
     const ask = open && home && !message ? O.maybeOfferOrder(this.s) : undefined;
     if (ask) saveGame(this.s);
-    const hint = home && V.signUp(this.s) ? 'Your stall sign is up!' : 'Pick how much of each to sell.';
+    const hint = home && V.signUp(this.s) ? V.signNote() : 'Pick how much of each to sell.';
     const { c, close, top } = this.modal(h.name, open ? `Open today until ${G.clockText(h.closeHour * 60)}. ${hint}` : ban ?? `Closed right now. Open ${T.hoursOf(h)}.`, 520);
     const reopen = (p: number, ch: Record<string, number>, msg = '') => {
       close();
@@ -1648,7 +1863,7 @@ export class MapScene extends Phaser.Scene {
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
       const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
-      const melt = g.meltsIn === undefined ? '' : g.meltsIn < 1 ? 'melting now!' : `melts in ${Math.floor(g.meltsIn)} h`;
+      const melt = g.meltsIn === undefined ? '' : meltText(g.speciesId, g.meltsIn);
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
       this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 270);
@@ -1709,7 +1924,7 @@ export class MapScene extends Phaser.Scene {
       reopen(0, {}, r);
     }, risky.length ? C.danger : C.button, risky.length ? C.dangerEdge : C.buttonEdge).setEnabled(open && total.grams > 0);
     // Everything the market sells you (straw from Dell's hay cart for now) lives behind one Shop button (Andrew, 20 and 21 Dec)
-    if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge);
+    if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge).setData('tour', 'shop');
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
       this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
@@ -1725,7 +1940,8 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 674, bottom, 110, 54, 'Leave', close);
       return;
     }
-    this.button(c, 628, bottom, 156, 54, 'Leave', close);
+    if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
+    this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
   }
 
   /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
@@ -1771,7 +1987,7 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 640, y + 6, 130, 48, 'Open', () => {
         close();
         if (it.stall === 'hay') this.openHayCart();
-      }, C.button, C.buttonEdge);
+      }, C.button, C.buttonEdge).setData('tour', it.stall);
     });
     // The visiting stall sits under the regular rows: a different seller every day
     const v = V.visitor(this.s.day);
@@ -1779,9 +1995,9 @@ export class MapScene extends Phaser.Scene {
     c.add(this.add.rectangle(176, y - 4, 608, 72, 0x000000, 0.18).setOrigin(0));
     c.add(this.add.image(208, y + 32, 'ui-stall', v.art));
     this.text(c, 244, y, V.STALL_TEXT.rowName.replace('{item}', v.item), 18, C.gold, 380);
-    this.text(c, 244, y + 24, `${v.stall}. ${v.rowText.replace('{price}', String(v.price))}`, 14, C.tan, 380).fitLines(2);
+    this.text(c, 244, y + 24, `${v.stall}. ${V.rowText(v)}`, 14, C.tan, 380).fitLines(2);
     this.button(c, 640, y + 6, 130, 48, 'Open', () => { close(); this.openVisitor(); }, C.button, C.buttonEdge);
-    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); }).setData('tour', 'back');
   }
 
   /** Today's visiting stall at the Port Bellows market (src/data/stall.json). */
@@ -1818,7 +2034,7 @@ export class MapScene extends Phaser.Scene {
     const { c, close, top } = this.modal(f.stall, open ? f.hello : `${f.name} has packed up for the day. Back during market hours.`, 360);
     this.text(c, 190, top + 100, `Straw bundle  ·  $${f.strawPrice} each`, 19, C.cream);
     this.text(c, 190, top + 130, `You have ${sup.straw} bundle${sup.straw === 1 ? '' : 's'} and ${sup.strawBags} straw bag${sup.strawBags === 1 ? '' : 's'}, and $${s.money}. At home, Prep the next batch turns each bundle into a straw bag. Add grain spawn from the general store to start a home-made bag.`, 15, C.tan, 580);
-    this.text(c, 190, top + 214, message, 15, C.amber, 580).fitLines(2);
+    this.text(c, 190, top + 214, message, 15, C.amber, 430).fitLines(2);
     const reopen = (m: string) => { close(); this.openHayCart(m); };
     const room = f.maxCarry - sup.straw;
     for (const [k, n] of [1, 3].entries()) {
@@ -1827,9 +2043,9 @@ export class MapScene extends Phaser.Scene {
         saveGame(s);
         this.refreshHud();
         reopen(r);
-      }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice);
+      }, C.button, C.buttonEdge).setEnabled(open && room >= n && s.money >= n * f.strawPrice).setData('tour', n === 1 ? 'buy' : '');
     }
-    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); });
+    this.button(c, 630, top + 270, 150, 54, 'Back', () => { close(); this.openMarket('port_bellows'); }).setData('tour', 'back');
     this.button(c, 630, top + 200, 150, 54, 'Sell compost', () => { close(); this.openCompostSale('dell'); }, C.activity, C.activityEdge);
   }
 
@@ -1921,8 +2137,8 @@ export class MapScene extends Phaser.Scene {
     const cart = this.cart;
     const cartLines = () => Object.entries(cart).filter(([, n]) => n > 0).map(([id, n]) => ({ item: E.shopItem(id)!, n })).filter((l) => l.item);
     const cartTotal = () => cartLines().reduce((sum, l) => sum + l.item.price * l.n, 0);
-    const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn';
-    const haveOf = (i: ShopItem) => (i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
+    const repeatable = (i: ShopItem) => i.kind === 'kit' || i.kind === 'spawn' || i.kind === 'feed';
+    const haveOf = (i: ShopItem) => (i.kind === 'feed' ? Tr.feedBin(s) : i.kind === 'kit' ? s.kitStock[i.speciesId ?? 'pearl_oyster'] ?? 0 : i.kind === 'spawn' ? G.supplies(s).spawn[i.speciesId ?? 'pearl_oyster'] ?? 0 : 0);
     // One-time items leave the shelf once bought (Andrew, 20 Dec); kits and spawn stay. Tabs with nothing left disappear too.
     const left = o.groups.map((g) => ({ ...g, items: g.items.filter((i) => !E.alreadyOwned(s, i)) })).filter((g) => g.items.length);
     const groups = left.length ? left : o.groups.slice(0, 1).map((g) => ({ ...g, items: [] as ShopItem[] }));
@@ -1944,6 +2160,7 @@ export class MapScene extends Phaser.Scene {
       const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
       b.setSelected(on);
+      if (!on && g.items.some((i) => i.kind === 'spawn')) b.setData('tour', 'tab');
     });
     if (!items.length) this.text(c, 190, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
     // The items on this page
@@ -1979,6 +2196,7 @@ export class MapScene extends Phaser.Scene {
           o.reopen(tab, page, `${item.name} added to your basket.`);
         }, C.button, C.buttonEdge);
         ab.setEnabled(o.canBuy && !full && s.money >= cartTotal() + item.price);
+        if (item.kind === 'spawn') ab.setData('tour', 'add');
         return;
       }
       const b = this.button(c, 620, y + 8, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
@@ -2026,13 +2244,13 @@ export class MapScene extends Phaser.Scene {
         close();
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
-      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy);
+      }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); });
+    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); }).setData('tour', 'leave');
   }
 
   private openJobs() {
@@ -2344,6 +2562,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Moves the player to a place on the map (the clock runs on the way). The caller closes any menu first. */
   private fastTravel(id: string) {
+    this.endHunt(false);
     const p = MAP.places[id];
     const bedtime = G.advanceClock(this.s, this.travelMinutes(id));
     if (bedtime) return this.goToBed('Midnight. You fall asleep the moment you get home.');
@@ -2569,6 +2788,20 @@ export class MapScene extends Phaser.Scene {
     }, C.button, C.buttonEdge);
     book.setEnabled(open && !t.certified && t.booked === undefined && this.s.money >= p.price);
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
+    // Once Bea has asked for it, the restaurant licence can be booked here too
+    if (t.certified && this.s.towns?.cinderridge?.asked && !T.licensed(this.s)) {
+      book.setVisible(false);
+      const price = T.licencePrice(this.s);
+      const block = T.licenceBlock(this.s);
+      result.setText(block ?? `${T.RIDGE.licence.name}: three inspections, with the dates given when you book.`);
+      const lic = this.button(c, 200, bottom, 300, 56, price ? `Book licence ($${price})` : 'Book licence (free)', () => {
+        result.setText(T.bookLicence(this.s));
+        saveGame(this.s);
+        this.refreshHud();
+        lic.setEnabled(false);
+      }, C.button, C.buttonEdge);
+      lic.setEnabled(open && !block && this.s.money >= price);
+    }
   }
 
   /** The wholesale grocer before you're certified: a short desk screen pointing to the county office. */
@@ -2635,49 +2868,10 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 350, top + 460 - 76, 260, 56, 'Got it', close);
   }
 
-  /** The lodge: Bea's tasting before you're a supplier, and her luxury market after. */
+  /** The lodge: Bea's desk until you're her supplier, then her market (with a button back to her desk). */
   private openLodge() {
-    const s = this.s;
-    if (T.lodgeSupplier(s)) return this.openMarket('cinderridge');
-    this.openLodgeDesk();
-  }
-
-  /** Bea's desk: what she asks for, as a checklist, with a Hand over button that works only when everything is ready at once. */
-  private openLodgeDesk(message = '') {
-    const s = this.s;
-    const l = T.RIDGE.lodge;
-    const open = T.isOpenAt(l, s.minutes);
-    const certified = !!T.hollisbend(s).certified;
-    if (open) {
-      Guide.mark(s, 'lodge_asked'); // sets off the "Bea's tasting" card, and keeps the ready mushrooms back in the basket
-      if (!T.cinderridge(s).asked) { T.cinderridge(s).asked = true; saveGame(s); }
-    }
-    const { c, close, top } = this.modal(l.name, open ? l.hello : `Closed right now. Open ${T.hoursOf(l)}.`, 520);
-    this.text(c, 190, top + 92, open ? l.gate.ask : 'The chairs are up and the kitchen is dark. Come back when Bea is in.', 15, C.tan, 580).fitLines(open ? 5 : 2, 13);
-    const list = this.text(c, 190, top + 208, T.gateChecklist(s), 16, C.cream, 580);
-    const result = this.text(c, 190, top + 352, message || (certified ? 'Everything goes over the counter at once, so this can take a while to gather. Your ready mushrooms are kept back in the basket.' : l.gate.needCertificate), 15, message ? C.amber : C.tan, 580).fitLines(3, 13);
-    void list;
-    const ready = T.gateReadyKinds(s).length >= l.gate.kinds;
-    const bottom = top + 520 - 76;
-    const give = this.button(c, 200, bottom, 300, 56, `Hand over ${l.gate.kinds} x ${l.gate.grams} g`, () => {
-      const r = T.deliverGate(s);
-      saveGame(s);
-      this.refreshHud();
-      close();
-      if (T.lodgeSupplier(s)) { this.openLodgeThanks(r); } else this.openLodgeDesk(r);
-    }, C.activity, C.activityEdge);
-    give.setEnabled(open && certified && ready);
-    this.button(c, 560, bottom, 200, 56, 'Leave', close);
-    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 238, 'portrait-bea').setDisplaySize(112, 112));
-  }
-
-  /** Bea's thank-you after the tasting, then on to the lodge market. */
-  private openLodgeThanks(text: string) {
-    const l = T.RIDGE.lodge;
-    const { c, close, top } = this.modal(l.name, 'A tasting to remember.', 360);
-    this.text(c, 190, top + 96, text, 16, C.tan, 580);
-    if (this.textures.exists('portrait-bea')) c.add(this.add.image(690, top + 215, 'portrait-bea').setDisplaySize(112, 112));
-    this.button(c, 350, top + 360 - 76, 260, 56, 'To the lodge market', () => { close(); this.openMarket('cinderridge'); });
+    if (T.lodgeSupplier(this.s) && this.s.towns?.cinderridge?.mineLease) return this.openMarket('cinderridge');
+    Ui.openLodgeDesk(this);
   }
 
   /** The trading post: the same stock as the general store (one-shop rule), open 7 to 18. */
@@ -2694,11 +2888,35 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /** The old mine entrance: boarded up for now (it opens in a later build). */
-  private openMine() {
-    const { c, close, top } = this.modal('The old mine', 'Cold air creeps out between the boards.', 300);
-    this.text(c, 190, top + 100, T.RIDGE.mine.note, 16, C.tan, 580);
-    this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
+  /** The old mine: boarded up until Bea has her truffles, then leased here, with a second expansion, the gallery. */
+  private openMine(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    const words = T.RIDGE.mine;
+    if (!s.towns?.cinderridge?.mineLease) {
+      const { c, close, top } = this.modal('The old mine', 'Cold air creeps out between the boards.', 300);
+      this.text(c, 190, top + 100, words.note, 16, C.tan, 580);
+      this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
+      return;
+    }
+    const leased = s.owned.includes('mine_lease');
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'mine');
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
+    this.shopPanel({
+      title: leased ? `${words.openTitle} · level ${level} of ${items.length}` : words.openTitle,
+      subtitle: leased ? words.openAbout : words.forSale,
+      groups: [{ label: 'The mine', items }], tab, page, message, canBuy: true,
+      buyWord: (i) => (i.id === 'mine_lease' ? 'Lease' : 'Build'),
+      ownedWord: () => 'Done',
+      reopen: (t, p, m) => this.openMine(t, p, m),
+      extra: {
+        label: 'Go in', enabled: leased, onPress: () => {
+          s.room = 'mine';
+          s.inside = 'mine';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
+    });
   }
 
   /** The old log yard behind the Fernhollow mill: co-op members can buy it and grow shiitake and pioppino on logs. */

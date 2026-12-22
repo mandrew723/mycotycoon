@@ -104,6 +104,11 @@ export class Button extends Phaser.GameObjects.Container {
     this.icon?.destroy();
     this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(ART_SCALE).setOrigin(0, 0.5);
     this.addAt(this.icon, this.getIndex(this.hit));
+    // A button with no words shows its picture in the middle.
+    if (!this.label.text) {
+      this.icon.setOrigin(0.5);
+      this.centredArt = true;
+    }
     this.fit();
     this.draw(false);
     return this;
@@ -135,6 +140,11 @@ export class Button extends Phaser.GameObjects.Container {
   /** Where the button sits on screen (used by the new-player guide to outline it). */
   area(): Phaser.Geom.Rectangle {
     return new Phaser.Geom.Rectangle(this.x, this.y, this.bw, this.bh);
+  }
+
+  /** False while the button is greyed out. */
+  get isEnabled(): boolean {
+    return this.enabledState;
   }
 
   /** The words on the button. */

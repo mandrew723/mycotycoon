@@ -5,7 +5,7 @@ import catalogData from '../data/catalog.json';
 import { ECON, derivedFrom, growableSpecies, room, species, speciesLock } from './growLogic';
 import { FORAGE, RARITY_LABEL, findConfig, forageState, speciesName } from './forage';
 import { lotValue, splitForOrder } from './economy';
-import { hoursLeft } from './melt';
+import { hoursLeft, meltText } from './melt';
 import type { GameState, Grade } from './types';
 
 interface CatalogConfig {
@@ -115,7 +115,7 @@ export function basketCards(s: GameState): BasketCard[] {
   const out: BasketCard[] = [...cards.values()].map(({ byGrade, meltsIn, ...c }) => ({
     ...c,
     grades: (Object.keys(byGrade) as Grade[]).sort().map((g) => `${g} ${byGrade[g]} g`).join(' · ')
-      + (meltsIn === undefined ? '' : meltsIn < 1 ? ' · melting!' : ` · melts in ${Math.floor(meltsIn)} h`),
+      + (meltsIn === undefined ? '' : ` · ${meltText(c.id, meltsIn)}`),
   }));
   // Finds that still need Wren: you can see them, but not what they are.
   const waiting = new Map<string, BasketCard>();

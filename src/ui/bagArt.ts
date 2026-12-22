@@ -23,11 +23,19 @@ export const SPECIES_SHEET: Record<string, string> = {
   cremini: 'cremini-stages',
   golden_oyster: 'golden-oyster-stages',
   chestnut: 'chestnut-stages',
+  enoki: 'enoki-stages',
+  nameko: 'nameko-stages',
 };
+/**
+ * How far (art pixels) to raise a mushroom picture, per frame, so its base sits where the others do.
+ * The enoki and nameko art (#105) was drawn low, which would hide the bottle they grow from.
+ */
+const LIFT: Record<string, number[]> = { enoki: [0, 6, 10, 10], nameko: [0, 4, 10, 10] };
 /** Every sheet the bags need: name, frame width, frame height. */
 export const PIXEL_SHEETS: [string, number, number][] = [
   ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
   ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60], ['chestnut-stages', 60, 60],
+  ['grow-bottles', 54, 60], ['enoki-stages', 60, 60], ['nameko-stages', 60, 60],
 ];
 
 /** Load any of the sheets above that aren't loaded yet. Call from a scene's preload. */
@@ -42,6 +50,8 @@ export interface BagLook {
   bagFrame: number;
   shroomKey?: string;
   shroomFrame?: number;
+  /** Art pixels to draw the mushroom picture higher than usual. */
+  shroomLift?: number;
   /** A colour for the mushroom picture; undefined = no tint. */
   shroomTint?: number;
   /** 'spot' = a small mold spot with a warning marker; 'lost' = mold all over a ruined bag. */
@@ -55,8 +65,8 @@ export interface BagLook {
 /** What to draw for a spot with something growing in it. roomId is the grow space the spot is in. */
 export function bagLook(g: Grow, roomId: string): BagLook {
   const sp = G.species(g.speciesId);
-  // The log yard grows on logs and the barn on compost trays, not bags
-  const bagKey = roomId.startsWith('logyard') ? 'grow-logs' : roomId.startsWith('barn') ? 'grow-trays' : 'grow-bags';
+  // The log yard grows on logs, the barn on compost trays and the mine in bottles, not bags
+  const bagKey = roomId.startsWith('logyard') ? 'grow-logs' : roomId.startsWith('barn') ? 'grow-trays' : roomId.startsWith('mine') ? 'grow-bottles' : 'grow-bags';
   const look: BagLook = { bagKey, bagFrame: BAG.open, overripe: false };
 
   if (g.stage === 'colonizing') {
@@ -91,6 +101,7 @@ export function bagLook(g: Grow, roomId: string): BagLook {
     look.overripe = overripe;
     look.shroomKey = SPECIES_SHEET[g.speciesId] ?? 'pearl-oyster-stages';
     look.shroomFrame = frame;
+    look.shroomLift = LIFT[g.speciesId]?.[frame];
     // Mushrooms without their own pictures yet borrow the pearl oyster's, tinted (chestnut: brown)
     const tint = SPECIES_SHEET[g.speciesId] ? undefined : sp.tint; // own art needs no tint
     if (!overripe && !wideOpen && g.quality < 65) look.shroomTint = 0xe6dfd0; // a little dull

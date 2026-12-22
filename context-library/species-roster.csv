@@ -13,23 +13,23 @@ button,White button / cremini / portobello,Agaricus bisporus,real,,uncommon,2,4,
 king_oyster,King oyster,Pleurotus eryngii,real,,uncommon,5,3,3,"Needs high CO2, breaks the oyster rules",GUESS,
 chestnut,Chestnut,Pholiota adiposa,real,,uncommon,3,2,3,Cafe favorite; first steady contract,GUESS,
 pioppino,Pioppino,Cyclocybe aegerita,real,,uncommon,3,2,3,Italian chefs order it by name,GUESS,
-nameko,Nameko,Pholiota microspora,real,,uncommon,4,3,3,"Slimy; some customers refuse, some pay extra",GUESS,HELD for Cinder Ridge
+nameko,Nameko,Pholiota microspora,real,,uncommon,4,3,3,"Slimy; some customers refuse, some pay extra",GUESS,"Cinder Ridge mine (grown, v0.53)"
 beech,Beech (shimeji),Hypsizygus tessellatus,real,,uncommon,3,3,3,Ties up a shelf ~3 months,GUESS,
 chicken_of_the_woods,Chicken of the woods,Laetiporus sulphureus,real,,uncommon,2,4,3,"Easy to find, hard to grow",GUESS,Cabin woods
 hedgehog,Hedgehog,Hydnum repandum,real,,uncommon,3,x,3,Beginner forage-only find,GUESS,"Cabin woods, mossy woods"
 maitake,Maitake (hen of the woods),Grifola frondosa,real,,rare,3,4,4,Returns to the same tree every year,GUESS,Hollis Bend oak every 28 days
-enoki,Enoki,Flammulina velutipes,real,,rare,3,3,3,Wild form looks nothing like store form,GUESS,HELD for Cinder Ridge
+enoki,Enoki,Flammulina velutipes,real,,rare,3,3,3,Wild form looks nothing like store form,GUESS,"Cinder Ridge mine (grown, v0.53)"
 reishi,Reishi,Ganoderma lucidum,real,,rare,3,3,4,Non-food; antlers vs shelves; no health claims,GUESS,"HELD (Sulfur Springs, medicinal stage)"
 cauliflower,Cauliflower mushroom,Sparassis crispa,real,,rare,4,4,4,Multi-kilo jackpot find,GUESS,Fernhollow (v0.43)
-porcini,Porcini,Boletus edulis,real,,rare,3,x,4,Forage-only; dries well,GUESS,HELD for Cinder Ridge (pines)
+porcini,Porcini,Boletus edulis,real,,rare,3,x,4,Forage-only; dries well,GUESS,"Pine woods, Cinder Ridge (v0.53)"
 chanterelle,Chanterelle,Cantharellus spp.,real,,rare,3,x,4,Signature forage find; toxic look-alike,GUESS,Mossy woods (rare in cabin woods)
 black_trumpet,Black trumpet,Craterellus cornucopioides,real,,rare,4,x,4,Nearly invisible on leaf litter,GUESS,Fernhollow (v0.43)
 lobster,Lobster mushroom,Hypomyces lactifluorum,real,,rare,3,x,4,A mold wearing a mushroom,GUESS,Saltmere (v0.43)
 cordyceps,Orange cordyceps,Cordyceps militaris,real,,rare,5,4,4,Grows in jars under light; no health claims,GUESS,HELD (medicinal stage)
-morel,Morel,Morchella spp.,real,,epic,4,5,5,Spring and after-fire seasons; master project,GUESS,HELD for Cinder Ridge
-black_truffle,Black truffle,Tuber melanosporum,real,,epic,5,5,5,Orchard takes 5-10 years; truffle dog,GUESS,RESERVED for Cinder Ridge (truffle orchard, found with a pig; design thread)
+morel,Morel,Morchella spp.,real,,epic,4,5,5,Spring and after-fire seasons; master project,GUESS,Burned ridge after rain (v0.53)
+black_truffle,Black truffle,Tuber melanosporum,real,,epic,5,5,5,Orchard takes 5-10 years; truffle dog,DECIDED,Cinder Ridge truffle orchard (rake or pig)
 matsutake,Matsutake,Tricholoma matsutake,real,,epic,5,x,5,Forage-only luxury gift,GUESS,HELD for Larchmere
-white_truffle,White truffle,Tuber magnatum,real,,legendary,5,x,5,The one real legend; auction only,GUESS,RESERVED for Cinder Ridge (truffle orchard, found with a pig; design thread)
+white_truffle,White truffle,Tuber magnatum,real,,legendary,5,x,5,The one real legend; auction only,DECIDED,Cinder Ridge truffle orchard (rake or pig)
 bleeding_tooth,Bleeding tooth,Hydnellum peckii,curiosity,,rare,4,x,3,Oozes red droplets; collectors,GUESS,Fernhollow (v0.43)
 jack_o_lantern,Jack-o'-lantern,Omphalotus spp.,curiosity,,uncommon,2,x,2,TOXIC chanterelle look-alike; glows,GUESS,"Cabin woods, mossy woods"
 devils_fingers,Devil's fingers,Clathrus archeri,curiosity,,rare,4,x,3,Hatches from an egg; smells of rot,GUESS,Hollis Bend (v0.43)
@@ -51,7 +51,7 @@ sir_bramblecap,Sir Bramblecap,,fantastical,king_oyster,rare,4,3,3,Shields its ba
 glowcap_tuesday,Glowcap Tuesday,,fantastical,enoki,rare,4,3,4,Fruits only on Tuesdays; glows,BENCH,
 shroomba,Shroomba,,fantastical,beech,rare,4,3,3,Wanders its tub cleaning mold,BENCH,
 morel_support,Morel Support,,fantastical,morel,rare,4,4,3,Boosts neighboring batches,BENCH,
-captain_pinchworth,Captain Pinchworth,,fantastical,lobster,rare,3,x,4,"Converts others, doubling value",GUESS,
+captain_pinchworth,Captain Pinchworth,,fantastical,lobster,rare,3,x,4,"Converts others, doubling value",GUESS,Saltmere (v0.53)
 henry_the_eighth,Hen-ry the Eighth,,fantastical,maitake,rare,3,4,4,Fuses with neighboring batches,BENCH,
 chanterelle_o_mine,Chanterelle-o-Mine,,fantastical,chanterelle,rare,4,x,4,Near mine shafts; sometimes gold,BENCH,
 toot_toot_trumpet,Toot Toot Trumpet,,fantastical,black_trumpet,rare,4,x,4,Found by sound,BENCH,
@@ -61,6 +61,9 @@ moldfather,The Moldfather,,fantastical,reishi,epic,5,5,4,Thrives on contaminated
 chanterhell,Chanterhell,,fantastical,chanterelle,epic,5,5,5,Needs a very hot room,BENCH,
 matsu_take_my_money,Matsu-take-my-money,,fantastical,matsutake,epic,5,x,5,Live mini-auction,BENCH,
 truffle_shuffle,Truffle Shuffle,,fantastical,black_truffle,epic,5,5,5,Moves underground; dog needed,BENCH,
-old_mother_mossy,Old Mother Mossy,,fantastical,morel,legendary,5,x,5,Triggers a fortune event,GUESS,
+old_mother_mossy,Old Mother Mossy,,fantastical,morel,legendary,5,x,5,Triggers a fortune event,GUESS,Burned ridge after rain (v0.53)
 myco_jagger,Myco Jagger,,fantastical,pearl_oyster,legendary,5,5,5,Fruits only with music,BENCH,
 humongous_fungus,The Humongous Fungus,Armillaria (inspired by),fantastical,(honey fungus),legendary,5,x,5,Reveals every secret spot,GUESS,
+oregon_white_truffle,Oregon white truffle,Tuber oregonense,real,,rare,4,x,4,Under young Douglas fir; rake or pig,DECIDED,Cinder Ridge fir pasture (rake or pig)
+oregon_black_truffle,Oregon black truffle,Leucangium carthusianum,real,,rare,4,x,4,Under young Douglas fir; rake or pig,DECIDED,Cinder Ridge fir pasture (rake or pig)
+false_morel,False morel,Gyromitra esculenta,curiosity,,uncommon,3,x,x,Poisonous morel look-alike,GUESS,Burned ridge after rain (v0.53)

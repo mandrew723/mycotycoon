@@ -119,10 +119,11 @@ export interface ShopItem {
   icon?: string; // a ui-icons picture (e.g. 'notebook') for items with no mushroom picture
   art?: string; // a picture of its own in public/assets/pixel (e.g. 'item-field-guide'); used before 'icon'
   hideWhenOwned?: boolean; // leaves the shop lists once owned (the second shelf spot, which new games start with)
-  kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn'; // spawn: grain spawn for home-made bags, sold like kits
+  kind: 'kit' | 'gear' | 'slot' | 'guide' | 'spawn' | 'feed'; // feed: pig feed, bought by the scoop. spawn: grain spawn for home-made bags, sold like kits
   speciesId?: string;
   humidityDropFactor?: number;
   addsSpots?: number; // shelf spots a 'slot' item adds
+  alsoRooms?: string[]; // a 'slot' item that opens more than one rack adds 'addsSpots' to each of these too (the mine gallery)
   requires?: string; // id of an item you must own before you can buy this one
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
@@ -148,6 +149,7 @@ export interface RoomConfig {
   cols: number;
   dryFactor: number;
   cleanMinutes: number;
+  steadyF?: number; // weather never reaches this space: it stays this warm, and air and damp change at the everyday rate (the mine)
   warmthF?: number; // degrees F this space runs warmer than the weather outside (the barn), for heat bonuses
   spread?: { mode: 'neighbours' | 'room'; neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
 }
@@ -180,7 +182,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
-  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn'; // the building you walked into; Go outside always leaves through its door
+  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;
@@ -191,12 +193,13 @@ export interface GameState {
   oddJobDay?: number; // the day of the last odd job
   oddJobsToday?: number;
   forecast: DayWeather[]; // today first, then the next 6 days
+  yesterdayWeather?: string; // what yesterday's weather was (morels come up the morning after rain)
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
-  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; zoneSpots?: Record<string, [number, number][]>; sinceUncommon: number; sinceRare: number };
-  finds?: { id: string; grams: number; day: number; misses?: number }[]; // picked in the woods, waiting for the expert
+  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; zoneSpots?: Record<string, [number, number][]>; sinceUncommon: number; sinceRare: number; fairLuck?: Record<string, number> }; // fairLuck: picks in each patch without its made-up mushroom
+  finds?: { id: string; grams: number; day: number; misses?: number; grade?: Grade }[]; // grade: truffles keep theirs until Wren has looked // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)
   wrenVisits?: Record<string, number>; // times you've brought each wild species to Wren (several in one visit count once)
@@ -211,7 +214,7 @@ export interface GameState {
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
   catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -222,7 +225,8 @@ export interface GameState {
   // Wandering townsfolk (see src/game/townsfolk.ts): who you've talked to today, so each person gives one hint a day. Optional so older saves still load.
   talked?: { day: number; ids: string[] };
   // The new-player guide (see src/game/guide.ts). Saves from before it existed get one when they load (see seed() in guide.ts).
-  guide?: { done: string[]; off?: boolean; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
+  // tour: the first-bag tour (src/game/bagTour.ts). Only games started since it was built have it.
+  guide?: { done: string[]; off?: boolean; tour?: 'waiting' | 'on' | 'done'; log?: { id: string; day: number }[] }; // log: every card shown, for the Mycopedia's Journey tab
   // Home-made bags (see src/game/homemade.ts). Optional so older saves still load.
   supplies?: { straw: number; strawBags: number; heap: number; heapTurned?: boolean; coffee?: number; compost: number; spawn: Record<string, number>; compostSold?: { day: number; dell: number; coop: number } };
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
@@ -234,8 +238,48 @@ export interface GameState {
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
+  truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
+}
+
+/** The county restaurant licence Bea asks for: three announced inspections (src/game/towns.ts). */
+export interface Licence {
+  paid?: boolean; // the fee is paid once; a failed series is booked again for free
+  visits?: number[]; // the days of the inspections still to come
+  warned?: number; // the visit day whose heads-up has been given
+  retryDay?: number; // after a failed visit: the first day you can book again
+  passed?: boolean; // licensed for good
+}
+
+export interface TruffleSpot { x: number; y: number; species?: string; day?: number; dugUntil?: number } // species: a ripe truffle, and the day it ripened
+
+export interface Pig {
+  id: number;
+  name: string;
+  place: string; // 'barn' or a grove id
+  arrivesDay: number;
+  trained: number; // training days done
+  lastTrained?: number;
+  fedDay?: number;
+  move?: { to: string; day: number }; // waiting for Dell's trailer
+  hunts?: { day: number; finds: number };
+  rested?: boolean; // has slept at home, waiting to reach a pen
+  restedUntil?: number; // last day of the rested bonus
+}
+
+export interface TruffleState {
+  seen?: boolean; // you've walked into a grove
+  spots?: Partial<Record<'firpasture' | 'orchard', TruffleSpot[]>>;
+  barn?: number; // level of the home barn (0 = not built)
+  feed?: number; // scoops of pig feed in the bin at home
+  pigs?: Pig[];
+  pens?: ('firpasture' | 'orchard')[];
+  trough?: Partial<Record<'firpasture' | 'orchard', number>>;
+  raked?: number;
+  pigFinds?: number;
+  white?: boolean; // you've dug a white truffle
+  named?: boolean; // you've picked a pig's name
 }
 
 /** Gus's weekly contract at the Hollis Bend grocer: so many crates of one mushroom by Saturday. */

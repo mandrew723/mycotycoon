@@ -59,6 +59,8 @@ export function reviseForecast(s: GameState): string | null {
 
 /** Makes sure there are 7 days of forecast starting today (fills in new days, drops past ones). */
 export function updateForecast(s: GameState) {
+  const past = s.forecast?.find((d) => d.day === s.day - 1);
+  if (past) s.yesterdayWeather = past.type;
   s.forecast = (s.forecast ?? []).filter((d) => d.day >= s.day);
   while (s.forecast.length < FORECAST_DAYS) {
     const last = s.forecast[s.forecast.length - 1];

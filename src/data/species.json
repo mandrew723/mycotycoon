@@ -469,5 +469,43 @@
       "babies": "Little lemon-yellow clusters are bursting out of the bag.",
       "ready": "Bright golden clusters, full-sized: ready to harvest! They spoil fast, so plan to sell them the same day."
     }
+  },
+  "enoki": {
+    "name": "Enoki",
+    "flavor": "Long white stems and tiny caps, crisp and sweet.",
+    "kitName": "Enoki bottle",
+    "needs": "Only grows in the old mine, where it is cold and dark all year. Slow to start.",
+    "rooms": ["mine", "mine2", "mine3"],
+    "colonizeDays": 10,
+    "pinDays": 3,
+    "fruitDays": 4,
+    "restDays": 3,
+    "flushes": 2,
+    "baseYieldGrams": 400,
+    "flushYield": [1, 0.7],
+    "humidity": {"afterOpening": 80, "nightlyDrop": 25, "mistAmount": 10, "goodMin": 70, "tooWet": 100, "hourlyDrop": 3},
+    "freshAir": {"afterOpening": 70, "nightlyDrop": 35, "goodMin": 45, "fanHumidityCost": 4, "fanAmount": 15, "hourlyDrop": 3},
+    "penalties": {"dry": 20, "wet": 10, "stuffy": 15, "qualityFloor": 20, "hoursBeforeDamage": 3, "hoursBeforeWetDamage": 2},
+    "harvest": {"earlyFactor": 0.5, "gettingOldFactor": 0.75, "overripeFactor": 0.5, "gradeA": 85, "gradeB": 65},
+    "stageText": {"babies": "A tight bundle of thin white stems is pushing up out of the bottle.", "ready": "A tall spray of long white stems with tiny caps: ready to cut!"}
+  },
+  "nameko": {
+    "name": "Nameko",
+    "flavor": "Little amber caps in a glossy coat. Slippery and nutty.",
+    "kitName": "Nameko bottle",
+    "needs": "Only grows in the old mine, where it is cold and damp. Three harvests.",
+    "rooms": ["mine", "mine2", "mine3"],
+    "colonizeDays": 8,
+    "pinDays": 2,
+    "fruitDays": 3,
+    "restDays": 3,
+    "flushes": 3,
+    "baseYieldGrams": 350,
+    "flushYield": [1, 0.8, 0.6],
+    "humidity": {"afterOpening": 80, "nightlyDrop": 25, "mistAmount": 10, "goodMin": 70, "tooWet": 100, "hourlyDrop": 3},
+    "freshAir": {"afterOpening": 70, "nightlyDrop": 35, "goodMin": 45, "fanHumidityCost": 4, "fanAmount": 15, "hourlyDrop": 3},
+    "penalties": {"dry": 20, "wet": 10, "stuffy": 15, "qualityFloor": 20, "hoursBeforeDamage": 3, "hoursBeforeWetDamage": 2},
+    "harvest": {"earlyFactor": 0.5, "gettingOldFactor": 0.75, "overripeFactor": 0.5, "gradeA": 85, "gradeB": 65},
+    "stageText": {"babies": "Tiny orange beads are crowding the mouth of the bottle.", "ready": "Glossy amber caps in a thick cluster: ready to harvest!"}
   }
 }

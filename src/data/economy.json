@@ -4,6 +4,8 @@
   "startingKits": 1,
   "storeKitsAfterHomemade": 3,
   "prices": {
+    "enoki": { "perHundredGrams": 10 },
+    "nameko": { "perHundredGrams": 14 },
     "pearl_oyster": {
       "perHundredGrams": 11
     },
@@ -54,6 +56,8 @@
     "closeHour": 18
   },
   "shop": [
+    { "id": "truffle_rake", "hideWhenOwned": true, "name": "Truffle rake", "price": 40, "kind": "gear", "icon": "harvest", "description": "Rake under the trees below Cinder Ridge to turn up truffles. A pig finds far more." },
+    { "id": "pig_feed", "name": "Pig feed", "price": 3, "kind": "feed", "icon": "basket", "description": "One scoop feeds one pig for a day. No feed just means no hunting." },
     {
       "id": "pearl_kit",
       "name": "Pearl oyster grow kit",
@@ -1006,7 +1010,14 @@
       "speciesId": "golden_oyster",
       "requires": "guide_golden_oyster",
       "description": "Grain spawn for golden oysters. Mix it with a straw bag to start a home-made bag."
-    }
+    },
+    {"id": "mine_lease", "name": "Mine tunnel lease", "price": 2000, "kind": "slot", "soldAt": "mine", "room": "mine", "addsSpots": 8, "description": "The county's lease, paid once: the front tunnel of the old mine, with one rack of 8 bottles. Cold and steady all year."},
+    {"id": "mine_gallery", "name": "The gallery", "price": 3000, "kind": "slot", "soldAt": "mine", "room": "mine2", "alsoRooms": ["mine3"], "addsSpots": 8, "requires": "mine_lease", "townLevel": 2, "description": "Shore up the wide gallery behind the tunnel: two more racks of 8 bottles."},
+    {"id": "guide_enoki", "name": "Enoki growing notes", "price": 90, "kind": "guide", "speciesId": "enoki", "requires": "mine_lease", "description": "Teaches you enoki, grown in bottles in the mine. Slow to start, then two good cuts."},
+    {"id": "enoki_kit", "name": "Enoki bottle", "price": 14, "kind": "kit", "speciesId": "enoki", "requires": "guide_enoki", "description": "A bottle of enoki spawn for the mine. About 10 days to start, then two harvests of 400 g."},
+    {"id": "guide_nameko", "name": "Nameko growing notes", "price": 110, "kind": "guide", "speciesId": "nameko", "requires": "mine_lease", "description": "Teaches you nameko, grown in bottles in the mine. Three harvests of glossy amber caps."},
+    {"id": "nameko_kit", "name": "Nameko bottle", "price": 16, "kind": "kit", "speciesId": "nameko", "requires": "guide_nameko", "description": "A bottle of nameko spawn for the mine. About 8 days to start, then three harvests of 350 g."},
+    {"id": "mine_fan", "name": "Cold-room fan", "price": 180, "perExtraRoom": 105, "kind": "gear", "room": "mine", "rooms": ["mine", "mine2", "mine3"], "requires": "mine_lease", "alsoRequires": ["shed_roof"], "autoFreshAir": {"turnOnBelow": 5, "fillTo": 30, "humidityCost": 1}, "description": "A quiet fan made for cold rooms, fitted to the tunnel. Each gallery rack needs an add-on."}
   ],
   "oddJobs": {
     "hours": 4,

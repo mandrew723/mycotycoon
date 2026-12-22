@@ -491,9 +491,9 @@
   "lodge": {
    "rule": "The ridge road is open but you aren't Bea's supplier yet.",
    "lines": [
-    "Bea at the lodge up the mountain tastes three different mushrooms before she buys from anyone. All the best grade, all at once.",
-    "Folks say Bea wants a proper tasting: three kinds, the finest you've got, and a clean bill of health from the county.",
-    "The lodge chef asks for variety. One mushroom is a snack to her, three is a menu.",
+    "Bea at the lodge up the mountain wants five kinds of mushroom before she buys from anyone. All the best grade, all at once.",
+    "Folks say Bea wants the county's restaurant licence on your wall before she'll look in your basket.",
+    "The lodge chef asks for variety, and at least one of them picked wild. She can tell the difference.",
     "Bea won't touch a supplier without the county's food-safety paper. Rules are rules, even for a mountain.",
     "Rare finds make Bea's eyes light up. Everything else, she'll grade like a judge."
    ]
@@ -517,7 +517,7 @@
    ],
    "byTown": {
     "cinderridge": [
-     "The old mine has been shut up since the ore ran out. Boards across the door and a cold breath coming through. Bea says that's the best kind of place for mushrooms.",
+     "The old mine sat shut for years after the ore ran out. It's as cold as a cellar in there. Bea says that's the best kind of place for mushrooms.",
      "Down in the foothills there are trees that grow right over something buried. Oregon firs on old pasture, and oaks somebody planted decades ago. Folks say truffles.",
      "You'd want a rake to start with, if you went looking under those trees. And a pig, if you were serious."
     ],
@@ -777,6 +777,6 @@
    ]
   }
  },
- "_readme2": "Reactions (added 20 Dec): lines in 'story' pools that match how your game is going right now. 'lines' = anyone can say it, 'byTown' = only that town's people, 'people' = only that person (voice lines). Reaction lines count 'reactWeight' times over in the story pool, so progress is noticed. The rule for each kind is in src/game/townsfolk.ts (reactionApplies). Never put a number or a game word in a line. CINDER RIDGE (21 Dec, step 1): two new people (Old Hank, Wilda) stroll the mountain town (their pictures are the last two rows of map-folk.png: stand-in colours until art arrives). New hint kinds: 'lodge' (you can reach Cinder Ridge but aren't Bea's supplier yet), 'audit' (an auditor is due within days, or a buyer has stopped buying), 'ridgeLore' (once the road is open: the old mine, the truffles under the trees, pigs on the Pruitt farm; 'byTown' picks the lines for the town you're in, 'lines' for everywhere else) and a new 'nextGate' step (the rockslide: deliver Gus's contracts) that follows the certificate. Words stay free of numbers and game words.",
+ "_readme2": "Reactions (added 20 Dec): lines in 'story' pools that match how your game is going right now. 'lines' = anyone can say it, 'byTown' = only that town's people, 'people' = only that person (voice lines). Reaction lines count 'reactWeight' times over in the story pool, so progress is noticed. The rule for each kind is in src/game/townsfolk.ts (reactionApplies). Never put a number or a game word in a line. CINDER RIDGE (22 Dec: Bea's asks changed, Q-80) (21 Dec, step 1): two new people (Old Hank, Wilda) stroll the mountain town (their pictures are the last two rows of map-folk.png: stand-in colours until art arrives). New hint kinds: 'lodge' (you can reach Cinder Ridge but aren't Bea's supplier yet), 'audit' (an auditor is due within days, or a buyer has stopped buying), 'ridgeLore' (once the road is open: the old mine, the truffles under the trees, pigs on the Pruitt farm; 'byTown' picks the lines for the town you're in, 'lines' for everywhere else) and a new 'nextGate' step (the rockslide: deliver Gus's contracts) that follows the certificate. Words stay free of numbers and game words.",
  "reactWeight": 3
 }

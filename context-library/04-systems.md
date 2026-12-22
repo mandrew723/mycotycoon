@@ -145,7 +145,7 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 - **Currency:** ❓ Q-15 Just money, or also something like reputation/stars?
 - **Economy balance pass 🔒 LATER:** Andrew wants a proper economic analysis at some point; current numbers are good for now (2 Dec).
 - 🟡 **Orders (built 14 Dec, PR #10, waiting for playtest).** After your first sale, Marge at the market places an order: first **300 g of grade A pearl oyster by Saturday, paying double** (✅ from the approved plan). Later orders ask for blue oyster and lion's mane once you own their guides, then repeat at random, 2 days apart. ✅ Andrew, 20 Dec: Marge asks at her market stall, but you hand orders in at **Marge's cottage** (the blue house by the harbour in Port Bellows, any time of day), never at a market: orders go to the person's house or restaurant. Sell all keeps the order's share back. Missing one costs nothing for now (see Q-34). Days now have weekday names; day 1 is a Monday. Words and numbers in `src/data/orders.json`.
-- **Visiting stall ✅ (Andrew, 21 Dec, Q-75; game v0.48.0, 🟡 names, prices, and effects).** In the Port Bellows market's buy list, beside the hay, a different seller comes each day, taking turns: **coffee grounds** (Ada, $3; the next home-made bag is ready 1 day sooner; keep up to 3), a **hand-painted sign** (Theo, $6; for the rest of today the market buys 50% more of each mushroom at full price), and a **mystery spawn jar** (Fitch, $3; grain spawn for an oyster you've grown or found, 1 in 4 chance of two bags; one a day). Coffee only saves time and compost only adds harvest size, so they don't compete. Each stall window says what comes tomorrow. Words and numbers in `src/data/stall.json`.
+- **Visiting stall ✅ (Andrew, 21 Dec, Q-75; game v0.48.0, 🟡 names, prices, and effects).** In the Port Bellows market's buy list, beside the hay, a different seller comes each day, taking turns: **coffee grounds** (Ada, $3; the next home-made bag is ready 1 day sooner; keep up to 3), a **hand-painted sign** (Theo, $6; advertising for one day: for the rest of today the market buys 20% more of each mushroom at full price, the same share at every town level (✅ Andrew, 22 Dec; was 50%). The shop list, purchase message, and market screen say it plainly, with no percentage), and a **mystery spawn jar** (Fitch, $3; grain spawn for an oyster you've grown or found, 1 in 4 chance of two bags; one a day). Coffee only saves time and compost only adds harvest size, so they don't compete. Each stall window says what comes tomorrow. Words and numbers in `src/data/stall.json`.
 - **Later 🔒:** electricity, rent, wages, restaurants, subscriptions, shops, wholesale, dried products, orders and contracts ("Chef Rosa wants 3 kg of lion's mane by Friday"). 🟡 Avoid medicinal/health claims on products.
 
 ## 4.5b The walkable map (first version built 🟡, pending playtest)
@@ -312,3 +312,24 @@ The road to each next town is blocked just past its signpost until you have its 
 - Job board: 6 pickers, 6 cleaners (`staff.json`), shown 4 per page.
 - Map: map.json widened to 150 columns; Cinder Ridge at columns 110-149; signpost mini map spaced Fernhollow, Hollis Bend, Cinder Ridge.
 - Not yet: mine tunnel, morels, porcini, enoki, nameko (step 2); truffles, pigs, barn, oil (step 3).
+
+## 4.5m Cinder Ridge: Bea's trust, truffles, and pigs ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
+- **Bea's trust** is three stages shown at the lodge. Stage 1: restaurant licence ($1,200; inspections 3, 6, and 9 days after booking; each announced 2 days ahead; any mold fails, rebook free after 7 days) plus one delivery of 5 grade A kinds, 1 kg each, one kind wild. Stage 2: 500 g grade A truffles, 2 kinds. Stage 3: listed, not built.
+- **Groves:** fir pasture (Oregon white and black) and truffle orchard (black, rare white). 8 spots each, about 15% a day to ripen, rot after 7 days.
+- **Rake** ($40): 30 minutes, 35% chance, half come up unripe; never better than grade B.
+- **Home barn** ($1,200, 2 stalls; $1,500 for 4). **Piglet** $250 from the Pruitts, 5 training days, name picked from a list. **Feed** $3 a scoop at the general store. No feed only means no hunting.
+- **Pens** $300 per grove. Dell's trailer $35 plus 7 scoops of feed.
+- **Hunt:** 3 finds a day; 2.5 seconds to tap Dig, or the pig eats the truffle and that spot rests 10 days. Pig truffles are grade A.
+- **Selling:** truffles keep about 5 days at full price. White truffles sell only to Bea, any time.
+- **Choices made in the build, change if wrong:** stage 2 accepts both kinds from one grove; Wren's first check teaches a truffle (no ID puzzle); the mine stays shut and says so.
+- All numbers live in `src/data/truffles.json` and `src/data/towns.json`.
+- **Rested pig (✅ Andrew, 22 Dec; 🟡 numbers):** a trained pig that has slept a night in the home barn finds 4 a day, not 3, for 5 days, counted from the day she reaches a pen (a pig going up straight from training counts as rested). A bonus only; nothing happens if she stays in the pen. Shown on her card at the pen and the barn.
+
+
+## 4.5n Cinder Ridge: the old mine and the ridge's wild finds ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
+- **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation.
+- **Climate:** always 50°F, and the weather never changes how fast bottles dry or go stale. Mold spreads along a rack (25%).
+- **Enoki** (mine only): 10 + 3 + 4 days, 2 harvests of 400 g, $10 per 100 g. Notes $90, bottle $14. **Nameko:** 8 + 2 + 3 days, 3 harvests of 350 g, $14 per 100 g. Notes $110, bottle $16. Sold at stores.
+- Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
+- **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
+- **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.

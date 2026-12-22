@@ -6,8 +6,9 @@ import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { popupOpen, showPopup } from './PopupScene';
-import { showGuide } from './GuideScene';
+import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
+import { TOUR_PLACE, tourOn, tourStep } from '../game/bagTour';
 import { playChore } from './MiniGameScene';
 import { showCards, showMycopedia } from './CardsScene';
 import * as Goals from '../game/goals';
@@ -20,7 +21,7 @@ import * as Staff from '../game/staff';
 import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
-import { ART_SCALE as PX, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { ART_SCALE as PX, CARE_ICON, ICON, UI, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 
 // The grow screen. The room picture (480x270 pixel art, drawn 2x) fills the whole screen, and each
 // bag carries its own controls: humidity and fresh-air bars along its bottom, Mist and Fan in its top
@@ -35,7 +36,7 @@ interface KitCard {
   goHome: (compost: boolean) => string;
 }
 
-const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack', 'mine-rack'];
 /**
  * Where bags stand in each kind of grow space, in screen pixels (the art is drawn 2x, so screen = art x 2).
  * 'xs' are the bag centres along a shelf, 'shelves' the y of each shelf top the bags stand on.
@@ -47,10 +48,11 @@ const LAYOUT: Record<string, { art: string; xs: number[]; shelves: number[] }> =
   rack: { art: 'shed-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   logs: { art: 'logyard-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   barn: { art: 'barn-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
+  mine: { art: 'mine-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
 };
 /** Grow spaces drawn with a rack picture: everything outside the cabin (the net loft borrows the shed's until it has its own). */
 const isRack = (roomId: string) => !G.isCabinRoom(roomId);
-const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : isRack(roomId) ? 'rack' : roomId.startsWith('tent') ? 'tent' : 'shelf'];
+const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('mine') ? 'mine' : roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : isRack(roomId) ? 'rack' : roomId.startsWith('tent') ? 'tent' : 'shelf'];
 /** Where the cabin shelf's bags go when you own fewer than four spots. */
 const SHELF_X: Record<number, number[]> = { 1: [576], 2: [480, 680], 3: [400, 576, 752], 4: [320, 480, 640, 800] };
 /** The most bags any one grow space shows at once (two rows of four). */
@@ -128,10 +130,10 @@ export class GrowScene extends Phaser.Scene {
 
   create() {
     // Keep pixel art crisp when scaled up (no blurring), without affecting text.
-    crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
+    crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons', 'ui-care']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
-    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : 'cabin';
+    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : r0.startsWith('mine') ? 'mine' : 'cabin';
     // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
     if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
     this.reveal = undefined;
@@ -172,10 +174,10 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge, ICON.mist).setDepth(4);
+      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.mist);
       slot.mist.repeatGapMs = 60;
       slot.mist.padTap(CARE_PAD);
-      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge, ICON.fan).setDepth(4);
+      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.fan);
       slot.fan.repeatGapMs = 60;
       slot.fan.padTap(CARE_PAD);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
@@ -260,6 +262,18 @@ export class GrowScene extends Phaser.Scene {
         if (!point) return undefined;
         return point === 'mycopedia' ? this.goalsBtn.area() : this.outsideBtn.area();
     }
+  }
+
+  /** For the first-bag tour: the one thing to tap right now, or where to walk. */
+  tourSpot(): TourSpot {
+    const step = tourStep(this.s);
+    if (this.overlay) return overlaySpot(this.overlay, TOUR_BUTTONS[step] ?? []);
+    if (step === 'prep') return { moment: 'activities', rect: this.activitiesBtn.area() };
+    if (step === 'plant') {
+      const plus = this.slots.find((sl) => sl.action.visible && sl.action.caption() === '+');
+      return { moment: 'spot', rect: plus?.action.area() };
+    }
+    return { moment: 'walk', walkTo: TOUR_PLACE[step] };
   }
 
   guideBusy(): boolean {
@@ -412,7 +426,7 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = isRack(roomId);
     const twoRows = roomId.startsWith('tent') || inRack;
-    this.placeText.setText(roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
+    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -432,7 +446,7 @@ export class GrowScene extends Phaser.Scene {
     const night = s.minutes >= 19 * 60;
     const lay = layoutFor(roomId);
     this.bg.setTexture(lay.art === 'shelf-room-day' && night ? 'shelf-room-night' : lay.art)
-      .setTint(lay.art !== 'shelf-room-day' && night ? 0x9088a8 : 0xffffff);
+      .setTint(lay.art !== 'shelf-room-day' && lay.art !== 'mine-rack' && night ? 0x9088a8 : 0xffffff);
     this.drawSpace(roomId);
     this.drawHelpers(roomId);
 
@@ -659,7 +673,7 @@ export class GrowScene extends Phaser.Scene {
 
     // Mushrooms growing out of the cut in the bag
     if (look.shroomKey !== undefined) {
-      shroom.setTexture(look.shroomKey, look.shroomFrame).setPosition(x, top + 50).setVisible(true);
+      shroom.setTexture(look.shroomKey, look.shroomFrame).setPosition(x, top + 50 - (look.shroomLift ?? 0) * PX).setVisible(true);
       if (look.shroomTint !== undefined) shroom.setTint(look.shroomTint); else shroom.clearTint();
       if (look.overripe) a.fillStyle(0xffffff, 0.6).fillRect(x - 60, baseY - 4, 120, 4); // spore dust
     }
@@ -699,6 +713,7 @@ export class GrowScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (this.overlay || popupOpen(this)) return; // the clock stops while a report or panel is open
+    if (tourOn(this.s)) return; // the first-bag tour stops the clock
     const t = this.clock.tick(this.s, delta);
     if (!t.moved) return;
     if (t.bedtime) {
@@ -751,7 +766,7 @@ export class GrowScene extends Phaser.Scene {
     // You leave through the door you came in, even after switching to another building's tab
     // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : 'cabin');
+    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : r.startsWith('mine') ? 'mine' : 'cabin');
     this.scene.start('Map', { state: this.s, at });
   }
 
@@ -948,12 +963,12 @@ export class GrowScene extends Phaser.Scene {
       const bh = compact ? 30 : 36;
       let by = y + ch - 8 - bh;
       if (k.home > 0) {
-        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge));
+        c.add(new Button(this, x + 8, by, cw - 16, bh, `Home-made ×${k.home}`, () => start(() => k.goHome(mix)), C.plain, C.plainEdge).setData('tour', 'home'));
         by -= bh + 4;
       }
       if (k.store > 0) c.add(new Button(this, x + 8, by, cw - 16, bh, `Store kit ×${k.store}`, () => start(() => k.goStore(mix)), C.button, C.buttonEdge));
     });
-    c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 480 - 100, top + h - 62, 200, 48, 'Back', close, C.plain, C.plainEdge).setData('tour', 'back'));
     // Rich compost (Andrew, 21 Dec): always in view. With compost you can switch it on or off for the next grow;
     // without, a line says how to get some. Mushroom-by-mushroom amounts come from homemade.json.
     const ids = cards.map((k) => k.id);
@@ -1028,13 +1043,13 @@ export class GrowScene extends Phaser.Scene {
           if (bedtime) this.doSleep('Midnight. You get home exhausted and fall straight into bed.');
         });
       }, C.plain, C.plainEdge);
-      b.setEnabled(a.hours <= left && !blocked);
+      b.setEnabled(a.hours <= left && !blocked).setData('tour', a.id);
       c.add(b);
     });
     // An auditor is on the way: pay for a deep clean, so nothing that turns up overnight can fail you (Andrew, 21 Dec)
     const deep = this.deepCleanButton(200, 376, 560, 48, (msg) => { close(); this.act(msg); });
     if (deep) c.add(deep);
-    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge));
+    c.add(new Button(this, 380, 432, 200, 52, 'Back', close, C.plain, C.plainEdge).setData('tour', 'back'));
     this.overlay = c;
   }
 

@@ -1,5 +1,5 @@
 {
-  "_readme": "Grow spaces. 'town' says where a space is: the place tabs on the grow screen only switch between spaces in the town you walked into (Andrew, 17 Dec), so the loft in Saltmere is tended in Saltmere. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (Andrew, 20 Dec: the cabin shelf starts with 2 spots and one starter kit; 4 was too many. The 'Second shelf spot' shop item counts as owned in new games, so it never shows; the shelving rack adds 2 more); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen). The net loft in Saltmere (16 Dec, guesses): bought and fitted out at the loft itself ('soldAt' loft). Cool, damp sea air keeps bags moist ('dryFactor' 0.5), and it's the only place chestnuts grow. Two racks, 'Loft' and 'Loft 2'; mold spreads along a rack like the shed. The log yard in Fernhollow (17 Dec, guesses): bought from Otis once you're a co-op member, at the yard itself ('soldAt' logyard). Shady and rainy, so logs dry out a bit slower ('dryFactor' 0.7). It's the only place shiitake and pioppino grow. 'place' is how the game names a space in sentences (\"Shiitake only grows in the log yard\"). THE BARN in Hollis Bend (18 Dec, all guesses): bought outright from the Pruitts once you're certified, at the barn itself ('soldAt' barn), then up to five racks of 8 trays ('Barn' to 'Barn 5'), one rack per barn level. It's a hot, dry valley: the air dries out faster ('dryFactor' 1.4) and the barn runs warmer than the weather outside ('warmthF', in degrees F, added to the day's temperature for heat bonuses like the golden oyster's). Bigger buildings, bigger risk: mold spreads along a rack a little more easily ('neighbourChance' 0.35). Cremini and portobello grow only here. More racks (19 Dec, guesses): every building has more racks, bought as expansions that need the town to have grown (economy.json 'townLevel'): a kitchen shelf (4 bags, in the cabin) and a second grow tent, shed racks 3 to 5, loft racks 3 to 5, log racks 3 to 5, barn racks 6 and 7. New racks copy their building's settings. Tabs on the grow screen list every space you own in the town you're in, in the order they appear here.",
+  "_readme": "Grow spaces. 'town' says where a space is: the place tabs on the grow screen only switch between spaces in the town you walked into (Andrew, 17 Dec), so the loft in Saltmere is tended in Saltmere. Change numbers here to rebalance; no coding needed. 'baseSpots' = bag spots you get for free (Andrew, 20 Dec: the cabin shelf starts with 2 spots and one starter kit; 4 was too many. The 'Second shelf spot' shop item counts as owned in new games, so it never shows; the shelving rack adds 2 more); more come from store items with 'addsSpots' and a matching 'room'. 'dryFactor' multiplies how fast the air dries out (the tent is enclosed, so it stays damp longer). 'cleanMinutes' = how long Clean takes in this space. 'cols' = bags per row on screen. 'spread' (tent and bigger): bags share air, so mold can jump. If a mold spot isn't cut out the day it appears, that night each bag next to it (left, right, above, below) has 'neighbourChance' of getting a spot too; a ruined bag left in place spreads with 'fromRuinedChance' each night. Sealed bags (colonizing or resting) catch it less ('sealedFactor'). Spreading only ever gives a spot (a one-day warning you can cut out), never ruins a bag outright. Numbers are guesses (14 Dec). The old shed (14 Dec): two racks of 8 bags, 'Shed' and 'Shed 2', opened by fixing the shed up in stages (repairs are bought at the shed on the map, see 'soldAt' in economy.json). The shed is drafty until the walls are sealed. In the shed, mold that isn't cut out can spread to every bag on the same rack ('spread.mode' room), not just the neighbours: a whole-rack outbreak, still always a one-day spot first. 'short' is the name on the place buttons (top left of the grow screen). The net loft in Saltmere (16 Dec, guesses): bought and fitted out at the loft itself ('soldAt' loft). Cool, damp sea air keeps bags moist ('dryFactor' 0.5), and it's the only place chestnuts grow. Two racks, 'Loft' and 'Loft 2'; mold spreads along a rack like the shed. The log yard in Fernhollow (17 Dec, guesses): bought from Otis once you're a co-op member, at the yard itself ('soldAt' logyard). Shady and rainy, so logs dry out a bit slower ('dryFactor' 0.7). It's the only place shiitake and pioppino grow. 'place' is how the game names a space in sentences (\"Shiitake only grows in the log yard\"). THE BARN in Hollis Bend (18 Dec, all guesses): bought outright from the Pruitts once you're certified, at the barn itself ('soldAt' barn), then up to five racks of 8 trays ('Barn' to 'Barn 5'), one rack per barn level. It's a hot, dry valley: the air dries out faster ('dryFactor' 1.4) and the barn runs warmer than the weather outside ('warmthF', in degrees F, added to the day's temperature for heat bonuses like the golden oyster's). Bigger buildings, bigger risk: mold spreads along a rack a little more easily ('neighbourChance' 0.35). Cremini and portobello grow only here. More racks (19 Dec, guesses): every building has more racks, bought as expansions that need the town to have grown (economy.json 'townLevel'): a kitchen shelf (4 bags, in the cabin) and a second grow tent, shed racks 3 to 5, loft racks 3 to 5, log racks 3 to 5, barn racks 6 and 7. New racks copy their building's settings. Tabs on the grow screen list every space you own in the town you're in, in the order they appear here. THE OLD MINE at Cinder Ridge (22 Dec, Q-80, guesses): leased at the mine once Bea has her truffles: the tunnel (8 bottles), then the gallery (2 more racks, town level 2). 'steadyF' means the weather never gets in: the space stays that many degrees, and air and damp change at the everyday rate. Only enoki and nameko are grown there.",
   "rooms": {
     "shelf": {
       "name": "Cabin shelf",
@@ -425,6 +425,60 @@
         "fromRuinedChance": 0.15,
         "sealedFactor": 0.5,
         "warning": "The barn's racks share their air: if this isn't cut out today, any tray on this rack may catch it tonight."
+      }
+    },
+    "mine": {
+      "name": "The mine tunnel",
+      "short": "Tunnel",
+      "place": "the mine",
+      "town": "cinderridge",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 0.6,
+      "steadyF": 50,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.25,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The mine shares its air: if this isn't cut out today, any bottle on this rack may catch it tonight."
+      }
+    },
+    "mine2": {
+      "name": "The gallery, rack 1",
+      "short": "Gallery",
+      "place": "the mine",
+      "town": "cinderridge",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 0.6,
+      "steadyF": 50,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.25,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The mine shares its air: if this isn't cut out today, any bottle on this rack may catch it tonight."
+      }
+    },
+    "mine3": {
+      "name": "The gallery, rack 2",
+      "short": "Gallery 2",
+      "place": "the mine",
+      "town": "cinderridge",
+      "baseSpots": 0,
+      "cols": 4,
+      "dryFactor": 0.6,
+      "steadyF": 50,
+      "cleanMinutes": 60,
+      "spread": {
+        "mode": "room",
+        "neighbourChance": 0.25,
+        "fromRuinedChance": 0.15,
+        "sealedFactor": 0.5,
+        "warning": "The mine shares its air: if this isn't cut out today, any bottle on this rack may catch it tonight."
       }
     }
   }

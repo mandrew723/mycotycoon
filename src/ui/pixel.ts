@@ -15,6 +15,8 @@ export const UI = { woodPanel: 0, paperPanel: 1, button: 2, buttonDown: 3, butto
 export const ICON = {
   mist: 0, fan: 1, clean: 2, harvest: 3, coins: 4, basket: 5, sleep: 6, notebook: 7, drop: 8, temp: 9, map: 10, lock: 11,
 } as const;
+/** Frames in ui-care.png (20x20 each): the clearer Mist and Fan pictures. */
+export const CARE_ICON = { mist: 0, fan: 1 } as const;
 /** How thick the ui-kit frames' borders are, in art pixels. */
 const EDGE = 8;
 
@@ -25,6 +27,7 @@ export function loadSharedArt(scene: Phaser.Scene) {
   scene.load.spritesheet('ui-icons', 'assets/pixel/ui-icons.png', { frameWidth: 16, frameHeight: 16 });
   // The guide's pointer: arrow, brighter arrow, sparkle ring (24x24 each)
   scene.load.spritesheet('ui-pointer', 'assets/pixel/ui-pointer.png', { frameWidth: 24, frameHeight: 24 });
+  scene.load.spritesheet('ui-care', 'assets/pixel/ui-care.png', { frameWidth: 20, frameHeight: 20 });
   // Page arrows for ◀ ▶ buttons: left, right (16x16 each)
   scene.load.spritesheet('ui-arrows', 'assets/pixel/ui-arrows.png', { frameWidth: 16, frameHeight: 16 });
 }
