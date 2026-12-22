@@ -280,6 +280,8 @@ function fill(text: string, s: GameState, id: string): string | null {
     piglet: () => `$${Tr.TRUFFLES.pig.price}`,
     feed: () => `$${Tr.feedPrice()}`,
     pig: () => (pennedPig(s) ?? trainedPig(s))?.name,
+    rested_finds: () => String(Tr.TRUFFLES.rested.finds),
+    rested_days: () => String(Tr.TRUFFLES.rested.days),
     truffle_grams: () => String(T.RIDGE.lodge.truffle.grams),
     tess_day: () => T.SALT.cafe.weekly.dueWeekday,
     town: () => { const t = grownTown(s); return t ? LEVELS.names[t] : undefined; },

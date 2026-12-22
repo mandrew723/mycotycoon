@@ -323,3 +323,4 @@ The road to each next town is blocked just past its signpost until you have its 
 - **Selling:** truffles keep about 5 days at full price. White truffles sell only to Bea, any time.
 - **Choices made in the build, change if wrong:** stage 2 accepts both kinds from one grove; Wren's first check teaches a truffle (no ID puzzle); the mine stays shut and says so.
 - All numbers live in `src/data/truffles.json` and `src/data/towns.json`.
+- **Rested pig (✅ Andrew, 22 Dec; 🟡 numbers):** a trained pig that has slept a night in the home barn finds 4 a day, not 3, for 5 days, counted from the day she reaches a pen (a pig going up straight from training counts as rested). A bonus only; nothing happens if she stays in the pen. Shown on her card at the pen and the barn.

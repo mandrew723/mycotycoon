@@ -25,6 +25,7 @@ export const TRUFFLES = data as unknown as {
   pen: { price: number };
   trailer: { price: number; trailerScoops: number };
   hunt: { smell: number; findsPerDay: number; digSeconds: number; lateShare: number; dugDays: number };
+  rested: { finds: number; days: number };
   words: Record<string, string>;
 };
 
@@ -276,7 +277,19 @@ export function sendPig(s: GameState, p: Pig, to: 'barn' | GroveId): string {
 
 // ---------- The hunt ----------
 
-export const findsLeft = (s: GameState, p: Pig) => TRUFFLES.hunt.findsPerDay - (p.hunts?.day === s.day ? p.hunts.finds : 0);
+/** Days of the rested bonus left, today included (0 = none). It only counts at a pen. */
+export const restedDays = (s: GameState, p: Pig) => (p.place === 'barn' ? 0 : Math.max(0, (p.restedUntil ?? 0) - s.day + 1));
+const findsPerDay = (s: GameState, p: Pig) => (restedDays(s, p) ? TRUFFLES.rested.finds : TRUFFLES.hunt.findsPerDay);
+
+/** The line about the bonus for a pig's card, or '' when there's nothing to say. */
+export function restedLine(s: GameState, p: Pig): string {
+  const { finds, days } = TRUFFLES.rested;
+  if (p.place === 'barn') return p.rested ? W('restedHome', { finds, days }) : '';
+  const left = restedDays(s, p);
+  return left ? W('restedPen', { finds, days: left, s: left === 1 ? '' : 's' }) : '';
+}
+
+export const findsLeft = (s: GameState, p: Pig) => Math.max(0, findsPerDay(s, p) - (p.hunts?.day === s.day ? p.hunts.finds : 0));
 
 /** Why this pig can't hunt right now, or undefined if it can. */
 export function huntBlock(s: GameState, p: Pig): string | undefined {
@@ -321,10 +334,17 @@ onMorning((s) => {
   const lines: string[] = [];
   for (const p of t.pigs ?? []) {
     if (p.arrivesDay === s.day) lines.push(W('arrived', { name: p.name }));
+    // Last night was spent at home: she's rested (before the trailer, which leaves this morning)
+    if (p.place === 'barn' && p.arrivesDay < s.day) p.rested = true;
     if (p.move && s.day >= p.move.day) {
       p.place = p.move.to;
       lines.push(p.place === 'barn' ? W('movedBarn', { name: p.name }) : W('movedPen', { name: p.name, where: placeName(p.place) }));
       p.move = undefined;
+    }
+    // The bonus days start once she's at a pen, so the trailer day isn't wasted
+    if (p.rested && p.place !== 'barn') {
+      p.rested = false;
+      p.restedUntil = s.day + TRUFFLES.rested.days - 1;
     }
     if (!arrived(s, p)) continue;
     if (!feed(s, p)) lines.push(W('hungry', { name: p.name }));

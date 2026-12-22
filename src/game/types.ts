@@ -260,6 +260,8 @@ export interface Pig {
   fedDay?: number;
   move?: { to: string; day: number }; // waiting for Dell's trailer
   hunts?: { day: number; finds: number };
+  rested?: boolean; // has slept at home, waiting to reach a pen
+  restedUntil?: number; // last day of the rested bonus
 }
 
 export interface TruffleState {

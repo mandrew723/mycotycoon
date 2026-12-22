@@ -48,7 +48,7 @@ export function openHomeBarn(h: MapScene, message = '') {
     const y = top + 86 + i * 70;
     c.add(h.add.rectangle(176, y - 2, 608, 66, 0x000000, 0.18).setOrigin(0));
     h.text(c, 188, y + 2, p.name, 18, C.cream, 150).fitLines(1, 14);
-    h.text(c, 188, y + 26, pigStatus(h, p), 13, C.tan, 190).fitLines(2, 12);
+    h.text(c, 188, y + 26, [Tr.restedLine(s, p), pigStatus(h, p)].filter(Boolean).join('\n'), 13, C.tan, 190).fitLines(2, 11);
     h.button(c, 384, y + 8, 76, 46, 'Name', after(h, close, reopen, () => { Tr.nextName(s, p); return ''; }));
     let x = 466;
     if (Tr.canTrain(s, p)) {
@@ -124,10 +124,15 @@ export function openPen(h: MapScene, grove: Tr.GroveId, message = '') {
     h.text(c, 188, y + 2, p.name, 18, C.cream, 200).fitLines(1, 14);
     const block = here ? Tr.huntBlock(s, p) : undefined;
     const left = Tr.findsLeft(s, p);
-    h.text(c, 188, y + 26, here ? block ?? `Ready to hunt: ${left} find${left === 1 ? '' : 's'} left today.` : pigStatus(h, p), 13, block ? C.amber : C.tan, 280).fitLines(2, 12);
+    const rested = Tr.restedLine(s, p);
+    const feedShown = here && Tr.arrived(s, p) && !Tr.fed(s, p) && n > 0;
+    const ready = `${rested ? '' : 'Ready to hunt: '}${left} find${left === 1 ? '' : 's'} left today.`;
+    // With the bonus line above it, the second line drops the pig's name to stay short
+    const short = block && rested ? block.replace(`${p.name} is `, '').replace(/^./, (ch) => ch.toUpperCase()) : block;
+    h.text(c, 188, y + 26, [rested, here ? short ?? ready : pigStatus(h, p)].filter(Boolean).join('\n'), 13, block ? C.amber : C.tan, feedShown ? 196 : 288).fitLines(3, 11);
     if (here) {
       h.button(c, 484, y + 8, 140, 46, 'Hunt', () => { close(); h.startHunt(p, grove); }, C.activity, C.activityEdge).setEnabled(!block);
-      if (Tr.arrived(s, p) && !Tr.fed(s, p) && n > 0) h.button(c, 392, y + 8, 84, 46, 'Feed', after(h, close, reopen, () => (Tr.feed(s, p) ? `${p.name} munches happily.` : '')));
+      if (feedShown) h.button(c, 392, y + 8, 84, 46, 'Feed', after(h, close, reopen, () => (Tr.feed(s, p) ? `${p.name} munches happily.` : '')));
       h.button(c, 630, y + 8, 144, 46, `Home $${t.price}`, after(h, close, reopen, () => Tr.sendPig(s, p, 'barn'))).setEnabled(s.money >= t.price);
     } else if (!p.move && Tr.arrived(s, p) && p.place !== grove && Tr.trained(p)) {
       h.button(c, 556, y + 8, 218, 46, `Drive here $${t.price}`, after(h, close, reopen, () => Tr.sendPig(s, p, grove)), C.button, C.buttonEdge).setEnabled(s.money >= t.price);
