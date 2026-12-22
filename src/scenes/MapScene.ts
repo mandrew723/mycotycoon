@@ -496,9 +496,12 @@ export class MapScene extends Phaser.Scene {
 
   private placePig(x: number, y: number, dir: Dir) {
     const h = this.hunt!;
+    // She faces the way she's going, which after a turn isn't the way you're going
+    const dx = x - h.tile[0], dy = y - h.tile[1];
+    const way: Dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : dy > 0 ? 'down' : dir;
     h.tile = [x, y];
     // Two walking pictures each way (art #99): swap between them tile by tile
-    h.sprite.setFrame(DIR_ROW[dir] * 2 + ((x + y) % 2));
+    h.sprite.setFrame(DIR_ROW[way] * 2 + ((x + y) % 2)).setFlipX(false);
     this.tweens.add({ targets: h.sprite, x: x * TS + TS / 2, y: y * TS + TS - 4, duration: MAP.stepMs });
   }
 
@@ -525,7 +528,8 @@ export class MapScene extends Phaser.Scene {
     this.path = [];
     this.pathGoal = undefined;
     this.marker.clear();
-    h.sprite.setFrame(8);
+    // The rooting picture faces left: turn it round for a truffle to her right
+    h.sprite.setFrame(8).setFlipX(spot.x > h.tile[0]);
     Ui.openDig(this, h.pig.name, (share) => {
       const r = Tr.dig(this.s, h.pig, spot, share);
       saveGame(this.s);
@@ -536,7 +540,7 @@ export class MapScene extends Phaser.Scene {
         this.endHunt(false);
         this.say(Tr.W('tired', { name: h.pig.name }));
       } else {
-        h.sprite.setFrame(r.eaten ? 9 : 0);
+        h.sprite.setFrame(r.eaten ? 9 : 0).setFlipX(false);
         h.nose.setText('');
         this.huntChip();
       }

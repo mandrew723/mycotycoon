@@ -60,12 +60,12 @@
     "sniff": "{name}'s nose twitches.",
     "root": "{name} is rooting!",
     "dig": "DIG!",
-    "found": "You swap in a handful of corn and lift out the {species} with your trowel: {grams} g, grade {grade}.",
+    "found": "You swap in a handful of corn and lift out {species} with your trowel: {grams} g, grade {grade}.",
     "eaten": "Gulp! {name} ate the truffle. That spot is dug up for a while.",
     "tired": "{name} is tired out and trots back to her pen.",
     "huntEnd": "{name} goes back to her pen.",
     "rakeNothing": "You rake the soil. Nothing here this time.",
-    "rakeFind": "Your rake turns up a truffle: {species}, {grams} g, grade {grade}.",
+    "rakeFind": "Your rake turns up {species}: {grams} g, grade {grade}.",
     "toWren": " Something new: take it to Wren in Port Bellows to identify it.",
     "noRake": "Truffles hide under these trees. A truffle rake would help you find them."
   }

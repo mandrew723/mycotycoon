@@ -129,7 +129,9 @@ function takeTruffle(s: GameState, sp: string, grams: number, grade: Grade): str
 
 /** The words for a truffle you've just dug: only named once you know it. */
 function nameFor(s: GameState, sp: string): string {
-  return recognizes(s, sp) || s.found?.[sp] ? speciesName(sp).toLowerCase().replace('oregon', 'Oregon') : 'a truffle';
+  if (!recognizes(s, sp) && !s.found?.[sp]) return 'a truffle';
+  const name = speciesName(sp).toLowerCase().replace('oregon', 'Oregon');
+  return `${/^[aeio]/i.test(name) ? 'an' : 'a'} ${name}`;
 }
 
 // ---------- The rake ----------

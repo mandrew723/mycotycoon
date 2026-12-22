@@ -269,6 +269,8 @@ export function openDig(h: MapScene, pigName: string, done: (left: number) => vo
   const w = Tr.TRUFFLES.words;
   const { c, close, top } = h.modal(Tr.W('root', { name: pigName }), 'Quick, before she eats it!', 300);
   const total = Tr.TRUFFLES.hunt.digSeconds * 1000;
+  // Her rooting picture (art #99): the popup covers the spot on the map where she does it
+  c.add(h.add.image(262, top + 42, 'map-pig', 8).setScale(3));
   c.add(h.add.rectangle(230, top + 92, 500, 22, C.track, 1).setOrigin(0));
   const bar = h.add.rectangle(230, top + 92, 500, 22, C.gold, 1).setOrigin(0);
   c.add(bar);
