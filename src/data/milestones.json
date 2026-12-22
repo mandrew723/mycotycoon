@@ -382,7 +382,7 @@
       "area": "town",
       "name": "Port Bellows",
       "pages": [
-        { "title": "Port Bellows", "text": "A small town with friendly people. Tap Next and I'll point out each place." },
+        { "title": "Port Bellows", "text": "A small town with friendly people. Tap Next and follow the arrows to see each place." },
         { "title": "Farmers' market", "text": "That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.", "point": "market" },
         { "title": "General store", "text": "The general store has kits, growing guides, and gear. It's open {store}.", "point": "store" },
         { "title": "Wren's cottage", "text": "Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.", "point": "house1" },

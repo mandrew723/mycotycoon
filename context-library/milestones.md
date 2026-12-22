@@ -115,7 +115,7 @@ Only while the first kit is still sealed and nothing has been harvested. These a
 The page lists below are the pages after the greeting, in the host's voice; wording in the JSON is the source of truth.
 
 **Port Bellows** (first walk into `town`, id `welcome_town`)
-1. **Port Bellows.** A small town with friendly people. Tap Next and I'll point out each place.
+1. **Port Bellows.** A small town with friendly people. Tap Next and follow the arrows to see each place.
 2. **Farmers' market.** That's the farmers' market, where we both sell. It's open {market}. Each market pays full price for only so much of each mushroom a day. A visiting stall comes every day, too.
 3. **General store.** The general store has kits, growing guides, and gear. It's open {store}.
 4. **Wren's cottage.** Wren is our expert forager. Bring her your wild finds and she'll tell you what they are.
