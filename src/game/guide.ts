@@ -35,12 +35,13 @@ export interface Tip {
   text: string;
   gotIt: boolean;
   point?: string;
+  walk: boolean; // offer a Take me there button
 }
 
 export interface Welcome { id: string; name: string; host?: string; pages: WelcomePage[] }
 
 export const GUIDE_TEXT = MS as unknown as {
-  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; caughtUp: string;
+  title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; walkThereNote: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
   hosts?: Record<string, { name: string; greeting: string }>;
@@ -287,9 +288,12 @@ function textFor(e: GuideEntry, place: GuidePlace | 'any'): string | undefined {
 
 function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | null {
   const raw = textFor(e, place);
-  const text = raw ? fill(raw, s, e.id) : null;
+  let text = raw ? fill(raw, s, e.id) : null;
+  // Until you've walked to a town, its cards ask you to walk there; Take me there comes after (Andrew, 22 Dec)
+  const town = unvisitedTown(s, e.point);
+  if (text && town) text += ' ' + GUIDE_TEXT.walkThereNote.replace('{place}', town);
   // Every card has a Got it button that dismisses it (Andrew, 20 Dec); the Journey tab still keeps it
-  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point } : null;
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point, walk: isPlace(e.point) && !town } : null;
 }
 
 const dueHere = (e: GuideEntry, s: GameState, place: GuidePlace | 'any') =>
@@ -427,7 +431,22 @@ export function seed(s: GameState) {
 
 // ---------- "Take me there": a card's button walks the player to the place it's about ----------
 
-const PLACES = new Set(((MAPDATA as unknown as { objects: { id: string; door?: number[] }[] }).objects).filter((o) => o.door).map((o) => o.id));
+interface Area { id: string; name: string; fromX: number; toX?: number; fromY?: number; toY?: number }
+const MAP = MAPDATA as unknown as { objects: { id: string; door?: number[] }[]; areas: Area[] };
+const PLACES = new Map(MAP.objects.filter((o) => o.door).map((o) => [o.id, o.door!]));
+// The map areas that are towns (your cabin and the roads between aren't)
+const TOWNS = new Set(GUIDE_TEXT.welcomes.map((w) => w.area));
+
+/** The name of the town this card points into, if the player hasn't walked there yet. */
+function unvisitedTown(s: GameState, point?: string): string | undefined {
+  const door = point ? PLACES.get(point) : undefined;
+  if (!door) return undefined;
+  const [x, y] = door;
+  // Same order as the map: a boxed area first, else the last open-ended one that starts left of the door
+  const area = MAP.areas.find((a) => a.toX !== undefined && x >= a.fromX && x <= a.toX && y >= (a.fromY ?? 0) && y <= (a.toY ?? Infinity))
+    ?? MAP.areas.filter((a) => a.toX === undefined && x >= a.fromX).pop();
+  return area && TOWNS.has(area.id) && !s.visited.includes(area.id) ? area.name : undefined;
+}
 /** Is this card point a building or sign on the map (so the player can be walked there)? */
 export const isPlace = (point?: string): boolean => !!point && PLACES.has(point);
 

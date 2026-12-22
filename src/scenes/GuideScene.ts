@@ -36,6 +36,7 @@ export class GuideScene extends Phaser.Scene {
   private point?: string;
   private welcomeFolded = false; // the town welcome is folded into a chip so you can walk on
   private lastTip = ''; // the card most recently put on screen
+  private tipText = ''; // its words
   private walkable = false; // this card has a Take me there button (so no arrow)
   private welcome?: { w: Guide.Welcome; page: number };
   private outline!: Phaser.GameObjects.Graphics; // the glowing frame (under the card)
@@ -86,7 +87,8 @@ export class GuideScene extends Phaser.Scene {
         if (w) this.openWelcome(w);
         else {
           const tip = hidden ? null : Guide.currentTip(s, this.place, this.lastTip);
-          if ((tip?.id ?? '') !== this.tipId || (tip && !this.card)) this.showTip(tip);
+          // (new words too: once you've walked to its town, a card swaps its walking note for Take me there)
+          if ((tip?.id ?? '') !== this.tipId || (tip && (!this.card || tip.text !== this.tipText))) this.showTip(tip);
         }
       }
     }
@@ -131,9 +133,10 @@ export class GuideScene extends Phaser.Scene {
     if (this.lastTip && this.lastTip !== tip.id && Guide.isExtra(this.lastTip)) Guide.mark(this.s, this.lastTip);
     this.lastTip = tip.id;
     this.tipId = tip.id;
+    this.tipText = tip.text;
     this.point = tip.point;
     // A place on the map gets a Take me there button; a button on this screen still gets the glowing frame
-    this.walkable = Guide.isPlace(tip.point) && !(this.place === 'cabin' && tip.point === 'cabin');
+    this.walkable = tip.walk && !(this.place === 'cabin' && tip.point === 'cabin');
     Guide.shown(this.s, tip.id);
     const T = Guide.GUIDE_TEXT;
     const { x, y, w } = CARD[this.place];
