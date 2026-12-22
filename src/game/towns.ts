@@ -96,7 +96,7 @@ export function demandLeft(s: GameState, m: MarketId, speciesId: string): number
 function signDemand(s: GameState, m: MarketId, speciesId: string): number {
   if (m !== 'port_bellows' || s.stall?.day !== s.day || !s.stall.sign) return 0;
   const extra = stallData.stalls.find((v) => v.id === 'sign')?.extraDemand ?? 0;
-  const max = TOWNS.demand[m]?.[speciesId]?.max ?? 0; // the town level 1 limit: the sign's extra doesn't grow with the town
+  const max = (TOWNS.demand[m]?.[speciesId]?.max ?? 0) * demandScale(s, m);
   return Math.max(0, Math.round(max * extra) - (s.stall.signSold?.[speciesId] ?? 0));
 }
 
