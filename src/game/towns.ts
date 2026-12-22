@@ -56,7 +56,7 @@ interface TownsConfig {
       market: { priceFactor: number; fullGrams: number; perDay: number; rareBonus: number };
     };
     tradingPost: Hours & { name: string; owner: string; hello: string };
-    mine: { note: string; leaseNote: string };
+    mine: { note: string; leaseNote: string; openTitle: string; openAbout: string; forSale: string };
     licence: {
       name: string; price: number; visitDays: number[]; retryDays: number; who: string; booked: string; rebooked: string; warn: string; pass: string;
       licensed: string; fail: string; needCertificate: string; waiting: string; retry: string;
@@ -546,7 +546,7 @@ export function contractText(s: GameState): string {
 /** Which mushroom Gus asks for: cremini once you own the barn, otherwise one you have the growing guide for. */
 function contractSpecies(s: GameState): string | undefined {
   if (s.owned.includes('barn_buy') && ECON.prices.cremini) return 'cremini';
-  const kinds = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('barn'));
+  const kinds = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('barn') && !species(id).rooms?.includes('mine'));
   return kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : undefined;
 }
 
@@ -894,7 +894,7 @@ export function deliverTruffles(s: GameState): string {
   town.mineLease = true;
   recordOrder(s);
   recordSale(s, money);
-  log(s, `You brought Bea her truffles for $${money}. The mine lease is yours once the county signs it over.`);
+  log(s, `You brought Bea her truffles for $${money}. The mine lease is yours.`);
   const grew = addTownXp(s, 'cinderridge', money);
   return `${t.thanks} (+$${money})${grew ? ' ' + grew : ''}`;
 }

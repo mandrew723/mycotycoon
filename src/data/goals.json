@@ -107,6 +107,8 @@
     { "id": "white_truffle", "name": "White gold", "about": "Dug up a white truffle.", "when": { "whiteTruffle": true }, "hidden": true },
     { "id": "rare_find", "name": "Sharp eyes", "about": "Found a rare wild mushroom.", "when": { "rarity": "rare" } },
     { "id": "special_find", "name": "Once in a blue moon", "about": "Found a very rare wild mushroom.", "when": { "rarity": "special" }, "hidden": true },
+    { "id": "morel", "name": "Ash treasure", "about": "Found a morel on the burned ridge.", "when": { "found": "morel" } },
+    { "id": "porcini", "name": "Pine prize", "about": "Found porcini under the pines.", "when": { "found": "porcini" } },
     { "id": "chanterelle", "name": "Golden chanterelle", "about": "Found chanterelles in the mossy woods.", "when": { "found": "chanterelle" } },
     { "id": "hen", "name": "Hen of the woods", "about": "Found the frilly clump at the roots of the old oak.", "when": { "found": "hen_of_the_woods" }, "hidden": true },
     { "id": "big_day", "name": "Big market day", "about": "Sold $500 of mushrooms in a single day.", "when": { "dayEarned": 500 } },

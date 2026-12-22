@@ -189,7 +189,8 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   pig_trained: (s) => !!trainedPig(s),
   pig_hunt: (s) => !!pennedPig(s),
   pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
-  mine_ready: (s) => !!s.towns?.cinderridge?.mineLease,
+  mine_ready: (s) => !!s.towns?.cinderridge?.mineLease && !own(s, 'mine_lease'),
+  mine_open: (s) => own(s, 'mine_lease'),
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
@@ -241,6 +242,8 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   pig_trained: (s) => !!pennedPig(s) || (s.truffles?.pigFinds ?? 0) > 0,
   pig_hunt: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
+  mine_ready: (s) => own(s, 'mine_lease'),
+  mine_open: (s) => spotsIn(s, 'mine').some((i) => s.grows[i]),
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */

@@ -109,3 +109,4 @@ A small, quaint town: the hub for shops, the market, suppliers, and recurring ch
 Recurring characters introduce new mechanics naturally: a mentor (an old forager, maybe the expert who confirms finds), a neighbor, a chef, a market vendor, a rival grower.
 
 ✅ **Cinder Ridge late game (Andrew, 22 Dec, Q-80):** licence and big delivery → lodge supplier → truffle rake → home barn and pig → Bea's truffle delivery → (to build) the mine, truffle oil, and her tasting menu.
+Built 22 Dec (v0.53.0): the mine tunnel and gallery, morels and porcini, and the two new made-up mushrooms in the wild.

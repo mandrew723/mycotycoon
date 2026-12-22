@@ -23,11 +23,14 @@ export const SPECIES_SHEET: Record<string, string> = {
   cremini: 'cremini-stages',
   golden_oyster: 'golden-oyster-stages',
   chestnut: 'chestnut-stages',
+  enoki: 'enoki-stages',
+  nameko: 'nameko-stages',
 };
 /** Every sheet the bags need: name, frame width, frame height. */
 export const PIXEL_SHEETS: [string, number, number][] = [
   ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
   ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60], ['chestnut-stages', 60, 60],
+  ['grow-bottles', 54, 60], ['enoki-stages', 60, 60], ['nameko-stages', 60, 60],
 ];
 
 /** Load any of the sheets above that aren't loaded yet. Call from a scene's preload. */
@@ -55,8 +58,8 @@ export interface BagLook {
 /** What to draw for a spot with something growing in it. roomId is the grow space the spot is in. */
 export function bagLook(g: Grow, roomId: string): BagLook {
   const sp = G.species(g.speciesId);
-  // The log yard grows on logs and the barn on compost trays, not bags
-  const bagKey = roomId.startsWith('logyard') ? 'grow-logs' : roomId.startsWith('barn') ? 'grow-trays' : 'grow-bags';
+  // The log yard grows on logs, the barn on compost trays and the mine in bottles, not bags
+  const bagKey = roomId.startsWith('logyard') ? 'grow-logs' : roomId.startsWith('barn') ? 'grow-trays' : roomId.startsWith('mine') ? 'grow-bottles' : 'grow-bags';
   const look: BagLook = { bagKey, bagFrame: BAG.open, overripe: false };
 
   if (g.stage === 'colonizing') {

@@ -244,6 +244,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     s.owned.push(item.id);
     const r = item.room ?? 'shelf';
     addSpots(s, r, item.addsSpots ?? 1);
+    for (const more of item.alsoRooms ?? []) addSpots(s, more, item.addsSpots ?? 1);
     msg = item.soldAt
       ? `${item.name} ($${item.price}): done! ${item.description}`
       : r === 'shelf'

@@ -78,3 +78,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 
 | portrait-bea.png | 64x64 | Bea, the Cinder Ridge lodge chef (art #88), shown on her desk | map |
 | mush-*.png (11 inland cards) | 48x48 | amethyst deceiver, bitter oyster, black trumpet, bleeding tooth, cauliflower, devil's fingers, giant puffball, Grumpus, lobster, phoenix oyster, wine cap (art #76-78) | everywhere |
+| mine-rack.png | 480x270 | stand-in until ChatGPT art (request #103) | mine close-up background |
+| grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags; stand-in (#104) | mine bottles |
+| enoki-stages.png / nameko-stages.png | 240x60 | pins, babies, ready, too late; stand-ins (#105) | on bottles |
+| mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy .png | 48x48 | stand-ins (#106, #107) | catalog, basket, field guide |

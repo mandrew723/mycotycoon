@@ -39,6 +39,7 @@ export interface TestStart {
   tasting?: boolean; // fill the basket with what Bea's delivery asks for
   truffles?: GameState['truffles']; // groves, barn, pigs and pens
   mold?: boolean; // a couple of bags have mold to clean
+  rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
   licenceIn?: number; // licence inspections are booked, the first this many days away
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
@@ -88,7 +89,7 @@ function give(s: GameState, id: string) {
   const item = ECON.shop.find((i) => i.id === id);
   if (!item) throw new Error(`Test start: no shop item called ${id}`);
   if (!s.owned.includes(id)) s.owned.push(id);
-  if (item.kind === 'slot') addSpots(s, item.room ?? 'shelf', item.addsSpots ?? 1);
+  if (item.kind === 'slot') for (const r of [item.room ?? 'shelf', ...(item.alsoRooms ?? [])]) addSpots(s, r, item.addsSpots ?? 1);
 }
 
 /** Puts bags in some of your spots, a few at each stage, leaving a couple empty. */
@@ -165,5 +166,6 @@ export function buildStart(id: string): GameState {
   checkOpenings(s);
   s.log = [{ day: s.day, text: `Test start: ${t.name}.` }];
   updateForecast(s);
+  if (t.rained) s.yesterdayWeather = 'rainy';
   return s;
 }

@@ -32,6 +32,8 @@ const SCREENS = {
   beaStage1: { ...menu('openLodge()'), set: 'lodge1' }, beaStage1booked: { ...menu('openLodge()'), set: 'booked' },
   beaStage2: { ...menu('openLodge()'), set: 'lodge2' }, beaStage3: { ...menu('openMarket("cinderridge")'), set: 'lodge3' },
   countyOffice: { ...menu('openInspector()'), set: 'lodge1' }, mine: menu('openMine()'),
+  mineLeaseShop: { ...menu('openMine()'), set: 'lodge3' }, mineOpenShop: { ...menu('openMine()'), set: 'mineOpen' }, mineTunnel: { ...grow('mine', 'mine'), set: 'mineOpen' },
+  mineJobs: { ...menu('openJobs()'), set: 'mineOpen' }, mineKits: { ...page('kits'), set: 'mineOpen' }, mineStore: { ...menu('openStore(0)'), set: 'mineOpen' },
   barnPlot: { ...menu(), ui: 'openHomeBarn(m)', set: 'seen' }, pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
@@ -123,6 +125,14 @@ function inspect(calmBanner) {
         if (sc.set === 'booked') bea({ licence: { paid: true, visits: [4, 7, 10] } });
         if (sc.set === 'lodge2') bea({ supplier: true });
         if (sc.set === 'lodge3') bea({ supplier: true, mineLease: true });
+        if (sc.set === 'mineOpen') {
+          bea({ supplier: true, mineLease: true });
+          s.owned.push('mine_lease', 'mine_gallery', 'guide_enoki', 'guide_nameko');
+          for (const room of ['mine', 'mine2', 'mine3']) G.addSpots(s, room, 8);
+          let n = 0;
+          s.grows = s.grows.map((g, i) => (G.roomOf(s, i).startsWith('mine') ? { speciesId: n % 2 ? 'nameko' : 'enoki', stage: stages[n++ % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null } : g));
+          s.kitStock.enoki = 2; s.kitStock.nameko = 2;
+        }
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };

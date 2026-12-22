@@ -17,7 +17,7 @@
     "notice": "{mushroom} is in high demand in {town} today. Buyers will pay {factor}x normal prices."
   },
   "demand": {
-    "port_bellows": { "oregon_white_truffle": { "max": 200, "perDay": 80 }, "oregon_black_truffle": { "max": 200, "perDay": 80 }, "black_truffle": { "max": 200, "perDay": 80 }, 
+    "port_bellows": { "enoki": { "max": 600, "perDay": 200 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 200, "perDay": 80 }, "oregon_black_truffle": { "max": 200, "perDay": 80 }, "black_truffle": { "max": 200, "perDay": 80 }, 
       "pearl_oyster": {
         "max": 1500,
         "perDay": 500
@@ -55,7 +55,7 @@
         "perDay": 200
       }
     },
-    "saltmere": { "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
+    "saltmere": { "enoki": { "max": 400, "perDay": 150 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
       "pearl_oyster": {
         "max": 1200,
         "perDay": 400
@@ -93,7 +93,7 @@
         "perDay": 200
       }
     },
-    "fernhollow": { "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
+    "fernhollow": { "enoki": { "max": 500, "perDay": 180 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
       "pearl_oyster": {
         "max": 900,
         "perDay": 300
@@ -410,7 +410,7 @@
       "needs": {
         "contracts": 3
       },
-      "there": "Cinder Ridge is a cold mountain town on an old mining slope. The lodge's chef buys only the very best, the old mine is boarded up, and the foothills hide something buried under the trees.",
+      "there": "Cinder Ridge is a cold mountain town on an old mining slope. The lodge's chef buys only the very best, the old mine waits, cold and dark, and the foothills hide something buried under the trees.",
       "meanwhile": "Meanwhile, Gus at the Hollis Bend grocer offers a contract every Monday. Deliver them on time (they don't have to be in a row).",
       "label": "Rockslide",
       "look": "rockslide",
@@ -482,7 +482,7 @@
    "minGrade": "A",
    "ask": "\"Now truffles. 500 g of grade A, at least two kinds, in one delivery. White truffles I buy any day, but they're a treat, not a supply.\"",
    "short": "Bea wants {grams} g of grade A truffles in at least {kinds} kinds, all at once.",
-   "thanks": "Bea weighs them twice, then pulls a brass key from her apron. \"The mine lease is yours as soon as the county signs it over. I'll send word.\""
+   "thanks": "Bea weighs them twice, then pulls a brass key from her apron. \"The county signed the mine lease over this morning. It's yours: go and look.\""
   },
   "stages": [
    { "name": "Lodge supplier" },
@@ -533,11 +533,14 @@
       "openHour": 7,
       "closeHour": 18,
       "owner": "the trading post keeper",
-      "hello": "\"Rope, lantern oil and everything in between. Mushroom kits too, if that's your thing.\""
+      "hello": "\"Kits and lamp oil.\""
     },
     "mine": {
       "note": "Boarded up, with a cold breath coming through the cracks. Bea holds the lease. She'll talk about it once you've brought her truffles.",
-      "leaseNote": "Bea: \"The mine's yours as soon as the county signs it over.\" It isn't open yet: the mine comes in a later update."
+      "leaseNote": "Bea: \"The county signed. The old mine is yours to lease, up the slope. Go and look.\"",
+      "openTitle": "The old mine",
+      "openAbout": "Cold, dark, and 50°F all year. Enoki and nameko kits are sold at the stores.",
+      "forSale": "Bea signed the lease over to you. Cold, dark, and 50°F all year."
     },
     "houseNote": "A mountain cottage with a woodpile taller than the door. Smoke curls from the chimney."
   },

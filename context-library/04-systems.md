@@ -323,3 +323,11 @@ The road to each next town is blocked just past its signpost until you have its 
 - **Selling:** truffles keep about 5 days at full price. White truffles sell only to Bea, any time.
 - **Choices made in the build, change if wrong:** stage 2 accepts both kinds from one grove; Wren's first check teaches a truffle (no ID puzzle); the mine stays shut and says so.
 - All numbers live in `src/data/truffles.json` and `src/data/towns.json`.
+
+## 4.5n Cinder Ridge: the old mine and the ridge's wild finds ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
+- **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation.
+- **Climate:** always 50°F, and the weather never changes how fast bottles dry or go stale. Mold spreads along a rack (25%).
+- **Enoki** (mine only): 10 + 3 + 4 days, 2 harvests of 400 g, $10 per 100 g. Notes $90, bottle $14. **Nameko:** 8 + 2 + 3 days, 3 harvests of 350 g, $14 per 100 g. Notes $110, bottle $16. Sold at stores.
+- Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
+- **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
+- **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.

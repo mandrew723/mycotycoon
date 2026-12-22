@@ -123,6 +123,7 @@ export interface ShopItem {
   speciesId?: string;
   humidityDropFactor?: number;
   addsSpots?: number; // shelf spots a 'slot' item adds
+  alsoRooms?: string[]; // a 'slot' item that opens more than one rack adds 'addsSpots' to each of these too (the mine gallery)
   requires?: string; // id of an item you must own before you can buy this one
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
@@ -148,6 +149,7 @@ export interface RoomConfig {
   cols: number;
   dryFactor: number;
   cleanMinutes: number;
+  steadyF?: number; // weather never reaches this space: it stays this warm, and air and damp change at the everyday rate (the mine)
   warmthF?: number; // degrees F this space runs warmer than the weather outside (the barn), for heat bonuses
   spread?: { mode: 'neighbours' | 'room'; neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };
 }
@@ -180,7 +182,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
-  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn'; // the building you walked into; Go outside always leaves through its door
+  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;
@@ -191,11 +193,12 @@ export interface GameState {
   oddJobDay?: number; // the day of the last odd job
   oddJobsToday?: number;
   forecast: DayWeather[]; // today first, then the next 6 days
+  yesterdayWeather?: string; // what yesterday's weather was (morels come up the morning after rain)
   harvests: Harvest[];
   journal: Record<string, { timesHarvested: number; bestGrade: Grade }>;
   kitsLost?: number;
   // Foraging (see src/game/forage.ts). Optional so older saves still load.
-  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; zoneSpots?: Record<string, [number, number][]>; sinceUncommon: number; sinceRare: number };
+  forage?: { day: number; spots: [number, number][]; headSpots?: [number, number][]; mossSpots?: [number, number][]; zoneSpots?: Record<string, [number, number][]>; sinceUncommon: number; sinceRare: number; fairLuck?: Record<string, number> }; // fairLuck: picks in each patch without its made-up mushroom
   finds?: { id: string; grams: number; day: number; misses?: number; grade?: Grade }[]; // grade: truffles keep theirs until Wren has looked // picked in the woods, waiting for the expert
   news?: string[]; // things that happened while the clock ran (e.g. shaggy manes melting), shown on the next screen update
   found?: Record<string, number>; // confirmed wild finds per species (the collection journal)

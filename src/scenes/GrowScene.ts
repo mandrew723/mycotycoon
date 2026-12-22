@@ -35,7 +35,7 @@ interface KitCard {
   goHome: (compost: boolean) => string;
 }
 
-const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack'];
+const PIXEL_SPRITES = ['shelf-room-day', 'shelf-room-night', 'gear-humidifier', 'gear-fan', 'gear-climate', 'grow-tent-day', 'shed-rack', 'logyard-rack', 'barn-rack', 'mine-rack'];
 /**
  * Where bags stand in each kind of grow space, in screen pixels (the art is drawn 2x, so screen = art x 2).
  * 'xs' are the bag centres along a shelf, 'shelves' the y of each shelf top the bags stand on.
@@ -47,10 +47,11 @@ const LAYOUT: Record<string, { art: string; xs: number[]; shelves: number[] }> =
   rack: { art: 'shed-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   logs: { art: 'logyard-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
   barn: { art: 'barn-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
+  mine: { art: 'mine-rack', xs: [320, 480, 640, 800], shelves: [280, 444] },
 };
 /** Grow spaces drawn with a rack picture: everything outside the cabin (the net loft borrows the shed's until it has its own). */
 const isRack = (roomId: string) => !G.isCabinRoom(roomId);
-const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : isRack(roomId) ? 'rack' : roomId.startsWith('tent') ? 'tent' : 'shelf'];
+const layoutFor = (roomId: string) => LAYOUT[roomId.startsWith('mine') ? 'mine' : roomId.startsWith('barn') ? 'barn' : roomId.startsWith('logyard') ? 'logs' : isRack(roomId) ? 'rack' : roomId.startsWith('tent') ? 'tent' : 'shelf'];
 /** Where the cabin shelf's bags go when you own fewer than four spots. */
 const SHELF_X: Record<number, number[]> = { 1: [576], 2: [480, 680], 3: [400, 576, 752], 4: [320, 480, 640, 800] };
 /** The most bags any one grow space shows at once (two rows of four). */
@@ -131,7 +132,7 @@ export class GrowScene extends Phaser.Scene {
     crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
-    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : 'cabin';
+    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : r0.startsWith('mine') ? 'mine' : 'cabin';
     // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
     if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
     this.reveal = undefined;
@@ -412,7 +413,7 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = isRack(roomId);
     const twoRows = roomId.startsWith('tent') || inRack;
-    this.placeText.setText(roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
+    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -432,7 +433,7 @@ export class GrowScene extends Phaser.Scene {
     const night = s.minutes >= 19 * 60;
     const lay = layoutFor(roomId);
     this.bg.setTexture(lay.art === 'shelf-room-day' && night ? 'shelf-room-night' : lay.art)
-      .setTint(lay.art !== 'shelf-room-day' && night ? 0x9088a8 : 0xffffff);
+      .setTint(lay.art !== 'shelf-room-day' && lay.art !== 'mine-rack' && night ? 0x9088a8 : 0xffffff);
     this.drawSpace(roomId);
     this.drawHelpers(roomId);
 
@@ -751,7 +752,7 @@ export class GrowScene extends Phaser.Scene {
     // You leave through the door you came in, even after switching to another building's tab
     // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : 'cabin');
+    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : r.startsWith('mine') ? 'mine' : 'cabin');
     this.scene.start('Map', { state: this.s, at });
   }
 

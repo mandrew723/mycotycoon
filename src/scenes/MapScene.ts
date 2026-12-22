@@ -2858,11 +2858,35 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /** The old mine entrance: boarded up for now (it opens in a later build). */
-  private openMine() {
-    const { c, close, top } = this.modal('The old mine', 'Cold air creeps out between the boards.', 300);
-    this.text(c, 190, top + 100, this.s.towns?.cinderridge?.mineLease ? T.RIDGE.mine.leaseNote : T.RIDGE.mine.note, 16, C.tan, 580);
-    this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
+  /** The old mine: boarded up until Bea has her truffles, then leased here, with a second expansion, the gallery. */
+  private openMine(tab = 0, page = 0, message = '') {
+    const s = this.s;
+    const words = T.RIDGE.mine;
+    if (!s.towns?.cinderridge?.mineLease) {
+      const { c, close, top } = this.modal('The old mine', 'Cold air creeps out between the boards.', 300);
+      this.text(c, 190, top + 100, words.note, 16, C.tan, 580);
+      this.button(c, 350, top + 300 - 76, 260, 56, 'Leave', close);
+      return;
+    }
+    const leased = s.owned.includes('mine_lease');
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'mine');
+    const level = items.filter((i) => s.owned.includes(i.id)).length;
+    this.shopPanel({
+      title: leased ? `${words.openTitle} · level ${level} of ${items.length}` : words.openTitle,
+      subtitle: leased ? words.openAbout : words.forSale,
+      groups: [{ label: 'The mine', items }], tab, page, message, canBuy: true,
+      buyWord: (i) => (i.id === 'mine_lease' ? 'Lease' : 'Build'),
+      ownedWord: () => 'Done',
+      reopen: (t, p, m) => this.openMine(t, p, m),
+      extra: {
+        label: 'Go in', enabled: leased, onPress: () => {
+          s.room = 'mine';
+          s.inside = 'mine';
+          saveGame(s);
+          this.scene.start('Grow', { state: s });
+        },
+      },
+    });
   }
 
   /** The old log yard behind the Fernhollow mill: co-op members can buy it and grow shiitake and pioppino on logs. */

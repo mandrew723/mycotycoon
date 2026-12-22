@@ -412,9 +412,11 @@
     {
       "id": "mine_ready",
       "name": "The mine lease",
-      "text": "Bea has her truffles, and the mine lease is yours once the county signs it over. The mine itself isn't open yet: it comes in a later update.",
+      "text": "Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it.",
+      "point": "ridge-mine",
       "gotIt": true
     },
+    { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
     {
       "id": "audit_soon",
       "name": "An auditor is coming",
@@ -518,7 +520,7 @@
         },
         {
           "title": "Under the trees",
-          "text": "Folks say the foothills below town keep a secret buried under the trees. Ask around."
+          "text": "Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain."
         },
         {
           "title": "Town sign",

@@ -10,7 +10,7 @@ import homemadeData from '../data/homemade.json';
 import * as Wx from './weather';
 import { meltCheck, stampPicked } from './melt';
 import { recordHarvest, stats } from './stats';
-import type { ChoreStep, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
+import type { ChoreStep, DayWeather, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
 export const CONTAM = contaminationData as unknown as ContaminationConfig;
@@ -167,12 +167,22 @@ export function townOfRoom(roomId: string): string {
 
 /** The town of the building you walked into (the cabin's land unless you're in the net loft, log yard or barn). */
 export function townInside(s: GameState): string {
-  return s.inside === 'loft' ? 'saltmere' : s.inside === 'logyard' ? 'fernhollow' : s.inside === 'barn' ? 'hollisbend' : 'home';
+  return s.inside === 'loft' ? 'saltmere' : s.inside === 'logyard' ? 'fernhollow' : s.inside === 'barn' ? 'hollisbend' : s.inside === 'mine' ? 'cinderridge' : 'home';
 }
 
 /** Grow spaces you own in the town you're in: the only ones the place tabs switch between. */
 export function roomsHere(s: GameState): string[] {
   return roomsOwned(s).filter((r) => townOfRoom(r) === townInside(s));
+}
+
+/** How warm it is in a grow space today. */
+function tempIn(s: GameState, roomId: string): number {
+  return room(roomId).steadyF ?? Wx.today(s).tempF + (room(roomId).warmthF ?? 0);
+}
+
+/** How much today's weather speeds up (or slows) a space's drying and staling: not at all where the weather never reaches. */
+function weatherIn(wx: DayWeather, roomId: string): { dry: number; stale: number } {
+  return room(roomId).steadyF !== undefined ? { dry: 1, stale: 1 } : { dry: Wx.humidityDropFactor(wx), stale: Wx.airDropFactor(wx) };
 }
 
 /** The grow space on screen right now. */
@@ -344,13 +354,14 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0], useCompost
       ? `${sp.name} only grows in ${room(sp.rooms[0]).place ?? sp.rooms.map((r) => room(r).short).join(' or ')}. Start this one there.`
       : `${sp.name} won't grow in ${room(roomOf(s, s.selected)).place ?? 'here'}. Start it in a bag space somewhere else.`;
   }
+  const vessel = sp.rooms?.[0] === 'mine' ? 'bottle' : 'bag';
   s.kitStock[speciesId]--;
   s.grows[s.selected] = {
     speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
     dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
   };
   const rich = useCompost ? addCompost(s, speciesId) : '';
-  const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its bag, to fill it. Keep the shelf clean so mold can't sneak in.`;
+  const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its ${vessel}, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
 }
@@ -431,7 +442,7 @@ export function harvest(s: GameState, spot = s.selected): string {
     yieldFactor = sp.ripens.yieldFactor;
   }
   // Golden oysters picked on a hot day come out heavier (the barn runs warmer than the weather outside)
-  const hot = sp.warmBonus && Wx.today(s).tempF + (room(roomOf(s, spot)).warmthF ?? 0) >= sp.warmBonus.minTempF ? sp.warmBonus : undefined;
+  const hot = sp.warmBonus && tempIn(s, roomOf(s, spot)) >= sp.warmBonus.minTempF ? sp.warmBonus : undefined;
   if (hot) yieldFactor *= hot.yieldFactor;
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
@@ -441,7 +452,7 @@ export function harvest(s: GameState, spot = s.selected): string {
   const quality = g.quality;
 
   // Blue oysters picked on a cool day come out extra blue and sell for more.
-  const cool = sp.coolBonus && Wx.today(s).tempF <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
+  const cool = sp.coolBonus && (room(roomOf(s, spot)).steadyF ?? Wx.today(s).tempF) <= sp.coolBonus.maxTempF ? sp.coolBonus : undefined;
   s.basket.push(stampPicked(s, { day: s.day, speciesId: productId, grams, grade, ...(cool ? { priceFactor: cool.priceFactor } : {}) }));
   s.harvests.push({ day: s.day, speciesId: productId, grams, grade });
   recordHarvest(s, grams, grade);
@@ -591,11 +602,11 @@ export function clockText(minutes: number): string {
 /** One in-game hour passes: conditions drift, and bad hours are counted. */
 function passHour(s: GameState) {
   const wx = Wx.today(s);
-  const stale = Wx.airDropFactor(wx);
   for (const [i, g] of s.grows.entries()) {
     if (!g || !needsCare(g)) continue;
     const r = roomOf(s, i);
-    const dry = humidityDropFactor(s, r) * Wx.humidityDropFactor(wx);
+    const { dry: damp, stale } = weatherIn(wx, r);
+    const dry = humidityDropFactor(s, r) * damp;
     const sp = species(g.speciesId);
     if (g.humidity < sp.humidity.goodMin) g.dryHours++;
     else if (g.humidity >= sp.humidity.tooWet) g.wetHours++;
@@ -713,8 +724,8 @@ function nightForGrow(s: GameState, g: Grow, i: number): { before: string[]; aft
     // (Playtest fix, 16 Dec: waking up already dried out felt like a punishment for sleeping.)
     const overnight = (v: number, drop: number, good: number) => clamp(Math.max(v - drop, v >= good ? Math.min(v, good + 5) : 0));
     const wasLow = g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
-    g.humidity = overnight(g.humidity, Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * Wx.humidityDropFactor(wx)), sp.humidity.goodMin);
-    g.freshAir = overnight(g.freshAir, Math.round(sp.freshAir.nightlyDrop * Wx.airDropFactor(wx)), sp.freshAir.goodMin);
+    g.humidity = overnight(g.humidity, Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * weatherIn(wx, roomOf(s, i)).dry), sp.humidity.goodMin);
+    g.freshAir = overnight(g.freshAir, Math.round(sp.freshAir.nightlyDrop * weatherIn(wx, roomOf(s, i)).stale), sp.freshAir.goodMin);
     if (wasLow) report.push('Tip: mist and fan before bed. A kit that goes to bed above both lines stays there overnight.');
   }
   return { before: report, after: [], lost: contam.lost };

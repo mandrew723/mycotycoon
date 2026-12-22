@@ -167,17 +167,18 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `pig_trained` | A trained pig | A pig finishes its 5 days of training | {pig} is trained! Build a pen at a truffle grove below Cinder Ridge, then have Dell's trailer drive {pig} there from your barn. | – | The pig is at a pen, or has found a truffle |
 | `pig_hunt` | The truffle hunt | A trained pig is standing at a pen | {pig} is at the pen. Tap the pen, then Hunt, and walk among the trees. When {pig} roots, tap Dig fast, or the truffle gets eaten. | – | The pig finds its first truffle |
 | `pig_first` | A pig's truffle | The pig's first truffle | A pig truffle! Bea wants {truffle_grams} g of grade A, two kinds, at once. A truffle keeps about five days before it loses value. | The lodge | Only Got it |
-| `mine_ready` | The mine lease | Bea's truffle delivery is handed over | Bea has her truffles, and the mine lease is yours once the county signs it over. The mine itself isn't open yet: it comes in a later update. | – | Only Got it |
+| `mine_ready` | The mine lease | Bea's truffle delivery is handed over (and the tunnel is not leased yet) | Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it. | `ridge-mine` | The tunnel lease is bought |
+| `mine_open` | The mine tunnel | The tunnel lease is bought | The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits. | `ridge-post` | A bottle is started in the tunnel |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
 1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
 2. **The lodge.** That's my lodge. I only buy from proven suppliers, so expect to earn it: a restaurant licence first, then a very big delivery. I'm open {lodge}. (`ridge-lodge`)
 3. **Trading post.** The trading post has the same kits and gear as the general store, up the mountain. Open {post}. (`ridge-post`)
 4. **The old mine.** The old mine is boarded up, cold, and dark. I hold the lease. Bring me truffles and we'll talk about it. (`ridge-mine`)
-5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. Ask around.
+5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain.
 6. **Town sign.** One last thing: the town sign. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
-Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. The mine, morels, and porcini will add their own cards here when built.
+Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ## 3. Paths through the first days
 
@@ -219,7 +220,7 @@ The main path, then the side roads. Each arrow is one card.
 | Audit passed or failed | Morning-report line, notebook, Orders page | `audit_failed` (first fail only); pass has the badge "Spotless" |
 
 ## 5. Not decided yet
-Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Cinder Ridge's mine, wild finds, truffle oil, and Bea's stage 3 will add their cards when they are built.
+Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Truffle oil, Bea's stage 3, the deep chamber, and the five puzzles will add their cards when they are built.
 
 ## Changelog
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.
@@ -255,3 +256,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **21 Dec (v0.47.1):** ✅ `two_kits` now says the shelf is full and points to the shelving rack at the general store; `rack` is back, shown once the rack's spots are filled (not right after buying it); `finale` says "Go to the cabin". The no-book Identify message gains Continue foraging and keeps the find waiting.
 - **21 Dec (v0.48.0, Q-79):** ✅ the valley road now needs co-op membership and Port Bellows, Saltmere, and Fernhollow all at town level 2. New `valley_open` card; `member` no longer says the road is open; `town_level` explains the catch-up price.
 - **22 Dec (Cinder Ridge truffles, Q-80):** `lodge_ask` and `lodge_supplier` rewritten; new cards `licence_booked`, `licence_passed`, `grove_first`, `raked_first`, `barn_built`, `pig_trained`, `pig_hunt`, `pig_first`, `mine_ready`; Cinder Ridge welcome lodge and mine pages reworded; four truffle field guide pages and four badges. `{gate_grams}` is gone; new placeholders `{licence_days}`, `{rake}`, `{piglet}`, `{feed}`, `{pig}`, and `{truffle_grams}`.
+- **22 Dec (Cinder Ridge mine, Q-80 part A):** `mine_ready` now sends you to the mine; new card `mine_open`; the Cinder Ridge welcome mentions morels.
