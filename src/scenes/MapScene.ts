@@ -270,7 +270,7 @@ export class MapScene extends Phaser.Scene {
       if (labelled || town) {
         const text = this.add.text(o.x * TS + (o.w * TS) / 2, o.y * TS - 4, o.label, {
           fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bcc', padding: { x: 5, y: 2 },
-        }).setOrigin(0.5, 1).setDepth(3);
+        }).setOrigin(0.5, 1).setDepth(4.8); // over strolling townsfolk (4.5), so names and town levels stay readable
         // A town sign shows just the level; a selling place shows its name, then the level
         if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
       }
