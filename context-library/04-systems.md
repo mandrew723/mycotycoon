@@ -135,9 +135,9 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 - **Basket:** harvests go in the basket with their grade. ✅ Harvests never spoil (Andrew, 2 Dec).
 - **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 2 Dec), 8 AM to 4 PM. Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
 - **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
-- ✅ **Starting shelf (Andrew, 20 Dec):** a new game starts with **2 shelf spots** and one starter kit (4 was too many). The "Second shelf spot" item never shows (you already have it); the shelving rack ($60) adds 2 more, for 4. Old saves keep the spots they have.
+- ✅ **Starting shelf (Andrew, 20 Dec):** a new game starts with **2 shelf spots** and one starter kit (4 was too many). The "Second shelf spot" item never shows (you already have it); the shelving rack ($40) adds 2 more, for 4. Old saves keep the spots they have.
 - **Shop (live, game v0.8.0):** the general store now also sells the humidifier, timer fan and shelving rack (see 4.4), shown on store pages.
-- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
+- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $20 (was $35; grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
 - **Safety net:** a job board in town offers one 4-hour odd job a day for $3 to $5, so a player who loses everything can always earn back a kit.
 - ✅ **Balance rule (Andrew, 2 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
 - First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
