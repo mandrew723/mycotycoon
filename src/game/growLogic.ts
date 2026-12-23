@@ -468,6 +468,7 @@ export function harvest(s: GameState, spot = s.selected): string {
   let next: string;
   if (g.flush >= sp.flushes) {
     g.stage = 'spent';
+    g.contamination = null; // a finished kit can't carry mold: nothing cleans it, so an auditor would fail you over it
     next = 'The kit is spent now. Compost it to free the shelf.';
   } else {
     g.stage = 'resting';
