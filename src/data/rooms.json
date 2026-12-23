@@ -435,7 +435,7 @@
       "baseSpots": 0,
       "cols": 4,
       "dryFactor": 0.6,
-      "steadyF": 50,
+      "steadyF": 50, "onlyGrows": ["enoki", "nameko"],
       "cleanMinutes": 60,
       "spread": {
         "mode": "room",
@@ -453,7 +453,7 @@
       "baseSpots": 0,
       "cols": 4,
       "dryFactor": 0.6,
-      "steadyF": 50,
+      "steadyF": 50, "onlyGrows": ["enoki", "nameko"],
       "cleanMinutes": 60,
       "spread": {
         "mode": "room",
@@ -471,7 +471,7 @@
       "baseSpots": 0,
       "cols": 4,
       "dryFactor": 0.6,
-      "steadyF": 50,
+      "steadyF": 50, "onlyGrows": ["enoki", "nameko"],
       "cleanMinutes": 60,
       "spread": {
         "mode": "room",

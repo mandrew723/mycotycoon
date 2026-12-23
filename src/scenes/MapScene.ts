@@ -1862,7 +1862,7 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 270);
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
-      const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
+      const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'no limit today' : `full price for ${T.kg(left)} today`;
       const melt = g.meltsIn === undefined ? '' : meltText(g.speciesId, g.meltsIn);
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const hot = surge > 1 ? `in demand, ${surge}x today!` : '';

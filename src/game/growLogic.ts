@@ -65,10 +65,11 @@ export function species(id: string): SpeciesConfig {
   return SPECIES[id];
 }
 
-/** Can this mushroom grow in that grow space? (Chestnuts only in the net loft, golden oysters anywhere but the log yard.) */
+/** Can this mushroom grow in that grow space? (Chestnuts only in the net loft, golden oysters anywhere but the log yard; the mine takes only enoki and nameko.) */
 export function growsIn(id: string, roomId: string): boolean {
   const sp = SPECIES[id];
-  return (!sp.rooms || sp.rooms.includes(roomId)) && !sp.notRooms?.includes(roomId);
+  const only = room(roomId)?.onlyGrows;
+  return (!sp.rooms || sp.rooms.includes(roomId)) && !sp.notRooms?.includes(roomId) && (!only || only.includes(id));
 }
 
 /** What a mushroom is, if it only comes from another one left to grow up (portobello from cremini). */

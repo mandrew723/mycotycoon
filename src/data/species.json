@@ -411,7 +411,7 @@
     "name": "Golden oyster",
     "flavor": "A bright yellow oyster mushroom that loves warm weather. Beautiful, delicate, and very fragile.",
     "kitName": "Golden oyster grow kit",
-    "needs": "Grows in any bag space except the log yard. Fast, and best in the heat: picked on a day of 75°F or more it's 25% heavier (the barn runs hot). Spoils fast: sell within a day of picking.",
+    "needs": "Grows in any bag space except the log yard and the mine. Fast, and best in the heat: picked on a day of 75°F or more it's 25% heavier (the barn runs hot). Spoils fast: sell within a day of picking.",
     "notRooms": [
       "logyard",
       "logyard2",

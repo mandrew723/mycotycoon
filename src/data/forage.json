@@ -4,7 +4,7 @@
   "extraSpotsWhen": { "rainy": 2, "foggy": 1 },
   "pickMinutes": 10,
   "headland": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "shaggy_mane", "grams": [150, 300] }] },
-  "mosswood": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "chanterelle", "grams": [80, 200], "weight": 60 }, { "id": "jack_o_lantern", "grams": [80, 160], "weight": 25 }, { "id": "hedgehog", "grams": [60, 140], "weight": 15 }] },
+  "mosswood": { "spotsPerDay": 1, "extraSpotsWhen": { "rainy": 2, "foggy": 1 }, "finds": [{ "id": "chanterelle", "grams": [80, 200], "weight": 60 }, { "id": "jack_o_lantern", "grams": [80, 160], "weight": 25 }, { "id": "hedgehog", "grams": [60, 140], "weight": 15 }] },
   "zones": {
     "pines": { "spotsPerDay": 2, "extraSpotsWhen": { "rainy": 1, "foggy": 1 }, "finds": [{ "id": "hedgehog", "grams": [60, 140], "weight": 45 }, { "id": "chanterelle", "grams": [80, 200], "weight": 25 }, { "id": "porcini", "grams": [100, 300], "weight": 30 }] },
     "burnridge": { "spotsPerDay": 3, "onlyAfterRain": true, "extraSpotsWhen": {}, "finds": [{ "id": "morel", "grams": [40, 120], "weight": 70 }, { "id": "false_morel", "grams": [40, 120], "weight": 27 }, { "id": "old_mother_mossy", "grams": [60, 120], "weight": 3 }] },

@@ -17,6 +17,7 @@ interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
   overflowFactor: number;
   surges?: { chancePerDay: number; priceFactor: number; bigChance?: number; bigFactor?: number; species: string[]; notice: string };
+  wildDemand: { max: number; perDay: number }; // each market's limit for a wild kind that isn't in its 'demand' list
   demand: Record<MarketId, Record<string, { max: number; perDay: number }>>;
   saltmere: {
     market: Hours & { name: string; vendorLines: string[] };
@@ -93,7 +94,7 @@ export function hoursOf(h: Hours) {
 
 // ---------- Demand ----------
 
-/** Grams of a mushroom this market still buys at full price today. Undefined = no limit (wild finds). */
+/** Grams of a mushroom this market still buys at full price today. Undefined = no limit. */
 export function demandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
   const usual = usualDemandLeft(s, m, speciesId);
   return usual === undefined ? undefined : usual + signDemand(s, m, speciesId);
@@ -109,7 +110,7 @@ function signDemand(s: GameState, m: MarketId, speciesId: string): number {
 
 function usualDemandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
   // The lodge takes the same small amount of every kind at its luxury price
-  const base = m === 'cinderridge' ? { max: RIDGE.lodge.market.fullGrams, perDay: RIDGE.lodge.market.perDay } : TOWNS.demand[m]?.[speciesId];
+  const base = m === 'cinderridge' ? { max: RIDGE.lodge.market.fullGrams, perDay: RIDGE.lodge.market.perDay } : TOWNS.demand[m]?.[speciesId] ?? (m !== 'hollisbend' && findConfig(speciesId)?.kind === 'edible' ? TOWNS.wildDemand : undefined);
   if (!base) return undefined;
   // A bigger town (town level) takes more at full price
   // Co-op rank (Q-67): Otis takes more from members in good standing
@@ -125,7 +126,7 @@ function useDemand(s: GameState, m: MarketId, speciesId: string, grams: number) 
   s.demand ??= {};
   // Bring every species up to today first, so the recovery isn't counted twice
   const left: Record<string, number> = {};
-  const ids = new Set([...Object.keys(TOWNS.demand[m] ?? {}), ...Object.keys(s.demand[m]?.left ?? {})]); // (the lodge has no fixed list: it remembers each kind sold)
+  const ids = new Set([...Object.keys(TOWNS.demand[m] ?? {}), ...Object.keys(s.demand[m]?.left ?? {}), speciesId]); // (the lodge and wild finds have no fixed list: each kind is remembered once sold)
   for (const id of ids) left[id] = usualDemandLeft(s, m, id) ?? 0;
   // The stall sign's extra customers buy first, so they don't use up the market's usual appetite
   const extra = Math.min(grams, signDemand(s, m, speciesId));
