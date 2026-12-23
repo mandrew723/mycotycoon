@@ -448,7 +448,8 @@ export function harvest(s: GameState, spot = s.selected): string {
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
   const richFactor = compostFactor(g); // your own rich compost mixed in
-  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
+  const roomFactor = room(roomOf(s, spot)).harvestFactor ?? 1; // hand-tended bags at the cabin grow bigger
+  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * roomFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
   const quality = g.quality;
 

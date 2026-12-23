@@ -141,7 +141,7 @@
       "id": "second_spot",
       "hideWhenOwned": true,
       "name": "Second shelf spot",
-      "price": 35,
+      "price": 20,
       "kind": "slot",
       "description": "Clear space on the shelf for a second grow kit. Grow two at once.",
       "addsSpots": 1,
@@ -190,7 +190,7 @@
     {
       "id": "shelf_rack",
       "name": "Shelving rack",
-      "price": 60,
+      "price": 40,
       "kind": "slot",
       "addsSpots": 2,
       "requires": "second_spot",
@@ -211,7 +211,7 @@
     {
       "id": "grow_tent",
       "name": "Grow tent",
-      "price": 150,
+      "price": 100,
       "kind": "slot",
       "room": "tent",
       "addsSpots": 8,

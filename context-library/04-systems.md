@@ -75,13 +75,13 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 **First gear, built for playtesting (game v0.8.0, live: merged 2 Dec).** Prices in `src/data/economy.json` (🟡 guesses):
   - **Humidifier, $40:** keeps humidity at least 10 points above the bottom of the good range, so no misting needed.
   - **Timer fan, $30:** keeps fresh air at least 15 points above the bottom of the good range; each run dries the air 4%.
-  - **Shelving rack, $60:** +2 spots (4 in total). Needs the second shelf spot first.
+  - **Shelving rack, $40 (was $60, v0.56.0):** +2 spots (4 in total). Needs the second shelf spot first.
 - 🟡 **Build order:** shelf rack + humidifier + timer fan first, then foraging walk and journal, then locked species cards + blue oyster + Marge's order, then the grow tent tier, then the old shed.
 - 🟡 **Built 14 Dec for playtesting (PRs #10, #11, #12; merge in that order).** All prices are guesses, in `src/data/economy.json` and `src/data/rooms.json`.
   - **New species unlock with money:** a one-time **growing guide** at the store teaches each new mushroom and makes its kits available. Blue oyster guide $15 (kits $12). Lion's mane guide $30, after the humidifier (kits $25). Locked kits show a 🔒 and what they need; the journal lists every growable species with its lock.
   - **Blue oyster:** likes it wetter and airier than pearl. Picked on a cool day (60°F or less), caps come out extra blue and sell for 25% more.
   - **Lion's mane:** wants very damp air but bruises when misted by hand (each mist costs 4 quality), so the humidifier does the work. Needs little fresh air. Slow (about 18 days, two flushes), $16 per 100 g.
-  - **Grow tent (tier 3), $150 after the shelving rack:** 8 more bags in the spare room, dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
+  - **Grow tent (tier 3), $100 (was $150, v0.56.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 

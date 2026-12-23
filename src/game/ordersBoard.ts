@@ -1,7 +1,7 @@
 // The Orders page (Andrew, 19 Dec): every open order in one list, with how much of it you already have in the
 // basket, how much is on its way from what's growing now, and how much is still left to grow.
 // Nothing here changes the game: it only reads the basket and the grow spots.
-import { compostFactor, species } from './growLogic';
+import { compostFactor, room, roomOf, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
 import { auditNotices, contract, contractBonus, contractOrder, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade } from './types';
@@ -31,7 +31,7 @@ export interface OrderRow {
 const grade = (q: number, sp: { harvest: { gradeA: number; gradeB: number } }): Grade => (q >= sp.harvest.gradeA ? 'A' : q >= sp.harvest.gradeB ? 'B' : 'C');
 
 /** Days until a growing bag can be picked (0 = it can be picked now), and how much that harvest will weigh. */
-function nextHarvest(g: NonNullable<GameState['grows'][number]>): { days: number; grams: number; grade: Grade } | undefined {
+function nextHarvest(g: NonNullable<GameState['grows'][number]>, roomFactor: number): { days: number; grams: number; grade: Grade } | undefined {
   const sp = species(g.speciesId);
   let days = 0;
   let flush = g.flush;
@@ -45,7 +45,7 @@ function nextHarvest(g: NonNullable<GameState['grows'][number]>): { days: number
   }
   const f = sp.flushYield[flush];
   if (f === undefined) return undefined; // no more flushes
-  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * compostFactor(g)) / 5) * 5;
+  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * compostFactor(g) * roomFactor) / 5) * 5;
   return { days, grams, grade: grade(g.quality, sp) };
 }
 
@@ -75,9 +75,9 @@ export function orderRows(s: GameState): OrderRow[] {
   let pool: BasketLot[] = s.basket.map((l) => ({ ...l }));
   const rows: OrderRow[] = [];
   const growing = new Map<string, ReturnType<typeof nextHarvest>[]>();
-  s.grows.forEach((g) => {
+  s.grows.forEach((g, i) => {
     if (!g) return;
-    const h = nextHarvest(g);
+    const h = nextHarvest(g, room(roomOf(s, i)).harvestFactor ?? 1);
     if (!h) return;
     const key = g.speciesId;
     growing.set(key, [...(growing.get(key) ?? []), h]);
