@@ -30,7 +30,7 @@ export class MenuScene extends Phaser.Scene {
     new Button(this, 330, top + 96, 300, 52, 'Home screen', () => {
       saveGame(this.s);
       const sm = this.scene;
-      for (const k of ['Guide', 'Cards', 'Grow', 'Map']) if (sm.isActive(k) || sm.isPaused(k)) sm.stop(k);
+      for (const k of ['Guide', 'Cards', 'Grow', 'Map', 'Island']) if (sm.isActive(k) || sm.isPaused(k)) sm.stop(k);
       sm.start('Title');
     }, C.plain, C.plainEdge);
     const tips = new Button(this, 330, top + 160, 300, 52, this.tipsLabel(), () => {

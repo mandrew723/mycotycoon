@@ -32,6 +32,7 @@ import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
 import * as Id from '../game/idpuzzle';
 import * as Tr from '../game/truffles';
+import * as Isle from '../game/island';
 import { meltText } from '../game/melt';
 import * as Ui from './truffleUI';
 
@@ -54,9 +55,9 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'boat';
   label: string;
-  show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
+  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'boat'; // only there once truffles say so (the boat: once you've been to the island)
   grove?: Tr.GroveId; // which grove a pen belongs to
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
@@ -94,7 +95,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen'];
+const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -126,6 +127,7 @@ export class MapScene extends Phaser.Scene {
   private penPigs: Phaser.GameObjects.Sprite[] = [];
   private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
+  private arriving?: string; // a line to say as you arrive (home from the island)
 
   private player!: Phaser.GameObjects.Sprite;
   private tx = 0;
@@ -183,7 +185,8 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
-  init(data: { state: GameState; at?: string }) {
+  init(data: { state: GameState; at?: string; say?: string }) {
+    this.arriving = data.say;
     this.s = data.state;
     this.at = data.at ?? 'cabin';
   }
@@ -361,6 +364,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshHoursBadges();
     this.checkTown();
     this.checkGrove();
+    if (this.arriving) this.say(this.arriving);
     Guide.wentOutside(this.s);
     showGuide(this, this.s, 'map');
     // Sent here by a "Take me there" button in the cabin
@@ -376,6 +380,7 @@ export class MapScene extends Phaser.Scene {
       case 'homebarn': return Tr.barnLevel(s) > 0;
       case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
       case 'pen': return Tr.hasPen(s, o.grove!);
+      case 'boat': return !!s.island;
       default: return true;
     }
   }
@@ -1601,6 +1606,8 @@ export class MapScene extends Phaser.Scene {
         return Ui.openFarm(this);
       case 'barn':
         return this.openBarn();
+      case 'boat':
+        return this.openBoat();
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -1759,6 +1766,15 @@ export class MapScene extends Phaser.Scene {
     this.s.inside = 'cabin';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
+  }
+
+  // ---------- The boat to the island ----------
+
+  private openBoat() {
+    const { c, close, top } = this.modal(Isle.W('sailOutTitle'), '', 340);
+    this.text(c, 190, top + 74, Isle.W('sailOut', { per: Isle.ISLE.mainland.perNight, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
+    this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(this.s); this.scene.start('Island', { state: this.s }); }, C.button, C.buttonEdge);
+    this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
   }
 
   // ---------- Menus ----------

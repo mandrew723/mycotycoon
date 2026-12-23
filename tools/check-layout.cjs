@@ -13,12 +13,14 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const URL = `http://localhost:${process.argv[2] || 5173}/`;
+const ONLY = process.argv[3] && new RegExp(process.argv[3]); // e.g. node tools/check-layout.cjs 5173 '^island'
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-'));
 const SIZES = { computer: { width: 960, height: 540 }, phone: { width: 844, height: 390 } };
 
 const grow = (room, inside = 'cabin') => ({ scene: 'Grow', room, inside });
 const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
+const isle = (island, set = 'island') => ({ scene: 'Island', island, set });
 const SCREENS = {
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
@@ -38,6 +40,13 @@ const SCREENS = {
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
   dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
+  // Hush Island: just landed, then raising a new mushroom, then the whole shore awake with every page found
+  island: isle(), islandPlant: isle('choose("wine_cap"); m.lookAt(I.plantSpots(m.isle, "wine_cap")[0])'), islandAhead: isle('showAhead()'),
+  islandWork: isle('startWork(true); m.lookAtWork(m.isle.live.find((i) => I.jobsAt(m.isle, i).length > 1))', 'islandFind'),
+  islandTend: isle('tapAt(m.isle.finds[0].at)', 'islandFind'), islandFindNote: isle('note("A new mushroom: king oyster", I.W("found", { page: I.FINDS[1].page, ground: I.FINDS[1].ground }))', 'islandFind'),
+  islandMorning: isle('say(["The Hush took 3. 11 squares came alive.", I.W("uprooted", { name: "king oyster" }), I.W("grew", { name: "pink oyster", stage: 2, need: 5 }), I.W("crate", { list: "2 pearl oyster, 1 wine cap, and 1 shaggy mane" })].join("\\n"))', 'islandFind'),
+  islandCamp: isle('openCamp()', 'islandDone'), islandBoat: isle('openBoat()', 'islandDone'), islandBoatSmall: isle('openBoat()', 'islandNoFarm'),
+  islandDock: { ...menu('openBoat()'), set: 'islandDone' },
 };
 
 // Runs inside the game: lists every word and button you can see, then compares them.
@@ -108,6 +117,7 @@ function inspect(calmBanner) {
     await p.goto(URL);
     await p.waitForFunction(() => window.game?.scene.isActive('Title'), null, { timeout: 30000 });
     for (const [name, sc] of Object.entries(SCREENS)) {
+      if (ONLY && !ONLY.test(name)) continue;
       const ok = await p.evaluate(async (sc) => {
         const G = await import('/src/game/growLogic.ts');
         const s = G.newGame();
@@ -137,6 +147,19 @@ function inspect(calmBanner) {
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
         if (sc.set?.startsWith('lodge') || sc.set === 'booked') s.basket.push(...['oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 300, grade: 'A', wild: true })));
+        const I = await import('/src/game/island.ts');
+        if (sc.set?.startsWith('island')) { I.arrive(s); s.island.seen = ['arrive']; }
+        if (sc.set === 'islandFind') {
+          const logs = [];
+          for (let q = 0; q < I.COLS * I.ROWS; q++) if (I.xy(q)[0] > 15 && (I.ground(s.island, q) === 'l' || I.ground(s.island, q) === 'o')) { s.island.live.push(q); if (I.ground(s.island, q) === 'o') logs.push(q); }
+          Object.assign(s.island, { day: 9, woken: ['west', 'east'], finds: [{ id: 'pink_oyster', stage: 1, need: 5, at: logs[4] }, { id: 'king_oyster', stage: 0, need: 5 }] });
+          s.island.ground[logs[9]] = 'h';
+        }
+        if (sc.set === 'islandDone') {
+          s.island.woken = I.KNOTS.map((k) => k.id); s.island.away = 9; s.island.finds = I.FINDS.map((f) => ({ id: f.id, stage: 5, need: 5, picked: true }));
+          s.grows = ['pearl_oyster', 'cremini', 'lions_mane'].flatMap((id) => Array.from({ length: 6 }, () => ({ ...s.grows[0], speciesId: id })));
+        }
+        if (sc.set === 'islandNoFarm') s.grows = [];
         const game = window.game;
         game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
         await new Promise((r) => setTimeout(r, 100));
@@ -149,6 +172,7 @@ function inspect(calmBanner) {
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
         }
+        if (sc.island) new Function('I', 'm', `m.${sc.island}`)(I, scene);
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');
           new Function('Ui', 'm', `Ui.${sc.ui}`)(Ui, scene);

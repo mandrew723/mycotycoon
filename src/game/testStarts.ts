@@ -10,6 +10,7 @@ import { checkOpenings } from './roads';
 import { LEVELS, type TownId } from './townLevels';
 import { AUDITS, RIDGE } from './towns';
 import { stats } from './stats';
+import { arrive } from './island';
 import { updateForecast } from './weather';
 import type { GameState, Grade, Stage } from './types';
 
@@ -40,6 +41,7 @@ export interface TestStart {
   tasting?: boolean; // fill the basket with what Bea's delivery asks for
   truffles?: GameState['truffles']; // groves, barn, pigs and pens
   mold?: boolean; // a couple of bags have mold to clean
+  island?: boolean; // you've just landed on Hush Island
   rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
   licenceIn?: number; // licence inspections are booked, the first this many days away
   staff: { id: string; place: string }[];
@@ -175,6 +177,7 @@ export function buildStart(id: string): GameState {
     s.grows = s.grows.map((g, i) => (i === 0 && g ? { ...g, stage: 'colonizing' as const, daysInStage: 0 } : null));
   }
   updateForecast(s);
+  if (t.island) arrive(s);
   if (t.rained) s.yesterdayWeather = 'rainy';
   return s;
 }

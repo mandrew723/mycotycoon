@@ -239,8 +239,52 @@ export interface GameState {
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
+  island?: IslandState; // Hush Island, once you've rowed out there (src/game/island.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
+}
+
+/** A mushroom growing in the island's ground. Squares are numbered along the rows of the map in island.json. */
+export interface IslandPatch {
+  id: string; // which starter
+  squares: number[]; // ground its threads hold, the planted square first
+  far: number[]; // how far each of those is from the planted square
+  eaten?: number; // squares it ate that the Hush has since taken
+}
+
+/** A new mushroom being raised on the island, to carry home to the lab. */
+export interface IslandFind {
+  id: string;
+  stage: number; // stages of care done
+  need: number; // stages it takes where it was settled
+  at?: number; // the square it's settled on (none: you're carrying it)
+  fed?: boolean; // it got what it asked for today
+  picked?: boolean; // fully grown and in your pack
+  home?: boolean; // carried back to the mainland
+}
+
+export interface IslandState {
+  here: boolean; // you're on the island now (the game opens there)
+  day: number;
+  x: number;
+  y: number;
+  starters: Record<string, number>;
+  live: number[]; // squares of living ground
+  safe: number[]; // living ground the Hush can't touch: what you had when a knot last woke
+  stones: number[]; // squares ringed with stones
+  ground: Record<number, string>; // squares whose ground has changed from the map's
+  effort: number; // work left in you today
+  watered: number[]; // squares of patches given water today
+  wokeDay: number; // the day a knot last woke (the Hush gathers from then)
+  patches: IslandPatch[];
+  fruit: { id: string; at: number; n: number }[]; // mushrooms waiting to be picked, and the starters each gives
+  woken: string[]; // knots awake
+  finds?: IslandFind[]; // new mushrooms, in the order the knots gave them to you
+  seen: string[]; // notes already shown ('arrive', 'camp')
+  away: number; // nights since you last left the mainland
+  crateDay: number; // the last day the supply boat came
+  load?: Record<string, number>; // the mix of starters you asked the supply boat for
+  nightsTaken?: number; // how many nights it took to wake the whole shore
 }
 
 /** The county restaurant licence Bea asks for: three announced inspections (src/game/towns.ts). */

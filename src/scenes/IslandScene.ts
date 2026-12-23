@@ -1,0 +1,928 @@
+import Phaser from 'phaser';
+import * as I from '../game/island';
+import { artFor } from '../game/catalog';
+import { saveGame } from '../game/save';
+import type { GameState, IslandFind, IslandState } from '../game/types';
+import { Button } from '../ui/Button';
+import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
+import { C, SANS, SERIF, hex } from '../ui/theme';
+import { openMenu } from './MenuScene';
+import { popupOpen, showPopup } from './PopupScene';
+
+// Hush Island: walk the shore, plant starters beside living ground, and rest to see the threads grow.
+// The rules are in src/game/island.ts; the map, numbers, and words are in src/data/island.json.
+// The pictures (public/assets/pixel/island-*.png) are stand-ins until the painted ones arrive.
+
+const TS = 24 * ART_SCALE; // one square on screen
+const STEP_MS = 130;
+const BAR_H = 74; // the starter bar along the bottom
+
+/** Pictures in island-tiles.png: the sleeping ground first, then the living ground. */
+const ASLEEP: Record<string, number[]> = { l: [0, 1, 2], h: [3, 4, 5], o: [6], T: [7], '#': [8], b: [9], '~': [10, 11] };
+const ALIVE: Record<string, number[]> = { grass: [12, 12, 13, 12, 14], T: [15], '#': [16], b: [17], '~': [18, 19] };
+const KNOT = { asleep: 0, awake: 1, root: 2 };
+
+type Dir = 'down' | 'left' | 'right' | 'up';
+const DIRS: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
+const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
+/** Keeps something still on screen while the map scrolls, and its tap area with it. */
+function pin(o: Phaser.GameObjects.GameObject) {
+  (o as Phaser.GameObjects.Image).setScrollFactor?.(0);
+  if (o instanceof Phaser.GameObjects.Container) o.list.forEach(pin);
+}
+const num = (h: string) => parseInt(h.slice(1), 16);
+
+interface Place { id: 'camp' | 'boat' | string; label: string; squares: number[] }
+
+export class IslandScene extends Phaser.Scene {
+  private s!: GameState;
+  private isle!: IslandState;
+  private live!: Set<number>;
+  private tiles: Phaser.GameObjects.Image[] = [];
+  private knotPics = new Map<string, Phaser.GameObjects.Image>();
+  private threads!: Phaser.GameObjects.Graphics;
+  private marks!: Phaser.GameObjects.Graphics;
+  private hushMarks!: Phaser.GameObjects.Graphics; // what the Hush will take tonight
+  private stones!: Phaser.GameObjects.Graphics;
+  private fruitPics = new Map<number, Phaser.GameObjects.GameObject[]>();
+  private findPics: Phaser.GameObjects.GameObject[] = [];
+  private birds: Phaser.GameObjects.Sprite[] = [];
+  private places: Place[] = [];
+
+  private player!: Phaser.GameObjects.Sprite;
+  private px = 0;
+  private py = 0;
+  private facing: Dir = 'down';
+  private moving = false;
+  private steps = 0;
+  private path: number[] = [];
+  private goal?: Place;
+  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
+
+  private chosen?: I.StarterId; // the starter in hand
+  private working = false; // Work is picked: taps are jobs to do by hand
+  private then?: () => void; // what to do once you've walked there
+  private spot?: number; // the square being looked at before planting
+  private busy = false; // the night scene is playing
+  private overlay?: Phaser.GameObjects.Container;
+
+  private title!: Phaser.GameObjects.Text;
+  private knotsText!: Phaser.GameObjects.Text;
+  private weather!: Phaser.GameObjects.Text;
+  private effort!: Phaser.GameObjects.Text;
+  private hush!: Phaser.GameObjects.Text;
+  private workBtn!: Button;
+  private hint!: Phaser.GameObjects.Text;
+  private toast!: Phaser.GameObjects.Text;
+  private actBtn!: Phaser.GameObjects.Text;
+  private starterBtns = new Map<I.StarterId, Button>();
+  private plantCard?: Phaser.GameObjects.Container;
+
+  constructor() {
+    super('Island');
+  }
+
+  init(data: { state: GameState }) {
+    this.s = data.state;
+  }
+
+  preload() {
+    loadSharedArt(this);
+    this.load.spritesheet('island-tiles', 'assets/pixel/island-tiles.png', { frameWidth: 24, frameHeight: 24 });
+    this.load.spritesheet('island-knots', 'assets/pixel/island-knots.png', { frameWidth: 48, frameHeight: 48 });
+    this.load.spritesheet('island-bird', 'assets/pixel/island-bird.png', { frameWidth: 16, frameHeight: 16 });
+    this.load.spritesheet('island-finds', 'assets/pixel/island-finds.png', { frameWidth: 16, frameHeight: 16 });
+    this.load.image('island-tent', 'assets/pixel/island-tent.png');
+    this.load.image('island-boat', 'assets/pixel/island-boat.png');
+    if (!this.textures.exists('map-player')) this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
+    for (const id of I.STARTER_IDS) if (!this.textures.exists(artFor(id)!)) this.load.image(artFor(id)!, `assets/pixel/${artFor(id)}.png`);
+  }
+
+  create() {
+    crisp(this, ['island-tiles', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'map-player', 'ui-kit', 'ui-icons', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
+    this.isle = I.arrive(this.s);
+    this.live = new Set(this.isle.live);
+    this.path = [];
+    this.goal = undefined;
+    this.moving = this.busy = this.working = false;
+    this.then = undefined;
+    this.chosen = this.spot = this.overlay = this.plantCard = undefined;
+    this.knotPics.clear();
+    this.fruitPics.clear();
+    this.findPics = [];
+    this.starterBtns.clear();
+    this.birds = [];
+
+    // The ground
+    this.tiles = [];
+    for (let i = 0; i < I.COLS * I.ROWS; i++) {
+      const [x, y] = I.xy(i);
+      this.tiles.push(this.add.image(x * TS, y * TS, 'island-tiles', this.frameFor(i)).setOrigin(0).setScale(ART_SCALE));
+    }
+    this.threads = this.add.graphics().setDepth(1);
+    this.stones = this.add.graphics().setDepth(1.5);
+    this.hushMarks = this.add.graphics().setDepth(1.8);
+    this.tweens.add({ targets: this.hushMarks, alpha: { from: 1, to: 0.45 }, duration: 900, yoyo: true, repeat: -1 });
+    this.marks = this.add.graphics().setDepth(2);
+    this.tintNew();
+
+    // The root, the knots, the camp, and the boat
+    this.add.image(...this.corner(I.ISLE.root), 'island-knots', KNOT.root).setOrigin(0).setScale(ART_SCALE).setDepth(3);
+    for (const k of I.KNOTS) {
+      this.knotPics.set(k.id, this.add.image(...this.corner(k.at), 'island-knots', this.isle.woken.includes(k.id) ? KNOT.awake : KNOT.asleep).setOrigin(0).setScale(ART_SCALE).setDepth(3));
+    }
+    this.add.image(...this.corner(I.ISLE.camp), 'island-tent').setOrigin(0).setScale(ART_SCALE).setDepth(3);
+    const boat = this.add.image((I.ISLE.boat[0] + 1.5) * TS, (I.ISLE.boat[1] + 0.35) * TS, 'island-boat').setScale(ART_SCALE).setDepth(3);
+    this.tweens.add({ targets: boat, y: boat.y + 4, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const [cx, cy] = I.ISLE.camp, [bx, by] = I.ISLE.boat;
+    this.places = [
+      { id: 'camp', label: 'Your uncle\'s camp', squares: [I.at(cx, cy), I.at(cx + 1, cy), I.at(cx, cy + 1), I.at(cx + 1, cy + 1)] },
+      { id: 'boat', label: 'Your boat', squares: [I.at(bx, by), I.at(bx + 1, by), I.at(bx + 2, by)] },
+      ...I.KNOTS.map((k) => ({ id: k.id, label: k.name, squares: I.knotSquares(k) })),
+    ];
+
+    this.px = this.isle.x;
+    this.py = this.isle.y;
+    this.player = this.add.sprite(0, 0, 'map-player', 0).setScale(ART_SCALE).setOrigin(0.5, 1).setDepth(5);
+    this.standStill();
+    this.player.setPosition(this.px * TS + TS / 2, this.py * TS + TS - 2);
+
+    // The map can scroll a little further down than its last row, so the beach clears the starter bar
+    const cam = this.cameras.main;
+    cam.setBackgroundColor('#4f6470');
+    cam.setBounds(0, -50, I.COLS * TS, I.ROWS * TS + 50 + BAR_H);
+    cam.startFollow(this.player, true, 0.2, 0.2, 0, -10);
+    cam.setRoundPixels(true);
+
+    this.buildHud();
+    this.drawThreads();
+    this.drawFruit();
+    this.addBirds();
+
+    const kb = this.input.keyboard!;
+    this.keys = kb.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
+    const use = () => { if (!this.stopped() && this.spot === undefined) { const p = this.near(); if (p) this.use(p); } };
+    kb.on('keydown-SPACE', use).on('keydown-ENTER', use).on('keydown-E', use);
+    kb.on('keydown-ESC', () => { if (!this.stopped()) this.choose(undefined); });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (this.stopped() || over.length || p.y < 50 || p.y > 540 - BAR_H) return;
+      this.tapAt(I.at(Phaser.Math.Clamp(Math.floor(p.worldX / TS), 0, I.COLS - 1), Phaser.Math.Clamp(Math.floor(p.worldY / TS), 0, I.ROWS - 1)));
+    });
+
+    this.refresh();
+    if (!this.isle.seen.includes('arrive')) {
+      this.isle.seen.push('arrive');
+      this.note(I.W('arriveTitle'), I.W('arrive'));
+    }
+    saveGame(this.s);
+  }
+
+  // ---------- Pictures ----------
+
+  private corner(p: number[]): [number, number] {
+    return [p[0] * TS, p[1] * TS];
+  }
+
+  /** Which picture a square shows. Trees, rocks, sand, and sea come back to life when living ground is near. */
+  private frameFor(i: number): number {
+    const [x, y] = I.xy(i);
+    const vary = (list: number[]) => list[(x * 7 + y * 13 + ((x * y) % 5)) % list.length];
+    if (this.live.has(i)) return vary(ALIVE.grass);
+    const g = I.ground(this.isle, i);
+    if (g === 'R' || g === 'K') return this.nearLife(x, y, 1) ? 12 : 3;
+    if (ALIVE[g] && this.nearLife(x, y, g === '~' ? 4 : g === 'b' ? 3 : 2)) return vary(ALIVE[g]);
+    return vary(ASLEEP[g] ?? [0]);
+  }
+
+  /** New living ground is paler until a knot wakes and makes it yours for good. */
+  private tintNew() {
+    const safe = new Set(this.isle.safe);
+    this.tiles.forEach((t, i) => (this.live.has(i) && !safe.has(i) ? t.setTint(0xffffb8) : t.clearTint()));
+  }
+
+  private nearLife(x: number, y: number, r: number): boolean {
+    for (let yy = Math.max(0, y - r); yy <= Math.min(I.ROWS - 1, y + r); yy++) {
+      for (let xx = Math.max(0, x - r); xx <= Math.min(I.COLS - 1, x + r); xx++) if (this.live.has(I.at(xx, yy))) return true;
+    }
+    return false;
+  }
+
+  private repaint() {
+    this.tiles.forEach((t, i) => t.setFrame(this.frameFor(i)));
+    this.tintNew();
+    for (const k of I.KNOTS) this.knotPics.get(k.id)!.setFrame(this.isle.woken.includes(k.id) ? KNOT.awake : KNOT.asleep);
+  }
+
+  /** The white threads of every patch that's still growing, and a sprout on each planted square. */
+  private drawThreads(only?: { id: I.StarterId; squares: number[] }[]) {
+    if (!only) this.threads.clear();
+    for (const p of only ?? this.isle.patches.map((q) => ({ id: q.id as I.StarterId, squares: q.squares }))) {
+      const glow = num(I.STARTERS[p.id].glow);
+      const mine = new Set(this.isle.patches.filter((q) => q.id === p.id).flatMap((q) => q.squares));
+      for (const i of p.squares) {
+        const [x, y] = I.xy(i);
+        const cx = x * TS + TS / 2, cy = y * TS + TS / 2;
+        this.threads.lineStyle(2, glow, 0.85);
+        for (const n of I.beside(i)) {
+          if (!mine.has(n) && !this.live.has(n)) continue;
+          const [nx, ny] = I.xy(n);
+          const dx = nx - x, dy = ny - y;
+          // A wobbly thread out to the edge of the square, with a side shoot
+          const bend = ((x * 5 + y * 3 + dx) % 3 - 1) * 5;
+          this.threads.lineBetween(cx, cy, cx + dx * 12 + dy * bend, cy + dy * 12 + dx * bend);
+          this.threads.lineBetween(cx + dx * 12 + dy * bend, cy + dy * 12 + dx * bend, cx + dx * 24, cy + dy * 24);
+          this.threads.lineBetween(cx + dx * 12 + dy * bend, cy + dy * 12 + dx * bend, cx + dx * 17 + dy * (bend + 9), cy + dy * 17 + dx * (bend + 9));
+        }
+        this.threads.fillStyle(glow, 1).fillCircle(cx, cy, 3);
+      }
+    }
+    if (only) return;
+    for (const p of this.isle.patches) {
+      const [x, y] = I.xy(p.squares[0]);
+      const glow = num(I.STARTERS[p.id as I.StarterId].glow);
+      this.threads.fillStyle(0x2c1e1c, 1).fillCircle(x * TS + 24, y * TS + 20, 9).fillRect(x * TS + 20, y * TS + 20, 8, 14);
+      this.threads.fillStyle(glow, 1).fillCircle(x * TS + 24, y * TS + 20, 7).fillRect(x * TS + 22, y * TS + 22, 4, 10);
+    }
+  }
+
+  /** Mushrooms waiting to be picked: the painted picture, bobbing, with how many starters it gives. */
+  private drawFruit() {
+    for (const [i, parts] of this.fruitPics) {
+      if (this.isle.fruit.some((f) => f.at === i)) continue;
+      for (const p of parts) { this.tweens.killTweensOf(p); this.tweens.add({ targets: p, y: '-=36', alpha: 0, duration: 420, onComplete: () => p.destroy() }); }
+      this.fruitPics.delete(i);
+    }
+    for (const f of this.isle.fruit) {
+      if (this.fruitPics.has(f.at)) continue;
+      const [x, y] = I.xy(f.at);
+      const pic = this.add.image(x * TS + TS / 2, y * TS + TS / 2 - 4, artFor(f.id)!).setScale(1).setDepth(4);
+      const n = this.add.text(x * TS + TS - 2, y * TS + TS, `+${f.n}`, { fontFamily: SANS, fontSize: '16px', color: '#fff6e2', stroke: '#22302b', strokeThickness: 4 }).setOrigin(1, 1).setDepth(4);
+      this.tweens.add({ targets: pic, y: pic.y - 5, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.fruitPics.set(f.at, [pic, n]);
+    }
+  }
+
+  /** New mushrooms out in the ground: bigger each stage, with what each one wants today. */
+  private drawFinds() {
+    for (const p of this.findPics) { this.tweens.killTweensOf(p); p.destroy(); }
+    this.findPics = [];
+    for (const f of this.isle.finds ?? []) {
+      if (f.at === undefined || f.picked) continue;
+      const cfg = I.findConfig(f), done = I.ripe(f);
+      const [x, y] = I.xy(f.at).map((n) => n * TS);
+      const ring = this.add.graphics().setDepth(3.5);
+      ring.fillStyle(0x22302b, 0.5).fillCircle(x + 24, y + 28, 20).lineStyle(3, num(cfg.glow), 1).strokeCircle(x + 24, y + 28, 20);
+      const pic = this.add.image(x + 24, y + 42, 'island-finds', I.FINDS.indexOf(cfg)).setOrigin(0.5, 1).setScale(0.8 + 1.2 * Math.min(1, f.stage / f.need)).setDepth(5.5);
+      this.findPics.push(ring, pic, this.add.text(x + 24, y + TS + 1, done ? '✓' : `${f.stage}/${f.need}`, { fontFamily: SANS, fontSize: '16px', color: '#fff6e2', stroke: '#22302b', strokeThickness: 4 }).setOrigin(0.5, 0.5).setDepth(5.6));
+      if (done) this.tweens.add({ targets: pic, y: pic.y - 6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      else if (!I.looked(this.isle, f)) {
+        // What it wants, in a bubble over its head
+        const ask = I.askOf(f);
+        const bubble = this.add.graphics().setDepth(5.6);
+        bubble.fillStyle(0xfff6e2, 1).fillCircle(x + 40, y - 6, 14).fillTriangle(x + 28, y - 2, x + 36, y + 6, x + 28, y + 10).lineStyle(2, 0x22302b, 1).strokeCircle(x + 40, y - 6, 14);
+        if (ask === 'water') bubble.fillStyle(0x3f8fd0, 1).fillCircle(x + 40, y - 3, 6).fillTriangle(x + 34, y - 5, x + 46, y - 5, x + 40, y - 15);
+        else this.findPics.push(this.add.image(x + 40, y - 6, artFor(ask)!).setDepth(5.7).setScale(0.5));
+        this.findPics.push(bubble);
+      }
+    }
+  }
+
+  /** Two birds come back for each knot awake, hopping about near it. */
+  private addBirds() {
+    for (const b of this.birds) { this.tweens.killTweensOf(b); b.destroy(); }
+    this.birds = [];
+    for (const k of I.KNOTS) {
+      if (!this.isle.woken.includes(k.id)) continue;
+      for (let i = 0; i < 2; i++) {
+        const x = (k.at[0] + (i ? 2.6 : -0.6)) * TS, y = (k.at[1] + (i ? 0.2 : 1.6)) * TS;
+        const b = this.add.sprite(x, y, 'island-bird', 0).setScale(ART_SCALE).setDepth(6).setFlipX(!!i);
+        this.birds.push(b);
+        this.tweens.add({ targets: b, x: x + (i ? -70 : 70), y: y - 46, duration: 2600 + i * 500, delay: i * 900, yoyo: true, repeat: -1, repeatDelay: 1500, hold: 900, ease: 'Sine.easeInOut', onYoyo: () => b.toggleFlipX(), onRepeat: () => b.toggleFlipX() });
+      }
+    }
+  }
+
+  // ---------- The top bar and the starter bar ----------
+
+  private buildHud() {
+    const fixed = <T extends Phaser.GameObjects.Text | Phaser.GameObjects.Container | Phaser.GameObjects.NineSlice>(o: T, depth = 9): T => { pin(o); o.setDepth(depth); return o; };
+    const word = (x: number, color: number, onTap?: () => void) => {
+      const t = fixed(this.add.text(x, 24, '', { fontFamily: SANS, fontSize: '17px', color: hex(color), padding: { x: 6, y: 10 } }).setOrigin(0, 0.5));
+      if (onTap) t.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.stopped() && onTap());
+      return t;
+    };
+    fixed(framePanel(this, 0, 0, 960, 50), 8);
+    this.title = fixed(this.add.text(16, 24, '', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0, 0.5));
+    const E = I.ISLE.effort;
+    this.effort = word(236, C.gold, () => this.note(I.W('effortTitle'), I.W('effortBody', { of: E.perDay, plant: E.plant, stones: E.stones, water: E.water, haul: E.haul })));
+    this.hush = word(398, 0xd9c2f2, () => this.showAhead());
+    this.weather = word(556, C.tan, () => this.showAhead());
+    this.knotsText = word(740, C.cream);
+    word(868, C.gold, () => openMenu(this, this.s)).setText('Menu ▾');
+    this.hint = fixed(this.add.text(480, 58, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302be0', padding: { x: 12, y: 6 } }).setOrigin(0.5, 0));
+    this.toast = fixed(this.add.text(480, 98, '', {
+      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bf2', padding: { x: 14, y: 9 }, align: 'center', wordWrap: { width: 620 },
+    }).setOrigin(0.5, 0).setVisible(false), 10);
+    this.actBtn = fixed(this.add.text(480, 540 - BAR_H - 12, '', {
+      fontFamily: SANS, fontSize: '19px', color: '#fff6e2', backgroundColor: hex(C.button), padding: { x: 16, y: 11 },
+    }).setOrigin(0.5, 1)).setInteractive({ useHandCursor: true }).on('pointerup', () => { const p = this.near(); if (p && !this.stopped()) this.use(p); });
+
+    fixed(framePanel(this, 0, 540 - BAR_H, 960, BAR_H), 8);
+    const y = 540 - BAR_H + 10;
+    I.STARTER_IDS.forEach((id, i) => {
+      const b = new Button(this, 12 + i * 200, y, 192, 54, I.STARTERS[id].short, () => { if (!this.stopped()) this.choose(this.chosen === id ? undefined : id); }, C.plain, C.plainEdge);
+      this.starterBtns.set(id, fixed(b.setIconArt(artFor(id)!, undefined, 0.85)));
+    });
+    this.workBtn = fixed(new Button(this, 612, y, 160, 54, I.W('workName'), () => { if (!this.stopped()) this.startWork(!this.working); }, C.plain, C.plainEdge));
+    fixed(new Button(this, 780, y, 168, 54, I.W('rest'), () => { if (!this.stopped()) this.night(); }, C.night, C.nightEdge, ICON.sleep));
+  }
+
+  /** What the weather and the Hush will do tonight and tomorrow night. */
+  private showAhead() {
+    const d = this.isle.day;
+    const rain = (n: number) => I.W(I.rainOn(n) ? 'rainWord' : 'dryWord');
+    this.note(I.W('aheadTitle'), I.W('ahead', { rain1: rain(d), rain2: rain(d + 1), hush1: I.hushOn(this.isle, d), hush2: I.hushOn(this.isle, d + 1) }), 17);
+  }
+
+  private refresh() {
+    const isle = this.isle;
+    this.title.setText(`${I.ISLE.name}  ·  Day ${isle.day}`);
+    this.effort.setText(I.W('effort', { n: isle.effort, of: I.ISLE.effort.perDay }));
+    this.hush.setText(I.allAwake(isle) ? '' : I.W('hushBar', { n: I.hushOn(isle, isle.day) }));
+    this.weather.setText(`${I.rainOn(isle.day) ? '🌧 ' : ''}${I.W(I.rainOn(isle.day) ? 'rainTonight' : 'dryTonight')}`);
+    this.knotsText.setText(I.W('knotsBar', { n: isle.woken.length, of: I.KNOTS.length }));
+    for (const [id, b] of this.starterBtns) {
+      b.setText(`${I.STARTERS[id].short} x${I.count(isle, id)}`);
+      b.setSelected(this.chosen === id);
+      b.setAlpha(I.count(isle, id) && isle.effort >= I.ISLE.effort.plant ? 1 : 0.65);
+    }
+    this.workBtn.setSelected(this.working).setAlpha(isle.effort ? 1 : 0.65);
+    this.hint.setText(this.nextHint()).setVisible(!this.s.guide?.off && this.spot === undefined);
+    this.drawMarks();
+    this.drawHush();
+    this.drawFinds();
+  }
+
+  /** The squares the Hush will take tonight (violet wisps), and the ones you've ringed with stones. */
+  private drawHush() {
+    const g = this.hushMarks.clear();
+    for (const i of I.hushTonight(this.isle)) {
+      const [x, y] = I.xy(i).map((n) => n * TS);
+      g.fillStyle(0x6b5a9a, 0.62).fillRect(x, y, TS, TS);
+      g.lineStyle(3, 0xd9c2f2, 0.9).strokeRect(x + 2, y + 2, TS - 4, TS - 4);
+      for (const k of [14, 24, 34]) g.lineBetween(x + 10, y + k + 3, x + 24, y + k - 3).lineBetween(x + 24, y + k - 3, x + 38, y + k + 3);
+    }
+    const st = this.stones.clear();
+    for (const i of this.isle.stones) {
+      const [x, y] = I.xy(i).map((n) => n * TS);
+      for (let k = 0; k < 12; k++) {
+        const along = 8 + (k % 3) * 16;
+        const [sx, sy] = [[along, 5], [43, along], [48 - along, 43], [5, 48 - along]][Math.floor(k / 3)];
+        st.fillStyle(0x3c3a40, 1).fillCircle(x + sx, y + sy + 1, 6).fillStyle(k % 2 ? 0x9b9aa2 : 0xb7b5bb, 1).fillCircle(x + sx, y + sy, 4.5);
+      }
+    }
+  }
+
+  /** One line that always says what to do next. */
+  private nextHint(): string {
+    const isle = this.isle;
+    if (I.allAwake(isle)) return I.W('hintDone');
+    if (this.working) return I.W('workHint');
+    if (this.chosen) return I.W('hintTap');
+    const grown = isle.finds?.find((f) => f.at !== undefined && !f.picked && I.ripe(f));
+    if (grown) return I.W('hintRipe', { name: I.findConfig(grown).name.toLowerCase() });
+    if (isle.fruit.length) return I.W('hintFruit');
+    if (!isle.effort) return I.W('hintRest');
+    const inHand = I.carried(isle);
+    if (inHand && isle.live.some((i) => I.siteOk(isle, i))) return I.W('hintSettle', { name: I.findConfig(inHand).name.toLowerCase(), ground: I.findConfig(inHand).ground });
+    const wants = isle.finds?.find((f) => f.at !== undefined && !f.picked && !I.looked(isle, f));
+    if (wants) return I.W('hintTend', { name: I.findConfig(wants).name.toLowerCase(), ask: this.askWord(wants) });
+    if (isle.day === 1) return I.W('hintPick');
+    if (isle.day % 2 === 0 && I.hushTonight(isle).length) return I.W('hintHush');
+    const asleep = I.KNOTS.filter((k) => !isle.woken.includes(k.id));
+    const far = (k: I.Knot) => Math.min(...isle.live.map((i) => { const [x, y] = I.xy(i); return Math.abs(x - k.at[0]) + Math.abs(y - k.at[1]); }));
+    const k = asleep.sort((a, b) => far(a) - far(b))[0];
+    const name = k.name[0].toUpperCase() + k.name.slice(1);
+    if (asleep.length === 1 && I.findsLeft(isle) && I.touching(isle, k) >= k.sides) return I.W('hintLast');
+    return I.W('hintKnot', { knot: name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides });
+  }
+
+  private askWord(f: IslandFind): string {
+    const ask = I.askOf(f);
+    return ask === 'water' ? I.W('waterWord') : I.W('starterWord', { food: I.STARTERS[ask].name.toLowerCase() });
+  }
+
+  /** Glowing squares where the starter in hand can go, or how far the one you're looking at will reach. */
+  private drawMarks() {
+    const g = this.marks.clear();
+    if (this.working) {
+      // Everything your hands could do something with: grey for stones, blue for water, amber for logs and hard ground
+      const near = new Set([...this.isle.live.flatMap((i) => [i, ...I.beside(i)]), ...this.isle.patches.flatMap((p) => p.squares)]);
+      for (const i of near) {
+        const jobs = I.jobsAt(this.isle, i);
+        if (!jobs.length) continue;
+        const [x, y] = I.xy(i);
+        const here = this.spot === i;
+        const color = here ? 0xffffff : jobs.includes('settle') || jobs.includes('tend') ? 0xf59ab0 : jobs.includes('stones') ? 0xd8d4c8 : jobs.includes('water') ? 0x8fc7ea : 0xeab24a;
+        g.fillStyle(color, here ? 0.45 : 0.12).fillRect(x * TS + 3, y * TS + 3, TS - 6, TS - 6);
+        g.lineStyle(3, color, 0.9).strokeRect(x * TS + 3, y * TS + 3, TS - 6, TS - 6);
+      }
+      return;
+    }
+    if (!this.chosen) return;
+    const glow = num(I.STARTERS[this.chosen].glow);
+    const box = (i: number, fill: number, edge: number, inset = 3) => {
+      const [x, y] = I.xy(i);
+      g.fillStyle(glow, fill).fillRect(x * TS + inset, y * TS + inset, TS - inset * 2, TS - inset * 2);
+      if (edge) g.lineStyle(3, glow, edge).strokeRect(x * TS + inset, y * TS + inset, TS - inset * 2, TS - inset * 2);
+    };
+    if (this.spot === undefined) {
+      for (const i of I.plantSpots(this.isle, this.chosen)) box(i, 0.28, 0.95);
+      return;
+    }
+    const pv = I.preview(this.isle, this.chosen, this.spot);
+    for (const i of pv.later) box(i, 0.22, 0, 8);
+    for (const i of pv.tonight) box(i, 0.5, 0, 3);
+    box(this.spot, 0.5, 1, 3);
+  }
+
+  private say(text: string) {
+    this.toast.setText(text).setVisible(true).setAlpha(1);
+    this.tweens.killTweensOf(this.toast);
+    this.tweens.add({ targets: this.toast, alpha: 0, delay: 4200, duration: 600, onComplete: () => this.toast.setVisible(false) });
+  }
+
+  private note(title: string, body: string, size?: number) {
+    showPopup(this, title, body, size);
+  }
+
+  // ---------- Planting ----------
+
+  private choose(id?: I.StarterId) {
+    this.plantCard?.destroy();
+    this.plantCard = undefined;
+    this.spot = undefined;
+    this.chosen = undefined;
+    this.working = false;
+    if (id && this.isle.effort < I.ISLE.effort.plant) this.say(I.W('tired'));
+    else if (id) {
+      const cfg = I.STARTERS[id];
+      if (!I.count(this.isle, id)) this.say(I.W('noStarters', { name: cfg.name.toLowerCase(), days: I.ISLE.supplyBoat.everyDays }));
+      else if (!I.plantSpots(this.isle, id).length) this.say(I.W('noEdge', { food: cfg.food }));
+      else {
+        this.chosen = id;
+        this.toast.setVisible(false);
+      }
+    }
+    this.refresh();
+  }
+
+  /** Looking at a square: how far the threads would go, and a Plant here button. */
+  private lookAt(i: number) {
+    this.spot = i;
+    this.plantCard?.destroy();
+    const id = this.chosen!;
+    const cfg = I.STARTERS[id];
+    const pv = I.preview(this.isle, id, i);
+    const n = pv.tonight.length + pv.later.length;
+    const words = I.W(pv.back ? 'previewBack' : 'previewNone', { n, nights: I.nights(pv.nights), back: `${pv.back} ${pv.back === 1 ? 'starter' : 'starters'}`, meal: cfg.meal });
+    this.card(i, words, [{ label: `${I.W('plantHere')} (${I.ISLE.effort.plant})`, go: () => this.goAndDo(i, () => this.plantAt(id, i)) }]);
+  }
+
+  /** A small card about one square: a line of words, what you can do, and Cancel. */
+  private card(i: number, words: string, does: { label: string; go: () => void }[]) {
+    // It sits at the end of the screen away from the square, so it never covers it
+    const sy = I.xy(i)[1] * TS - this.cameras.main.scrollY;
+    const top = sy > 290 ? 58 : 540 - BAR_H - 120;
+    this.toast.setVisible(false);
+    const w = does.length > 1 ? 700 : 520, left = 480 - w / 2;
+    const c = this.add.container(0, 0).setDepth(11);
+    c.add(framePanel(this, left, top, w, 112));
+    c.add(this.add.text(480, top + 14, words, { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - 40 } }).setOrigin(0.5, 0).fitLines(1, 14));
+    const all = [...does, { label: I.W('cancel'), go: () => (this.working ? this.startWork(true) : this.choose(this.chosen)) }];
+    const bw = (w - 40 - (all.length - 1) * 10) / all.length;
+    all.forEach((d, k) => c.add(new Button(this, left + 20 + k * (bw + 10), top + 46, bw, 50, d.label, () => { if (!this.stopped()) d.go(); }, k < does.length ? C.button : C.plain)));
+    pin(c);
+    this.plantCard = c;
+    this.refresh();
+  }
+
+  // ---------- Work by hand ----------
+
+  private startWork(on: boolean) {
+    this.choose(undefined);
+    this.toast.setVisible(false);
+    if (on && !this.isle.effort) this.say(I.W('tired'));
+    else this.working = on;
+    this.refresh();
+  }
+
+  private lookAtWork(i: number) {
+    const jobs = I.jobsAt(this.isle, i);
+    this.plantCard?.destroy();
+    this.plantCard = undefined;
+    this.spot = undefined;
+    if (!jobs.length) { this.say(I.W('workNone')); this.refresh(); return; }
+    this.spot = i;
+    const f = I.findAt(this.isle, i), feeds = f && I.askOf(f) !== 'water';
+    this.card(i, this.jobWords(jobs, i), jobs.map((j) => {
+      const cost = I.jobCost(this.isle, j, i);
+      return {
+        label: `${j === 'tend' ? I.W(feeds ? 'feedIt' : 'water') : I.W(j)} (${cost})`,
+        go: () => {
+          const ask = f && I.askOf(f);
+          if (this.isle.effort < cost) this.say(I.W('tired'));
+          else if (j === 'tend' && ask && ask !== 'water' && !I.count(this.isle, ask)) this.say(I.W('tendNone', { name: I.findConfig(f).name.toLowerCase(), food: I.STARTERS[ask].name.toLowerCase() }));
+          else this.goAndDo(i, () => this.workAt(j, i));
+        },
+      };
+    }));
+  }
+
+  /** The line of words over the job buttons. */
+  private jobWords(jobs: I.Job[], i: number): string {
+    const f = I.findAt(this.isle, i), hand = I.carried(this.isle);
+    if (f && jobs[0] === 'tend') return this.findWords(f);
+    if (hand && jobs[0] === 'settle') return I.W(this.isle.safe.includes(i) ? 'settleSafeWhy' : 'settleWhy', { name: I.findConfig(hand).name.toLowerCase(), n: I.needAt(this.isle, i) - hand.stage });
+    if (jobs.length > 1) return I.W('bothWhy');
+    return I.W(`${jobs[0] as 'stones' | 'water' | 'haul' | 'dig'}Why`);
+  }
+
+  private findWords(f: IslandFind): string {
+    const ask = I.askOf(f), fill = { name: I.findConfig(f).name, stage: f.stage, need: f.need, food: ask === 'water' ? '' : I.STARTERS[ask].name.toLowerCase() };
+    return I.W(I.looked(this.isle, f) ? 'tendDone' : ask === 'water' ? 'tendWater' : 'tendFeed', fill);
+  }
+
+  private workAt(job: I.Job, i: number) {
+    if (!I.work(this.isle, job, i)) return;
+    saveGame(this.s);
+    this.tiles[i].setFrame(this.frameFor(i));
+    this.puff(i, job === 'water' ? 0x8fc7ea : 0xd8c4a0);
+    // Keep working while there's effort left
+    if (this.isle.effort) this.startWork(true);
+    else this.choose(undefined);
+  }
+
+  private puff(i: number, color: number) {
+    const [x, y] = I.xy(i);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      const c = this.add.circle((x + 0.5) * TS, (y + 0.5) * TS, 6, color, 0.9).setDepth(8);
+      this.tweens.add({ targets: c, x: c.x + Math.cos(a) * 30, y: c.y + Math.sin(a) * 24, alpha: 0, duration: 450, onComplete: () => c.destroy() });
+    }
+  }
+
+  /** Walks up beside a square, then does something to it. */
+  private goAndDo(i: number, act: () => void) {
+    const here = I.at(this.px, this.py);
+    const beside = I.beside(i).filter((q) => this.free(q));
+    // Stand beside a new mushroom, never on top of it
+    const ends = beside.length && (I.findAt(this.isle, i) || I.siteOk(this.isle, i)) ? beside : [i, ...I.beside(i)].filter((q) => this.free(q));
+    const route = this.moving ? undefined : ends.includes(here) ? [] : this.route(ends);
+    if (!route) { this.say(I.W('far')); return; }
+    this.plantCard?.destroy();
+    this.plantCard = undefined;
+    this.goal = undefined;
+    this.path = route;
+    this.then = act;
+  }
+
+  private plantAt(id: I.StarterId, i: number) {
+    if (!I.plant(this.isle, id, i)) return;
+    saveGame(this.s);
+    this.drawThreads();
+    const [x, y] = I.xy(i);
+    const ring = this.add.circle(x * TS + TS / 2, y * TS + TS / 2, 10).setStrokeStyle(4, num(I.STARTERS[id].glow)).setDepth(4);
+    this.tweens.add({ targets: ring, scale: 4, alpha: 0, duration: 500, onComplete: () => ring.destroy() });
+    // Keep the same mushroom in hand while there's more of it to plant
+    const again = I.count(this.isle, id) > 0 && this.isle.effort >= I.ISLE.effort.plant && I.plantSpots(this.isle, id).length > 0;
+    this.choose(again ? id : undefined);
+  }
+
+  // ---------- The night ----------
+
+  /** Rest: the light goes, the threads creep outward ring by ring, and in the morning the new ground is alive. */
+  private night() {
+    this.choose(undefined);
+    this.path = [];
+    this.goal = this.then = undefined;
+    this.busy = true;
+    this.actBtn.setVisible(false);
+    this.hint.setVisible(false);
+    this.toast.setVisible(false);
+    const r = I.rest(this.s);
+    saveGame(this.s); // the night has happened, even if the game is closed halfway through this scene
+    const dark = this.add.rectangle(0, 0, 960, 540, 0x141a33).setOrigin(0).setScrollFactor(0).setDepth(7).setAlpha(0);
+    // The threads glow over the dark
+    this.threads.setDepth(7.5);
+    const rain = this.add.graphics().setScrollFactor(0).setDepth(7.6);
+    const drops = r.rain ? Array.from({ length: 80 }, () => [Math.random() * 960, Math.random() * 540]) : [];
+    const fall = this.time.addEvent({ delay: 33, loop: true, callback: () => {
+      rain.clear().lineStyle(2, 0xc9dadd, 0.5);
+      for (const d of drops) { d[1] = (d[1] + 24) % 540; rain.lineBetween(d[0], d[1], d[0] + 2, d[1] + 12); }
+    } });
+    const back = { x: this.player.x, y: this.player.y };
+    // Look where the most is happening, so the growth isn't missed off screen
+    const all = [...r.taken, ...r.waves.flat().flatMap((w) => w.squares)];
+    const cam = this.cameras.main;
+    if (all.length) {
+      const mid = all.map(I.xy).reduce((a, [x, y]) => [a[0] + x / all.length, a[1] + y / all.length], [0, 0]);
+      const seen = (q: number) => { const [x, y] = I.xy(q); return Math.abs(x * TS - back.x) < 430 && Math.abs(y * TS - back.y) < 190; };
+      if (!all.every(seen)) { cam.stopFollow(); cam.pan(mid[0] * TS, mid[1] * TS, 600, 'Sine.easeInOut'); }
+    }
+    this.tweens.add({ targets: dark, alpha: 0.72, duration: 600 });
+    // First the Hush comes for what it marked
+    this.hushMarks.clear();
+    r.taken.forEach((i, k) => this.time.delayedCall(500 + k * 60, () => {
+      this.live.delete(i);
+      this.tiles[i].setFrame(this.frameFor(i)).clearTint();
+      this.puff(i, 0xb9a6dc);
+    }));
+    const from = 700 + (r.taken.length ? 400 + r.taken.length * 60 : 0);
+    r.waves.forEach((w, k) => this.time.delayedCall(from + k * 420, () => this.drawThreads(w)));
+    this.time.delayedCall(from + r.waves.length * 420 + 350, () => {
+      this.live = new Set(this.isle.live);
+      this.repaint();
+      this.drawThreads();
+      this.drawFruit();
+      this.addBirds();
+      this.tweens.add({ targets: dark, alpha: 0, duration: 700, onComplete: () => dark.destroy() });
+      this.time.delayedCall(700, () => {
+        fall.remove();
+        rain.destroy();
+        this.threads.setDepth(1);
+        this.morning(r);
+      });
+    });
+  }
+
+  private morning(r: I.Night) {
+    const lines = [[
+      r.taken.length ? I.W('taken', { n: r.taken.length }) : '',
+      r.lostFruit ? I.W('takenFruit') : '',
+      r.grown ? I.W('morning', { n: r.grown }) : r.growing.some((g) => g.grew) ? '' : I.W('morningNone'),
+    ].filter(Boolean).join(' ')];
+    if (r.uprooted) lines.push(I.W('uprooted', { name: I.findConfig(r.uprooted).name.toLowerCase() }));
+    for (const { find, grew } of r.growing) {
+      const c = I.findConfig(find), fill = { name: c.name.toLowerCase(), stage: find.stage, need: find.need };
+      lines.push(I.W(!grew ? 'waited' : I.ripe(find) ? 'ripe' : 'grew', fill));
+    }
+    if (r.boat && I.starterList(r.boat)) lines.push(I.W('crate', { list: I.starterList(r.boat) }));
+    // A knot woke: go and look at it, then read your uncle's page
+    const show = [...r.woken];
+    let found = r.found;
+    const next = () => {
+      const k = show.shift();
+      if (k) {
+        const cam = this.cameras.main;
+        cam.stopFollow();
+        cam.pan((k.at[0] + 1) * TS, (k.at[1] + 1) * TS, 700, 'Sine.easeInOut');
+        this.time.delayedCall(800, () => {
+          for (let i = 0; i < 3; i++) {
+            const ring = this.add.circle((k.at[0] + 1) * TS, (k.at[1] + 1) * TS, 30).setStrokeStyle(5, 0xbfe08a).setDepth(6);
+            this.tweens.add({ targets: ring, scale: 9, alpha: 0, delay: i * 260, duration: 1300, onComplete: () => ring.destroy() });
+          }
+        });
+        this.time.delayedCall(1900, () => this.afterNote(k.title, `Your uncle's journal:\n\n${k.page}\n\nThe knot gives you one starter of each mushroom.`, next));
+        return;
+      }
+      if (found) {
+        const c = I.findConfig(found);
+        found = undefined;
+        this.afterNote(`${I.W('foundTitle')}: ${c.name.toLowerCase()}`, I.W('found', { page: c.page, ground: c.ground }), next);
+        return;
+      }
+      if (r.done) {
+        const n = this.isle.nightsTaken ?? this.isle.day - 1;
+        const got = I.medal(n), above = I.ISLE.medals[I.ISLE.medals.indexOf(got) - 1];
+        this.afterNote(I.W('doneTitle'), I.W('done', { nights: I.nights(n), medal: got.name, better: above ? I.W('better', { next: above.name, n: above.nights }) : I.W('best') }), wake);
+        return;
+      }
+      wake();
+    };
+    const wake = () => {
+      this.cameras.main.startFollow(this.player, true, 0.2, 0.2, 0, -10);
+      this.busy = false;
+      this.say(lines.filter(Boolean).join('\n'));
+      this.pickHere();
+      this.refresh();
+    };
+    next();
+  }
+
+  /** Shows a note, and carries on once it's closed. */
+  private afterNote(title: string, body: string, then: () => void, size?: number) {
+    this.note(title, body, size);
+    this.scene.get('Popup').events.once('shutdown', () => this.time.delayedCall(50, then));
+  }
+
+  // ---------- Walking ----------
+
+  private stopped(): boolean {
+    return this.busy || !!this.overlay || popupOpen(this);
+  }
+
+  private free(i: number): boolean {
+    if (!I.walkable(this.isle, this.live, i)) return false;
+    return !this.places.some((p) => p.squares.includes(i));
+  }
+
+  private standStill() {
+    this.player.setFrame(DIR_ROW[this.facing] * 3);
+  }
+
+  private heldDir(): Dir | undefined {
+    const k = this.keys;
+    if (k.UP.isDown || k.W.isDown) return 'up';
+    if (k.DOWN.isDown || k.S.isDown) return 'down';
+    if (k.LEFT.isDown || k.A.isDown) return 'left';
+    if (k.RIGHT.isDown || k.D.isDown) return 'right';
+    return undefined;
+  }
+
+  update(time: number) {
+    for (const b of this.birds) b.setFrame(Math.floor(time / 140) % 2);
+    const p = this.stopped() || this.moving || this.path.length || this.spot !== undefined ? undefined : this.near();
+    this.actBtn.setVisible(!!p);
+    if (p) this.actBtn.setText(`${p.label}  ▶${this.sys.game.device.input.touch ? '' : '   [Space]'}`);
+    if (!this.stopped() && !this.moving) this.nextStep();
+  }
+
+  private nextStep() {
+    const dir = this.heldDir();
+    if (dir) {
+      this.path = [];
+      if (this.then) { this.then = undefined; this.choose(this.chosen); }
+      this.goal = undefined;
+      const [dx, dy] = DIRS[dir];
+      const nx = this.px + dx, ny = this.py + dy;
+      if (nx >= 0 && ny >= 0 && nx < I.COLS && ny < I.ROWS && this.free(I.at(nx, ny))) this.stepTo(nx, ny, dir);
+      else if (this.facing !== dir) { this.facing = dir; this.standStill(); }
+      return;
+    }
+    const i = this.path.shift();
+    if (i !== undefined) {
+      const [nx, ny] = I.xy(i);
+      this.stepTo(nx, ny, nx > this.px ? 'right' : nx < this.px ? 'left' : ny > this.py ? 'down' : 'up');
+    } else if (this.then) {
+      const act = this.then;
+      this.then = undefined;
+      this.standStill();
+      act();
+    } else if (this.goal) {
+      const [gx, gy] = I.xy(this.goal.squares.find((q) => I.beside(I.at(this.px, this.py)).includes(q)) ?? this.goal.squares[0]);
+      this.facing = gy < this.py ? 'up' : gy > this.py ? 'down' : gx < this.px ? 'left' : 'right';
+      this.standStill();
+      this.goal = undefined;
+    }
+  }
+
+  private stepTo(nx: number, ny: number, dir: Dir) {
+    this.moving = true;
+    this.facing = dir;
+    this.steps++;
+    this.player.setFrame(DIR_ROW[dir] * 3 + (this.steps % 2) + 1);
+    this.tweens.add({
+      targets: this.player, x: nx * TS + TS / 2, y: ny * TS + TS - 2, duration: STEP_MS,
+      onComplete: () => {
+        [this.px, this.py] = [this.isle.x, this.isle.y] = [nx, ny];
+        this.moving = false;
+        if (!this.heldDir() && !this.path.length) this.standStill();
+        this.pickHere();
+        if (!this.stopped()) this.nextStep();
+      },
+    });
+  }
+
+  private pickHere() {
+    const find = I.lift(this.isle, I.at(this.px, this.py));
+    if (find) {
+      this.say(I.W('lifted', { name: find.name.toLowerCase() }));
+      saveGame(this.s);
+      this.refresh();
+    }
+    const got = I.pick(this.isle, I.at(this.px, this.py));
+    if (!got) return;
+    this.say(I.W('picked', { n: got.n, name: I.STARTERS[got.id].name.toLowerCase(), starters: got.n === 1 ? 'starter' : 'starters' }));
+    saveGame(this.s);
+    this.drawFruit();
+    this.refresh();
+  }
+
+  private tapAt(i: number) {
+    this.then = undefined;
+    // Tapping a new mushroom that wants something goes straight to looking after it
+    const f = I.findAt(this.isle, i);
+    if (f && !I.ripe(f) && !this.chosen) {
+      if (I.looked(this.isle, f)) this.say(this.findWords(f));
+      else { this.startWork(true); if (this.working) this.lookAtWork(i); }
+      return;
+    }
+    if (this.working) { this.lookAtWork(i); return; }
+    if (this.chosen) {
+      // With a starter in hand, a tap is about planting. Tapping anywhere else says why not.
+      const cfg = I.STARTERS[this.chosen];
+      if (I.plantSpots(this.isle, this.chosen).includes(i)) this.lookAt(i);
+      else if (this.spot !== undefined) this.choose(this.chosen);
+      else if ('loh'.includes(I.ground(this.isle, i)) && !this.live.has(i)) this.say(I.ground(this.isle, i) === cfg.eats ? I.W('notEdge') : I.W('wrongGround', { name: cfg.name, food: cfg.food }));
+      else { this.choose(undefined); this.walkTo(i); }
+      return;
+    }
+    this.walkTo(i);
+  }
+
+  private walkTo(i: number) {
+    const place = this.places.find((p) => p.squares.includes(i));
+    if (place && this.near() === place && !this.moving) { this.use(place); return; }
+    const ends = place ? place.squares.flatMap(I.beside).filter((q) => this.free(q)) : this.free(i) ? [i] : [];
+    if (!ends.length) return; // trees, logs, rocks, and sea can't be walked to
+    const route = this.route(ends);
+    if (!route) { this.say(I.W('far')); return; }
+    this.path = route;
+    this.goal = place;
+  }
+
+  /** The shortest walk to any of these squares. */
+  private route(ends: number[]): number[] | undefined {
+    const start = I.at(this.px, this.py);
+    const from = new Map([[start, -1]]);
+    const queue = [start];
+    for (let q = queue.shift(); q !== undefined; q = queue.shift()) {
+      if (ends.includes(q)) {
+        const out: number[] = [];
+        for (let k = q; k !== start; k = from.get(k)!) out.unshift(k);
+        return out;
+      }
+      for (const n of I.beside(q)) if (!from.has(n) && this.free(n)) { from.set(n, q); queue.push(n); }
+    }
+    return undefined;
+  }
+
+  /** The camp, boat, or knot right beside you, the one you're facing first. */
+  private near(): Place | undefined {
+    const [dx, dy] = DIRS[this.facing];
+    const ahead = I.at(this.px + dx, this.py + dy);
+    const sides = I.beside(I.at(this.px, this.py));
+    return this.places.find((p) => p.squares.includes(ahead) && sides.includes(ahead)) ?? this.places.find((p) => p.squares.some((q) => sides.includes(q)));
+  }
+
+  private use(p: Place) {
+    if (p.id === 'camp') this.openCamp();
+    else if (p.id === 'boat') this.openBoat();
+    else {
+      const k = I.KNOTS.find((q) => q.id === p.id)!;
+      if (this.isle.woken.includes(k.id)) this.note(k.title, k.page);
+      else this.say(I.W(I.findsLeft(this.isle) && this.isle.woken.length === I.KNOTS.length - 1 ? 'knotLast' : 'knotAsleep', { sides: k.sides, n: I.touching(this.isle, k) }));
+    }
+  }
+
+  // ---------- The camp and the boat ----------
+
+  private openCamp() {
+    if (!this.isle.seen.includes('camp')) { this.isle.seen.push('camp'); saveGame(this.s); }
+    // One page at a time, in the order they were found
+    const pages = [I.W('camp'), ...this.isle.woken.map((id) => I.KNOTS.find((k) => k.id === id)!.page)];
+    const turn = (n: number) => {
+      if (n >= pages.length) return;
+      this.afterNote(n ? I.W('campTitleN', { n: n + 1 }) : I.W('campTitle'), `${pages[n]}\n\n${I.W('campAgain', { n: pages.length, total: I.KNOTS.length + 1 })}`, () => turn(n + 1), 16);
+    };
+    turn(0);
+  }
+
+  private openBoat() {
+    this.overlay?.destroy();
+    const pay = I.payWaiting(this.isle), load = I.supplies(this.s), kinds = I.onOffer(this.s);
+    const missing = I.STARTER_IDS.filter((id) => !kinds.includes(id)).map((id) => I.W(`feeder_${id}`));
+    const more = missing.length < 3 ? missing.join(' or ') : `${missing.slice(0, -1).join(', ')}, or ${missing[missing.length - 1]}`;
+    const body = [
+      pay ? I.W('boat', { pay }) : I.W('boatNone'),
+      ...(I.packed(this.isle) ? [I.W('boatFind', { list: I.packed(this.isle) })] : []),
+      I.W(!kinds.length ? 'supplyNone' : kinds.length === 1 ? 'supplyOne' : 'supply', {
+        when: I.boatIn(this.isle) === 1 ? 'tomorrow morning' : `in ${I.boatIn(this.isle)} mornings`,
+        n: I.ISLE.supplyBoat.load, name: kinds.length ? I.STARTERS[kinds[0]].name.toLowerCase() : '', more,
+      }),
+    ].join('\n\n');
+    const c = this.add.container(0, 0).setDepth(20);
+    c.add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive());
+    c.add(framePanel(this, 180, 66, 600, 408));
+    c.add(this.add.text(480, 84, I.W('boatTitle'), { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0));
+    c.add(this.add.text(210, 130, body, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 540 }, lineSpacing: 5 }));
+    // The load: the same size whatever your farm, in the mix you ask for
+    if (kinds.length > 1) {
+      const bw = (532 - (kinds.length - 1) * 12) / kinds.length;
+      kinds.forEach((id, k) => c.add(new Button(this, 214 + k * (bw + 12), 326, bw, 50, `${I.STARTERS[id].short} x${load[id] ?? 0}`, () => {
+        I.askForMore(this.s, id);
+        saveGame(this.s);
+        this.openBoat();
+      }, C.plain, C.plainEdge).setIconArt(artFor(id)!, undefined, 0.75)));
+    }
+    c.add(new Button(this, 214, 400, 256, 54, I.W('sail'), () => {
+      const line = I.sailHome(this.s);
+      saveGame(this.s);
+      this.scene.start('Map', { state: this.s, at: 'dock', say: line });
+    }));
+    c.add(new Button(this, 490, 400, 256, 54, I.W('stay'), () => { c.destroy(); this.overlay = undefined; }, C.plain, C.plainEdge));
+    pin(c);
+    this.overlay = c;
+  }
+}
