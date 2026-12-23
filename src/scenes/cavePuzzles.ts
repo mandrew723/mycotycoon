@@ -337,7 +337,26 @@ function sum(h: CaveScene) {
   g.fillStyle(0x6a4a30, 1).fillRoundedRect(110, 96, 420, 190, 8).fillStyle(0x22362f, 1).fillRect(120, 106, 400, 170);
   g.fillStyle(0x8c9aa0, 1).fillRect(640, 252, 200, 12).fillStyle(0x5c6a70, 1).fillRect(700, 264, 80, 20);
   f.c.add(g);
-  f.c.add(h.add.image(740, 256, artFor('puffball_mcgee')!).setOrigin(0.5, 1).setScale(PX * 1.5));
+  const puff = h.add.image(740, 256, artFor('puffball_mcgee')!).setOrigin(0.5, 1).setScale(0.6);
+  const clock = h.add.text(740, 100, '', { fontFamily: SERIF, fontSize: '20px', color: hex(C.cream) }).setOrigin(0.5, 0);
+  f.c.add([puff, clock]);
+  let running: Phaser.Time.TimerEvent[] = [];
+  f.c.once('destroy', () => { running.forEach((t) => t.remove()); h.tweens.killTweensOf(puff); });
+  /** Plays the morning out: he swells hour by hour up to the hour you chose. Too late, and he pops then (never saying when he should have). */
+  const morning = (to: number, done: () => void) => {
+    running = [];
+    const first = P.sum.chalk[0][0], step = 260;
+    puff.setAlpha(1).setAngle(0);
+    for (let n = first; n <= to; n++) running.push(h.time.delayedCall((n - first) * step, () => {
+      clock.setText(name(n));
+      h.tweens.add({ targets: puff, scale: 0.6 + (n - first) * 0.37, duration: step * 0.7, ease: 'Back.easeOut' });
+    }));
+    running.push(h.time.delayedCall((to - first + 1) * step + 150, () => {
+      if (to > P.sum.answer) h.tweens.add({ targets: puff, scale: puff.scale * 1.4, alpha: 0, duration: 200 });
+      running.push(h.time.delayedCall(to > P.sum.answer ? 350 : 100, done));
+    }));
+  };
+  const rest = () => { puff.setAlpha(1).setScale(0.6); clock.setText(name(P.sum.chalk[0][0])); };
   const board = h.add.text(320, 190, '', { fontFamily: SERIF, fontSize: '20px', color: '#e8efe6', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
   f.c.add(board);
   const name = (n: number) => (n === 12 ? '12 noon' : `${n > 12 ? n - 12 : n} ${n < 12 ? 'AM' : 'PM'}`);
@@ -347,10 +366,18 @@ function sum(h: CaveScene) {
     return b;
   });
   const sure = new Button(h, 360, 462, 240, 50, 'Pick him then', () => {
-    if (hour === P.sum.answer) return f.win(P.sum.win);
-    const early = hour < P.sum.answer;
-    hour = 0;
-    if (f.wrong(early ? P.sum.early : P.sum.late)) draw();
+    const chosen = hour;
+    sure.setEnabled(false);
+    buttons.forEach((b) => b.setEnabled(false));
+    f.say('');
+    morning(chosen, () => {
+      if (chosen === P.sum.answer) return f.win(P.sum.win);
+      hour = 0;
+      if (!f.wrong(chosen < P.sum.answer ? P.sum.early : P.sum.late)) return;
+      buttons.forEach((b) => b.setEnabled(true));
+      rest();
+      draw();
+    });
   }, C.activity, C.activityEdge);
   f.c.add(sure);
   const draw = () => {
@@ -358,6 +385,7 @@ function sum(h: CaveScene) {
     buttons.forEach((b, i) => b.setSelected(P.sum.hours[i] === hour));
     sure.setEnabled(!!hour);
   };
+  rest();
   draw();
 }
 
