@@ -8,6 +8,9 @@ import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
 
+const TESTS_PER_PAGE = 12;
+let testPage = 0; // the page of test starts on screen (remembered when you come back to the title)
+
 // Title screen: pixel art background and logo (made by ChatGPT, see art-direction/chatgpt-art-brief.md).
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -78,17 +81,20 @@ export class TitleScene extends Phaser.Scene {
 
   /**
    * Test mode (?test): one button per ready-made starting point (src/data/testStarts.json). Tapping one builds it
-   * fresh, so it can be replayed as often as you like. Three to a row; the cards shrink to fit up to 12.
+   * fresh, so it can be replayed as often as you like. Three to a row, 12 to a page, with arrows when there are more.
    */
   private testCards() {
     const cols = 3, w = 296, gap = 12, top = 92;
-    const rows = Math.ceil(STARTS.length / cols);
+    const pages = Math.ceil(STARTS.length / TESTS_PER_PAGE);
+    testPage = Phaser.Math.Clamp(testPage, 0, pages - 1);
+    const shown = STARTS.slice(testPage * TESTS_PER_PAGE, (testPage + 1) * TESTS_PER_PAGE);
+    const rows = Math.ceil(Math.min(STARTS.length, TESTS_PER_PAGE) / cols); // same size cards on every page
     const h = Math.min(130, Math.floor((370 - (rows - 1) * gap) / rows));
     const left = (960 - (cols * w + (cols - 1) * gap)) / 2;
     this.add.rectangle(left, 12, 960 - left * 2, 68, 0x1f2a24, 0.9).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
     this.add.text(480, 18, TEST_TEXT.title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 52, TEST_TEXT.about, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan) }).setOrigin(0.5, 0);
-    STARTS.forEach((t, i) => {
+    shown.forEach((t, i) => {
       const x = left + (i % cols) * (w + gap), y = top + Math.floor(i / cols) * (h + gap);
       this.add.rectangle(x, y, w, h, 0x1f2a24, 0.85).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
       new Button(this, x + 8, y + 8, w - 16, 44, t.name, () => this.startTest(t));
@@ -96,6 +102,12 @@ export class TitleScene extends Phaser.Scene {
         fontFamily: SANS, fontSize: '16px', color: hex(C.cream), align: 'center', wordWrap: { width: w - 20 },
       }).setOrigin(0.5, 0).fitLines(Math.max(1, Math.floor((h - 62) / 20)), 14);
     });
+    if (pages > 1) {
+      const turn = (by: number) => { testPage += by; this.scene.restart(); };
+      new Button(this, left, 478, 64, 48, '◀', () => turn(-1)).setEnabled(testPage > 0);
+      new Button(this, 960 - left - 64, 478, 64, 48, '▶', () => turn(1)).setEnabled(testPage < pages - 1);
+      this.add.text(960 - left - 12, 22, `Page ${testPage + 1} of ${pages}`, { fontFamily: SANS, fontSize: '17px', color: hex(C.gold) }).setOrigin(1, 0);
+    }
     const saved = loadSlot(1);
     if (saved) new Button(this, 188, 478, 284, 48, TEST_TEXT.resume.replace('{day}', String(saved.day)), () => this.play(1, saved));
     new Button(this, saved ? 488 : 338, 478, 284, 48, TEST_TEXT.leave, () => { location.href = location.pathname; }, C.plain, C.plainEdge);
