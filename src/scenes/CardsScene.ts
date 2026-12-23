@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import * as Sig from '../game/signature';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, CARE_ICON, ICON, UI, crisp, framePanel } from '../ui/pixel';
@@ -137,7 +138,7 @@ export class CardsScene extends Phaser.Scene {
   /** Tabs to flip between the Mycopedia's pages (the Catalog tab was folded into the Field guide, Andrew 20 Dec). */
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
-    const open = orderRows(this.s).length;
+    const open = orderRows(this.s).length + (Sig.menuOrder(this.s) ? 1 : 0);
     const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
     // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
     const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
@@ -271,6 +272,16 @@ export class CardsScene extends Phaser.Scene {
     this.footer(this.message || 'Streak goals count your best run, so a broken streak never takes a ribbon away. Collect rewards any time.');
   }
 
+  private menuOrderCard(x: number, y: number, w: number) {
+    const order = Sig.menuOrder(this.s)!;
+    const left = order.dueDay - this.s.day;
+    this.add.text(x + 18, y + 14, 'Bea · Cinder Ridge', { fontFamily: SERIF, fontSize: '19px', color: INK });
+    this.add.text(x + w - 18, y + 16, `Pays about $${Sig.orderPayNow(this.s)}`, { fontFamily: SERIF, fontSize: '17px', color: '#6a3f1f' }).setOrigin(1, 0);
+    this.add.text(x + 18, y + 40, `Tasting menu  ·  due ${Sig.SIG.weekly.dueWeekday} (day ${order.dueDay}), ${left <= 0 ? 'today' : left === 1 ? 'tomorrow' : `in ${left} days`}`, { fontFamily: SANS, fontSize: '14px', color: left <= 1 ? '#8a4a10' : INK_SOFT });
+    Sig.checklist(this.s).forEach((l, i) => this.add.text(x + 18 + [0, 230, 566][i], y + 66, `${l.done ? '✔' : '☐'} ${l.text}`, { fontFamily: SANS, fontSize: '13px', color: l.done ? '#2f6a2f' : INK, wordWrap: { width: [200, 326, 260][i] } }));
+    this.add.text(x + 18, y + 90, "Hand it in at the lodge, under Bea's menu.", { fontFamily: SANS, fontSize: '12px', color: INK_SOFT });
+  }
+
   /** The badge collection. */
   private drawBadges() {
     const cards = Goals.badgeCards(this.s);
@@ -292,16 +303,21 @@ export class CardsScene extends Phaser.Scene {
    */
   private drawOrders() {
     const rows = orderRows(this.s);
-    this.heading('Orders', rows.length ? `${rows.length} order${rows.length === 1 ? '' : 's'} waiting. Mushrooms kept back for orders are never sold by accident.` : 'No orders right now.');
-    if (!rows.length) {
+    // Bea's tasting menu is a mix of three things, so it has a card of its own
+    const bea = Sig.menuOrder(this.s);
+    const count = rows.length + (bea ? 1 : 0);
+    this.heading('Orders', count ? `${count} order${count === 1 ? '' : 's'} waiting. Mushrooms kept back for orders are never sold by accident.` : 'No orders right now.');
+    if (!count) {
       this.add.text(480, 250, noOrdersText(this.s), { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', wordWrap: { width: 700 }, lineSpacing: 6 }).setOrigin(0.5);
       this.footer('Orders come from townsfolk. Only mushrooms you grew count, not wild finds.');
       return;
     }
     const W = 864, H = 120;
-    rows.forEach((r, i) => {
+    const shown = this.paged([...rows, ...(bea ? [null] : [])]);
+    shown.forEach((r, i) => {
       const x = 48, y = 92 + i * (H + 2);
       framePanel(this, x, y, W, H, UI.paperPanel);
+      if (!r) return this.menuOrderCard(x, y, W);
       this.add.text(x + 18, y + 14, `${r.from} · ${r.town}`, { fontFamily: SERIF, fontSize: '19px', color: INK });
       this.add.text(x + W - 18, y + 16, `Pays ${r.payText}`, { fontFamily: SERIF, fontSize: '17px', color: '#6a3f1f' }).setOrigin(1, 0);
       const urgent = r.daysLeft <= 1;
@@ -340,7 +356,7 @@ export class CardsScene extends Phaser.Scene {
 
   /** Page buttons, when there are more cards than fit. Returns the cards on this page. */
   private paged<T>(cards: T[]): T[] {
-    const per = this.mode === 'kits' ? KM.perPage : PER_PAGE;
+    const per = this.mode === 'kits' ? KM.perPage : this.mode === 'orders' ? 3 : PER_PAGE;
     const pages = Math.max(1, Math.ceil(cards.length / per));
     this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {

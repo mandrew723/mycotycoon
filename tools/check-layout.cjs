@@ -37,6 +37,13 @@ const SCREENS = {
   barnPlot: { ...menu(), ui: 'openHomeBarn(m)', set: 'seen' }, pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
+  // Bea's signature menu: the desk before and after, the order card, the auction, the break-through, and the cannery bench
+  menuAsk: { ...menu('openLodge()'), set: 'lodge3', ui: 'openLodgeDesk(m)' }, menuReady: { ...menu(), set: 'menuReady', ui: 'openLodgeDesk(m)' },
+  menuOn: { ...menu(), set: 'menuOn', ui: 'openLodgeDesk(m)' }, menuMarket: { ...menu('openMarket("cinderridge")'), set: 'menuOn' },
+  menuOrders: { ...page('orders'), set: 'menuOn' }, badges2: { ...page('badges'), set: 'menuOn' },
+  breakthrough: { ...menu(), set: 'menuOn', sig: 'openBreakthrough(m)', wait: 5000 }, auction: { ...menu(), set: 'menuOn', sig: 'openAuction(m, () => {})', wait: 5000 },
+  cannery: { ...menu('openCannery()'), set: 'menuReady' }, dryingRoom: { ...menu('openDryingRoom()'), set: 'menuReady' },
+  infuser: { ...menu('openRecipes("infuse1", "infuse")'), set: 'menuReady' }, apothecaryOil: { ...menu('openApothecary()'), set: 'menuReady' },
   dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
 };
 
@@ -133,6 +140,14 @@ function inspect(calmBanner) {
           s.grows = s.grows.map((g, i) => (G.roomOf(s, i).startsWith('mine') ? { speciesId: n % 2 ? 'nameko' : 'enoki', stage: stages[n++ % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null } : g));
           s.kitStock.enoki = 2; s.kitStock.nameko = 2;
         }
+        if (sc.set === 'menuReady' || sc.set === 'menuOn') {
+          bea({ supplier: true, mineLease: true, ...(sc.set === 'menuOn' ? { menu: { done: true, order: { menu: 0, dueDay: 6 }, streak: 2 } } : {}) });
+          s.owned.push('mine_lease', 'cannery_buy', 'kitchen_licence', 'cannery_infuser', 'cannery_rack2', 'cannery_tea2');
+          s.truffles = { seen: true, pigFinds: 5 };
+          s.pantry = [{ recipeId: 'truffle_oil', grade: 'A', count: 30 }];
+          s.minutes = 18 * 60;
+          s.basket.push(...['enoki', 'nameko', 'oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 1100, grade: 'A', wild: id.includes('truffle') })));
+        }
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
@@ -148,6 +163,11 @@ function inspect(calmBanner) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
+        }
+        if (sc.sig) {
+          const Sg = await import('/src/scenes/signatureUI.ts');
+          new Function('Sg', 'm', `Sg.${sc.sig}`)(Sg, scene);
+          await new Promise((r) => setTimeout(r, sc.wait));
         }
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');

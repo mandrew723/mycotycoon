@@ -9,6 +9,8 @@ import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import * as Tr from './truffles';
+import * as Sig from './signature';
+import { clockText } from './growLogic';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
@@ -221,6 +223,8 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   mine_ready: (s) => !!s.towns?.cinderridge?.mineLease && !own(s, 'mine_lease'),
   mine_open: (s) => own(s, 'mine_lease'),
+  menu_ask: (s) => Sig.menuAsked(s) && own(s, 'mine_lease'),
+  menu_order: (s) => !!Sig.menuOrder(s),
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
@@ -275,6 +279,8 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
   mine_ready: (s) => own(s, 'mine_lease'),
   mine_open: (s) => spotsIn(s, 'mine').some((i) => s.grows[i]),
+  menu_ask: Sig.onTheMenu,
+  menu_order: (s) => !Sig.menuOrder(s),
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
@@ -319,6 +325,11 @@ function fill(text: string, s: GameState, id: string): string | null {
     rested_finds: () => String(Tr.TRUFFLES.rested.finds),
     rested_days: () => String(Tr.TRUFFLES.rested.days),
     truffle_grams: () => String(T.RIDGE.lodge.truffle.grams),
+    menu_oil: () => String(Sig.SIG.ask.oil),
+    menu_mush: () => T.kg(Sig.SIG.ask.mushroomGrams),
+    menu_truffle: () => `${Sig.SIG.ask.truffleGrams} g`,
+    menu_due: () => Sig.SIG.weekly.dueWeekday,
+    auction_time: () => clockText(Sig.SIG.auction.fromHour * 60),
     tess_day: () => T.SALT.cafe.weekly.dueWeekday,
     town: () => { const t = grownTown(s); return t ? LEVELS.names[t] : undefined; },
     grams: () => (id === 'tess_asks' ? String(T.SALT.cafe.trial.grams) : id === 'first_order' ? String(activeOrder(s)?.cfg.grams ?? '') : undefined),

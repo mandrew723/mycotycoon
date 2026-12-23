@@ -920,7 +920,7 @@ export function sellWhite(s: GameState): string {
 }
 
 /** The value of a lot at the normal price (a copy of economy.lotValue: this file can't import economy). */
-function lotValueOf(lot: BasketLot): number {
+export function lotValueOf(lot: BasketLot): number {
   const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
   return (lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade] * (lot.priceFactor ?? 1);
 }

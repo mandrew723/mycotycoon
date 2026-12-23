@@ -24,6 +24,7 @@ import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
+import * as Sig from '../game/signature';
 import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
 import { showCards, showMycopedia } from './CardsScene';
@@ -198,6 +199,7 @@ export class MapScene extends Phaser.Scene {
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     // Cannery products, staff faces and portraits
     this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
+    this.load.image('product-oil', 'assets/pixel/product-oil.png');
     this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet('ui-stall', 'assets/pixel/ui-stall.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('portraits-stall', 'assets/pixel/portraits-stall.png', { frameWidth: 64, frameHeight: 64 });
@@ -225,7 +227,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1895,6 +1897,8 @@ export class MapScene extends Phaser.Scene {
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
       orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+    } else if (m === 'cinderridge' && Sig.menuOrder(this.s)) {
+      orderLine = this.text(c, 190, y, `📋 ${T.RIDGE.lodge.owner}'s tasting menu is due ${Sig.SIG.weekly.dueWeekday}; its share is kept back. Hand it in under Bea's menu.`, 14, C.cream, 590);
     } else if (m === 'cinderridge') {
       const lm = T.RIDGE.lodge.market;
       orderLine = this.text(c, 190, y, `🍽 ${T.RIDGE.lodge.owner} pays ${lm.priceFactor}x the normal price, but only for ${T.kg(lm.fullGrams)} of each kind a day. Wild and rare finds pay ${Math.round(lm.rareBonus * 100)}% more.`, 14, C.cream, 590);
@@ -1940,7 +1944,7 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 674, bottom, 110, 54, 'Leave', close);
       return;
     }
-    if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
+    if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, Sig.onTheMenu(this.s) ? "Bea's menu" : "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
     this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
   }
 
@@ -2362,7 +2366,8 @@ export class MapScene extends Phaser.Scene {
   /** The old cannery on the dock: buy it and its gear, then go inside to make dried packs and teas. */
   private openCannery(tab = 0, page = 0, message = '') {
     const s = this.s;
-    const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery');
+    // The infusion bench only shows once you've had a truffle to put in it
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery' && (i.id !== 'cannery_infuser' || (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0 || s.owned.includes(i.id)));
     this.shopPanel({
       title: 'The old cannery',
       subtitle: (Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.') + ' The dehumidifier is sold at the general store and the co-op.',
@@ -2391,13 +2396,14 @@ export class MapScene extends Phaser.Scene {
       c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
       this.text(c, 190, y, st.name, 18, C.cream, 360);
       const nights = st.kind === 'dry' ? Can.dryNights(s) : 1;
-      const line = now.state === 'empty' ? (st.kind === 'dry' ? `Empty. Dried packs take ${nights === 1 ? 'one night' : `${nights} nights`}${Can.hasOven(s) ? ' (the oven helps)' : ''}.` : 'Empty. Teas and broth take one night.')
+      const bench = Can.CAN.recipes.find((r) => r.kind === 'infuse');
+      const line = now.state === 'empty' ? (st.kind === 'dry' ? `Empty. Dried packs take ${nights === 1 ? 'one night' : `${nights} nights`}${Can.hasOven(s) ? ' (the oven helps)' : ''}.` : st.kind === 'tea' ? 'Empty. Teas and broth take one night.' : `Empty. Truffle oil takes ${bench?.days ?? 3} nights.`)
         : now.state === 'working' ? `${now.recipe.name}: ready ${now.readyDay <= s.day + 1 ? 'tomorrow morning' : `in ${now.readyDay - s.day} days`} (about grade ${now.grade}).`
         : `${now.recipe.name} is ready (grade ${now.grade})!`;
       this.text(c, 190, y + 26, line, 14, now.state === 'ready' ? C.amber : C.tan, 360);
       const reopen = (msg: string) => { saveGame(s); close(); this.openDryingRoom(msg, page); };
       if (now.state === 'ready') this.button(c, 600, y + 4, 170, 50, 'Collect', () => reopen(Can.collect(s, st.id)), C.activity, C.activityEdge);
-      else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, 'Drying…', () => {}).setEnabled(false);
+      else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, st.kind === 'infuse' ? 'Steeping…' : 'Drying…', () => {}).setEnabled(false);
       else this.button(c, 600, y + 4, 170, 50, 'Make…', () => { close(); this.openRecipes(st.id, st.kind, page); }, C.button, C.buttonEdge);
     });
     const n = Can.pantryCount(s);
@@ -2412,18 +2418,22 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 620, top + 452, 150, 52, 'Leave', close);
   }
 
+  private productPicture(x: number, y: number, r: Can.Recipe) {
+    return r.art ? this.add.image(x, y, r.art) : this.add.image(x, y, 'products', r.frame);
+  }
+
   /** What a station can make: each recipe with what it needs, what it sells for, and its label. */
-  private openRecipes(stationId: string, kind: 'dry' | 'tea', page = 0) {
+  private openRecipes(stationId: string, kind: Can.StationKind, page = 0) {
     const s = this.s;
-    const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : 'Tea table', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
+    const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : kind === 'tea' ? 'Tea table' : 'Infusion bench', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
     Can.recipesFor(s, kind).forEach(({ recipe: r, have }, k) => {
       const y = top + 90 + k * 80;
       const why = Can.cantLoad(s, stationId, r);
       const grade = Can.previewGrade(s, r);
       c.add(this.add.rectangle(176, y - 4, 608, 74, 0x000000, 0.18).setOrigin(0));
-      c.add(this.add.image(206, y + 32, 'products', r.frame));
+      c.add(this.productPicture(206, y + 32, r));
       this.text(c, 240, y, `${r.name} · $${r.price} at grade A`, 16, why ? C.dim : C.cream, 370);
-      this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).fitLines(1);
+      this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)}${r.what ? ` ${r.what}` : ''} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).fitLines(1);
       this.text(c, 240, y + 42, `"${r.lore}"`, 12, C.dim, 370).fitLines(2);
       this.button(c, 620, y + 8, 150, 50, 'Make', () => {
         playChore(this, r.name, Can.CAN.steps[kind].map((st) => ({ ...st, item: st.item === '{mushroom}' ? artFor(r.speciesId) ?? 'mush-pearl-oyster' : st.item })), () => {
@@ -2476,7 +2486,7 @@ export class MapScene extends Phaser.Scene {
       const pick = Math.min(p.count, chosen[key] ?? 0);
       const y = top + 88 + k * 66;
       c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
-      c.add(this.add.image(206, y + 26, 'products', r.frame));
+      c.add(this.productPicture(206, y + 26, r));
       this.text(c, 240, y, `${r.short} · grade ${p.grade} · $${Can.unitPrice(r.id, p.grade)}`, 16, C.cream, 300);
       this.text(c, 240, y + 24, `You have ${p.count} · full price for ${Can.fullPriceLeft(s, r.id)} more this week`, 13, C.dim, 300);
       const set = (v: number) => reopen(page, { ...chosen, [key]: Math.max(0, Math.min(p.count, v)) }, message);

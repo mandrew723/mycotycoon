@@ -3,6 +3,7 @@
 import goalsData from '../data/goals.json';
 import { log, onMorning, supplies } from './growLogic';
 import { FORAGE, findConfig } from './forage';
+import { auctionBest, onTheMenu } from './signature';
 import { auditsPassed, contractStreak, lodgeSupplier, speciesFound } from './towns';
 import { townLevel } from './townLevels';
 import { celebrate, marketRunNow, stats } from './stats';
@@ -186,6 +187,9 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.permit) return !!towns?.saltmere?.permit;
   if (w.supplier) return lodgeSupplier(s);
   if (w.audit) return auditsPassed(s) > 0;
+  if (w.madeOil) return (s.pantry ?? []).some((p) => p.recipeId === 'truffle_oil');
+  if (w.signature) return onTheMenu(s);
+  if (w.auction !== undefined) return auctionBest(s) >= Number(w.auction);
   if (w.truffle) return (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0;
   if (w.pigTruffle) return (s.truffles?.pigFinds ?? 0) > 0;
   if (w.whiteTruffle) return !!s.truffles?.white;

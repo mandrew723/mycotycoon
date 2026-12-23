@@ -214,7 +214,7 @@ export interface GameState {
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
   catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean; menu?: MenuState } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -240,7 +240,19 @@ export interface GameState {
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
+  deepChamberOpen?: boolean; // Bea's signature menu broke through to the deep chamber (src/game/signature.ts)
   log: LogEntry[]; // newest first
+}
+
+/** Bea's signature menu (stage 3): see src/game/signature.ts. */
+export interface MenuState {
+  done?: boolean; // the signature delivery is made: you're on the menu
+  order?: { menu: number; dueDay: number }; // this week's tasting menu (an index into signature.json 'menus')
+  count?: number; // weekly orders offered so far (the menus take turns)
+  streak?: number;
+  oil?: { week: number; sold: number }; // truffle oil Bea bought this week
+  auctionDay?: number;
+  best?: number; // your record auction price
 }
 
 /** The county restaurant licence Bea asks for: three announced inspections (src/game/towns.ts). */
