@@ -5,6 +5,7 @@ import guideData from '../data/fieldguide.json';
 import { FORAGE, forageState, findConfig, RARITY_LABEL, canTryId, recognizes } from './forage';
 import { shopItem } from './economy';
 import { artFor, knows } from './catalog';
+import { CAVE_IDS, chamberOpen, mushroom, solved, type CaveId } from './fantastic';
 import type { GameState } from './types';
 
 export interface FieldGuidePageConfig {
@@ -33,6 +34,7 @@ interface FieldGuideConfig {
   canIdLine: string;
   knowItLine: string;
   weatherTip: string;
+  growChamber: string;
   pages: FieldGuidePageConfig[];
   summary: string;
 }
@@ -68,6 +70,8 @@ export function fieldGuidePages(s: GameState): FieldGuidePage[] {
     const n = s.found![p.id] ?? 0;
     return {
       ...p,
+      // Once you've solved a made-up mushroom's puzzle, its page says how it grows
+      grow: CAVE_IDS.includes(p.id as CaveId) ? (solved(s, p.id) ? mushroom(p.id).growPage : chamberOpen(s) ? FIELD_GUIDE.growChamber : p.grow) : p.grow,
       name: cfg?.name ?? p.id,
       art: artFor(p.id),
       rarity: cfg ? RARITY_LABEL[cfg.rarity] : '',

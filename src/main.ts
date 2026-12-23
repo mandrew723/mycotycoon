@@ -1,3 +1,4 @@
+import { CaveScene } from './scenes/CaveScene';
 import Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene';
 import { GrowScene } from './scenes/GrowScene';
@@ -37,7 +38,7 @@ Promise.race([fontsReady, timeout]).then(() => {
       width: 960,
       height: 540,
     },
-    scene: [TitleScene, GrowScene, MapScene, GuideScene, CardsScene, MiniGameScene, PopupScene, MenuScene],
+    scene: [TitleScene, GrowScene, MapScene, CaveScene, GuideScene, CardsScene, MiniGameScene, PopupScene, MenuScene],
   });
   // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning
   // the phone): measure again each time, so the game never runs under a bar.

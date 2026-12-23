@@ -6,8 +6,9 @@ import { saveGame } from '../game/save';
 import { attentionList, isCabinRoom, kitsInStock, roomsOwned, species, spotTag, spotsIn, stageLabel, supplies } from '../game/growLogic';
 import type { Attention } from '../game/growLogic';
 import * as K from '../game/catalog';
-import { FORAGE } from '../game/forage';
+import { FORAGE, speciesName } from '../game/forage';
 import * as FG from '../game/fieldguide';
+import * as Fa from '../game/fantastic';
 import { hoursText } from '../game/economy';
 import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
@@ -25,7 +26,7 @@ import menu from '../data/kitsMenu.json';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide';
+type Mode = 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide' | 'caveair';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down (the Kits menu has its own: KM.perPage)
@@ -55,16 +56,18 @@ export class CardsScene extends Phaser.Scene {
   private page = 0;
   private kitsTab: KitsTab = 'kits';
   private building = 'cabin';
+  private caveId?: Fa.CaveId; // the made-up mushroom open on the Cave air page (undefined = all five)
   private guidePage?: number; // the field guide page being read (undefined = the list of pages)
 
   constructor() {
     super('Cards');
   }
 
-  init(data: { mode: Mode; s: GameState }) {
+  init(data: { mode: Mode; s: GameState; focus?: string }) {
     this.mode = data.mode;
     this.s = data.s;
     this.page = 0;
+    this.caveId = data.focus as Fa.CaveId | undefined;
     this.guidePage = undefined;
     this.tabScroll = 0;
     this.tabDrag = undefined;
@@ -123,6 +126,7 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'kits') this.drawKits();
     else if (this.mode === 'journey') this.drawJourney();
     else if (this.mode === 'fieldguide') this.drawFieldGuide();
+    else if (this.mode === 'caveair') this.drawCaveAir();
     else this.drawBasket();
     if (book) return; // the book page has its own buttons along the bottom
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
@@ -139,6 +143,7 @@ export class CardsScene extends Phaser.Scene {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length;
     const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
+    if (Fa.chamberOpen(this.s)) list.splice(1, 0, ['caveair', 'Cave air']);
     // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
     const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
     const total = list.length * STEP - (STEP - TAB_W);
@@ -167,6 +172,7 @@ export class CardsScene extends Phaser.Scene {
         this.mode = mode;
         this.page = 0;
         this.guidePage = undefined;
+        this.caveId = undefined;
         this.message = '';
         this.draw();
       }, mode === this.mode ? C.button : C.plain, C.plainEdge);
@@ -222,6 +228,56 @@ export class CardsScene extends Phaser.Scene {
       }
     });
     if (s.guide?.off) this.footer('Tips and milestone cards are turned off for this game, but this page still works.', 700);
+  }
+
+  /** The Cave air page: the five made-up mushrooms, and the clues to each (src/data/fantastic.json). */
+  private drawCaveAir() {
+    const s = this.s, w = Fa.CAVE.words;
+    if (this.caveId) return this.drawCaveClues(this.caveId);
+    this.add.text(480, 84, w.pageIntro, { fontFamily: SANS, fontSize: '18px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    Fa.CAVE_IDS.forEach((id, i) => {
+      const x = LEFT + i * (CARD_W + GAP), y = 116, h = 296, cx = x + CARD_W / 2;
+      const found = Fa.foundWild(s, id), n = Fa.cluesHave(s, id).length, done = Fa.solved(s, id);
+      framePanel(this, x, y, CARD_W, h, UI.paperPanel);
+      const img = this.add.image(cx, y + 10, K.artFor(id)!).setOrigin(0.5, 0).setScale(ART_SCALE);
+      if (!found) img.setTintFill(SHADOW).setAlpha(0.8);
+      const line = (yy: number, text: string, color: string, font = SANS, size = 16) =>
+        this.add.text(cx, y + yy, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: CARD_W - 20 } }).setOrigin(0.5, 0);
+      line(108, found ? speciesName(id) : '???', INK, SERIF, 17).fitLines(2, 14);
+      line(150, Fa.mushroom(id).town, INK_SOFT);
+      const GREEN = '#2f6a2f';
+      line(180, found ? '✓ Found wild' : 'Not found yet', found ? GREEN : INK_SOFT);
+      line(204, n === 3 ? '✓ 3 of 3 clues' : `${n} of 3 clues`, n === 3 ? GREEN : INK_SOFT);
+      line(228, done ? '✓ Puzzle solved' : 'Puzzle to solve', done ? GREEN : INK_SOFT);
+      line(258, Fa.growStatus(s, id) || (Fa.puzzleReady(s, id) ? 'Puzzle ready!' : 'Tap for clues'), '#8a4a10').fitLines(1, 13);
+      this.add.zone(x, y, CARD_W, h).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { this.caveId = id; this.draw(); });
+    });
+    this.add.text(LEFT, 466, w.pageFooter, { fontFamily: SANS, fontSize: '15px', color: hex(C.tan), wordWrap: { width: 700 } });
+  }
+
+  /** One made-up mushroom: its clues, and where to look for the ones you're missing. */
+  private drawCaveClues(id: Fa.CaveId) {
+    const s = this.s, m = Fa.mushroom(id), found = Fa.foundWild(s, id);
+    framePanel(this, 48, 84, 230, 370, UI.paperPanel);
+    const img = this.add.image(163, 100, K.artFor(id)!).setOrigin(0.5, 0).setScale(ART_SCALE * 1.5);
+    if (!found) img.setTintFill(SHADOW).setAlpha(0.8);
+    let y = 254;
+    const left = (text: string, size: number, color: string, font = SANS) => {
+      const t = this.add.text(163, y, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: 204 } }).setOrigin(0.5, 0);
+      y += t.height + 8;
+    };
+    left(found ? speciesName(id) : '???', 20, INK, SERIF);
+    left(m.town, 16, INK_SOFT);
+    left(found ? '✓ Found in the wild' : `Find one in the wild: ${m.find}.`, 16, found ? '#2f6a2f' : '#8a4a10');
+    left(Fa.solved(s, id) ? '✓ Puzzle solved' : Fa.puzzleReady(s, id) ? 'Puzzle ready, in the deep chamber!' : `Puzzle: ${m.puzzle}`, 16, Fa.solved(s, id) ? '#2f6a2f' : INK_SOFT);
+    const have = Fa.cluesHave(s, id).map((c) => c.id);
+    m.clues.forEach((c, i) => {
+      const yy = 84 + i * 125, got = have.includes(c.id);
+      framePanel(this, 290, yy, 622, 120, UI.paperPanel);
+      this.add.text(312, yy + 13, got ? c.from : `Clue ${i + 1}: not found yet`, { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+      this.add.text(312, yy + 39, got ? c.text : c.where, { fontFamily: SANS, fontSize: '16px', color: got ? INK : INK_SOFT, wordWrap: { width: 580 }, lineSpacing: 2 }).fitLines(3, 13);
+    });
+    new Button(this, LEFT, 462, 200, 50, '◀ All five', () => { this.caveId = undefined; this.draw(); }, C.plain, C.plainEdge);
   }
 
   /** The notebook page: today's order, the latest news, and the field guide count. */
@@ -432,6 +488,13 @@ export class CardsScene extends Phaser.Scene {
 
   /** One page of the field guide: picture and name on the left, the four sections on the right. */
   private drawGuidePage(pages: FG.FieldGuidePage[], n: number) {
+    // A clue scribbled in the margin of this page
+    const clue = pages[n].hidden ? undefined : Fa.clueAt(this.s, `page:${pages[n].id}`);
+    if (clue) {
+      const said = Fa.learn(this.s, clue.id, clue.clue);
+      saveGame(this.s);
+      showPopup(this, said.title, said.text);
+    }
     if (this.bookOpen()) return this.drawBookPage(pages, n);
     const F = FG.FIELD_GUIDE;
     const p = pages[n];
@@ -843,8 +906,8 @@ export function showMycopedia(scene: Phaser.Scene, s: GameState) {
 }
 
 /** Opens a Mycopedia page or the basket over the given scene. */
-export function showCards(scene: Phaser.Scene, mode: Mode, s: GameState) {
+export function showCards(scene: Phaser.Scene, mode: Mode, s: GameState, focus?: string) {
   if (scene.scene.isActive('Cards') || scene.scene.isActive('Popup')) return;
-  scene.scene.launch('Cards', { mode, s });
+  scene.scene.launch('Cards', { mode, s, focus });
   scene.scene.bringToTop('Cards');
 }

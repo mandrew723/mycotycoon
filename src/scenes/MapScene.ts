@@ -39,6 +39,7 @@ type Find = NonNullable<GameState['finds']>[number];
 /** Identify offers you've answered (Identify it yourself or Take to Wren), so they don't show again this visit. */
 const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
+import * as Fa from '../game/fantastic';
 import { showGoalNews } from '../ui/goalArt';
 import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
@@ -54,7 +55,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick';
   label: string;
   show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
   grove?: Tr.GroveId; // which grove a pen belongs to
@@ -1241,9 +1242,21 @@ export class MapScene extends Phaser.Scene {
     const back: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
     f.facing = back[this.facing];
     f.sprite.setFrame(f.f0 + DIR_ROW[f.facing] * 3);
+    // Someone who knows about a made-up mushroom says that first (src/data/fantastic.json)
+    if (this.hearClue(`folk:${f.p.id}`, `town:${f.p.town}`)) return;
     const said = Tf.talk(this.s, f.p);
     saveGame(this.s);
     showPopup(this, said.name, said.text);
+  }
+
+  /** A clue about a made-up mushroom, if this place or person has one you need. It shows on top of whatever opens next. */
+  private hearClue(...at: string[]): boolean {
+    const found = Fa.clueAt(this.s, ...at);
+    if (!found) return false;
+    const said = Fa.learn(this.s, found.id, found.clue);
+    saveGame(this.s);
+    showPopup(this, said.title, said.text);
+    return true;
   }
 
   /** Puts the right people out for this block of hours, and sends the others home. */
@@ -1555,6 +1568,8 @@ export class MapScene extends Phaser.Scene {
   private use(o: MapObject) {
     if (this.overlay) return;
     if (this.guideDoor && o.door && o.door[0] === this.guideDoor[0] && o.door[1] === this.guideDoor[1]) this.guideDoorUsed = true;
+    const hours = this.hoursFor(o);
+    if (o.action && (!hours || T.isOpenAt(hours, this.s.minutes))) this.hearClue(o.action);
     switch (o.action) {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed
@@ -1593,6 +1608,8 @@ export class MapScene extends Phaser.Scene {
         return this.openTradingPost();
       case 'mine':
         return this.openMine();
+      case 'wick':
+        return this.openWick();
       case 'homebarn':
         return Ui.openHomeBarn(this);
       case 'pen':
@@ -2524,6 +2541,7 @@ export class MapScene extends Phaser.Scene {
         const road = Roads.roadTo(id);
         return !!road && !Roads.roadOpen(this.s, road);
       },
+      island: !!this.s.islandSighted,
       level: (town) => townLevel(this.s, town as TownId),
       trip: (id) => {
         const mins = this.travelMinutes(id);
@@ -2888,8 +2906,25 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
+  /** Wick the lamp-trimmer's cottage: he kept the mine lit, and knows the old workings. */
+  private openWick() {
+    const w = Fa.CAVE.words;
+    const { c, close, top } = this.modal("Wick's cottage", 'Lamps on every shelf, all of them spotless.', 320);
+    c.add(this.add.image(230, top + 150, 'portraits-staff', Staff.person('wick')?.frame).setScale(1.5));
+    this.text(c, 296, top + 104, Fa.chamberOpen(this.s) ? w.wickAfter : w.wickBefore, 17, C.tan, 480);
+    this.button(c, 350, top + 320 - 76, 260, 56, 'Leave', close);
+  }
+
+  private goInMine(deep: boolean) {
+    const s = this.s;
+    s.inside = 'mine';
+    if (!deep) s.room = 'mine';
+    saveGame(s);
+    this.scene.start(deep ? 'Cave' : 'Grow', { state: s });
+  }
+
   /** The old mine: boarded up until Bea has her truffles, then leased here, with a second expansion, the gallery. */
-  private openMine(tab = 0, page = 0, message = '') {
+  private openMine(tab = 0, page = 0, message = '', building = false) {
     const s = this.s;
     const words = T.RIDGE.mine;
     if (!s.towns?.cinderridge?.mineLease) {
@@ -2900,6 +2935,17 @@ export class MapScene extends Phaser.Scene {
     }
     const leased = s.owned.includes('mine_lease');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'mine');
+    // Once the deep chamber is open, the door asks which way (and still leads to anything left to build)
+    if (leased && Fa.chamberOpen(s) && !building) {
+      const left = items.some((i) => !s.owned.includes(i.id));
+      const h = left ? 380 : 316;
+      const { c, close, top } = this.modal(words.openTitle, 'Which way?', h);
+      this.button(c, 280, top + 96, 400, 56, 'The deep chamber', () => { close(); this.goInMine(true); }, C.activity, C.activityEdge);
+      this.button(c, 280, top + 162, 400, 56, 'The tunnel', () => { close(); this.goInMine(false); }, C.button, C.buttonEdge);
+      if (left) this.button(c, 280, top + 228, 400, 56, 'Build more', () => { close(); this.openMine(0, 0, '', true); }, C.plain, C.plainEdge);
+      this.button(c, 380, top + h - 72, 200, 50, 'Leave', close);
+      return;
+    }
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: leased ? `${words.openTitle} · level ${level} of ${items.length}` : words.openTitle,
@@ -2907,15 +2953,8 @@ export class MapScene extends Phaser.Scene {
       groups: [{ label: 'The mine', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'mine_lease' ? 'Lease' : 'Build'),
       ownedWord: () => 'Done',
-      reopen: (t, p, m) => this.openMine(t, p, m),
-      extra: {
-        label: 'Go in', enabled: leased, onPress: () => {
-          s.room = 'mine';
-          s.inside = 'mine';
-          saveGame(s);
-          this.scene.start('Grow', { state: s });
-        },
-      },
+      reopen: (t, p, m) => this.openMine(t, p, m, building),
+      extra: { label: 'Go in', enabled: leased, onPress: () => this.goInMine(false) },
     });
   }
 

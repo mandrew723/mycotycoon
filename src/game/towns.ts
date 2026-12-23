@@ -1,5 +1,6 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
+import fantastic from '../data/fantastic.json';
 import stallData from '../data/stall.json';
 import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
@@ -229,6 +230,8 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
   }
   // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
   if (m === 'fernhollow') total *= 1 + coopPriceBonus(s);
+  // One of Mother Mossy's fortunes: a famous guest at the lodge
+  if (m === 'cinderridge') total *= guestFactor(s);
   // Catch-up price: a town that's behind pays a little more until it has caught up
   total *= 1 + catchUpBonus(s, m);
   return { value: Math.round(total), cheapGrams };
@@ -625,6 +628,12 @@ export function lodgeSupplier(s: GameState): boolean {
 const gradeOk = (l: BasketLot) => l.grade <= RIDGE.lodge.gate.minGrade; // 'A' < 'B' < 'C'
 const isRareLot = (l: BasketLot) => !!l.wild || ['rare', 'special'].includes(findConfig(l.speciesId)?.rarity ?? '');
 
+/** White truffles and the made-up mushrooms sell at the lodge and nowhere else. */
+export const onlyBeaBuys = (speciesId: string): boolean => TRUFFLES.beaOnly.includes(speciesId) || findConfig(speciesId)?.kind === 'fantastical';
+
+/** Bea pays more while a famous guest is in town (one of Mother Mossy's fortunes, src/data/fantastic.json). */
+const guestFactor = (s: GameState): number => ((s.cave?.guestUntil ?? 0) >= s.day ? 1 + (fantastic.fortunes.find((f) => f.id === 'guest')?.bonus ?? 0) : 1);
+
 /** What the lodge pays for a lot, as a multiple of the normal price: luxury, plus a bonus for wild and rare finds. */
 export function lodgeFactor(l: BasketLot): number {
   const m = RIDGE.lodge.market;
@@ -737,7 +746,7 @@ const wildGrams = (s: GameState, id: string) => s.basket.filter((l) => l.wild &&
  */
 export function gateReadyKinds(s: GameState): string[] {
   const g = RIDGE.lodge.gate;
-  const ready = gateStock(s).filter((k) => k.grams >= g.grams && !TRUFFLES.beaOnly.includes(k.speciesId)).map((k) => k.speciesId);
+  const ready = gateStock(s).filter((k) => k.grams >= g.grams && !onlyBeaBuys(k.speciesId)).map((k) => k.speciesId);
   const wild = ready.filter((id) => wildGrams(s, id) >= g.grams).slice(0, g.wild);
   const rest = ready.filter((id) => !wild.includes(id)).slice(0, g.kinds - Math.max(wild.length, g.wild));
   return [...wild, ...rest];
@@ -903,7 +912,7 @@ export function deliverTruffles(s: GameState): string {
 
 const whiteLots = (s: GameState) => s.basket.filter((l) => TRUFFLES.beaOnly.includes(l.speciesId));
 export const whiteGrams = (s: GameState): number => whiteLots(s).reduce((n, l) => n + l.grams, 0);
-export const whiteValue = (s: GameState): number => Math.round(whiteLots(s).reduce((n, l) => n + lotValueOf(l) * lodgeFactor(l), 0));
+export const whiteValue = (s: GameState): number => Math.round(whiteLots(s).reduce((n, l) => n + lotValueOf(l) * lodgeFactor(l), 0) * guestFactor(s));
 
 export function sellWhite(s: GameState): string {
   const grams = whiteGrams(s);

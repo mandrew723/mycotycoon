@@ -5,6 +5,7 @@ import { log, onMorning, supplies } from './growLogic';
 import { FORAGE, findConfig } from './forage';
 import { auditsPassed, contractStreak, lodgeSupplier, speciesFound } from './towns';
 import { townLevel } from './townLevels';
+import { CAVE_IDS } from './fantastic';
 import { celebrate, marketRunNow, stats } from './stats';
 import type { GameState } from './types';
 
@@ -190,6 +191,9 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.pigTruffle) return (s.truffles?.pigFinds ?? 0) > 0;
   if (w.whiteTruffle) return !!s.truffles?.white;
   if (w.pigNamed) return !!s.truffles?.named;
+  if (w.grown !== undefined) return (s.cave?.harvested[String(w.grown)] ?? 0) > 0;
+  if (w.allFantastic) return CAVE_IDS.every((id) => (s.cave?.harvested[id] ?? 0) > 0);
+  if (w.island) return !!s.islandSighted;
   if (w.contractStreak !== undefined) return contractStreak(s) >= Number(w.contractStreak);
   if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
   return false; // { goal: ... } badges come only from goal rewards

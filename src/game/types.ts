@@ -238,6 +238,9 @@ export interface GameState {
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
+  deepChamberOpen?: boolean; // Bea's crew has broken through to the deep chamber
+  cave?: CaveState; // clues, puzzles, and what grows in the deep chamber (src/game/fantastic.ts)
+  islandSighted?: number; // the day all five made-up mushrooms had been grown, and the island appeared
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
@@ -250,6 +253,28 @@ export interface Licence {
   warned?: number; // the visit day whose heads-up has been given
   retryDay?: number; // after a failed visit: the first day you can book again
   passed?: boolean; // licensed for good
+}
+
+/** One made-up mushroom growing in the deep chamber. */
+export interface CaveGrow {
+  id: string;
+  planted: number;
+  ripeDay: number;
+  quality: number; // 0-100, drops when Doug's knocks go unanswered
+  peeks?: number; // times you've peeked at Grumpus
+  knock?: { signal: string; until: number }; // Doug is asking for something, until the end of this day
+  wakeHour?: number; // the hour Puffball McGee starts doubling on his day
+}
+
+/** The deep chamber: what you know and what's growing (src/game/fantastic.ts). */
+export interface CaveState {
+  clues: Record<string, number>; // clue id: the day you got it
+  misses: Record<string, number>; // wrong answers per puzzle
+  solved: string[];
+  spots: (CaveGrow | null)[]; // the stone shelves, then Mother Mossy's nook
+  harvested: Record<string, number>; // times each kind has been picked
+  guestUntil?: number; // a famous guest at the lodge: Bea pays more through this day
+  newsDay?: number; // the last morning with chamber news
 }
 
 export interface TruffleSpot { x: number; y: number; species?: string; day?: number; dugUntil?: number } // species: a ripe truffle, and the day it ripened
@@ -311,6 +336,7 @@ export interface Stats {
   seen: Record<string, number>; // goal tiers already announced, per track
   badges: string[]; // badge ids earned
   townXp: Record<string, number>; // money earned selling in each market town, plus orders delivered there
+  firstFantasticalHarvest?: number; // the day you first picked a made-up mushroom in the deep chamber
   pending: string[]; // banners waiting to be shown (goal reached, new badge, town level up)
 }
 

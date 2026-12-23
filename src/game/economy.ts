@@ -4,7 +4,7 @@ import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species
 import { findConfig, speciesName } from './forage';
 import { hoursLeft } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, onlyBeaBuys, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
 import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
@@ -83,7 +83,7 @@ export interface OrderShortfall { from: string; speciesId: string; needGrams: nu
 
 /** What 'Sell all' would earn right now at this market, after its demand for today (leaving any order's mushrooms in the basket). */
 export function sellableValue(s: GameState, m: MarketId = 'port_bellows'): number {
-  const sell = splitForOrder(s).sell.filter((l) => m === 'cinderridge' || !TRUFFLES.beaOnly.includes(l.speciesId));
+  const sell = splitForOrder(s).sell.filter((l) => m === 'cinderridge' || !onlyBeaBuys(l.speciesId));
   return priceAtMarket(s, m, sell, lotValue).value;
 }
 
@@ -95,7 +95,7 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   const stopped = buyerBanText(s, m);
   if (stopped) return stopped;
   const split = splitForOrder(s);
-  const beaOnly = m === 'cinderridge' ? [] : split.sell.filter((l) => TRUFFLES.beaOnly.includes(l.speciesId));
+  const beaOnly = m === 'cinderridge' ? [] : split.sell.filter((l) => onlyBeaBuys(l.speciesId));
   const sell = split.sell.filter((l) => !beaOnly.includes(l));
   const keep = [...split.keep, ...beaOnly];
   if (sell.length === 0) return 'Everything in your basket is kept back for an order. Deliver it instead.';
@@ -316,7 +316,7 @@ export function sellGroups(s: GameState, m?: MarketId, holdForOrders = false): S
   // the game warns you instead, see orderShortfalls). Wild finds go first, since orders only take grown ones.
   const lots = holdForOrders ? splitForOrder(s).sell : [...s.basket].sort((a, b) => Number(!!b.wild) - Number(!!a.wild));
   for (const lot of lots) {
-    if (m !== 'cinderridge' && TRUFFLES.beaOnly.includes(lot.speciesId)) continue;
+    if (m !== 'cinderridge' && onlyBeaBuys(lot.speciesId)) continue;
     if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
     const key = groupKey(lot, m);
     const extra = (lot.priceFactor ?? 1) > 1;

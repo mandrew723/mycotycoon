@@ -425,6 +425,34 @@
     },
     { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
     {
+      "id": "cave_air",
+      "name": "The cave air is loose",
+      "text": "Whatever was in that air, it's loose now, and it can wake the strangest mushrooms you've met. People in each town know a little about them. Open the Cave air page in your Mycopedia to see who to ask.",
+      "point": "mycopedia",
+      "gotIt": true
+    },
+    {
+      "id": "cave_puzzle",
+      "name": "Three clues",
+      "text": "You have all three clues for {ready_name}. Go to the old mine, step into the deep chamber, and tap Puzzles.",
+      "point": "ridge-mine",
+      "gotIt": true
+    },
+    {
+      "id": "cave_first",
+      "name": "Grown from cave air",
+      "text": "You grew {grown_name}! Only Bea buys mushrooms like this, at the lodge. Something out at sea stirs a little each time you grow a new one. There are five.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "island_seen",
+      "name": "The fog lifts",
+      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign.",
+      "point": "sign-cinder",
+      "gotIt": true
+    },
+    {
       "id": "audit_soon",
       "name": "An auditor is coming",
       "text": "An auditor is on the way! Gus and Bea each check your grow spaces every {audit_days} days. Any mold, and that buyer stops buying for a week. For a sure pass, book a deep clean: go into any grow room and tap Activities.",

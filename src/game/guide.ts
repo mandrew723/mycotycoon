@@ -9,6 +9,8 @@ import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, type TownId } from './townLevels';
 import * as T from './towns';
 import * as Tr from './truffles';
+import * as Fa from './fantastic';
+import { speciesName } from './forage';
 import { activeOrder } from './orders';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
@@ -221,10 +223,17 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   mine_ready: (s) => !!s.towns?.cinderridge?.mineLease && !own(s, 'mine_lease'),
   mine_open: (s) => own(s, 'mine_lease'),
+  // The deep chamber (Q-80): the clues, the first puzzle, the first harvest, and the island
+  cave_air: Fa.chamberOpen,
+  cave_puzzle: (s) => !!puzzleWaiting(s) && !s.cave?.solved.length,
+  cave_first: (s) => !!grownFirst(s),
+  island_seen: (s) => !!s.islandSighted,
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
 
+const puzzleWaiting = (s: GameState) => Fa.CAVE_IDS.find((id) => Fa.puzzleReady(s, id));
+const grownFirst = (s: GameState) => Fa.CAVE_IDS.find((id) => (s.cave?.harvested[id] ?? 0) > 0);
 const trainedPig = (s: GameState) => Tr.pigs(s).find(Tr.trained);
 const pennedPig = (s: GameState) => Tr.pigs(s).find((p) => Tr.trained(p) && p.place !== 'barn' && !p.move);
 
@@ -275,6 +284,9 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
   mine_ready: (s) => own(s, 'mine_lease'),
   mine_open: (s) => spotsIn(s, 'mine').some((i) => s.grows[i]),
+  cave_air: (s) => Fa.totalClues(s) > 0,
+  cave_puzzle: (s) => !!s.cave?.solved.length,
+  cave_first: (s) => !!s.islandSighted,
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
@@ -311,6 +323,8 @@ function fill(text: string, s: GameState, id: string): string | null {
     ridge_need: () => String(ROADS.ridge.needs.contracts),
     ridge_have: () => String(Math.min(ROADS.ridge.needs.contracts ?? 0, T.contractsDone(s))),
     audit_days: () => String(T.AUDITS.everyDays),
+    ready_name: () => { const id = puzzleWaiting(s); return id && speciesName(id); },
+    grown_name: () => { const id = grownFirst(s); return id && speciesName(id); },
     licence_days: () => T.licenceDays(s) || undefined,
     rake: () => `$${Tr.rakePrice()}`,
     piglet: () => `$${Tr.TRUFFLES.pig.price}`,
