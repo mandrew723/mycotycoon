@@ -52,7 +52,7 @@ interface TownsConfig {
       name: string; owner: string; hello: string; vendorLines: string[]; after: string[]; banned: string; closedGate: string;
       gate: { kinds: number; wild: number; grams: number; minGrade: Grade; ask: string; needCertificate: string; needLicence: string; thanks: string; short: string; wildHint: string };
       truffle: { grams: number; kinds: number; minGrade: Grade; ask: string; short: string; thanks: string };
-      stages: { name: string }[]; stageLater: string; whiteOffer: string;
+      stages: { name: string }[]; whiteOffer: string;
       market: { priceFactor: number; fullGrams: number; perDay: number; rareBonus: number };
     };
     tradingPost: Hours & { name: string; owner: string; hello: string };

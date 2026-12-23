@@ -325,6 +325,7 @@ function fill(text: string, s: GameState, id: string): string | null {
     rested_finds: () => String(Tr.TRUFFLES.rested.finds),
     rested_days: () => String(Tr.TRUFFLES.rested.days),
     truffle_grams: () => String(T.RIDGE.lodge.truffle.grams),
+    infuser: () => { const p = ECON.shop.find((i) => i.id === 'cannery_infuser')?.price; return p === undefined ? undefined : `$${p}`; },
     menu_oil: () => String(Sig.SIG.ask.oil),
     menu_mush: () => T.kg(Sig.SIG.ask.mushroomGrams),
     menu_truffle: () => `${Sig.SIG.ask.truffleGrams} g`,

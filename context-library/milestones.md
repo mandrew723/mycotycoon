@@ -179,7 +179,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `pig_first` | A pig's truffle | The pig's first truffle | A pig truffle! Bea wants {truffle_grams} g of grade A, two kinds, at once. A truffle keeps about five days before it loses value. | The lodge | Only Got it |
 | `mine_ready` | The mine lease | Bea's truffle delivery is handed over (and the tunnel is not leased yet) | Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it. | `ridge-mine` | The tunnel lease is bought |
 | `mine_open` | The mine tunnel | The tunnel lease is bought | The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits. | `ridge-post` | A bottle is started in the tunnel |
-| `menu_ask` | Bea's signature menu | The tunnel is leased (and the signature menu is not delivered yet) | Bea's last ask is {menu_oil} bottles of truffle oil, {menu_mush} of enoki or nameko, and {menu_truffle} of truffle, all at once. Make the oil on an infusion bench at the old cannery in Port Bellows. | `ridge-lodge` | The signature menu is delivered |
+| `menu_ask` | Bea's signature menu | The tunnel is leased (and the signature menu is not delivered yet) | Bea's last ask is {menu_oil} bottles of truffle oil, {menu_mush} of enoki or nameko, and {menu_truffle} of truffle, all at once. Make the oil on an infusion bench, bought at the old cannery in Port Bellows ({infuser}). | `ridge-lodge` | The signature menu is delivered |
 | `menu_order` | The tasting menu | Bea's first weekly order arrives (a Monday morning) | Bea's weekly order is in! Check the Orders page, and hand it in at the lodge by {menu_due}. White truffles can now go to auction there, from {auction_time}. | `ridge-lodge` | The order is delivered or passes |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
@@ -190,7 +190,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain.
 6. **Town sign.** One last thing: the town sign. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
-Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
+Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ## 3. Paths through the first days
 
@@ -234,7 +234,7 @@ The main path, then the side roads. Each arrow is one card.
 | Audit passed or failed | Morning-report line, notebook, Orders page | `audit_failed` (first fail only); pass has the badge "Spotless" |
 
 ## 5. Not decided yet
-Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Truffle oil, Bea's stage 3, the deep chamber, and the five puzzles will add their cards when they are built.
+Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
 - **23 Dec (Cinder Ridge signature menu, Q-80 part B):** new cards `menu_ask` and `menu_order`; new placeholders `{menu_oil}`, `{menu_mush}`, `{menu_truffle}`, `{menu_due}`, and `{auction_time}`; badges "Liquid gold", "Signature dish", and "Record bid". Bea's break-through is a scene, not a card; the deep chamber card comes with the puzzles build.
