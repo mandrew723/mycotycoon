@@ -190,6 +190,20 @@ The page lists below are the pages after the greeting, in the host's voice; word
 
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
+### 2i. Hush Island notes 🟡 (test start only, v0.58.0; words in `src/data/island.json`)
+The island has no guide cards. It uses one hint line at the top of the screen (hidden when tips are off) and pop-up notes, each shown at its own moment. Nothing on the mainland points here yet: a card for the boat comes with land automation (Q-81).
+
+| Note | Shows when |
+|---|---|
+| Hush Island | The first landing, once |
+| Your uncle's journal | You tap his camp: every page found so far, in order |
+| A knot wakes, with its journal page | The morning a knot wakes, once each |
+| A new mushroom | Right after the first and the second knot wake. Says where to settle it and that it only grows when looked after |
+| The shore is awake | All three knots awake. Nights taken and your badge |
+| Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
+
+The hint line shows the first of these that is true: a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (every other day), and how far the nearest knot is from waking.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.

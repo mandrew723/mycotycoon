@@ -246,6 +246,9 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 ## 4.8 Saving, settings, accessibility 🟡
 Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
 
+## 4.8b Hush Island ✅ idea (Andrew, 23 Dec, Q-84; shore built v0.58.0 as a test start, 🟡 numbers)
+Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day, while the Hush takes back thin ground each night. Two new mushrooms are raised there and carried home to a lab (planned). Rules, the lab's costs, and the build order: `build-brief-island-1-shore.md`.
+
 ## 4.9 Time ✅
 - A clock ticks during the day (updated after playtesting, 1 Dec). Sleeping ends the day.
 - ✅ **Things to do between care tasks** (Andrew, 1 Dec). Each one uses clock time. All of them should exist as options, even if some are built later:

@@ -36,6 +36,7 @@ Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to gi
 | `build-brief-milestones.md` | Brief: milestones, town welcomes and the Journey tab (Q-63). |
 | `build-brief-your-kits.md` | Brief: the Kits chip as a picture menu with a Kits tab and a Growing tab (Q-62). |
 | `build-brief-expansions.md` | Step 5 brief: more racks for every building and more cannery stations, gated by town level. |
+| `build-brief-island-1-shore.md` | Brief: Hush Island. The shore (built as a test start), the mushroom lab, the five new species, and the build order (Q-84). |
 | `04d-processing-and-staff.md` | Late game: the cannery for dried goods, teas and tinctures, and hiring staff (first proposal). |
 | `05-art-and-audio.md` | Look, feel, and sound direction. |
 | `06-glossary.md` | Shared vocabulary, both real mycology terms and game terms. |
@@ -159,4 +160,5 @@ When it's time to build, put this folder at the root of the code project and kee
 - **22 Dec 2026, the Cinder Ridge mine (v0.53.0, Q-80 part A):** ✅ built: the mine tunnel and gallery (enoki and nameko), morels after rain and porcini, wild Captain Pinchworth and Old Mother Mossy, and fair luck for all five made-up mushrooms. Truffle oil, Bea's signature menu, the deep chamber, and the puzzles are not built yet.
 - **22 Dec 2026, art requests #99 to #108 fitted (v0.53.1):** ✅ new Mist droplet and Fan blade icons (Andrew chose a fan blade over a puff of air), and real art for the pig, pig barn, pens, truffles, mine, and mine mushrooms. The five new mushrooms have their Flip it pictures and ID puzzle rows.
 - **v0.53.0 (22 Dec 2026): first-bag tour (Q-82).** ✅ Andrew: the straw, spawn, and Activities tip was too much for one message, so it's now a second tour the player follows step by step, with everything else locked until it's done. The job board tip now shows only when you can't afford your first bag and have nothing to sell. See `milestones.md` 2b-2. New `?test` start: First bag.
+- **v0.58.0 (23 Dec 2026): Hush Island, part one (Q-84).** ✅ Andrew: wake a sleeping island, hard work from landing, and discoveries that go home to a lab. The shore is playable from a test start only. The lab is planned, not built. 🟡 All numbers and names.
 - **v0.54.0 (22 Dec 2026):** everything above in one version: truffles, the mine, the new art, the small playtest notes, and the first-bag tour.
