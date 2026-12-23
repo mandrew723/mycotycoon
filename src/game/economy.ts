@@ -9,6 +9,7 @@ import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordSale } from './stats';
 import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
 import { addStanding } from './coopRank';
+import { menuKeeps } from './signature';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -56,8 +57,8 @@ export function hoursText(place: Place): string {
  * and what's free to sell.
  */
 export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { keep: BasketLot[]; sell: BasketLot[]; short: OrderShortfall[] } {
-  // Marge's order, Tess's weekly order, Gus's contract and Bea's tasting at the lodge (each keeps back its own mushrooms)
-  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s), ...gateOrders(s)].filter((c) => !!c);
+  // Marge's order, Tess's weekly order, Gus's contract and Bea at the lodge (each keeps back its own mushrooms)
+  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s), ...gateOrders(s), ...menuKeeps(s)].filter((c) => !!c);
   let sell: BasketLot[] = [...basket];
   const keep: BasketLot[] = [];
   const short: OrderShortfall[] = [];

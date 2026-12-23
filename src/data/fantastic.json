@@ -16,20 +16,15 @@
     "clueSaved": "(Saved on the Cave air page. {n} of 3 clues for {name}.)",
     "clueAll": "(That's all three clues for {name}. Solve the puzzle in the deep chamber, in the old mine.)",
     "clueAllNoFind": "(That's all three clues for {name}. Now find one in the wild: {find})",
-    "wrong": "That's not it. {minutes} minutes go by.",
     "hintFrom": "A note from Wren: ",
     "solved": "You can plant {name} in the deep chamber now, as often as you like.",
-    "emptySpot": "An empty stone shelf, damp and faintly glowing.",
     "mossyShut": "A dark side tunnel. Something is humming, far down in there.",
-    "mossySpot": "Mother Mossy's nook, at the end of the old workings. Only she grows here.",
-    "nothingKnown": "Nothing to plant yet. Solve a mushroom's puzzle first.",
     "waited": "You sit and listen to the dripping dark for an hour.",
     "onlyBea": "Only Bea, at the Cinder Ridge lodge, buys these.",
     "island": "The whole chamber hums at once, then falls quiet. When you step outside, the sea fog past the headland is lifting.",
     "dougKnocks": "Knock knock! Doug says {n} of your bags need you: {where}.",
     "wickBefore": "\"Lamps, mostly,\" says Wick, trimming a wick. \"I kept the mine lit for thirty years. Nothing down at the back but a wall and a draft. Funny place for a draft.\"",
-    "wickAfter": "Wick holds a lamp to the light and squints at it. \"Glittering air, eh? I always said there was something behind that wall.\"",
-    "books": "A row of old books by the stove, left by whoever lived here before you."
+    "wickAfter": "Wick holds a lamp to the light and squints at it. \"Glittering air, eh? I always said there was something behind that wall.\""
   },
   "mushrooms": {
     "doorbell_doug": {
@@ -42,7 +37,7 @@
         { "id": "doug_page", "at": "page:doorbell_doug", "from": "A note in your field guide", "where": "Read Doorbell Doug's page in your field guide.", "text": "In the margin: \"Three knocks: he's ready, so pick him. One long scratch means mold: cut it out!\"" }
       ],
       "grow": { "days": 10, "grams": 300, "knockDays": [3, 6, 9], "knockWait": 2, "missQuality": 20, "about": "He'll knock now and then while he grows. Come and answer within two days, and he stays top quality.", "ready": "Doorbell Doug knocks three times in the deep chamber: he's ready to pick." },
-      "growPage": "In the deep chamber. Answer his knocks: one for mist, two for air, a scratch for mold. Three means pick him."
+      "growPage": "In the deep chamber. Answer his knocks: one for mist, two for air, and a scratch for mold. Three means pick him."
     },
     "captain_pinchworth": {
       "town": "Saltmere",
@@ -117,9 +112,9 @@
       "cards": [
         { "id": "pearl_oyster", "name": "Pearl oyster", "facts": ["Gills underneath.", "Grows on straw.", "Keeps for days."] },
         { "id": "lions_mane", "name": "Lion's mane", "facts": ["Shaggy spines.", "Grows on wood.", "Keeps for days."] },
-        { "id": "shaggy_mane", "name": "Shaggy mane", "facts": ["Gills underneath.", "Grows from the soil.", "Inky within hours."] },
+        { "id": "shaggy_mane", "name": "Shaggy mane", "facts": ["Gills underneath.", "Grows from soil.", "Inky within hours."] },
         { "id": "shiitake", "name": "Shiitake", "facts": ["Gills underneath.", "Grows on oak logs.", "Keeps for days."] },
-        { "id": "hedgehog", "name": "Hedgehog", "facts": ["Teeth underneath.", "Grows from the soil.", "Keeps for days."] },
+        { "id": "hedgehog", "name": "Hedgehog", "facts": ["Teeth underneath.", "Grows from soil.", "Keeps for days."] },
         { "id": "cremini", "name": "Cremini", "facts": ["Gills underneath.", "Grows in compost.", "Keeps for days."] }
       ],
       "hintLeaves": ["shaggy_mane", "cremini"],

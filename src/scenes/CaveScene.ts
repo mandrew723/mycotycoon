@@ -137,7 +137,7 @@ export class CaveScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.parts.list);
     this.parts.removeAll(true);
     Fa.spots(s).forEach((g, i) => this.drawSpot(g, i));
-    showGoalNews(this, s);
+    if (!this.overlay) showGoalNews(this, s); // never over an open puzzle
   }
 
   private refreshClock() {

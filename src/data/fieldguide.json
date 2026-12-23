@@ -171,7 +171,7 @@
     {
       "id": "grumpus",
       "latin": "Hericium grumpus",
-      "kind": "Collection only",
+      "kind": "Made-up",
       "where": "???",
       "rumour": true,
       "rumourText": "A page of grumpy scribbles: \"White, shaggy... and it looked right at me and frowned.\" Somebody swears they saw one near the mill in Fernhollow. Very rare.",
@@ -193,7 +193,7 @@
     {
       "id": "puffball_mcgee",
       "latin": "Calvatia mcgeei",
-      "kind": "Collection only",
+      "kind": "Made-up",
       "where": "???",
       "rumour": true,
       "rumourText": "A page with a big smudge: \"It was the size of an apple. Then a football. Then... \" Somebody swears they saw it in the meadows of Hollis Bend. Very rare.",
@@ -235,7 +235,7 @@
     {
       "id": "doorbell_doug",
       "latin": "Flammulina tintinnabula",
-      "kind": "Collection only",
+      "kind": "Made-up",
       "where": "???",
       "rumour": true,
       "rumourText": "A page of scribbles: \"Small, round, and... it knocks back?\" Somebody swears they saw one in the woods by the cabin. Very rare.",
@@ -251,7 +251,7 @@
     {"id": "morel", "latin": "Morchella", "kind": "Edible", "where": "Burned ridge, after rain", "look": "A cone-shaped cap pitted like honeycomb, joined to the stem. Cut it open: hollow from top to bottom.", "find": "On the burned ridge at Cinder Ridge, only on the morning after a rainy day.", "lookalikes": "The false morel is wrinkled like a brain, not pitted, and cottony inside. It's poisonous.", "grow": "Wild only."},
     {"id": "false_morel", "latin": "Gyromitra esculenta", "kind": "Poisonous", "where": "Burned ridge, after rain", "look": "A lumpy, reddish-brown cap folded like a brain. Cottony inside, not hollow.", "find": "Among the morels on the burned ridge, the morning after rain.", "lookalikes": "The morel's dangerous twin. A true morel is pitted and hollow.", "grow": "No. Collection only: never sell it."},
     {"id": "porcini", "latin": "Boletus edulis", "kind": "Edible", "where": "Pine woods", "look": "A fat brown cap like a bread bun, pores like a sponge underneath, and a swollen stem.", "find": "In the snow under the pines along the top of Cinder Ridge.", "lookalikes": "Check for pores, not gills. A very bitter taste means it's a different bolete.", "grow": "Wild only."},
-    {"id": "captain_pinchworth", "latin": "Hypomyces pinchworthii", "kind": "Collection only", "where": "???", "rumour": true, "rumourText": "A page stained with salt water: \"Red, bossy, and it SALUTED.\" A fisher swears there's one in the sea grass at Saltmere. Very rare.", "look": "A lobster-red lump with two little claws.", "find": "Very rarely, in the sea grass around Saltmere.", "lookalikes": "A cousin of the lobster mushroom, which has no claws and no manners.", "grow": "Not yet. They say it recruits other mushrooms."},
-    {"id": "old_mother_mossy", "latin": "Morchella matriarchae", "kind": "Collection only", "where": "???", "rumour": true, "rumourText": "A page in faded ink: \"An old lady of a morel, in a shawl of moss. She hummed at me.\" Somewhere on the burned ridge, after rain. Very rare.", "look": "A very old honeycomb cap under a shawl of moss.", "find": "Very rarely, with the morels on the burned ridge.", "lookalikes": "A cousin of the morel, but no morel hums.", "grow": "Not yet. They say she brings a fortune."}
+    {"id": "captain_pinchworth", "latin": "Hypomyces pinchworthii", "kind": "Made-up", "where": "???", "rumour": true, "rumourText": "A page stained with salt water: \"Red, bossy, and it SALUTED.\" A fisher swears there's one in the sea grass at Saltmere. Very rare.", "look": "A lobster-red lump with two little claws.", "find": "Very rarely, in the sea grass around Saltmere.", "lookalikes": "A cousin of the lobster mushroom, which has no claws and no manners.", "grow": "Not yet. They say it recruits other mushrooms."},
+    {"id": "old_mother_mossy", "latin": "Morchella matriarchae", "kind": "Made-up", "where": "???", "rumour": true, "rumourText": "A page in faded ink: \"An old lady of a morel, in a shawl of moss. She hummed at me.\" Somewhere on the burned ridge, after rain. Very rare.", "look": "A very old honeycomb cap under a shawl of moss.", "find": "Very rarely, with the morels on the burned ridge.", "lookalikes": "A cousin of the morel, but no morel hums.", "grow": "Not yet. They say she brings a fortune."}
   ]
 }

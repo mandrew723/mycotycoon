@@ -333,3 +333,23 @@ The road to each next town is blocked just past its signpost until you have its 
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
 - **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
 - **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.
+
+## Truffle oil and Bea's signature menu (Q-80 part B) · built 23 Dec, 🟡 numbers
+Built: the infusion bench ($800, shows at the cannery once you've had a truffle; 40 g of truffle and $6 of oil make 4 bottles in 3 nights), Bea's signature delivery, her weekly tasting menu (1.2x the lodge price, +10% a week up to +50%), 6 bottles a week over the counter at $35, the white truffle auction (one an evening from 5 PM, highest of 2x, 3x, and 4x), and the break-through scene that sets the deep chamber open. To check after play: every number; with one bench, 24 bottles takes at least 18 nights; the auction as written always pays 4x, so it is a short show rather than a gamble. Words and numbers: `src/data/signature.json` and `cannery.json`.
+
+## The deep chamber, the five puzzles, and the island (Q-80 part C) · built 23 Dec, ✅ design (Andrew, 22 Dec), 🟡 numbers and words
+Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers).
+- **Opens** when Bea's signature menu is delivered. The mine door then asks: deep chamber or tunnel. Workers can't be placed there.
+- **Unlocking a mushroom:** find it in the wild, collect its three clues in its own town, then solve its puzzle. The Mycopedia's **Cave air** page lists all five, the clues you have, and where to look for the rest. People who hold a clue are always out 8 AM to 7 PM.
+- **Wrong answers** cost 10 minutes and nothing else. After 3, Wren sends a hint. Your clues can be read from inside the puzzle. Solved once, solved for good.
+- **Growing:** five shelves for any mix, and Mossy only in her own nook. No mold, misting, or weather. Only Bea buys them.
+
+| Mushroom | Puzzle (answer) | Grows | How it behaves |
+|---|---|---|---|
+| Doorbell Doug | Knock code, 3 rounds of 4 (1 knock mist, 2 fan, 3 pick, scratch cut out) | 10 days, 300 g, $60 per 100 g | Knocks on days 3, 6, and 9 and waits 2 days for the right answer; a missed knock costs quality. Once you've grown one, he tells you each morning which bags need care. |
+| Captain Pinchworth | Which mushroom he takes over (cremini) | 12 days, 500 g, $50 | Needs a cremini tray: one cremini kit, or $40 for a tray. |
+| Grumpus | Pick his log (oak: broad leaves, deep moss, damp) | 14 days, 400 g, $70 | Every peek costs 15%, down to 40%. |
+| Puffball McGee | Pick him just before he bursts (12 noon, 3.2 kg) | 10 days, up to 3.2 kg, $12 | The morning he's ready he starts at 100 g and doubles every hour from a random hour (7 to 10 AM). Too late and he bursts, then regrows in 5 days. |
+| Old Mother Mossy | The old mine map, 5 forks, with your pig (cold draft, left at the ore cart, where the lamp oil smell ends, then the pig's nose) | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
+
+- **The island:** the fifth different one you pick makes the fog lift. A card says so, and an island shows on the travel map. Sailing there is Q-81.

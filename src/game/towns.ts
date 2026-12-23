@@ -53,7 +53,7 @@ interface TownsConfig {
       name: string; owner: string; hello: string; vendorLines: string[]; after: string[]; banned: string; closedGate: string;
       gate: { kinds: number; wild: number; grams: number; minGrade: Grade; ask: string; needCertificate: string; needLicence: string; thanks: string; short: string; wildHint: string };
       truffle: { grams: number; kinds: number; minGrade: Grade; ask: string; short: string; thanks: string };
-      stages: { name: string }[]; stageLater: string; whiteOffer: string;
+      stages: { name: string }[]; whiteOffer: string;
       market: { priceFactor: number; fullGrams: number; perDay: number; rareBonus: number };
     };
     tradingPost: Hours & { name: string; owner: string; hello: string };
@@ -929,7 +929,7 @@ export function sellWhite(s: GameState): string {
 }
 
 /** The value of a lot at the normal price (a copy of economy.lotValue: this file can't import economy). */
-function lotValueOf(lot: BasketLot): number {
+export function lotValueOf(lot: BasketLot): number {
   const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
   return (lot.grams / 100) * per100 * ECON.gradeMultiplier[lot.grade] * (lot.priceFactor ?? 1);
 }
