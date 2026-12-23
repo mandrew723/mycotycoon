@@ -59,17 +59,17 @@ function frame(h: CaveScene, id: Fa.CaveId, ask: string, hint: string, onHint: (
       const line = Fa.solve(h.s, id);
       saveGame(h.s);
       playChime(h);
-      const w = h.sheet('Solved!', 640, 400);
-      const pic = h.add.image(480, 128, artFor(id)!).setOrigin(0.5, 0).setScale(PX * 1.5);
+      const w = h.sheet('Solved!', 640, 440);
+      const pic = h.add.image(480, 106, artFor(id)!).setOrigin(0.5, 0).setScale(PX * 1.5);
       w.c.add(pic);
       h.tweens.add({ targets: pic, scale: { from: 1, to: PX * 1.5 }, duration: 500, ease: 'Back.easeOut' });
-      h.words(w.c, 480, 284, `${text}\n\n${line}`, 17, C.tan, 570).fitLines(5, 14);
+      h.words(w.c, 480, 268, `${text}\n\n${line}`, 17, C.tan, 570).fitLines(5, 14);
       const spot = Fa.freeSpot(h.s, id);
       const cost = Fa.plantCost(h.s, id);
       if (spot >= 0) {
-        w.c.add(new Button(h, 210, 400, 330, 52, cost.kit ? 'Plant it (1 cremini kit)' : cost.price ? `Plant it ($${cost.price} for a tray)` : 'Plant it now', () => { w.close(); h.plant(id, spot); }, C.button, C.buttonEdge).setEnabled(h.s.money >= cost.price));
-        w.c.add(new Button(h, 560, 400, 190, 52, 'Later', w.close, C.plain, C.plainEdge));
-      } else w.c.add(new Button(h, 380, 400, 200, 52, 'OK', w.close));
+        w.c.add(new Button(h, 210, 414, 330, 52, cost.kit ? 'Plant it (1 cremini kit)' : cost.price ? `Plant it ($${cost.price} for a tray)` : 'Plant it now', () => { w.close(); h.plant(id, spot); }, C.button, C.buttonEdge).setEnabled(h.s.money >= cost.price));
+        w.c.add(new Button(h, 560, 414, 190, 52, 'Later', w.close, C.plain, C.plainEdge));
+      } else w.c.add(new Button(h, 380, 414, 200, 52, 'OK', w.close));
     },
   };
 }
@@ -189,7 +189,7 @@ function doug(h: CaveScene) {
     draw();
     if (answers.length < pattern.length) return;
     if (pattern.some((sig, i) => sig.id !== answers[i])) {
-      if (f.wrong('Doug scratches his cap. That\'s not what he asked for. Tap Listen: he\'ll knock something new.')) next();
+      if (f.wrong('That\'s not what he asked for. Tap Listen for a new one.')) next();
       return;
     }
     round++;
@@ -231,7 +231,7 @@ function host(h: CaveScene) {
   let picked = '';
   const cards = shuffled(P.host.cards);
   const f = frame(h, 'captain_pinchworth', P.host.ask, P.host.hint, () => draw());
-  const w = 138, gap = 8, left = 480 - (cards.length * w + (cards.length - 1) * gap) / 2;
+  const w = 284, tall = 152, gap = 8, left = 480 - (3 * w + 2 * gap) / 2; // three across, two down
   const parts = h.add.container(0, 0);
   f.c.add(parts);
   const sure = new Button(h, 380, 462, 200, 50, 'This one!', () => {
@@ -244,15 +244,15 @@ function host(h: CaveScene) {
   const draw = () => {
     parts.removeAll(true);
     cards.forEach((k, i) => {
-      const x = left + i * (w + gap), y = 100, out = f.hint() && !P.host.hintLeaves.includes(k.id);
+      const x = left + (i % 3) * (w + gap), y = 90 + Math.floor(i / 3) * (tall + gap), out = f.hint() && !P.host.hintLeaves.includes(k.id);
       const on = picked === k.id;
-      parts.add(framePanel(h, x, y, w, 276, UI.paperPanel).setAlpha(out ? 0.35 : 1));
-      if (on) parts.add(h.add.rectangle(x + 2, y + 2, w - 4, 272).setOrigin(0).setStrokeStyle(5, C.gold));
-      parts.add(h.add.image(x + w / 2, y + 10, artFor(k.id)!).setOrigin(0.5, 0).setScale(PX).setAlpha(out ? 0.35 : 1));
-      parts.add(h.add.text(x + w / 2, y + 108, k.name, { fontFamily: SERIF, fontSize: '17px', color: INK }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
-      parts.add(h.add.text(x + w / 2, y + 134, k.facts.join('\n'), { fontFamily: SANS, fontSize: '15px', color: INK_SOFT, align: 'center', wordWrap: { width: w - 20 }, lineSpacing: 2 }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
+      parts.add(framePanel(h, x, y, w, tall, UI.paperPanel).setAlpha(out ? 0.35 : 1));
+      if (on) parts.add(h.add.rectangle(x + 2, y + 2, w - 4, tall - 4).setOrigin(0).setStrokeStyle(5, C.gold));
+      parts.add(h.add.image(x + 62, y + tall / 2, artFor(k.id)!).setScale(PX).setAlpha(out ? 0.35 : 1));
+      parts.add(h.add.text(x + 114, y + 18, k.name, { fontFamily: SERIF, fontSize: '19px', color: INK }).setAlpha(out ? 0.4 : 1));
+      parts.add(h.add.text(x + 114, y + 44, k.facts.join('\n'), { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: w - 132 }, lineSpacing: 1 }).setAlpha(out ? 0.4 : 1));
       if (out) return;
-      parts.add(h.add.zone(x, y, w, 276).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { picked = k.id; draw(); }));
+      parts.add(h.add.zone(x, y, w, tall).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { picked = k.id; draw(); }));
     });
     sure.setEnabled(!!picked);
   };
@@ -301,26 +301,26 @@ function pickLog(h: CaveScene) {
     const w = 166, gap = 9, left = 480 - (cards.length * w + (cards.length - 1) * gap) / 2;
     cards.forEach((k, i) => {
       const x = left + i * (w + gap), y = 94, out = !fits(k) || (f.hint() && !P.log.hintLeaves.includes(k.id));
-      parts.add(framePanel(h, x, y, w, 172, UI.paperPanel).setAlpha(out ? 0.35 : 1));
+      parts.add(framePanel(h, x, y, w, 194, UI.paperPanel).setAlpha(out ? 0.35 : 1));
       parts.add(drawLog(h, x + w / 2, y + 54, k).setAlpha(out ? 0.35 : 1));
-      parts.add(h.add.text(x + w / 2, y + 92, k.name, { fontFamily: SERIF, fontSize: '17px', color: INK }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
-      parts.add(h.add.text(x + w / 2, y + 113, qs.map((q) => label(q, (k as unknown as Record<string, string>)[q.id])).join('\n'), { fontFamily: SANS, fontSize: '14px', color: INK_SOFT, align: 'center' }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
+      parts.add(h.add.text(x + w / 2, y + 94, k.name, { fontFamily: SERIF, fontSize: '18px', color: INK }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
+      parts.add(h.add.text(x + w / 2, y + 117, qs.map((q) => label(q, (k as unknown as Record<string, string>)[q.id])).join('\n'), { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, align: 'center' }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
     });
     const next = qs.find((q) => !said[q.id]);
-    const so = qs.filter((q) => said[q.id]).map((q) => label(q, said[q.id]));
+    const so = qs.filter((q) => said[q.id]).map((q, i) => (i ? label(q, said[q.id]).toLowerCase() : label(q, said[q.id])));
     if (next) {
-      h.words(parts, 480, 280, `${so.length ? `${so.join(', ')}. ` : ''}${next.ask}`, 19, C.cream, 840);
+      h.words(parts, 480, 298, `${so.length ? `${so.join(', ')}. ` : ''}${next.ask}`, 19, C.cream, 840);
       const n = next.options.length;
-      next.options.forEach(([v, text], i) => parts.add(new Button(h, 480 - (n * 210 - 10) / 2 + i * 210, 320, 200, 56, text, () => { said[next.id] = v; f.say(''); draw(); }, C.care, C.careEdge)));
+      next.options.forEach(([v, text], i) => parts.add(new Button(h, 480 - (n * 210 - 10) / 2 + i * 210, 336, 200, 56, text, () => { said[next.id] = v; f.say(''); draw(); }, C.care, C.careEdge)));
     } else {
       const log = cards.find(fits);
-      h.words(parts, 480, 280, `${so.join(', ')}. ${log ? `That's the ${log.name.toLowerCase()} log.` : P.log.none}`, 19, C.cream, 840);
-      if (log) parts.add(new Button(h, 270, 320, 200, 56, 'That\'s it!', () => {
+      h.words(parts, 480, 298, `${so.join(', ')}. ${log ? `That's the ${log.name.toLowerCase()} log.` : P.log.none}`, 19, C.cream, 840);
+      if (log) parts.add(new Button(h, 270, 336, 200, 56, 'That\'s it!', () => {
         if (log.id === P.log.answer) return f.win(P.log.win);
         clear();
         if (f.wrong(`Grumpus sniffs the ${log.name.toLowerCase()} log and scowls.`)) draw();
       }, C.activity, C.activityEdge));
-      parts.add(new Button(h, log ? 490 : 380, 320, 200, 56, 'Start over', () => { clear(); draw(); }, C.plain, C.plainEdge));
+      parts.add(new Button(h, log ? 490 : 380, 336, 200, 56, 'Start over', () => { clear(); draw(); }, C.plain, C.plainEdge));
     }
   };
   draw();
@@ -377,15 +377,15 @@ function mineMap(h: CaveScene) {
   const parts = h.add.container(0, 0);
   f.c.add(parts);
   const X = [200, 480, 760];
-  const sprite = h.add.sprite(480, 398, 'map-pig', 6).setScale(PX).setOrigin(0.5, 1);
+  const sprite = h.add.sprite(620, 268, 'map-pig', 6).setScale(PX).setOrigin(0.5, 1);
   f.c.once('destroy', () => h.tweens.killTweensOf(sprite));
-  const home = () => { h.tweens.killTweensOf(sprite); sprite.setPosition(480, 398).setAngle(0).setFrame(6); };
+  const home = () => { h.tweens.killTweensOf(sprite); sprite.setPosition(620, 268).setAngle(0).setFrame(6); };
 
   const sniff = (i: number) => {
     const way = forks[at].ways[i];
     home();
     h.tweens.add({
-      targets: sprite, x: X[i], y: 262, duration: 350, onComplete: () => {
+      targets: sprite, x: X[i], y: 268, duration: 350, onComplete: () => {
         const n = forks[at].pig ? way.nose : 0;
         sprite.setFrame(8);
         h.tweens.add({ targets: sprite, angle: { from: -4 - n * 6, to: 4 + n * 6 }, duration: 90, yoyo: true, repeat: 1 + n * 3, onComplete: () => sprite.setAngle(0) });

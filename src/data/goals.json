@@ -117,7 +117,7 @@
     { "id": "grew_mcgee", "name": "Beat the burst", "about": "Picked Puffball McGee before he popped.", "when": { "grown": "puffball_mcgee" }, "hidden": true },
     { "id": "grew_mossy", "name": "Fortune teller", "about": "Grew Old Mother Mossy and heard a fortune.", "when": { "grown": "old_mother_mossy" }, "hidden": true },
     { "id": "cave_whisperer", "name": "Cave whisperer", "about": "Grew all five made-up mushrooms.", "when": { "allFantastic": true }, "hidden": true },
-    { "id": "island_seen", "name": "Land ho!", "about": "Saw the island when the fog lifted.", "when": { "island": true }, "hidden": true },
+    { "id": "island_seen", "name": "Land ho", "about": "Saw the island when the fog lifted.", "when": { "island": true }, "hidden": true },
     { "id": "big_day", "name": "Big market day", "about": "Sold $500 of mushrooms in a single day.", "when": { "dayEarned": 500 } },
     { "id": "huge_day", "name": "Record day", "about": "Sold $2,000 of mushrooms in a single day.", "when": { "dayEarned": 2000 } },
     { "id": "earned_10k", "name": "Ten thousand", "about": "Earned $10,000 in all.", "when": { "earned": 10000 } },

@@ -18,7 +18,7 @@
     "clueAllNoFind": "(That's all three clues for {name}. Now find one in the wild: {find})",
     "wrong": "That's not it. {minutes} minutes go by.",
     "hintFrom": "A note from Wren: ",
-    "solved": "Solved! You can plant {name} in the deep chamber now, as often as you like.",
+    "solved": "You can plant {name} in the deep chamber now, as often as you like.",
     "emptySpot": "An empty stone shelf, damp and faintly glowing.",
     "mossyShut": "A dark side tunnel. Something is humming, far down in there.",
     "mossySpot": "Mother Mossy's nook, at the end of the old workings. Only she grows here.",
@@ -115,11 +115,11 @@
       "ask": "Which mushroom will the Captain take over?",
       "answer": "cremini",
       "cards": [
-        { "id": "pearl_oyster", "name": "Pearl oyster", "facts": ["Gills underneath.", "Grows on wood or straw.", "Keeps for days."] },
-        { "id": "lions_mane", "name": "Lion's mane", "facts": ["Long shaggy spines.", "Grows on hardwood.", "Keeps for days."] },
-        { "id": "shaggy_mane", "name": "Shaggy mane", "facts": ["Gills underneath.", "Grows up from the ground.", "Black ink within hours."] },
+        { "id": "pearl_oyster", "name": "Pearl oyster", "facts": ["Gills underneath.", "Grows on straw.", "Keeps for days."] },
+        { "id": "lions_mane", "name": "Lion's mane", "facts": ["Shaggy spines.", "Grows on wood.", "Keeps for days."] },
+        { "id": "shaggy_mane", "name": "Shaggy mane", "facts": ["Gills underneath.", "Grows from the soil.", "Inky within hours."] },
         { "id": "shiitake", "name": "Shiitake", "facts": ["Gills underneath.", "Grows on oak logs.", "Keeps for days."] },
-        { "id": "hedgehog", "name": "Hedgehog", "facts": ["Little teeth underneath.", "Grows up from the ground.", "Keeps for days."] },
+        { "id": "hedgehog", "name": "Hedgehog", "facts": ["Teeth underneath.", "Grows from the soil.", "Keeps for days."] },
         { "id": "cremini", "name": "Cremini", "facts": ["Gills underneath.", "Grows in compost.", "Keeps for days."] }
       ],
       "hintLeaves": ["shaggy_mane", "cremini"],
@@ -166,7 +166,7 @@
         { "pig": true, "ways": ["Glittering dust", "A dusty stair", "A narrow crack"], "answer": 1 }
       ],
       "oily": "{pig} sneezes. Too much lamp oil in the air to smell anything.",
-      "sniff": "Tap a way to let {pig} sniff it, then go where the nose twitches most.",
+      "sniff": "Tap Sniff to send {pig} ahead. The harder the sniffing, the better the way.",
       "twitch": ["One little sniff.", "Sniff, sniff.", "Sniff, sniff, SNIFF!"],
       "dead": "A dead end. You walk back to the fork.",
       "hint": "I'd cross one way off at every fork: they're the wrong ones.",

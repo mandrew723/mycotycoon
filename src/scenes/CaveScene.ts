@@ -70,8 +70,8 @@ export class CaveScene extends Phaser.Scene {
     this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setDepth(6);
     this.add.text(375, 15, Fa.CAVE.words.place, { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0).setDepth(6);
     this.status = new StatusBar(this, s, () => !this.overlay);
-    this.add.rectangle(150, 62, 660, 58, 0x10231f, 0.86).setOrigin(0).setStrokeStyle(2, 0x3f7a70, 0.9).setDepth(5);
-    this.message = this.add.text(480, 91, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), align: 'center', wordWrap: { width: 630 } }).setOrigin(0.5).setDepth(6);
+    this.add.rectangle(150, 108, 660, 58, 0x10231f, 0.86).setOrigin(0).setStrokeStyle(2, 0x3f7a70, 0.9).setDepth(5);
+    this.message = this.add.text(480, 137, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), align: 'center', wordWrap: { width: 630 } }).setOrigin(0.5).setDepth(6);
 
     framePanel(this, -8, BAR_Y, 976, 80).setDepth(5);
     const btn = (x: number, w: number, label: string, fn: () => void, color: number, edge: number, icon?: number) =>
@@ -230,7 +230,7 @@ export class CaveScene extends Phaser.Scene {
       const img = this.add.image(x + w / 2, y + 10, artFor(id)!).setOrigin(0.5, 0).setScale(PX);
       if (!found) img.setTintFill(0x3a2a20).setAlpha(0.8);
       c.add(img);
-      const line = (yy: number, t: string, size: number, col: string, font = SANS) => c.add(this.add.text(x + w / 2, y + yy, t, { fontFamily: font, fontSize: `${size}px`, color: col, align: 'center', wordWrap: { width: w - 22 } }).setOrigin(0.5, 0));
+      const line = (yy: number, t: string, size: number, col: string, font = SANS) => c.add(this.add.text(x + w / 2, y + yy, t, { fontFamily: font, fontSize: `${size}px`, color: col, align: 'center', wordWrap: { width: w - 32 } }).setOrigin(0.5, 0));
       line(108, found ? speciesName(id) : '???', 16, '#4a2f1f', SERIF);
       line(150, done && spot !== undefined ? this.costLine(id) : Fa.mushroom(id).puzzle, 15, '#7a5a40');
       const b = (label: string, fn: () => void, col: number, edge: number) => c.add(new Button(this, x + 10, y + 194, w - 20, 44, label, fn, col, edge));
@@ -281,9 +281,9 @@ export class CaveScene extends Phaser.Scene {
 
   /** A short piece of news to tap away. */
   note(title: string, body: string) {
-    const { c, close } = this.sheet(title, 640, 280);
-    this.words(c, 480, 200, body, 18, C.tan, 570).fitLines(5, 14);
-    c.add(new Button(this, 380, 336, 200, 52, 'OK', close));
+    const { c, close, top } = this.sheet(title, 640, 310);
+    this.words(c, 480, top + 66, body, 18, C.tan, 570).fitLines(5, 14);
+    c.add(new Button(this, 380, top + 238, 200, 52, 'OK', close));
   }
 
   // ---------- The clock, and leaving ----------

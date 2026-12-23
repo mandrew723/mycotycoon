@@ -242,7 +242,7 @@ export class CardsScene extends Phaser.Scene {
       const img = this.add.image(cx, y + 10, K.artFor(id)!).setOrigin(0.5, 0).setScale(ART_SCALE);
       if (!found) img.setTintFill(SHADOW).setAlpha(0.8);
       const line = (yy: number, text: string, color: string, font = SANS, size = 16) =>
-        this.add.text(cx, y + yy, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: CARD_W - 20 } }).setOrigin(0.5, 0);
+        this.add.text(cx, y + yy, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: CARD_W - 30 } }).setOrigin(0.5, 0);
       line(108, found ? speciesName(id) : '???', INK, SERIF, 17).fitLines(2, 14);
       line(150, Fa.mushroom(id).town, INK_SOFT);
       const GREEN = '#2f6a2f';
@@ -263,10 +263,10 @@ export class CardsScene extends Phaser.Scene {
     if (!found) img.setTintFill(SHADOW).setAlpha(0.8);
     let y = 254;
     const left = (text: string, size: number, color: string, font = SANS) => {
-      const t = this.add.text(163, y, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: 204 } }).setOrigin(0.5, 0);
+      const t = this.add.text(163, y, text, { fontFamily: font, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: 190 } }).setOrigin(0.5, 0);
       y += t.height + 8;
     };
-    left(found ? speciesName(id) : '???', 20, INK, SERIF);
+    left(found ? speciesName(id) : '???', 21, INK, SERIF);
     left(m.town, 16, INK_SOFT);
     left(found ? '✓ Found in the wild' : `Find one in the wild: ${m.find}.`, 16, found ? '#2f6a2f' : '#8a4a10');
     left(Fa.solved(s, id) ? '✓ Puzzle solved' : Fa.puzzleReady(s, id) ? 'Puzzle ready, in the deep chamber!' : `Puzzle: ${m.puzzle}`, 16, Fa.solved(s, id) ? '#2f6a2f' : INK_SOFT);
@@ -274,8 +274,8 @@ export class CardsScene extends Phaser.Scene {
     m.clues.forEach((c, i) => {
       const yy = 84 + i * 125, got = have.includes(c.id);
       framePanel(this, 290, yy, 622, 120, UI.paperPanel);
-      this.add.text(312, yy + 13, got ? c.from : `Clue ${i + 1}: not found yet`, { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
-      this.add.text(312, yy + 39, got ? c.text : c.where, { fontFamily: SANS, fontSize: '16px', color: got ? INK : INK_SOFT, wordWrap: { width: 580 }, lineSpacing: 2 }).fitLines(3, 13);
+      this.add.text(318, yy + 20, got ? c.from : `Clue ${i + 1}: not found yet`, { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+      this.add.text(318, yy + 45, got ? c.text : c.where, { fontFamily: SANS, fontSize: '16px', color: got ? INK : INK_SOFT, wordWrap: { width: 566 } }).fitLines(3, 13);
     });
     new Button(this, LEFT, 462, 200, 50, '◀ All five', () => { this.caveId = undefined; this.draw(); }, C.plain, C.plainEdge);
   }
