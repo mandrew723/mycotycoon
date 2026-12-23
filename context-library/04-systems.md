@@ -333,3 +333,6 @@ The road to each next town is blocked just past its signpost until you have its 
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
 - **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
 - **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.
+
+## Truffle oil and Bea's signature menu (Q-80 part B) · built 23 Dec, 🟡 numbers
+Built: the infusion bench ($800, shows at the cannery once you've had a truffle; 40 g of truffle and $6 of oil make 4 bottles in 3 nights), Bea's signature delivery, her weekly tasting menu (1.2x the lodge price, +10% a week up to +50%), 6 bottles a week over the counter at $35, the white truffle auction (one an evening from 5 PM, highest of 2x, 3x, and 4x), and the break-through scene that sets the deep chamber open. To check after play: every number; with one bench, 24 bottles takes at least 18 nights; the auction as written always pays 4x, so it is a short show rather than a gamble. Words and numbers: `src/data/signature.json` and `cannery.json`.
