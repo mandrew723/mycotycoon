@@ -45,6 +45,7 @@ const SCREENS = {
   islandWork: isle('startWork(true); m.lookAtWork(m.isle.live.find((i) => I.jobsAt(m.isle, i).length > 1))', 'islandFind'),
   islandTend: isle('tapAt(m.isle.finds[0].at)', 'islandFind'), islandFindNote: isle('note("A new mushroom: king oyster", I.W("found", { page: I.FINDS[1].page, ground: I.FINDS[1].ground }))', 'islandFind'),
   islandMorning: isle('say(["The Hush took 3. 11 squares came alive.", I.W("uprooted", { name: "king oyster" }), I.W("grew", { name: "pink oyster", stage: 2, need: 5 }), I.W("crate", { list: "2 pearl oyster, 1 wine cap, and 1 shaggy mane" })].join("\\n"))', 'islandFind'),
+  islandEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { of: 6, ...I.ISLE.effort }), 17)'),
   islandCamp: isle('openCamp()', 'islandDone'), islandBoat: isle('openBoat()', 'islandDone'), islandBoatSmall: isle('openBoat()', 'islandNoFarm'),
   islandDock: { ...menu('openBoat()'), set: 'islandDone' },
 };

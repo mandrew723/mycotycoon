@@ -314,7 +314,7 @@ export class IslandScene extends Phaser.Scene {
     fixed(framePanel(this, 0, 0, 960, 50), 8);
     this.title = fixed(this.add.text(16, 24, '', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0, 0.5));
     const E = I.ISLE.effort;
-    this.effort = word(236, C.gold, () => this.note(I.W('effortTitle'), I.W('effortBody', { of: E.perDay, plant: E.plant, stones: E.stones, water: E.water, haul: E.haul })));
+    this.effort = word(236, C.gold, () => this.note(I.W('effortTitle'), I.W('effortBody', { of: E.perDay, ...E }), 17));
     this.hush = word(398, 0xd9c2f2, () => this.showAhead());
     this.weather = word(556, C.tan, () => this.showAhead());
     this.knotsText = word(740, C.cream);
@@ -899,7 +899,7 @@ export class IslandScene extends Phaser.Scene {
       ...(I.packed(this.isle) ? [I.W('boatFind', { list: I.packed(this.isle) })] : []),
       I.W(!kinds.length ? 'supplyNone' : kinds.length === 1 ? 'supplyOne' : 'supply', {
         when: I.boatIn(this.isle) === 1 ? 'tomorrow morning' : `in ${I.boatIn(this.isle)} mornings`,
-        n: I.ISLE.supplyBoat.load, name: kinds.length ? I.STARTERS[kinds[0]].name.toLowerCase() : '', more,
+        n: I.ISLE.supplyBoat.load, packs: I.ISLE.supplyBoat.packsToOffer, name: kinds.length ? I.STARTERS[kinds[0]].name.toLowerCase() : '', more,
       }),
     ].join('\n\n');
     const c = this.add.container(0, 0).setDepth(20);
