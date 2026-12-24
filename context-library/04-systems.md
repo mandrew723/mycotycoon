@@ -341,6 +341,7 @@ Built: the infusion bench ($800, shows at the cannery once you've had a truffle;
 Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers).
 - **Opens** when Bea's signature menu is delivered. The mine door then asks: deep chamber or tunnel. Workers can't be placed there.
 - ✅ **How hard (Andrew, 23 Dec):** compelling and slightly difficult, but not hard: just enough to get the player thinking. He'll play Puffball McGee's sum before deciding whether to make it more hands-on.
+- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles are too easy: they feel like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. The five puzzles will be redesigned from a list of 20 ideas (which ones: open, Q-80). This replaces the wait on Puffball McGee's sum.
 - **Unlocking a mushroom:** find it in the wild, collect its three clues in its own town, then solve its puzzle. The Mycopedia's **Cave air** page lists all five, the clues you have, and where to look for the rest. People who hold a clue are always out 8 AM to 7 PM.
 - **Wrong answers** cost 10 minutes and nothing else. After 3, Wren sends a hint. Your clues can be read from inside the puzzle. Solved once, solved for good.
 - **Growing:** five shelves for any mix, and Mossy only in her own nook. No mold, misting, or weather. Only Bea buys them.
