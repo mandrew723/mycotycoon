@@ -164,7 +164,7 @@ const ONLY = process.env.ONLY?.split(',');
           s.found = Object.fromEntries(Fa.CAVE_IDS.map((id) => [id, 1]));
           const c = Fa.cave(s);
           for (const id of Fa.CAVE_IDS) for (const k of Fa.mushroom(id).clues) c.clues[k.id] = 1;
-          if (sc.set === 'caveHint') for (const id of Fa.CAVE_IDS) c.misses[id] = 3;
+          if (sc.set === 'caveHint') for (const id of Fa.CAVE_IDS) (c.hints ??= {})[id] = 3;
           else c.solved = sc.puzzle ? [] : ['doorbell_doug', 'captain_pinchworth', 'grumpus', 'puffball_mcgee'];
           const on = (id, ripeDay, more) => ({ id, planted: 30, ripeDay, quality: 100, peeks: 0, ...more });
           c.spots = [on('doorbell_doug', 45, { knock: { signal: 'fan', until: 41 } }), on('captain_pinchworth', 40), on('grumpus', 44), on('puffball_mcgee', 40, { wakeHour: 7 }), null, null];

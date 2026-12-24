@@ -1,10 +1,12 @@
-// The five puzzles that wake the made-up mushrooms (Andrew, 22 Dec: one per town), and answering Doug's knocks
-// while he grows. The answers and words are in src/data/fantastic.json, the rules in src/game/fantastic.ts.
+// The five puzzles that wake the made-up mushrooms (Andrew's picks, 24 Dec: the player has to work something out, not
+// follow instructions), and answering Doug's knocks while he grows. The words are in src/data/fantastic.json, the rules
+// in src/game/puzzleRules.ts, the boards in src/data/puzzleBoards.json, and the pictures in puzzleArt.ts.
 import Phaser from 'phaser';
+import boards from '../data/puzzleBoards.json';
 import * as Fa from '../game/fantastic';
+import * as R from '../game/puzzleRules';
 import { artFor } from '../game/catalog';
 import { speciesName } from '../game/forage';
-import { clockText } from '../game/growLogic';
 import { saveGame } from '../game/save';
 import type { CaveGrow } from '../game/types';
 import { Button } from '../ui/Button';
@@ -14,45 +16,46 @@ import { ART_SCALE as PX, CARE_ICON, ICON, UI, framePanel } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import type { CaveScene } from './CaveScene';
 import { showPopup } from './PopupScene';
+import { drawCarving, drawCrate, drawFan, drawGear, drawMark, drawScratcher, drawThing, drawTurnArrow, picture } from './puzzleArt';
 
 const P = Fa.CAVE.puzzles;
 const W = Fa.CAVE.words;
-const INK = '#4a2f1f', INK_SOFT = '#6a4a34';
+const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m));
 
 interface Frame {
   c: Phaser.GameObjects.Container;
-  close: () => void;
   say: (text: string, color?: number) => void;
   /** A wrong answer. False if that took you past bedtime (the puzzle is then gone). */
   wrong: (text: string) => boolean;
   win: (text: string) => void;
-  hint: () => boolean;
 }
 
-/** Everything the puzzles share: the panel, the clues button, the message line, wrong answers, Wren's hint, and winning. */
-function frame(h: CaveScene, id: Fa.CaveId, ask: string, hint: string, onHint: () => void): Frame {
+/** Everything the puzzles share: the panel, the clues, Wren's hints, the message line, wrong answers, and winning. */
+function frame(h: CaveScene, id: Fa.CaveId, ask: string, hints: () => string[], onHint: () => void): Frame {
   const { c, close } = h.sheet(`${speciesName(id)}  ·  ${Fa.mushroom(id).puzzle}`, 916, 516);
-  h.words(c, 480, 62, ask, 18, C.tan, 840);
-  const message = h.words(c, 480, 408, '', 17, C.amber, 840).setOrigin(0.5);
-  message.setY(418);
-  const note = h.words(c, 480, 432, '', 16, C.cream, 840);
-  const showHint = () => note.setText(Fa.hintOn(h.s, id) ? W.hintFrom + `"${hint}"` : '').fitLines(1, 13);
-  showHint();
-  c.add(new Button(h, 48, 462, 200, 50, 'My clues', () => showPopup(h, `Clues for ${speciesName(id)}`, Fa.cluesHave(h.s, id).map((k) => `${k.from}: ${k.text}`).join('\n\n'), 17), C.plain, C.plainEdge));
-  c.add(new Button(h, 752, 462, 160, 50, 'Leave', close, C.plain, C.plainEdge));
+  h.words(c, 480, 62, ask, 18, C.tan, 860).fitLines(1, 14);
+  const message = h.words(c, 480, 430, '', 17, C.amber, 840).setOrigin(0.5);
   const say = (text: string, color = C.amber) => { message.setText(text).setColor(hex(color)).fitLines(2, 13); };
+  const wrens = () => hints().slice(0, Fa.hintsHad(h.s, id)).map((t) => `${W.wrenSays}: "${t}"`);
+  c.add(new Button(h, 40, 462, 150, 50, 'My clues', () => showPopup(h, `Clues for ${speciesName(id)}`, [...Fa.cluesHave(h.s, id).map((k) => `${k.from}: ${k.text}`), ...wrens()].join('\n\n'), 17), C.plain, C.plainEdge));
+  c.add(new Button(h, 198, 462, 150, 50, W.askWren, () => {
+    if (Fa.hintsHad(h.s, id) >= hints().length) return showPopup(h, W.askWren, [...wrens(), W.wrenDone].join('\n\n'), 17);
+    const bed = Fa.takeHint(h.s, id);
+    saveGame(h.s);
+    h.refresh();
+    if (bed) return h.bed();
+    onHint();
+    showPopup(h, W.askWren, `${wrens().join('\n\n')}\n\n(${Fa.CAVE.wrongMinutes} minutes go by.)`, 17);
+  }, C.plain, C.plainEdge));
+  c.add(new Button(h, 770, 462, 150, 50, 'Leave', close, C.plain, C.plainEdge));
   return {
-    c, close, say,
-    hint: () => Fa.hintOn(h.s, id),
+    c, say,
     wrong: (text) => {
-      const had = Fa.hintOn(h.s, id);
       const bed = Fa.wrongAnswer(h.s, id);
       saveGame(h.s);
       h.refresh();
       if (bed) { h.bed(); return false; }
       say(`${text} (${Fa.CAVE.wrongMinutes} minutes go by.)`);
-      showHint();
-      if (!had && Fa.hintOn(h.s, id)) onHint();
       return true;
     },
     win: (text) => {
@@ -63,7 +66,7 @@ function frame(h: CaveScene, id: Fa.CaveId, ask: string, hint: string, onHint: (
       const pic = h.add.image(480, 106, artFor(id)!).setOrigin(0.5, 0).setScale(PX * 1.5);
       w.c.add(pic);
       h.tweens.add({ targets: pic, scale: { from: 1, to: PX * 1.5 }, duration: 500, ease: 'Back.easeOut' });
-      h.words(w.c, 480, 268, `${text}\n\n${line}`, 17, C.tan, 570).fitLines(5, 14);
+      h.words(w.c, 480, 268, `${text}\n\n${line}`, 17, C.tan, 570).fitLines(6, 14);
       const spot = Fa.freeSpot(h.s, id);
       const cost = Fa.plantCost(h.s, id);
       if (spot >= 0) {
@@ -74,19 +77,25 @@ function frame(h: CaveScene, id: Fa.CaveId, ask: string, hint: string, onHint: (
   };
 }
 
+/** Waits a moment, then does something, unless the puzzle has been closed since. */
+function soon(h: CaveScene, f: Frame, ms: number, fn: () => void) {
+  h.time.delayedCall(ms, () => f.c.active && fn());
+}
+
+/** An invisible place to tap. */
+function tapAt(h: CaveScene, c: Phaser.GameObjects.Container, x: number, y: number, w: number, tall: number, fn: () => void) {
+  c.add(h.add.zone(x, y, w, tall).setInteractive({ useHandCursor: true }).on('pointerup', fn));
+}
+
 export function openPuzzle(h: CaveScene, id: Fa.CaveId) {
-  if (id === 'doorbell_doug') doug(h);
-  else if (id === 'captain_pinchworth') host(h);
-  else if (id === 'grumpus') pickLog(h);
-  else if (id === 'puffball_mcgee') sum(h);
-  else mineMap(h);
+  if (id === 'doorbell_doug') doorstep(h);
+  else if (id === 'captain_pinchworth') boat(h);
+  else if (id === 'grumpus') gearbox(h, id);
+  else if (id === 'puffball_mcgee') chainPop(h, id);
+  else fortunes(h, id);
 }
 
-function shuffled<T>(list: T[]): T[] {
-  return Phaser.Utils.Array.Shuffle([...list]);
-}
-
-// ---------- 1. Doorbell Doug: the knock code ----------
+// ---------- 1. Doorbell Doug: the doorstep test ----------
 
 type Signal = (typeof P.doug.signals)[number];
 const signalById = (id: string) => P.doug.signals.find((x) => x.id === id)!;
@@ -133,71 +142,111 @@ function dougKnocker(h: CaveScene, c: Phaser.GameObjects.Container, x: number, y
   return { play };
 }
 
-function dougPattern(): Signal[] {
-  for (;;) {
-    const list = Array.from({ length: P.doug.length }, () => Phaser.Utils.Array.GetRandom(P.doug.signals));
-    if (new Set(list.map((x) => x.id)).size >= P.doug.kinds) return list;
+function doorstep(h: CaveScene) {
+  const id = 'doorbell_doug', s = h.s, seed = Fa.puzzleSeed(s, id), tastes = Object.keys(R.TASTES);
+  const taste = tastes[seed % tastes.length], likes = R.TASTES[taste];
+  const cave = Fa.cave(s);
+  if (!cave.doorsteps) {
+    const first = R.firstSteps(R.rng(seed), taste);
+    cave.doorsteps = [first.yes, first.no];
+    saveGame(s);
   }
-}
+  const tried = cave.doorsteps;
+  let step = [-1, -1, -1], last = -1, exam: R.Step[] | undefined, said: (boolean | undefined)[] = [], marked = false, notes = false;
+  const f = frame(h, id, P.doug.ask, () => P.doug.hints.map((t) => fill(t, { taste: (P.doug.tastes as Record<string, string>)[taste] })), () => undefined);
+  const test = h.add.container(0, 0), sheet = h.add.container(0, 0);
+  f.c.add([test, sheet]);
+  const who = dougKnocker(h, test, 112, 170);
+  const parts = h.add.container(0, 0);
+  test.add(parts);
+  const know = new Button(h, 356, 462, 280, 50, P.doug.ready, () => {
+    if (!exam) { exam = R.dougExam(R.rng(seed + (Fa.cave(s).misses[id] ?? 0) * 7919 + tried.length), taste, tried); said = []; marked = false; notes = false; }
+    else if (!notes) { answer(); return; } else notes = false;
+    f.say('');
+    draw();
+  }, C.activity, C.activityEdge);
+  const peek = new Button(h, 644, 462, 118, 50, 'My notes', () => {
+    if (marked) exam = undefined; else notes = !notes;
+    f.say('');
+    draw();
+  }, C.plain, C.plainEdge);
+  f.c.add([know, peek]);
 
-function doug(h: CaveScene) {
-  let round = 0, pattern = dougPattern(), answers: string[] = [], heard = false;
-  const f = frame(h, 'doorbell_doug', P.doug.ask, P.doug.hint, () => draw());
-  const who = dougKnocker(h, f.c, 480, 160);
-  const title = h.words(f.c, 150, 140, '', 20, C.cream, 220, SERIF);
-  const listen = new Button(h, 640, 134, 210, 54, 'Listen', () => play(), C.activity, C.activityEdge);
-  f.c.add(listen);
-  const boxes = pattern.map((_, i) => {
-    const x = 300 + i * 120;
-    const box = h.add.rectangle(x, 268, 110, 62, 0x10231f, 1).setStrokeStyle(3, 0x3f7a70);
-    const t = h.add.text(x, 268, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), align: 'center' }).setOrigin(0.5);
-    f.c.add([box, t]);
-    return { box, t };
-  });
-  const buttons = P.doug.signals.map((sig, i) => {
-    const b = new Button(h, 90 + i * 198, 322, 186, 60, sig.label, () => answer(sig.id), C.care, C.careEdge).setIconArt(...SIGNAL_ICON[sig.id]);
-    f.c.add(b);
-    return b;
-  });
-  const draw = (at = -1) => {
-    title.setText(`Round ${round + 1} of ${P.doug.rounds}`);
-    listen.setText(heard ? 'Listen again' : 'Listen');
-    boxes.forEach(({ box, t }, i) => {
-      box.setStrokeStyle(3, i === at ? C.gold : i === answers.length && heard && at < 0 ? C.cream : 0x3f7a70).setFillStyle(i === at ? 0x24504a : 0x10231f);
-      const seen = f.hint() && heard ? `\n(${pattern[i].seen})` : '';
-      t.setText((answers[i] ? signalById(answers[i]).label : '?') + seen);
-    });
-  };
-  const ready = (on: boolean) => buttons.forEach((b) => b.setEnabled(on));
-  const play = () => {
-    answers = [];
-    heard = true;
-    ready(false);
-    listen.setEnabled(false);
-    who.play(pattern, f.hint(), (i) => {
-      draw(i);
-      if (i >= 0) return;
-      ready(true);
-      listen.setEnabled(true);
-    });
-    draw();
-  };
-  const next = () => { pattern = dougPattern(); answers = []; heard = false; ready(false); draw(); };
-  const answer = (id: string) => {
-    if (answers.length >= pattern.length) return;
-    answers.push(id);
-    draw();
-    if (answers.length < pattern.length) return;
-    if (pattern.some((sig, i) => sig.id !== answers[i])) {
-      if (f.wrong('That\'s not what he asked for. Tap Listen for a new one.')) next();
-      return;
+  const trio = (c: Phaser.GameObjects.Container, x: number, y: number, d: number[], gap: number, size: number) => d.forEach((t, i) => t >= 0 && c.add(drawThing(h, x + (i - 1) * gap, y, t, size)));
+  const ring = () => {
+    const d = step as R.Step, yes = likes(d);
+    if (tried.some((x) => R.sameStep(x, d))) f.say(P.doug.again, C.tan);
+    else {
+      tried.push([...d]);
+      last = tried.length - 1;
+      saveGame(s);
+      f.say(yes ? P.doug.yes : P.doug.no, yes ? C.green : C.amber);
     }
-    round++;
-    if (round >= P.doug.rounds) return f.win(P.doug.win);
-    f.say(`Yes! That's just what he wanted. Tap Listen for round ${round + 1}.`, C.green);
-    next();
+    who.play([signalById(yes ? 'mist' : 'fan')], false, () => undefined);
+    draw();
   };
-  ready(false);
+  const answer = () => {
+    const right = exam!.filter((d, i) => likes(d) === said[i]).length;
+    if (right === 6) return f.win(P.doug.win);
+    marked = true;
+    if (f.wrong(fill(P.doug.wrong, { n: right }))) draw();
+  };
+  const drawTest = () => {
+    // His doorstep: three places
+    parts.add(h.add.rectangle(350, 214, 330, 14, 0x5a4a3c).setStrokeStyle(2, 0x3a2e24));
+    for (let i = 0; i < 3; i++) {
+      const x = 250 + i * 100;
+      parts.add(h.add.rectangle(x, 162, 90, 90, 0x10231f).setStrokeStyle(3, step[i] < 0 && i === step.indexOf(-1) && !exam ? C.cream : 0x3f7a70));
+      if (exam) continue;
+      tapAt(h, parts, x, 162, 96, 96, () => { step[i] = -1; f.say(''); draw(); });
+    }
+    trio(parts, 350, 162, step, 100, 64);
+    if (exam) return;
+    parts.add(new Button(h, 526, 136, 104, 54, 'Ring', ring, C.activity, C.activityEdge).setEnabled(!step.includes(-1)));
+    // Things to leave there
+    for (let t = 0; t < 6; t++) {
+      const x = 88 + t * 101;
+      parts.add(framePanel(h, x - 47, 246, 94, 128, UI.paperPanel));
+      parts.add(drawThing(h, x, 298, t, 60));
+      parts.add(h.add.text(x, 340, `${R.wet(t) ? 'Wet' : 'Dry'} ${P.doug.things[R.kindOf(t)]}`, { fontFamily: SANS, fontSize: '14px', color: '#4a2f1f' }).setOrigin(0.5, 0));
+      tapAt(h, parts, x, 310, 94, 128, () => { const i = step.indexOf(-1); if (i < 0) return; step[i] = t; f.say(''); draw(); });
+    }
+    h.words(parts, 338, 384, 'Tap to put one down. Tap the step to take it back.', 15, C.tan, 560);
+  };
+  const drawNotes = () => {
+    [true, false].forEach((yes, k) => {
+      const x = 718 + k * 140;
+      h.words(parts, x, 94, yes ? 'One knock' : 'Two knocks', 16, yes ? C.green : C.amber, 138);
+      parts.add(h.add.rectangle(x, 260, 134, 286, 0x10231f, 0.8).setStrokeStyle(2, 0x3f7a70));
+      const list = tried.map((d, i) => ({ d, i })).filter((q) => likes(q.d) === yes).slice(-7);
+      list.forEach(({ d, i }, n) => {
+        if (i === last) parts.add(h.add.rectangle(x, 137 + n * 40, 128, 38, C.gold, 0.25));
+        trio(parts, x, 137 + n * 40, d, 40, 32);
+      });
+    });
+  };
+  const drawExam = () => {
+    h.words(sheet, 480, 92, P.doug.exam, 18, C.cream, 840);
+    exam!.forEach((d, i) => {
+      const x = 184 + (i % 3) * 296, y = 122 + Math.floor(i / 3) * 144, ok = marked && likes(d) === said[i];
+      sheet.add(framePanel(h, x - 140, y, 280, 136, UI.paperPanel));
+      trio(sheet, x, y + 42, d, 70, 50);
+      if (marked) {
+        sheet.add(h.add.text(x, y + 98, `${ok ? '✓' : '✗'} ${likes(d) ? 'One knock: he likes it' : "Two knocks: he doesn't"}`, { fontFamily: SANS, fontSize: '17px', color: ok ? '#2f6a2f' : '#9a3020' }).setOrigin(0.5));
+        return;
+      }
+      sheet.add(new Button(h, x - 128, y + 78, 126, 46, 'Likes', () => { said[i] = true; draw(); }, C.care, C.careEdge).setSelected(said[i] === true));
+      sheet.add(new Button(h, x + 2, y + 78, 126, 46, "Doesn't", () => { said[i] = false; draw(); }, C.care, C.careEdge).setSelected(said[i] === false));
+    });
+  };
+  const draw = () => {
+    parts.removeAll(true);
+    sheet.removeAll(true);
+    test.setVisible(!exam || notes);
+    if (!exam || notes) { drawTest(); drawNotes(); } else drawExam();
+    know.setText(!exam ? P.doug.ready : notes ? 'Back to the six' : "That's my answer").setEnabled(!exam || notes || (!marked && said.filter((x) => x !== undefined).length === 6));
+    peek.setVisible(!!exam).setText(marked ? 'Try more' : 'My notes').setEnabled(!notes);
+  };
   draw();
 }
 
@@ -206,7 +255,7 @@ export function openKnock(h: CaveScene, g: CaveGrow) {
   const sig = signalById(g.knock!.signal);
   const { c, close } = h.sheet('Doug is knocking', 760, 400);
   const who = dougKnocker(h, c, 480, 190);
-  const msg = h.words(c, 480, 262, 'Listen, then give him what he asked for.', 17, C.tan, 680);
+  const msg = h.words(c, 480, 262, P.doug.knockAsk, 17, C.tan, 680);
   const choices = P.doug.signals.map((x, i) => {
     const b = new Button(h, 124 + i * 180, 314, 172, 58, x.label, () => {
       const r = Fa.answerKnock(h.s, g, x.id);
@@ -225,216 +274,337 @@ export function openKnock(h: CaveScene, g: CaveGrow) {
   play();
 }
 
-// ---------- 2. Captain Pinchworth: find his crew ----------
+// ---------- 2. Captain Pinchworth: level the boat ----------
 
-function host(h: CaveScene) {
-  let picked = '';
-  const cards = shuffled(P.host.cards);
-  const f = frame(h, 'captain_pinchworth', P.host.ask, P.host.hint, () => draw());
-  const w = 284, tall = 152, gap = 8, left = 480 - (3 * w + 2 * gap) / 2; // three across, two down
-  const parts = h.add.container(0, 0);
-  f.c.add(parts);
-  const sure = new Button(h, 380, 462, 200, 50, 'This one!', () => {
-    if (picked === P.host.answer) return f.win(P.host.win);
-    const name = P.host.cards.find((k) => k.id === picked)!.name;
-    picked = '';
-    if (f.wrong(`The Captain turns his back on the ${name.toLowerCase()}.`)) draw();
-  }, C.activity, C.activityEdge);
-  f.c.add(sure);
-  const draw = () => {
-    parts.removeAll(true);
-    cards.forEach((k, i) => {
-      const x = left + (i % 3) * (w + gap), y = 90 + Math.floor(i / 3) * (tall + gap), out = f.hint() && !P.host.hintLeaves.includes(k.id);
-      const on = picked === k.id;
-      parts.add(framePanel(h, x, y, w, tall, UI.paperPanel).setAlpha(out ? 0.35 : 1));
-      if (on) parts.add(h.add.rectangle(x + 2, y + 2, w - 4, tall - 4).setOrigin(0).setStrokeStyle(5, C.gold));
-      parts.add(h.add.image(x + 62, y + tall / 2, artFor(k.id)!).setScale(PX).setAlpha(out ? 0.35 : 1));
-      parts.add(h.add.text(x + 114, y + 18, k.name, { fontFamily: SERIF, fontSize: '19px', color: INK }).setAlpha(out ? 0.4 : 1));
-      parts.add(h.add.text(x + 114, y + 44, k.facts.join('\n'), { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: w - 132 }, lineSpacing: 1 }).setAlpha(out ? 0.4 : 1));
-      if (out) return;
-      parts.add(h.add.zone(x, y, w, tall).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => { picked = k.id; draw(); }));
-    });
-    sure.setEnabled(!!picked);
-  };
-  draw();
-}
+const CRATES = 'ABCDE';
 
-// ---------- 3. Grumpus: pick his log ----------
-
-type LogCard = (typeof P.log.cards)[number];
-
-function drawLog(h: CaveScene, x: number, y: number, k: LogCard): Phaser.GameObjects.Graphics {
+function boat(h: CaveScene) {
+  const id = 'captain_pinchworth', seed = Fa.puzzleSeed(h.s, id), b = boards.boats[seed % boards.boats.length] as R.Boat;
+  const sizes = R.shuffle(R.rng(seed), [40, 48, 56, 64, 72]); // how big a crate looks says nothing about its weight
+  const right = R.boatAnswers(b)[0];
+  const load = [-1, -1, -1, -1, -1];
+  let held = -1, done = false;
+  const f = frame(h, id, P.boat.ask, () => P.boat.hints.map((t) => fill(t, { crate: CRATES[right[4]], seat: P.boat.seats[4] })), () => undefined);
+  const cx = 480, deck = 268, gap = 88;
   const g = h.add.graphics();
-  const bark = Phaser.Display.Color.HexStringToColor(k.bark).color;
-  g.fillStyle(0x000000, 0.2).fillEllipse(x, y + 27, 140, 12);
-  g.fillStyle(bark, 1).fillRoundedRect(x - 66, y - 20, 126, 42, 12);
-  g.fillStyle(0x000000, 0.18);
-  for (let i = 0; i < 4; i++) g.fillRect(x - 54 + i * 24, y - 10 + (i % 2) * 14, 18, 3);
-  g.fillStyle(0xd9b98a, 1).fillEllipse(x + 58, y + 1, 20, 40);
-  g.lineStyle(2, 0xa07a4a, 1).strokeEllipse(x + 58, y + 1, 12, 26);
-  const moss = k.moss === 'deep' ? 8 : k.moss === 'some' ? 3 : 0;
-  g.fillStyle(0x5f8f45, 1);
-  for (let i = 0; i < moss; i++) g.fillEllipse(x - 54 + i * (k.moss === 'deep' ? 14 : 34), y - 18 + (i % 2) * 4, 24, 16);
-  if (k.damp !== 'dry') {
-    g.fillStyle(0x7fb8d8, 1);
-    const drops = k.damp === 'soaked' ? 7 : 2;
-    for (let i = 0; i < drops; i++) g.fillEllipse(x - 50 + i * (k.damp === 'soaked' ? 16 : 60), y + 26 + (i % 2) * 6, 5, 9);
-  }
-  // Leaves or needles beside it
-  if (k.tree === 'needles') { g.lineStyle(3, 0x3f7a4f, 1); for (let i = 0; i < 4; i++) g.lineBetween(x - 62, y - 22, x - 70 + i * 9, y - 38); }
-  else g.fillStyle(0x8fae4f, 1).fillEllipse(x - 60, y - 30, 22, 13).fillEllipse(x - 44, y - 34, 18, 11);
-  return g;
-}
+  // The marker: it slides toward the side that's down
+  g.fillStyle(0x10231f, 1).fillRoundedRect(cx - 200, 98, 400, 26, 8).lineStyle(2, 0x3f7a70, 1).strokeRoundedRect(cx - 200, 98, 400, 26, 8);
+  for (let i = -12; i <= 12; i++) g.lineStyle(i ? 1 : 4, i ? 0x6f9a90 : C.gold, 1).lineBetween(cx + i * 15, i % 3 ? 112 : 104, cx + i * 15, 122);
+  f.c.add(g);
+  const marker = h.add.triangle(cx, 96, 0, 0, 20, 0, 10, 16, C.amber).setOrigin(0.5, 0.5);
+  f.c.add(marker);
+  // The boat, which leans about its middle
+  const hull = h.add.container(cx, deck);
+  const wood = h.add.graphics();
+  wood.fillStyle(0x5a3a24, 1).fillPoints([[-330, 0], [330, 0], [280, 56], [-270, 56]].map(([x, y]) => new Phaser.Geom.Point(x, y)), true);
+  wood.fillStyle(0x7a5232, 1).fillRect(-336, -6, 672, 14).fillStyle(0x4a2f1c, 1).fillRect(-300, 26, 580, 4);
+  wood.fillStyle(0x8a6a48, 1).fillRect(-5, -120, 10, 116).fillStyle(0xe8dcc0, 1).fillTriangle(8, -118, 8, -66, 44, -72);
+  hull.add(wood);
+  f.c.add(hull);
+  hull.add(h.add.image(-3 * gap, -4, artFor(id)!).setOrigin(0.5, 1).setScale(PX * 0.85));
+  const cargo = h.add.container(0, 0);
+  hull.add(cargo);
+  const sea = h.add.graphics();
+  sea.fillStyle(0x2c5f74, 0.92).fillRect(34, 306, 892, 100).fillStyle(0x4c8aa0, 1);
+  for (let x = 40; x < 910; x += 46) sea.fillRect(x, 306 + (x % 3), 26, 4);
+  // The dock, with the cargo on it
+  for (let x = 206; x <= 756; x += 110) sea.fillStyle(0x4a2f1c, 1).fillRect(x - 6, 400, 12, 14);
+  sea.fillStyle(0x4a2f1c, 1).fillRect(186, 400, 588, 11).fillStyle(0x8a6a48, 1).fillRect(186, 398, 588, 8);
+  f.c.add(sea);
+  const dock = h.add.container(0, 0);
+  f.c.add(dock);
 
-function pickLog(h: CaveScene) {
-  const said: Record<string, string> = {};
-  const cards = shuffled(P.log.cards);
-  const qs = P.log.questions;
-  const label = (q: (typeof qs)[number], v: string) => q.options.find((o) => o[0] === v)![1];
-  const f = frame(h, 'grumpus', P.log.ask, P.log.hint, () => draw());
-  const parts = h.add.container(0, 0);
-  f.c.add(parts);
-  const fits = (k: LogCard) => qs.every((q) => !said[q.id] || (k as unknown as Record<string, string>)[q.id] === said[q.id]);
-  const clear = () => { for (const q of qs) delete said[q.id]; };
-  const draw = () => {
-    parts.removeAll(true);
-    const w = 166, gap = 9, left = 480 - (cards.length * w + (cards.length - 1) * gap) / 2;
-    cards.forEach((k, i) => {
-      const x = left + i * (w + gap), y = 94, out = !fits(k) || (f.hint() && !P.log.hintLeaves.includes(k.id));
-      parts.add(framePanel(h, x, y, w, 194, UI.paperPanel).setAlpha(out ? 0.35 : 1));
-      parts.add(drawLog(h, x + w / 2, y + 54, k).setAlpha(out ? 0.35 : 1));
-      parts.add(h.add.text(x + w / 2, y + 94, k.name, { fontFamily: SERIF, fontSize: '18px', color: INK }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
-      parts.add(h.add.text(x + w / 2, y + 117, qs.map((q) => label(q, (k as unknown as Record<string, string>)[q.id])).join('\n'), { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, align: 'center' }).setOrigin(0.5, 0).setAlpha(out ? 0.4 : 1));
-    });
-    const next = qs.find((q) => !said[q.id]);
-    const so = qs.filter((q) => said[q.id]).map((q, i) => (i ? label(q, said[q.id]).toLowerCase() : label(q, said[q.id])));
-    if (next) {
-      h.words(parts, 480, 298, `${so.length ? `${so.join(', ')}. ` : ''}${next.ask}`, 19, C.cream, 840);
-      const n = next.options.length;
-      next.options.forEach(([v, text], i) => parts.add(new Button(h, 480 - (n * 210 - 10) / 2 + i * 210, 336, 200, 56, text, () => { said[next.id] = v; f.say(''); draw(); }, C.care, C.careEdge)));
-    } else {
-      const log = cards.find(fits);
-      h.words(parts, 480, 298, `${so.join(', ')}. ${log ? `That's the ${log.name.toLowerCase()} log.` : P.log.none}`, 19, C.cream, 840);
-      if (log) parts.add(new Button(h, 270, 336, 200, 56, 'That\'s it!', () => {
-        if (log.id === P.log.answer) return f.win(P.log.win);
-        clear();
-        if (f.wrong(`Grumpus sniffs the ${log.name.toLowerCase()} log and scowls.`)) draw();
-      }, C.activity, C.activityEdge));
-      parts.add(new Button(h, log ? 490 : 380, 336, 200, 56, 'Start over', () => { clear(); draw(); }, C.plain, C.plainEdge));
+  const lean = () => R.lean(b, load);
+  const tip = (first = false) => {
+    const at = Phaser.Math.Clamp(lean(), -12, 12), ms = first ? 0 : 500;
+    h.tweens.killTweensOf([hull, marker]);
+    h.tweens.add({ targets: hull, angle: at * 0.75, duration: ms, ease: 'Back.easeOut' });
+    h.tweens.add({ targets: marker, x: cx + at * 15, duration: ms, ease: 'Back.easeOut' });
+  };
+  f.c.once('destroy', () => h.tweens.killTweensOf([hull, marker]));
+  const changed = () => {
+    tip();
+    draw();
+    const aboard = load.every((k) => k >= 0), at = lean();
+    if (held >= 0) f.say(fill(P.boat.seat, { crate: CRATES[held] }), C.tan);
+    else if (!aboard) f.say(at ? '' : P.boat.level, C.tan);
+    else if (at) f.say(fill(P.boat.off, { side: at < 0 ? P.boat.bow : P.boat.stern }));
+    else {
+      done = true;
+      f.say('');
+      soon(h, f, 900, () => f.win(P.boat.win));
     }
   };
-  draw();
-}
-
-// ---------- 4. Puffball McGee: beat the burst ----------
-
-function sum(h: CaveScene) {
-  let hour = 0;
-  const f = frame(h, 'puffball_mcgee', P.sum.ask, P.sum.hint, () => draw());
-  const grams = (n: number) => (n >= 1000 ? `${n / 1000} kg` : `${n} g`);
-  // His feed scale, and a chalkboard that Wren fills in after three wrong tries
-  const g = h.add.graphics();
-  g.fillStyle(0x6a4a30, 1).fillRoundedRect(110, 96, 420, 190, 8).fillStyle(0x22362f, 1).fillRect(120, 106, 400, 170);
-  g.fillStyle(0x8c9aa0, 1).fillRect(640, 252, 200, 12).fillStyle(0x5c6a70, 1).fillRect(700, 264, 80, 20);
-  f.c.add(g);
-  f.c.add(h.add.image(740, 256, artFor('puffball_mcgee')!).setOrigin(0.5, 1).setScale(PX * 1.5));
-  const board = h.add.text(320, 190, '', { fontFamily: SERIF, fontSize: '20px', color: '#e8efe6', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
-  f.c.add(board);
-  const name = (n: number) => (n === 12 ? '12 noon' : `${n > 12 ? n - 12 : n} ${n < 12 ? 'AM' : 'PM'}`);
-  const buttons = P.sum.hours.map((n, i) => {
-    const b = new Button(h, 56 + i * 107, 312, 100, 60, name(n), () => { hour = n; f.say(''); draw(); }, C.care, C.careEdge);
-    f.c.add(b);
-    return b;
-  });
-  const sure = new Button(h, 360, 462, 240, 50, 'Pick him then', () => {
-    if (hour === P.sum.answer) return f.win(P.sum.win);
-    const early = hour < P.sum.answer;
-    hour = 0;
-    if (f.wrong(early ? P.sum.early : P.sum.late)) draw();
-  }, C.activity, C.activityEdge);
-  f.c.add(sure);
-  const draw = () => {
-    board.setText(f.hint() ? P.sum.chalk.map(([n, w]) => `${clockText(n * 60).replace(':00', '')}:  ${grams(w)}`).join('\n') : 'The chalkboard is blank.\nWork it out from your clues.');
-    buttons.forEach((b, i) => b.setSelected(P.sum.hours[i] === hour));
-    sure.setEnabled(!!hour);
+  const seat = (i: number) => {
+    if (done) return;
+    if (held < 0) { held = load[i]; load[i] = -1; } else { const was = load[i]; load[i] = held; held = was; }
+    changed();
   };
+  const draw = () => {
+    cargo.removeAll(true);
+    dock.removeAll(true);
+    R.SEATS.forEach((pos, i) => {
+      const x = pos * gap, k = load[i];
+      if (k < 0) cargo.add(h.add.rectangle(x, -10, 64, 6, held >= 0 ? C.gold : 0xd8c8a0, held >= 0 ? 1 : 0.5));
+      else cargo.add(drawCrate(h, x, -6, sizes[k], CRATES[k]));
+      tapAt(h, cargo, x, -38, gap - 4, 100, () => seat(i));
+    });
+    for (let k = 0; k < 5; k++) {
+      const x = 256 + k * 112;
+      if (load.includes(k)) continue;
+      if (k === held) dock.add(h.add.rectangle(x, 400 - sizes[k] / 2, sizes[k] + 10, sizes[k] + 10).setStrokeStyle(4, C.gold));
+      dock.add(drawCrate(h, x, 398, sizes[k], CRATES[k]));
+    }
+    for (let k = 0; k < 5; k++) tapAt(h, dock, 256 + k * 112, 364, 108, 84, () => { if (done || load.includes(k)) return; held = held === k ? -1 : k; changed(); });
+  };
+  f.say(P.boat.pick, C.tan);
+  tip(true);
   draw();
 }
 
-// ---------- 5. Old Mother Mossy: the old mine map ----------
+// ---------- 3. Grumpus: the grumpy gearbox ----------
 
-function mineMap(h: CaveScene) {
-  const pig = Fa.pigName(h.s);
-  const w = (t: string) => t.replace('{pig}', pig);
-  // The ways are in a new order each visit, except at the ore cart, where left has to be left
-  const forks = P.map.junctions.map((j) => {
-    const order = 'fixed' in j ? [0, 1, 2] : shuffled([0, 1, 2]);
-    const wrong = shuffled([0, 1, 2].filter((k) => k !== j.answer));
-    return { note: 'note' in j ? j.note : '', cart: 'scene' in j, pig: 'pig' in j, ways: order.map((k) => ({ text: j.ways[k], right: k === j.answer, out: k === wrong[0], nose: k === j.answer ? 2 : k === wrong[0] ? 0 : 1 })) };
-  });
-  let at = 0;
-  const f = frame(h, 'old_mother_mossy', P.map.ask, P.map.hint, () => draw());
+function gearbox(h: CaveScene, id: Fa.CaveId) {
+  const seed = Fa.puzzleSeed(h.s, id), round = Math.min(Fa.stage(h.s, id), 1);
+  const set = boards.gears[seed % boards.gears.length], g = set[round] as R.Gears;
+  const placed: number[] = [], wants: [string, number, number][] = [['F', R.findPeg(g.rows, 'F'), g.fan]];
+  if (g.scratcher) wants.push(['S', R.findPeg(g.rows, 'S'), g.scratcher]);
+  const start = R.findPeg(g.rows, 'W');
+  let ran: ReturnType<typeof R.turn> | undefined, done = false;
+  const f = frame(h, id, P.gears.ask[round], () => P.gears.hints, () => draw());
+  const dx = 68, dy = 59, left = 480 - ((g.rows[0].length - 0.5) * dx) / 2 + dx / 4, top = 246 - ((g.rows.length - 1) * dy) / 2;
+  const at = (peg: number): [number, number] => { const r = Math.floor(peg / 100); return [left + (peg % 100) * dx + (r % 2 ? dx / 2 : 0), top + r * dy]; };
+  const back = h.add.graphics();
+  back.fillStyle(0x13292b, 1).fillRoundedRect(218, 92, 524, 306, 10).lineStyle(2, 0x3f5a58, 1).strokeRoundedRect(218, 92, 524, 306, 10);
+  f.c.add(back);
+  h.words(f.c, 126, 104, fill(P.gears.round, { n: round + 1 }), 18, C.cream, 176, SERIF);
+  const count = h.words(f.c, 126, 136, '', 18, C.tan, 176);
+  f.c.add(h.add.image(834, 178, artFor(id)!).setScale(PX * 1.2));
   const parts = h.add.container(0, 0);
   f.c.add(parts);
-  const X = [200, 480, 760];
-  const sprite = h.add.sprite(620, 268, 'map-pig', 6).setScale(PX).setOrigin(0.5, 1);
-  f.c.once('destroy', () => h.tweens.killTweensOf(sprite));
-  const home = () => { h.tweens.killTweensOf(sprite); sprite.setPosition(620, 268).setAngle(0).setFrame(6); };
+  let turning: Phaser.GameObjects.Graphics[] = [];
+  const stop = () => { h.tweens.killTweensOf(turning); turning = []; };
+  f.c.once('destroy', stop);
 
-  const sniff = (i: number) => {
-    const way = forks[at].ways[i];
-    home();
-    h.tweens.add({
-      targets: sprite, x: X[i], y: 268, duration: 350, onComplete: () => {
-        const n = forks[at].pig ? way.nose : 0;
-        sprite.setFrame(8);
-        h.tweens.add({ targets: sprite, angle: { from: -4 - n * 6, to: 4 + n * 6 }, duration: 90, yoyo: true, repeat: 1 + n * 3, onComplete: () => sprite.setAngle(0) });
-        f.say(forks[at].pig ? `${pig}: ${P.map.twitch[n]}` : w(P.map.oily), C.cream);
-      },
+  const open = new Button(h, 400, 462, 240, 50, P.gears.open, () => {
+    if (done) return;
+    ran = R.turn(g, placed);
+    const off = wants.map(([ch, peg, want]) => ({ ch, still: !ran!.dirs.has(peg), wrong: ran!.dirs.has(peg) && ran!.dirs.get(peg) !== want }));
+    const still = off.find((x) => x.still), wrong = off.find((x) => x.wrong);
+    draw();
+    if (ran.jam) return f.say(P.gears.jam);
+    if (wrong) return f.say(wrong.ch === 'F' ? P.gears.fanWrong : P.gears.scratcherWrong);
+    if (still) return f.say(still.ch === 'F' ? P.gears.fanStill : P.gears.scratcherStill);
+    done = true;
+    f.say(round ? '' : P.gears.next, C.green);
+    soon(h, f, round ? 1500 : 2400, () => {
+      if (round) return f.win(P.gears.win);
+      Fa.nextStage(h.s, id);
+      saveGame(h.s);
+      gearbox(h, id);
     });
-  };
-  const go = (i: number) => {
-    if (!forks[at].ways[i].right) { if (f.wrong(P.map.dead)) draw(); return; }
-    at++;
-    if (at >= forks.length) return f.win(P.map.win);
-    f.say('The tunnel goes on. This feels right.', C.green);
+  }, C.activity, C.activityEdge);
+  f.c.add(open);
+
+  const tap = (peg: number) => {
+    if (done) return;
+    const i = placed.indexOf(peg);
+    if (i >= 0) placed.splice(i, 1);
+    else if (placed.length < g.gears) placed.push(peg);
+    else return f.say(P.gears.none);
+    ran = undefined;
+    f.say('');
     draw();
   };
   const draw = () => {
-    home();
+    stop();
     parts.removeAll(true);
-    const g = h.add.graphics();
-    parts.add(g);
-    // The trail so far, along the top
-    forks.forEach((_, i) => {
-      const x = 360 + i * 60;
-      if (i) g.lineStyle(4, i <= at ? C.gold : 0x3f5a58, 1).lineBetween(x - 48, 102, x - 12, 102);
-      g.fillStyle(i < at ? C.gold : i === at ? C.cream : 0x3f5a58, 1).fillCircle(x, 102, i === at ? 9 : 7);
-    });
-    g.fillStyle(0x13292b, 1).fillRect(52, 122, 856, 216);
-    X.forEach((x) => {
-      g.fillStyle(0x24403f, 1).fillEllipse(x, 206, 170, 150).fillStyle(0x070d0f, 1).fillEllipse(x, 212, 140, 126).fillRect(x - 70, 212, 140, 54);
-      g.fillStyle(0x6a4a30, 1).fillRect(x - 78, 160, 10, 106).fillRect(x + 68, 160, 10, 106).fillRect(x - 84, 150, 168, 12);
-    });
-    const fork = forks[at];
-    if (fork.cart) {
-      g.fillStyle(0x6b7478, 1).fillRect(306, 226, 64, 40).fillStyle(0x4a5256, 1).fillRect(312, 232, 52, 28);
-      g.fillStyle(0x2c3234, 1).fillCircle(302, 236, 9).fillCircle(302, 258, 9);
+    count.setText(fill(P.gears.left, { n: g.gears - placed.length }));
+    const hint = Fa.hintsHad(h.s, id) >= 3 ? g.answer[0] : -1;
+    g.rows.forEach((row, r) => [...row].forEach((ch, c) => {
+      const peg = R.pegId(r, c), [x, y] = at(peg);
+      if (ch === '#') { parts.add(h.add.ellipse(x, y + 4, 46, 36, 0x3a4644)); parts.add(h.add.ellipse(x - 5, y - 3, 28, 18, 0x4c5a57)); return; }
+      const on = ch !== '.' || placed.includes(peg), dir = ran?.dirs.get(peg);
+      if (!on) parts.add([h.add.circle(x, y, 7, 0x8a6a48), h.add.circle(x, y, 3, 0x4a2f1c)]);
+      else {
+        const want = wants.find((k) => k[1] === peg), bad = ran && !ran.jam && want && dir !== undefined && dir !== want[2];
+        const gear = drawGear(h, x, y, bad ? 0xb8523c : ch === 'W' ? 0x4c8aa0 : ch === '.' ? 0xa87a48 : 0x5f8f6a);
+        parts.add(gear);
+        const top = ch === 'F' ? drawFan(h, x, y) : ch === 'S' ? drawScratcher(h, x, y) : undefined;
+        if (top) parts.add(top);
+        if (dir !== undefined) {
+          const both = top ? [gear, top] : [gear];
+          turning.push(...both);
+          if (ran!.jam) h.tweens.add({ targets: both, angle: { from: -4, to: 4 }, duration: 60, yoyo: true, repeat: 7, onComplete: () => both.forEach((k) => k.active && k.setAngle(0)) });
+          else h.tweens.add({ targets: both, angle: 360 * dir, duration: 3200, repeat: -1 });
+        }
+      }
+      if (peg === hint && ch === '.') parts.add(h.add.circle(x, y, 31).setStrokeStyle(4, C.gold));
+      if (ch === '.') tapAt(h, parts, x, y, dx - 6, dy - 2, () => tap(peg));
+    }));
+    parts.add(drawTurnArrow(h, ...at(start), 1, 0xbfe6f2));
+    for (const [, peg, want] of wants) parts.add(drawTurnArrow(h, ...at(peg), want, C.gold));
+    // What's what, beside the board
+    const key = (y: number, pic: Phaser.GameObjects.Graphics, text: string) => { parts.add(pic); parts.add(h.add.text(88, y, text, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 122 } }).setOrigin(0, 0.5)); };
+    key(208, drawGear(h, 60, 208, 0x4c8aa0).setScale(0.6), 'Mill wheel');
+    key(258, drawFan(h, 60, 258), 'His fan');
+    if (g.scratcher) key(308, drawScratcher(h, 60, 308), 'Back scratcher');
+  };
+  draw();
+}
+
+// ---------- 4. Puffball McGee: chain pop ----------
+
+function chainPop(h: CaveScene, id: Fa.CaveId) {
+  const seed = Fa.puzzleSeed(h.s, id), round = Math.min(Fa.stage(h.s, id), 2);
+  const b = boards.rooms[seed % boards.rooms.length][round];
+  let room: R.Room = b.room, busy = false;
+  const before: R.Room[] = [];
+  const f = frame(h, id, fill(P.pop.ask, { n: b.pops }), () => P.pop.hints, () => draw(room));
+  h.words(f.c, 130, 120, fill(P.pop.round, { n: round + 1 }), 20, C.cream, 176, SERIF);
+  h.words(f.c, 130, 164, P.pop.left, 17, C.tan, 176);
+  const size = 74, rows = room.length, cols = room[0].length, x0 = 480 - ((cols - 1) * size) / 2, y0 = 246 - ((rows - 1) * size) / 2;
+  const floor = h.add.graphics();
+  room.forEach((row, r) => row.forEach((_, c) => floor.fillStyle((r + c) % 2 ? 0x1c3a38 : 0x234543, 1).fillRect(x0 + c * size - size / 2, y0 + r * size - size / 2, size, size)));
+  f.c.add(floor);
+  const parts = h.add.container(0, 0), puffs = h.add.container(0, 0);
+  f.c.add([parts, puffs]);
+  const undo = new Button(h, 750, 170, 160, 52, 'Undo', () => { if (busy || !before.length) return; room = before.pop()!; f.say(''); draw(room); }, C.plain, C.plainEdge);
+  const again = new Button(h, 750, 232, 160, 52, 'Start over', () => { if (busy || !before.length) return; before.length = 0; room = b.room; f.say(''); draw(room); }, C.plain, C.plainEdge);
+  f.c.add([undo, again]);
+  const stop = () => h.tweens.killTweensOf(puffs.list);
+  f.c.once('destroy', () => h.tweens.killTweensOf(puffs.list));
+
+  const draw = (now: R.Room, was?: R.Room) => {
+    stop();
+    parts.removeAll(true);
+    puffs.removeAll(true);
+    for (let i = 0; i < b.pops; i++) parts.add(h.add.circle(130 + (i - (b.pops - 1) / 2) * 34, 204, 11, i < b.pops - before.length ? C.gold : 0x2c4644).setStrokeStyle(2, 0x6f9a90));
+    undo.setEnabled(!busy && before.length > 0);
+    again.setEnabled(!busy && before.length > 0);
+    const hint = Fa.hintsHad(h.s, id) >= 3 && !before.length ? R.popAnswers(room, b.pops)[0]?.[0] : undefined;
+    now.forEach((row, r) => row.forEach((n, c) => {
+      if (!n) return;
+      const x = x0 + c * size, y = y0 + r * size, scale = [0, 0.62, 0.96, 1.36][n];
+      const img = h.add.image(x, y, artFor(id)!).setScale(scale);
+      if (n === 3) img.setTint(0xffd9c2);
+      puffs.add(img);
+      if (was && was[r][c] !== n) h.tweens.add({ targets: img, scale: { from: [0, 0.62, 0.96, 1.36][was[r][c]] || 0.3, to: scale }, duration: 200, ease: 'Back.easeOut' });
+      else if (n === 3) h.tweens.add({ targets: img, angle: { from: -4, to: 4 }, duration: 320, yoyo: true, repeat: -1 });
+      if (hint?.[0] === r && hint[1] === c) puffs.add(h.add.circle(x, y, 34).setStrokeStyle(4, C.gold));
+      if (!busy) tapAt(h, puffs, x, y, size - 2, size - 2, () => tap(r, c));
+    }));
+  };
+  const WAVE = 320; // how long each step of a chain takes, in milliseconds
+  const puff = (r: number, c: number, far: boolean) => {
+    const x = x0 + c * size, y = y0 + r * size;
+    const cloud = h.add.circle(x, y, 20, 0xe8dcc0, 0.8);
+    parts.add(cloud);
+    h.tweens.add({ targets: cloud, scale: 1.7, alpha: 0, duration: 330 });
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const reach = far && room[r + dy * 2]?.[c + dx * 2] !== undefined ? 2 : 1, go = size * reach;
+      if (room[r + dy]?.[c + dx] === undefined) continue; // nothing flies off the floor
+      const dot = h.add.circle(x, y, far ? 8 : 6, 0xf6e9c8);
+      parts.add(dot);
+      h.tweens.add({ targets: dot, x: x + dx * go, y: y + dy * go, alpha: { from: 1, to: 0 }, duration: 330 });
     }
-    h.words(parts, 480, 124, fork.note || `Fork ${at + 1} of ${forks.length}`, 16, C.cream, 600);
-    fork.ways.forEach((way, i) => {
-      const x = X[i], out = f.hint() && way.out;
-      h.words(parts, x, 274, way.text, 16, out ? C.dim : C.cream, 262).fitLines(2, 14);
-      if (out) {
-        g.lineStyle(8, C.red, 0.9).lineBetween(x - 44, 176, x + 44, 252).lineBetween(x + 44, 176, x - 44, 252);
+  };
+  const tap = (r: number, c: number) => {
+    if (busy) return;
+    if (before.length >= b.pops) return f.say(fill(P.pop.more, { n: R.leftIn(room) }));
+    busy = true;
+    f.say('');
+    before.push(room);
+    const { room: after, waves } = R.pop(room, r, c);
+    let was = room;
+    waves.forEach((w, i) => soon(h, f, i * WAVE, () => {
+      draw(w.room, was);
+      w.popped.forEach(([y, x]) => puff(y, x, w.far));
+      was = w.room;
+    }));
+    soon(h, f, waves.length * WAVE, () => {
+      room = after;
+      busy = false;
+      const left = R.leftIn(room);
+      if (left) {
+        draw(room);
+        if (before.length >= b.pops) f.say(fill(P.pop.more, { n: left }));
         return;
       }
-      parts.add(new Button(h, x - 124, 342, 118, 44, 'Sniff', () => sniff(i), C.care, C.careEdge));
-      parts.add(new Button(h, x + 6, 342, 118, 44, 'Go', () => go(i), C.activity, C.activityEdge));
+      busy = true;
+      draw(room);
+      f.say(round < 2 ? P.pop.next : '', C.green);
+      soon(h, f, round < 2 ? 1500 : 500, () => {
+        if (round === 2) return f.win(P.pop.win);
+        Fa.nextStage(h.s, id);
+        saveGame(h.s);
+        chainPop(h, id);
+      });
     });
-    f.c.bringToTop(sprite);
   };
-  f.c.add(sprite);
-  f.say(w(P.map.sniff), C.tan);
+  draw(room);
+}
+
+// ---------- 5. Old Mother Mossy: her fortunes ----------
+
+function fortunes(h: CaveScene, id: Fa.CaveId) {
+  const seed = Fa.puzzleSeed(h.s, id), w = R.makeWalls(R.rng(seed), 10);
+  const fresh = () => R.newFortune(R.rng(seed + 31 * (1 + Fa.stage(h.s, id)) + 977 * (h.s.cave!.misses[id] ?? 0)), w, Fa.stage(h.s, id) > 0);
+  let ask = fresh(), lit = -1;
+  let say: { night?: boolean; who?: number; lost?: boolean; what?: number } = {};
+  const M = P.marks, f = frame(h, id, M.ask, () => M.hints.map((t) => fill(t, { idea: M.who[ask.f.who].toLowerCase() })), () => { if (Fa.hintsHad(h.s, id) >= 3) lit = 2 + ask.f.who; draw(); });
+  const parts = h.add.container(0, 0);
+  f.c.add(parts);
+  const read = new Button(h, 400, 462, 240, 50, M.read, () => {
+    const right = say.night === ask.f.night && say.who === ask.f.who && say.lost === ask.f.lost && say.what === ask.f.what;
+    if (!right) {
+      if (!f.wrong(M.wrong)) return;
+      ask = fresh();
+    } else if (Fa.stage(h.s, id)) return f.win(M.win);
+    else {
+      Fa.nextStage(h.s, id);
+      saveGame(h.s);
+      f.say(M.next, C.green);
+      ask = fresh();
+    }
+    say = {};
+    lit = -1;
+    draw();
+  }, C.activity, C.activityEdge);
+  f.c.add(read);
+
+  /** Four marks in a row. Tap one to light up the same mark everywhere. */
+  const marks = (x: number, y: number, k: R.Carving, size: number, gap: number) => {
+    const all = R.marksOf(k.f);
+    k.order.forEach((o, i) => {
+      const { idea, down } = all[o], mx = x + (i - 1.5) * gap;
+      parts.add(h.add.rectangle(mx, y, gap - 4, size + 10, lit === idea ? 0x7a5a1c : 0x1a2f2e).setStrokeStyle(2, lit === idea ? C.gold : 0x3f5a58));
+      parts.add(drawMark(h, mx, y, w.marks[idea], down, size, lit === idea ? 0xffe9a8 : 0xbfe9dc));
+      tapAt(h, parts, mx, y, gap, size + 12, () => { lit = lit === idea ? -1 : idea; draw(); });
+    });
+  };
+  const draw = () => {
+    parts.removeAll(true);
+    w.walls.forEach((k, i) => {
+      const x = 142 + (i % 3) * 206, y = 92 + Math.floor(i / 3) * 158;
+      parts.add(h.add.rectangle(x, y + 76, 200, 152, 0x2a3a3a).setStrokeStyle(2, 0x4c6462));
+      parts.add(drawCarving(h, x, y + 52, 190, 94, k.f));
+      marks(x, y + 126, k, 32, 47);
+    });
+    h.words(parts, 804, 90, Fa.stage(h.s, id) ? M.second : M.title, 19, C.cream, 220, SERIF);
+    marks(804, 142, ask, 40, 56);
+    const row = <K extends keyof typeof say>(n: number, key: K, options: string[], value: (i: number) => (typeof say)[K], icon: string) => options.forEach((text, i) => {
+      const wide = 228 / options.length, x = 690 + wide * (i + 0.5), y = 206 + n * 54, on = say[key] === value(i);
+      parts.add(h.add.rectangle(x, y, wide - 4, 49, on ? 0xf3e2b8 : 0xc9b48a).setStrokeStyle(on ? 4 : 2, on ? C.gold : 0x6a4a34));
+      parts.add(picture(h, x, y - 7, `${icon}${i}`, 28));
+      parts.add(h.add.text(x, y + 15, text, { fontFamily: SANS, fontSize: '13px', color: '#4a2f1f' }).setOrigin(0.5));
+      tapAt(h, parts, x, y, wide - 2, 52, () => { say[key] = value(i); f.say(''); draw(); });
+    });
+    row(0, 'night', M.when, (i) => i === 1, 'when');
+    row(1, 'who', M.who, (i) => i, 'who');
+    row(2, 'lost', M.luck, (i) => i === 1, 'luck');
+    row(3, 'what', M.what, (i) => i, 'what');
+    read.setEnabled(Object.keys(say).length === 4);
+  };
   draw();
 }

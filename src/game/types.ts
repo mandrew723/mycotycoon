@@ -281,6 +281,10 @@ export interface CaveGrow {
 export interface CaveState {
   clues: Record<string, number>; // clue id: the day you got it
   misses: Record<string, number>; // wrong answers per puzzle
+  seeds?: Record<string, number>; // which version of each puzzle this game has (made the first time it's opened)
+  stage?: Record<string, number>; // how far you are in a puzzle with several parts
+  hints?: Record<string, number>; // how many of Wren's hints you've had, per puzzle
+  doorsteps?: [number, number, number][]; // what you've tried on Doug's doorstep
   solved: string[];
   spots: (CaveGrow | null)[]; // the stone shelves, then Mother Mossy's nook
   harvested: Record<string, number>; // times each kind has been picked

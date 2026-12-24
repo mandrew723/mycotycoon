@@ -47,7 +47,7 @@ export class CaveScene extends Phaser.Scene {
 
   preload() {
     if (!this.textures.exists('map-pig')) this.load.spritesheet('map-pig', 'assets/pixel/map-pig.png', { frameWidth: 24, frameHeight: 24 });
-    for (const id of [...Fa.CAVE_IDS, ...Fa.CAVE.puzzles.host.cards.map((k) => k.id)]) {
+    for (const id of [...Fa.CAVE_IDS, 'cremini']) {
       const art = artFor(id);
       if (art && !this.textures.exists(art)) this.load.image(art, `assets/pixel/${art}.png`);
     }
@@ -58,7 +58,7 @@ export class CaveScene extends Phaser.Scene {
     this.overlay = undefined;
     this.clock.reset();
     s.inside = 'mine';
-    for (const id of [...Fa.CAVE_IDS, ...Fa.CAVE.puzzles.host.cards.map((k) => k.id)]) {
+    for (const id of [...Fa.CAVE_IDS, 'cremini']) {
       const art = artFor(id);
       if (art && this.textures.exists(art)) this.textures.get(art).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }

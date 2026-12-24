@@ -5,7 +5,6 @@ import data from '../data/fantastic.json';
 import { ECON, advanceClock, attentionList, clockText, log, onMorning, roomOf, room, speciesLock } from './growLogic';
 import { findConfig, forageState, speciesName } from './forage';
 import { celebrate, recordHarvest, stats } from './stats';
-import { pigs } from './truffles';
 import { listWords } from './townLevels';
 import type { BasketLot, CaveGrow, CaveState, GameState, Grade } from './types';
 
@@ -77,7 +76,23 @@ export function folkWanted(s: GameState): { id?: string; town?: string }[] {
 
 // ---------- Puzzles ----------
 
-export const hintOn = (s: GameState, id: string): boolean => (s.cave?.misses[id] ?? 0) >= data.hintAfter;
+/** This game's version of a puzzle: a number that stays the same, so leaving and coming back changes nothing. */
+export function puzzleSeed(s: GameState, id: CaveId): number {
+  const seeds = (cave(s).seeds ??= {});
+  return (seeds[id] ??= 1 + Math.floor(Math.random() * 1e9));
+}
+export const stage = (s: GameState, id: CaveId): number => s.cave?.stage?.[id] ?? 0;
+export function nextStage(s: GameState, id: CaveId): void {
+  (cave(s).stage ??= {})[id] = stage(s, id) + 1;
+  if (hintsHad(s, id) > 2) cave(s).hints![id] = 2; // the near-answer was for the last part
+}
+
+export const hintsHad = (s: GameState, id: string): number => s.cave?.hints?.[id] ?? 0;
+/** Wren's next hint costs a little time. Returns true if that reached bedtime. */
+export function takeHint(s: GameState, id: CaveId): boolean {
+  (cave(s).hints ??= {})[id] = hintsHad(s, id) + 1;
+  return advanceClock(s, data.wrongMinutes);
+}
 
 /** A wrong answer: ten minutes go by, and that's all. Returns true if that reached bedtime. */
 export function wrongAnswer(s: GameState, id: CaveId): boolean {
@@ -93,9 +108,6 @@ export function solve(s: GameState, id: CaveId): string {
   log(s, line);
   return line;
 }
-
-/** Who goes down the side tunnels with you. */
-export const pigName = (s: GameState): string => pigs(s)[0]?.name ?? 'Dell\'s pig';
 
 // ---------- Growing ----------
 

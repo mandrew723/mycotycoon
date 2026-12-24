@@ -1,11 +1,16 @@
 {
-  "_readme": "THE DEEP CHAMBER AND THE FIVE MADE-UP MUSHROOMS (build brief Cinder Ridge 3, part C; the five, their puzzles and the answers are Andrew's, 22 Dec; every number and the exact wording are first guesses). Change words and numbers here; no coding needed. HOW IT WORKS: once Bea's crew breaks through the back wall of the mine, clues to each made-up mushroom turn up in its own town. A puzzle opens when you've found the mushroom in the wild AND have all three of its clues. Solving it lets you plant that mushroom in the deep chamber, for good. A wrong answer costs 'wrongMinutes' and nothing else; after 'hintAfter' wrong answers Wren gives a hint. CLUES: 'at' says where a clue is found (a building, a townsperson as 'folk:<id>', any townsperson of a town as 'town:<id>', a field guide page as 'page:<id>', or the cabin bookshelf 'books'). 'where' is what the Cave air page says until you have it, 'text' is the clue itself. Each clue must be needed: exactly one answer fits all three. GROWING ('grow'): 'days' from planting to ready, 'grams' at harvest, 'about' is said when you plant it. Prices are with the other wild prices in forage.json ('perHundredGrams'); Bea pays luxury prices on top. DOUG knocks on 'knockDays' and waits 'knockWait' days for the right care; each missed knock takes 'missQuality' off (85 and up is grade A, 60 and up is B). PINCHWORTH needs a cremini tray to take over: one of your cremini kits, or a tray delivered for 'trayPrice'. GRUMPUS gives 'peekLoss' less each time you peek, never less than 'minShare'. McGEE starts at 'startGrams' at a random hour from 'wakeFrom' to 'wakeTo' on the day he's ready, doubles every hour, and bursts the hour after he passes 'burstOver' grams; then he regrows in 'regrowDays'. MOSSY tells one fortune at each harvest, in the order listed. PUZZLES: see 'puzzles' (the right answers are marked there).",
+  "_readme": "THE DEEP CHAMBER AND THE FIVE MADE-UP MUSHROOMS (build brief Cinder Ridge 3, part C; the five, their puzzles and the answers are Andrew's, 22 Dec; every number and the exact wording are first guesses). Change words and numbers here; no coding needed. HOW IT WORKS: once Bea's crew breaks through the back wall of the mine, clues to each made-up mushroom turn up in its own town. A puzzle opens when you've found the mushroom in the wild AND have all three of its clues. Solving it lets you plant that mushroom in the deep chamber, for good. A wrong answer, or a hint from Wren, costs 'wrongMinutes' and nothing else; trying things out is free. CLUES: 'at' says where a clue is found (a building, a townsperson as 'folk:<id>', any townsperson of a town as 'town:<id>', a field guide page as 'page:<id>', or the cabin bookshelf 'books'). 'where' is what the Cave air page says until you have it, 'text' is the clue itself. A clue is something somebody noticed, never an instruction: the player has to work the answer out (Andrew, 24 Dec). Clues must be true in every game, because the puzzles differ from game to game. GROWING ('grow'): 'days' from planting to ready, 'grams' at harvest, 'about' is said when you plant it. Prices are with the other wild prices in forage.json ('perHundredGrams'); Bea pays luxury prices on top. DOUG knocks on 'knockDays' and waits 'knockWait' days for the right care; each missed knock takes 'missQuality' off (85 and up is grade A, 60 and up is B). PINCHWORTH needs a cremini tray to take over: one of your cremini kits, or a tray delivered for 'trayPrice'. GRUMPUS gives 'peekLoss' less each time you peek, never less than 'minShare'. McGEE starts at 'startGrams' at a random hour from 'wakeFrom' to 'wakeTo' on the day he's ready, doubles every hour, and bursts the hour after he passes 'burstOver' grams; then he regrows in 'regrowDays'. MOSSY tells one fortune at each harvest, in the order listed. PUZZLES (Andrew's five picks, 24 Dec): 'puzzles' holds their words; 'hints' are Wren's three steps, from where to look to nearly the answer. The rules are in src/game/puzzleRules.ts, and the boards in src/data/puzzleBoards.json (made and checked by tools/make-puzzles.mjs).",
   "spots": 5,
   "wrongMinutes": 10,
-  "hintAfter": 3,
   "waitMinutes": 60,
   "harvestMinutes": 10,
-  "order": ["doorbell_doug", "captain_pinchworth", "grumpus", "puffball_mcgee", "old_mother_mossy"],
+  "order": [
+    "doorbell_doug",
+    "captain_pinchworth",
+    "grumpus",
+    "puffball_mcgee",
+    "old_mother_mossy"
+  ],
   "words": {
     "place": "The deep chamber",
     "enter": "Cold, glittering air. Something in here is listening.",
@@ -16,7 +21,6 @@
     "clueSaved": "(Saved on the Cave air page. {n} of 3 clues for {name}.)",
     "clueAll": "(That's all three clues for {name}. Solve the puzzle in the deep chamber, in the old mine.)",
     "clueAllNoFind": "(That's all three clues for {name}. Now find one in the wild: {find})",
-    "hintFrom": "A note from Wren: ",
     "solved": "You can plant {name} in the deep chamber now, as often as you like.",
     "mossyShut": "A dark side tunnel. Something is humming, far down in there.",
     "waited": "You sit and listen to the dripping dark for an hour.",
@@ -24,148 +28,372 @@
     "island": "The whole chamber hums at once, then falls quiet. When you step outside, the sea fog past the headland is lifting.",
     "dougKnocks": "Knock knock! Doug says {n} of your bags need you: {where}.",
     "wickBefore": "\"Lamps, mostly,\" says Wick, trimming a wick. \"I kept the mine lit for thirty years. Nothing down at the back but a wall and a draft. Funny place for a draft.\"",
-    "wickAfter": "Wick holds a lamp to the light and squints at it. \"Glittering air, eh? I always said there was something behind that wall.\""
+    "wickAfter": "Wick holds a lamp to the light and squints at it. \"Glittering air, eh? I always said there was something behind that wall.\"",
+    "askWren": "Ask Wren",
+    "wrenSays": "Wren says",
+    "wrenDone": "That's all I can tell you without solving it myself."
   },
   "mushrooms": {
     "doorbell_doug": {
       "town": "Port Bellows",
       "find": "the woods by your cabin",
-      "puzzle": "The knock code",
+      "puzzle": "The Doorstep Test",
       "clues": [
-        { "id": "doug_diary", "at": "books", "from": "An old diary in your cabin", "where": "Look through the old books in your cabin.", "text": "\"One knock from the little fellow in the jar, and I give him water. He does love his mist.\"" },
-        { "id": "doug_marge", "at": "marge", "from": "Marge", "where": "Visit Marge at her cottage in Port Bellows.", "text": "\"Doug? My aunt kept one on the windowsill. Two knocks and he wants air, dear. Fan him or he sulks.\"" },
-        { "id": "doug_page", "at": "page:doorbell_doug", "from": "A note in your field guide", "where": "Read Doorbell Doug's page in your field guide.", "text": "In the margin: \"Three knocks: he's ready, so pick him. One long scratch means mold: cut it out!\"" }
+        {
+          "id": "doug_diary",
+          "at": "books",
+          "from": "An old diary in your cabin",
+          "where": "Look through the old books in your cabin.",
+          "text": "\"Left a log, a stone, and a fern on his step. One knock: delighted! Same three things next day, and he knocked twice and sulked.\""
+        },
+        {
+          "id": "doug_marge",
+          "at": "marge",
+          "from": "Marge",
+          "where": "Visit Marge at her cottage in Port Bellows.",
+          "text": "\"My aunt left hers little presents,\" says Marge. \"She always said it was never what you brought him, dear. It was how you set it down.\""
+        },
+        {
+          "id": "doug_page",
+          "at": "page:doorbell_doug",
+          "from": "A note in your field guide",
+          "where": "Read Doorbell Doug's page in your field guide.",
+          "text": "In the margin: \"He never changes his mind. The same step gets the same knock, today or next year.\""
+        }
       ],
-      "grow": { "days": 10, "grams": 300, "knockDays": [3, 6, 9], "knockWait": 2, "missQuality": 20, "about": "He'll knock now and then while he grows. Come and answer within two days, and he stays top quality.", "ready": "Doorbell Doug knocks three times in the deep chamber: he's ready to pick." },
+      "grow": {
+        "days": 10,
+        "grams": 300,
+        "knockDays": [
+          3,
+          6,
+          9
+        ],
+        "knockWait": 2,
+        "missQuality": 20,
+        "about": "He'll knock now and then while he grows: once for mist, twice for air, and a scratch for mold. Answer within two days, and he stays top quality.",
+        "ready": "Doorbell Doug knocks three times in the deep chamber: he's ready to pick."
+      },
       "growPage": "In the deep chamber. Answer his knocks: one for mist, two for air, and a scratch for mold. Three means pick him."
     },
     "captain_pinchworth": {
       "town": "Saltmere",
       "find": "the sea grass around Saltmere",
-      "puzzle": "Find the Captain's crew",
+      "puzzle": "Level the Boat",
       "clues": [
-        { "id": "pinch_fisher", "at": "loft", "from": "A fisher at the net loft", "where": "Look in at the net loft in Saltmere, where the fishers mend nets.", "text": "A fisher looks up from her net. \"The Captain takes over other mushrooms, that's how he lives. But only ones with gills. No teeth, no shaggy beards.\"" },
-        { "id": "pinch_cafe", "at": "cafe", "from": "Tess at the café", "where": "Ask Tess at her café in Saltmere.", "text": "\"He won't touch one that grew on wood or straw,\" says Tess. \"It has to come up from the ground, or out of compost.\"" },
-        { "id": "pinch_wren", "at": "expert", "from": "Wren", "where": "Ask Wren at her cottage in Port Bellows.", "text": "\"A captain needs a crew that lasts,\" says Wren. \"Never one that turns to ink the day you pick it.\"" }
+        {
+          "id": "pinch_fisher",
+          "at": "loft",
+          "from": "A fisher at the net loft",
+          "where": "Look in at the net loft in Saltmere, where the fishers mend nets.",
+          "text": "A fisher looks up from her net. \"Saw his boat go by, flat as a plate. One wee crate at the stern, a great fat one amidships. Never worked that out.\""
+        },
+        {
+          "id": "pinch_cafe",
+          "at": "cafe",
+          "from": "Tess at the café",
+          "where": "Ask Tess at her café in Saltmere.",
+          "text": "\"He packs the big crates with feathers and the little ones with anchors,\" says Tess. \"Or the other way round. You can't tell by looking.\""
+        },
+        {
+          "id": "pinch_wren",
+          "at": "expert",
+          "from": "Wren",
+          "where": "Ask Wren at her cottage in Port Bellows.",
+          "text": "\"The Captain won't leave his spot at the bow, not for anybody,\" says Wren. \"And nobody ever said the crates have to go aboard all at once.\""
+        }
       ],
-      "grow": { "days": 12, "grams": 500, "trayPrice": 40, "about": "He marches onto the cremini tray and salutes. The crew will be lobster-red before long.", "ready": "Captain Pinchworth's crew has turned lobster-red. Ready to pick in the deep chamber." },
+      "grow": {
+        "days": 12,
+        "grams": 500,
+        "trayPrice": 40,
+        "about": "He marches onto the cremini tray and salutes. The crew will be lobster-red before long.",
+        "ready": "Captain Pinchworth's crew has turned lobster-red. Ready to pick in the deep chamber."
+      },
       "growPage": "In the deep chamber, on a cremini tray. He turns the whole tray lobster-red."
     },
     "grumpus": {
       "town": "Fernhollow",
       "find": "the ferns around the mill in Fernhollow",
-      "puzzle": "Pick his log",
+      "puzzle": "The Grumpy Gearbox",
       "clues": [
-        { "id": "grump_otis", "at": "coop", "from": "Otis at the river co-op", "where": "Ask Otis at the river co-op in Fernhollow.", "text": "\"A Grumpus? Hardwood only,\" says Otis. \"Broad leaves. Put him near anything with needles and he'll scowl at you till spring.\"" },
-        { "id": "grump_page", "at": "page:lions_mane", "from": "A note in your field guide", "where": "Read the lion's mane page in your field guide. They're cousins.", "text": "In the margin: \"His grumpy cousin wants a log nobody has touched in years: moss so deep you can't see the bark.\"" },
-        { "id": "grump_folk", "at": "town:fernhollow", "from": "A neighbour in Fernhollow", "where": "Talk to anyone out walking in Fernhollow, 8 AM to 7 PM.", "text": "\"My brother gave his Grumpus a log straight out of the river. Dripping wet! It sulked for a month. Damp is plenty.\"" }
+        {
+          "id": "grump_otis",
+          "at": "coop",
+          "from": "Otis at the river co-op",
+          "where": "Ask Otis at the river co-op in Fernhollow.",
+          "text": "\"I had three gears in a huddle once, all touching,\" says Otis. \"Opened the water, and not one of them would budge. Took me all morning to see why.\""
+        },
+        {
+          "id": "grump_page",
+          "at": "page:lions_mane",
+          "from": "A note in your field guide",
+          "where": "Read the lion's mane page in your field guide. They're cousins.",
+          "text": "In the margin: \"His grumpy cousin likes a breeze from one side only. From the other side, he bristles.\""
+        },
+        {
+          "id": "grump_folk",
+          "at": "town:fernhollow",
+          "from": "A neighbour in Fernhollow",
+          "where": "Talk to anyone out walking in Fernhollow, 8 AM to 7 PM.",
+          "text": "\"My brother added one more gear to the mill, just to fill a gap,\" says your neighbour. \"The stone ran backwards and un-ground the flour.\""
+        }
       ],
-      "grow": { "days": 14, "grams": 400, "peekLoss": 0.15, "minShare": 0.4, "about": "He folds his arms, or would if he had any. Leave him alone: every peek and he gives a little less.", "ready": "Grumpus has stopped scowling. Ready to pick in the deep chamber." },
+      "grow": {
+        "days": 14,
+        "grams": 400,
+        "peekLoss": 0.15,
+        "minShare": 0.4,
+        "about": "He folds his arms, or would if he had any. Leave him alone: every peek and he gives a little less.",
+        "ready": "Grumpus has stopped scowling. Ready to pick in the deep chamber."
+      },
       "growPage": "In the deep chamber, on a mossy oak log. Leave him alone and he gives more."
     },
     "puffball_mcgee": {
       "town": "Hollis Bend",
       "find": "the meadows around Hollis Bend",
-      "puzzle": "Beat the burst",
+      "puzzle": "Chain Pop",
       "clues": [
-        { "id": "mcgee_dell", "at": "farm", "from": "Dell Pruitt", "where": "Visit Dell at the Pruitt farm in Hollis Bend.", "text": "\"Found one in the top meadow once,\" says Dell. \"Put it on the feed scale at 7 in the morning. A hundred grams, on the dot.\"" },
-        { "id": "mcgee_june", "at": "folk:junepruitt", "from": "June Pruitt", "where": "Talk to June Pruitt, out walking in Hollis Bend, 8 AM to 7 PM.", "text": "\"It doubles every hour,\" says June. \"Regular as milking. I had to go and lie down.\"" },
-        { "id": "mcgee_page", "at": "page:puffball_mcgee", "from": "A note in your field guide", "where": "Read Puffball McGee's page in your field guide.", "text": "In the margin, under a big smudge: \"The hour after it passes 2 kg: POP.\"" }
+        {
+          "id": "mcgee_dell",
+          "at": "farm",
+          "from": "Dell Pruitt",
+          "where": "Visit Dell at the Pruitt farm in Hollis Bend.",
+          "text": "\"Popped the biggest one first, once,\" says Dell. \"Grandest bang you ever heard. And half the meadow still standing there, looking at me.\""
+        },
+        {
+          "id": "mcgee_june",
+          "at": "folk:junepruitt",
+          "from": "June Pruitt",
+          "where": "Talk to June Pruitt, out walking in Hollis Bend, 8 AM to 7 PM.",
+          "text": "\"Everybody watches the big ones,\" says June. \"I watch who's standing next to them.\""
+        },
+        {
+          "id": "mcgee_page",
+          "at": "page:puffball_mcgee",
+          "from": "A note in your field guide",
+          "where": "Read Puffball McGee's page in your field guide.",
+          "text": "In the margin, under a big smudge: \"A little one only puffs on his neighbours. A full one went off, and I found spores two beds over.\""
+        }
       ],
-      "grow": { "days": 10, "startGrams": 100, "burstOver": 2000, "wakeFrom": 7, "wakeTo": 10, "regrowDays": 5, "about": "He wobbles. In {days} days he'll wake up small and start doubling, just like the sum. Pick him as big as you dare.", "ready": "Puffball McGee is waking up today in the deep chamber! He'll weigh {grams} g at {hour}, and double every hour until he bursts." , "burst": "POP! Puffball McGee burst in the deep chamber. He's already growing back: about {days} more days." },
-      "growPage": "In the deep chamber. The morning he wakes he doubles every hour, so pick him before he bursts."
+      "grow": {
+        "days": 10,
+        "startGrams": 100,
+        "burstOver": 2000,
+        "wakeFrom": 7,
+        "wakeTo": 10,
+        "regrowDays": 5,
+        "about": "He wobbles. In {days} days he'll wake up small, double every hour, and burst the hour after he passes 2 kg. Pick him as big as you dare.",
+        "ready": "Puffball McGee is waking up today in the deep chamber! He'll weigh {grams} g at {hour}, and double every hour until he bursts.",
+        "burst": "POP! Puffball McGee burst in the deep chamber. He's already growing back: about {days} more days."
+      },
+      "growPage": "In the deep chamber. The morning he wakes he doubles every hour, and he bursts the hour after he passes 2 kg, so pick him before that."
     },
     "old_mother_mossy": {
       "town": "Cinder Ridge",
       "find": "the burned ridge at Cinder Ridge, the morning after rain",
-      "puzzle": "The old mine map",
+      "puzzle": "Mossy's Fortunes",
       "clues": [
-        { "id": "mossy_wick", "at": "wick", "from": "Wick, the lamp-trimmer", "where": "Knock at Wick's cottage in Cinder Ridge.", "text": "\"The old workings behind that wall? First fork, follow the cold draft,\" says Wick. \"Warm air down there is only the old furnace.\"" },
-        { "id": "mossy_hank", "at": "folk:hank", "from": "Old Hank", "where": "Talk to Old Hank, out walking in Cinder Ridge, 8 AM to 7 PM.", "text": "\"There's an ore cart lying on its side in there,\" says Old Hank. \"My ore cart. Go left at it. I tipped it going right.\"" },
-        { "id": "mossy_bea", "at": "lodge", "from": "Bea", "where": "Ask Bea at the lodge in Cinder Ridge.", "text": "\"My grandmother said she lives where the smell of lamp oil ends,\" says Bea. \"Past that, you trust a pig's nose.\"" }
+        {
+          "id": "mossy_wick",
+          "at": "wick",
+          "from": "Wick, the lamp-trimmer",
+          "where": "Knock at Wick's cottage in Cinder Ridge.",
+          "text": "\"She scratched her fortunes on the walls back there,\" says Wick. \"When one came true, somebody drew the picture beside it.\""
+        },
+        {
+          "id": "mossy_hank",
+          "at": "folk:hank",
+          "from": "Old Hank",
+          "where": "Talk to Old Hank, out walking in Cinder Ridge, 8 AM to 7 PM.",
+          "text": "\"My cousin read one standing on his head,\" says Old Hank. \"It came out the exact opposite. He's still waiting for that money.\""
+        },
+        {
+          "id": "mossy_bea",
+          "at": "lodge",
+          "from": "Bea",
+          "where": "Ask Bea at the lodge in Cinder Ridge.",
+          "text": "\"My grandmother said the order of the marks means nothing,\" says Bea. \"Mossy writes the way she talks. All at once.\""
+        }
       ],
-      "grow": { "days": 14, "grams": 200, "about": "She settles into her nook and starts to hum. When she's ready, she tells one fortune.", "ready": "Old Mother Mossy is humming louder. Ready to pick in the deep chamber." },
+      "grow": {
+        "days": 14,
+        "grams": 200,
+        "about": "She settles into her nook and starts to hum. When she's ready, she tells one fortune.",
+        "ready": "Old Mother Mossy is humming louder. Ready to pick in the deep chamber."
+      },
       "growPage": "In her own nook at the end of the old mine workings. She tells a fortune each time."
     }
   },
   "fortunes": [
-    { "id": "culture", "kits": 4, "kinds": ["lions_mane", "nameko", "enoki", "shiitake", "chestnut", "blue_oyster"], "text": "\"Something rare is on its way to you.\" At the mine door you find a box: {n} free {name} kits." },
-    { "id": "spot", "text": "\"Under the old oaks. Before the week is out.\" There's a white truffle ripe in the truffle orchard." },
-    { "id": "guest", "days": 4, "bonus": 0.25, "text": "\"A famous guest is coming to the lodge.\" Bea pays {pct}% more for everything through day {day}." }
+    {
+      "id": "culture",
+      "kits": 4,
+      "kinds": [
+        "lions_mane",
+        "nameko",
+        "enoki",
+        "shiitake",
+        "chestnut",
+        "blue_oyster"
+      ],
+      "text": "\"Something rare is on its way to you.\" At the mine door you find a box: {n} free {name} kits."
+    },
+    {
+      "id": "spot",
+      "text": "\"Under the old oaks. Before the week is out.\" There's a white truffle ripe in the truffle orchard."
+    },
+    {
+      "id": "guest",
+      "days": 4,
+      "bonus": 0.25,
+      "text": "\"A famous guest is coming to the lodge.\" Bea pays {pct}% more for everything through day {day}."
+    }
   ],
   "puzzles": {
     "doug": {
-      "rounds": 3, "length": 4, "kinds": 3,
-      "ask": "Doug knocks. Answer each signal with the right care, in order.",
+      "ask": "Leave three things on his doorstep, then ring. What does he like?",
       "signals": [
-        { "id": "mist", "label": "Mist", "knocks": 1, "seen": "1 knock" },
-        { "id": "fan", "label": "Fan", "knocks": 2, "seen": "2 knocks" },
-        { "id": "pick", "label": "Pick", "knocks": 3, "seen": "3 knocks" },
-        { "id": "cut", "label": "Cut out", "knocks": 0, "seen": "a scratch" }
+        {
+          "id": "mist",
+          "label": "Mist",
+          "knocks": 1,
+          "seen": "1 knock"
+        },
+        {
+          "id": "fan",
+          "label": "Fan",
+          "knocks": 2,
+          "seen": "2 knocks"
+        },
+        {
+          "id": "pick",
+          "label": "Pick",
+          "knocks": 3,
+          "seen": "3 knocks"
+        },
+        {
+          "id": "cut",
+          "label": "Cut out",
+          "knocks": 0,
+          "seen": "a scratch"
+        }
       ],
-      "hint": "I'll count the knocks for you, and he'll go slower.",
-      "win": "Doug gives one happy knock. He's never been understood so well."
+      "knockAsk": "One knock is mist, two is air, and a scratch is mold. What did he ask for?",
+      "things": [
+        "log",
+        "stone",
+        "fern"
+      ],
+      "yes": "One happy knock. He likes that one!",
+      "no": "Two knocks. Not to his taste.",
+      "again": "You've tried that one. He never changes his mind.",
+      "ready": "I know what he likes!",
+      "exam": "Six new doorsteps. Which ones will he like? Get all six right.",
+      "wrong": "{n} of 6 right. Test your idea some more, and there will be six new ones.",
+      "tastes": {
+        "wetByLog": "something wet right beside a log",
+        "middleWet": "something wet in the middle",
+        "endsMatch": "the same kind of thing at both ends",
+        "neighboursDiffer": "no two of the same kind side by side",
+        "stoneByFern": "a stone right beside a fern",
+        "oneWetEnd": "one end wet and the other end dry"
+      },
+      "hints": [
+        "Change one thing at a time. If his answer changes too, you've found something that matters.",
+        "It's all about places: the middle, the ends, or who sits beside whom.",
+        "Between us? He likes {taste}."
+      ],
+      "win": "One long, happy string of knocks. Nobody has ever understood him so well."
     },
-    "host": {
-      "ask": "Which mushroom will the Captain take over?",
-      "answer": "cremini",
-      "cards": [
-        { "id": "pearl_oyster", "name": "Pearl oyster", "facts": ["Gills underneath.", "Grows on straw.", "Keeps for days."] },
-        { "id": "lions_mane", "name": "Lion's mane", "facts": ["Shaggy spines.", "Grows on wood.", "Keeps for days."] },
-        { "id": "shaggy_mane", "name": "Shaggy mane", "facts": ["Gills underneath.", "Grows from soil.", "Inky within hours."] },
-        { "id": "shiitake", "name": "Shiitake", "facts": ["Gills underneath.", "Grows on oak logs.", "Keeps for days."] },
-        { "id": "hedgehog", "name": "Hedgehog", "facts": ["Teeth underneath.", "Grows from soil.", "Keeps for days."] },
-        { "id": "cremini", "name": "Cremini", "facts": ["Gills underneath.", "Grows in compost.", "Keeps for days."] }
+    "boat": {
+      "ask": "Load all five crates so his boat sits level. The Captain stays where he is.",
+      "pick": "Tap a crate, then a seat.",
+      "seat": "Now tap a seat for crate {crate}.",
+      "level": "Level! But there's still cargo on the dock.",
+      "off": "All aboard, but she leans {side}.",
+      "bow": "to the bow",
+      "stern": "to the stern",
+      "hints": [
+        "Put one crate on by itself and watch the marker. Then move that same crate to another seat.",
+        "The further from the mast, the harder a crate pulls. A light one at the end can match a heavy one near the middle.",
+        "Crate {crate} goes {seat}. I'm sure of that much."
       ],
-      "hintLeaves": ["shaggy_mane", "cremini"],
-      "hint": "It's one of two. Shaggy mane or cremini.",
-      "win": "The Captain salutes the cremini. The cremini, somehow, salutes back."
+      "seats": [
+        "second from the bow",
+        "just on the Captain's side of the mast",
+        "just past the mast",
+        "second from the stern",
+        "right at the stern"
+      ],
+      "win": "Flat as a plate. The Captain salutes you, then the crates, then himself."
     },
-    "log": {
-      "ask": "Say what his log is like, one thing at a time.",
-      "questions": [
-        { "id": "tree", "ask": "What kind of tree?", "options": [["needles", "Needles"], ["broad", "Broad leaves"]] },
-        { "id": "moss", "ask": "How much moss?", "options": [["none", "No moss"], ["some", "Some moss"], ["deep", "Deep moss"]] },
-        { "id": "damp", "ask": "How wet?", "options": [["dry", "Bone dry"], ["damp", "Damp"], ["soaked", "Soaked"]] }
+    "gears": {
+      "ask": [
+        "Lay the gears so the mill wheel turns his fan the way the gold arrow points.",
+        "Now his fan and his back scratcher, each the way its gold arrow points."
       ],
-      "answer": "oak",
-      "cards": [
-        { "id": "fir", "name": "Fir", "tree": "needles", "moss": "deep", "damp": "damp", "bark": "#6b5340" },
-        { "id": "alder", "name": "Alder", "tree": "broad", "moss": "none", "damp": "dry", "bark": "#a09a8c" },
-        { "id": "maple", "name": "Maple", "tree": "broad", "moss": "deep", "damp": "soaked", "bark": "#7d6a58" },
-        { "id": "cedar", "name": "Cedar", "tree": "needles", "moss": "some", "damp": "dry", "bark": "#8c4f38" },
-        { "id": "oak", "name": "Oak", "tree": "broad", "moss": "deep", "damp": "damp", "bark": "#594a3a" }
+      "open": "Open the water",
+      "left": "Gears left: {n}",
+      "round": "Gearbox {n} of 2",
+      "jam": "Clunk! Something is jammed, and nothing turns.",
+      "fanStill": "The fan isn't moving.",
+      "scratcherStill": "The back scratcher isn't moving.",
+      "fanWrong": "The fan blows the wrong way. Grumpus bristles.",
+      "scratcherWrong": "The scratcher goes the wrong way. Grumpus growls.",
+      "none": "No gears left. Tap one to take it back.",
+      "next": "Grumpus grunts. That might have been a thank you. One more gearbox.",
+      "hints": [
+        "Put down a short row, open the water, and watch which way each gear turns.",
+        "Two gears that touch turn opposite ways, so one gear more or less flips the last one. Three all touching can't turn at all.",
+        "Start with a gear where I've put the gold ring."
       ],
-      "none": "No log here is like that.",
-      "hintLeaves": ["maple", "oak"],
-      "hint": "Oak or maple. Look at how wet they are.",
-      "win": "Grumpus looks the oak log up and down. He grunts. It's the nicest thing he's ever said."
+      "win": "The breeze is just so, and the scratcher finds the spot. Grumpus almost smiles. Don't mention it to him."
     },
-    "sum": {
-      "ask": "Which hour do you pick him, as big as he gets, before he bursts?",
-      "hours": [8, 9, 10, 11, 12, 13, 14, 15],
-      "answer": 12,
-      "early": "Too soon: he still had some growing to do.",
-      "late": "POP! Too late. Puffball everywhere.",
-      "chalk": [[7, 100], [8, 200], [9, 400], [10, 800]],
-      "hint": "I chalked up his first hours. Keep doubling, and remember he bursts the hour AFTER he passes 2 kg.",
-      "win": "Noon on the dot: 3.2 kg of puffball, and not one hour more."
-    },
-    "map": {
-      "ask": "Choose a way at each fork. Your pig comes too.",
-      "junctions": [
-        { "ways": ["A warm draft, like a breath", "A cold draft that lifts your hair", "No draft at all, only dripping"], "answer": 1 },
-        { "scene": "cart", "note": "An old ore cart lies on its side.", "ways": ["Left", "Straight on", "Right"], "answer": 0, "fixed": true },
-        { "ways": ["Lamp oil drips down the wall", "The smell of lamp oil gets stronger", "The smell of lamp oil fades away"], "answer": 2 },
-        { "pig": true, "ways": ["A low crawl", "Old wooden props", "A wet slope"], "answer": 0 },
-        { "pig": true, "ways": ["Glittering dust", "A dusty stair", "A narrow crack"], "answer": 1 }
+    "pop": {
+      "ask": "Clear the room in {n} pops. Tap a puffball to pop it.",
+      "round": "Room {n} of 3",
+      "left": "Pops left",
+      "more": "{n} still standing. Undo, or start over.",
+      "next": "Cleared! Not a puff left. On to the next room.",
+      "hints": [
+        "Watch what one pop does to the neighbours before you plan the next one.",
+        "Look for the ones nobody else will set off, and get their neighbours full first. Full ones blow twice as far.",
+        "Start with the one where I've put the gold ring."
       ],
-      "oily": "{pig} sneezes. Too much lamp oil in the air to smell anything.",
-      "sniff": "Tap Sniff to send {pig} ahead. The harder the sniffing, the better the way.",
-      "twitch": ["One little sniff.", "Sniff, sniff.", "Sniff, sniff, SNIFF!"],
-      "dead": "A dead end. You walk back to the fork.",
-      "hint": "I'd cross one way off at every fork: they're the wrong ones.",
-      "win": "The tunnel opens into a small round nook, soft with moss. Something in the corner is humming."
+      "win": "POP, pop-pop, POP. The room goes quiet. Somewhere, Puffball McGee is applauding."
+    },
+    "marks": {
+      "ask": "Each picture shows what came true. Now read the new fortune. Tap a mark to find it on the other walls.",
+      "title": "A new fortune",
+      "second": "Another one",
+      "when": [
+        "Day",
+        "Night"
+      ],
+      "luck": [
+        "finds",
+        "loses"
+      ],
+      "who": [
+        "Pig",
+        "Miner",
+        "Crow"
+      ],
+      "what": [
+        "lamp",
+        "coin",
+        "mushroom"
+      ],
+      "read": "Read it out",
+      "wrong": "The humming stops. That's not what it says, and here's another.",
+      "next": "The humming gets warmer. She has one more for you.",
+      "hints": [
+        "Pick two walls that share a mark. What do their two pictures share?",
+        "The same mark turned upside down is still the same mark, but it means the opposite.",
+        "This mark, with the gold box, means \"{idea}\"."
+      ],
+      "win": "You read the last word aloud, and a side tunnel hums back. In a small round nook, soft with moss, somebody has been waiting for you."
     }
   }
 }

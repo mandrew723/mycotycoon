@@ -340,18 +340,20 @@ Built: the infusion bench ($800, shows at the cannery once you've had a truffle;
 ## The deep chamber, the five puzzles, and the island (Q-80 part C) · built 23 Dec, ✅ design (Andrew, 22 Dec), 🟡 numbers and words
 Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers).
 - **Opens** when Bea's signature menu is delivered. The mine door then asks: deep chamber or tunnel. Workers can't be placed there.
-- ✅ **How hard (Andrew, 23 Dec):** compelling and slightly difficult, but not hard: just enough to get the player thinking. He'll play Puffball McGee's sum before deciding whether to make it more hands-on.
-- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles are too easy: they feel like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. The five puzzles will be redesigned from a list of 20 ideas (which ones: open, Q-80). This replaces the wait on Puffball McGee's sum.
+- ✅ **How hard (Andrew, 23 Dec):** compelling and slightly difficult, but not hard: just enough to get the player thinking.
+- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles were too easy: they felt like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. From 20 ideas he picked The Doorstep Test, Level the Boat, The Grumpy Gearbox, Chain Pop, and Mossy's Fortunes. Built the same day (v0.60.0). 🟡 how hard each one is.
+- 🟡 **Every game is different:** each game gets its own version of each puzzle, so friends can't pass answers along. Boards come from `src/data/puzzleBoards.json`, made and checked by `tools/make-puzzles.mjs` (each can be solved, has few answers, and has a tempting wrong idea).
+- 🟡 **Clues are evidence, never instructions.** Each is something somebody noticed, true in every game.
 - **Unlocking a mushroom:** find it in the wild, collect its three clues in its own town, then solve its puzzle. The Mycopedia's **Cave air** page lists all five, the clues you have, and where to look for the rest. People who hold a clue are always out 8 AM to 7 PM.
-- **Wrong answers** cost 10 minutes and nothing else. After 3, Wren sends a hint. Your clues can be read from inside the puzzle. Solved once, solved for good.
+- **Wrong answers** cost 10 minutes and nothing else, and trying things out is free. 🟡 Wren gives three hints when asked, 10 minutes each: where to look, how it works, and nearly the answer. Your clues can be read from inside the puzzle. Solved once, solved for good.
 - **Growing:** five shelves for any mix, and Mossy only in her own nook. No mold, misting, or weather. Only Bea buys them.
 
 | Mushroom | Puzzle (answer) | Grows | How it behaves |
 |---|---|---|---|
-| Doorbell Doug | Knock code, 3 rounds of 4 (1 knock mist, 2 fan, 3 pick, scratch cut out) | 10 days, 300 g, $60 per 100 g | Knocks on days 3, 6, and 9 and waits 2 days for the right answer; a missed knock costs quality. Once you've grown one, he tells you each morning which bags need care. |
-| Captain Pinchworth | Which mushroom he takes over (cremini) | 12 days, 500 g, $50 | Needs a cremini tray: one cremini kit, or $40 for a tray. |
-| Grumpus | Pick his log (oak: broad leaves, deep moss, damp) | 14 days, 400 g, $70 | Every peek costs 15%, down to 40%. |
-| Puffball McGee | Pick him just before he bursts (12 noon, 3.2 kg) | 10 days, up to 3.2 kg, $12 | The morning he's ready he starts at 100 g and doubles every hour from a random hour (7 to 10 AM). Too late and he bursts, then regrows in 5 days. |
-| Old Mother Mossy | The old mine map, 5 forks, with your pig (cold draft, left at the ore cart, where the lamp oil smell ends, then the pig's nose) | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
+| Doorbell Doug | **The Doorstep Test:** put three things on his step and he knocks once (likes) or twice. Work out his secret taste, then sort six new steps correctly in one go. | 10 days, 300 g, $60 per 100 g | Knocks on days 3, 6, and 9 and waits 2 days for the right answer; a missed knock costs quality. Once you've grown one, he tells you each morning which bags need care. |
+| Captain Pinchworth | **Level the Boat:** load five crates of unknown weight until the boat sits flat. Distance from the mast counts as much as weight. | 12 days, 500 g, $50 | Needs a cremini tray: one cremini kit, or $40 for a tray. |
+| Grumpus | **The Grumpy Gearbox:** two boards. Lay a limited number of gears so his fan, and then his back scratcher too, turn the right way. | 14 days, 400 g, $70 | Every peek costs 15%, down to 40%. |
+| Puffball McGee | **Chain Pop:** three rooms. Clear each in 2 or 3 pops by planning the chain. Full puffballs blow twice as far, so the order matters. | 10 days, up to 3.2 kg, $12 | The morning he's ready he starts at 100 g and doubles every hour from a random hour (7 to 10 AM). Too late and he bursts, then regrows in 5 days. |
+| Old Mother Mossy | **Mossy's Fortunes:** work out her marks from six old fortunes and their pictures, then read two new ones. A mark upside down means the opposite. | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
 
 - **The island:** the fifth different one you pick makes the fog lift. A card says so, and an island shows on the travel map. Sailing there is Q-81.
