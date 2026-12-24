@@ -53,9 +53,10 @@
       "golden_oyster": {
         "max": 600,
         "perDay": 200
-      }
+      },
+      "pink_oyster": { "max": 500, "perDay": 250 }
     },
-    "saltmere": { "enoki": { "max": 400, "perDay": 150 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
+    "saltmere": { "pink_oyster": { "max": 1200, "perDay": 600, "needs": "buyers" }, "enoki": { "max": 400, "perDay": 150 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
       "pearl_oyster": {
         "max": 1200,
         "perDay": 400
@@ -93,7 +94,7 @@
         "perDay": 200
       }
     },
-    "fernhollow": { "enoki": { "max": 500, "perDay": 180 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
+    "fernhollow": { "pink_oyster": { "max": 800, "perDay": 400, "needs": "buyers" }, "enoki": { "max": 500, "perDay": 180 }, "nameko": { "max": 400, "perDay": 150 }, "oregon_white_truffle": { "max": 150, "perDay": 60 }, "oregon_black_truffle": { "max": 150, "perDay": 60 }, "black_truffle": { "max": 150, "perDay": 60 }, 
       "pearl_oyster": {
         "max": 900,
         "perDay": 300

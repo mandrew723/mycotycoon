@@ -2,11 +2,11 @@
 // All numbers live in src/data/economy.json.
 import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies } from './growLogic';
 import { findConfig, speciesName } from './forage';
-import { hoursLeft } from './melt';
+import { fresh, hoursLeft, melts } from './melt';
 import { activeOrder, countsForOrder } from './orders';
 import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
-import { recordSale } from './stats';
+import { recordFresh, recordSale } from './stats';
 import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
 import { addStanding } from './coopRank';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
@@ -107,6 +107,7 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   s.totalEarned += value;
   s.basket = keep;
   recordSale(s, value);
+  countFresh(s, sell);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const held = kept ? ` (You keep ${kept} g back for orders.)` : '';
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
@@ -136,7 +137,7 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
  */
 export function storeItems(s: GameState): ShopItem[] {
   const have = roomsOwned(s);
-  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && (i.kind !== 'feed' || feedOnSale(s)) && !(i.hideWhenOwned && s.owned.includes(i.id))
+  const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && (i.kind !== 'feed' || feedOnSale(s)) && !(i.hideUntilRequired && missingRequirement(s, i)) && !(i.hideWhenOwned && s.owned.includes(i.id))
     // An automation add-on only shows once you own both the gear and the space it fits it to
     && !(i.addOnFor && (!have.includes(i.addOnFor) || !s.owned.includes(i.requires ?? ''))));
   // The Pocket field guide leads the list until it's bought, then leaves the shop (Andrew, 20 Dec)
@@ -307,7 +308,14 @@ export interface SellGroup {
 }
 
 // The wholesale grocer packs crates from every grade of a mushroom together (otherwise 1.5 kg of A and 1 kg of B never add up to a crate)
-const groupKey = (l: BasketLot, m?: MarketId) => `${l.speciesId}:${m === 'hollisbend' ? '*' : l.grade}:${(l.priceFactor ?? 1) > 1}`;
+const groupKey = (l: BasketLot, m?: MarketId) => `${l.speciesId}:${m === 'hollisbend' ? '*' : l.grade}:${(l.priceFactor ?? 1) > 1}:${faded(l)}`;
+/** Yesterday's pink oysters: worth far less, so they're never mixed in with today's. */
+const faded = (l: BasketLot) => !!melts(l.speciesId)?.fades && (l.priceFactor ?? 1) < 1;
+
+/** Counts what was sold on the day it was picked, for the lab's goals. */
+function countFresh(s: GameState, lots: BasketLot[]) {
+  for (const l of lots) if (melts(l.speciesId)?.fades && fresh(s, l)) recordFresh(s, l.speciesId, l.grams);
+}
 
 /** What you can sell right now, grouped by mushroom and grade. */
 export function sellGroups(s: GameState, m?: MarketId, holdForOrders = false): SellGroup[] {
@@ -320,7 +328,7 @@ export function sellGroups(s: GameState, m?: MarketId, holdForOrders = false): S
     if (m === 'hollisbend' && lot.wild) continue; // the wholesale grocer only buys what you grew (food safety)
     const key = groupKey(lot, m);
     const extra = (lot.priceFactor ?? 1) > 1;
-    const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : ''), grams: 0, lots: [] };
+    const g = groups.get(key) ?? { key, speciesId: lot.speciesId, grade: lot.grade, name: speciesName(lot.speciesId) + (extra ? ' (extra blue)' : faded(lot) ? ' (faded)' : ''), grams: 0, lots: [] };
     g.grams += lot.grams;
     g.lots.push(lot);
     const left = hoursLeft(s, lot);
@@ -405,6 +413,7 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
   s.money += value;
   s.totalEarned += value;
   recordSale(s, value);
+  countFresh(s, lots);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
   const msg = first

@@ -125,6 +125,7 @@ export interface ShopItem {
   addsSpots?: number; // shelf spots a 'slot' item adds
   alsoRooms?: string[]; // a 'slot' item that opens more than one rack adds 'addsSpots' to each of these too (the mine gallery)
   requires?: string; // id of an item you must own before you can buy this one
+  hideUntilRequired?: boolean; // stays off the shelf until then, instead of showing as locked (crops from the lab)
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
   addOnFor?: string; // set by the game on those add-ons: the space (room id) it fits the gear to
@@ -239,9 +240,20 @@ export interface GameState {
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
+  lab?: Record<string, LabProject>; // the mushroom lab's projects, by species (src/game/lab.ts)
   island?: IslandState; // Hush Island, once you've rowed out there (src/game/island.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   log: LogEntry[]; // newest first
+}
+
+/** One of Wren's projects: a new mushroom from the island on its way to being a crop. */
+export interface LabProject {
+  readyDay?: number; // the morning the study is (or was) finished
+  buyers?: boolean; // you've paid to launch it: Saltmere and the co-op buy it
+  plateDue?: number; // the day Tess's next plate is due
+  plateFrom?: number; // the first day she takes it (one plate a week, however much you grow)
+  plates?: number; // plates delivered
+  fresh?: number; // grams sold on the day they were picked
 }
 
 /** A mushroom growing in the island's ground. Squares are numbered along the rows of the map in island.json. */
@@ -283,6 +295,8 @@ export interface IslandState {
   seen: string[]; // notes already shown ('arrive', 'camp')
   away: number; // nights since you last left the mainland
   crateDay: number; // the last day the supply boat came
+  home?: string[]; // starters you've learned to grow in the lab at home, so you can plant them here too
+  broughtDay?: number; // the mainland day you last rowed those over
   load?: Record<string, number>; // the mix of starters you asked the supply boat for
   nightsTaken?: number; // how many nights it took to wake the whole shore
 }

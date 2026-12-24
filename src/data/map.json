@@ -267,7 +267,21 @@
    "y": 34,
    "w": 2,
    "h": 2,
-   "label": "A cottage"
+   "label": "A cottage",
+   "show": "nolab"
+  },
+  {
+   "id": "lab",
+   "sprite": "map-lab",
+   "x": 29,
+   "y": 34,
+   "w": 2,
+   "h": 2,
+   "door": [29, 36],
+   "action": "lab",
+   "label": "The mushroom lab",
+   "prompt": "Go into the lab",
+   "show": "lab"
   },
   {
    "id": "jobs",

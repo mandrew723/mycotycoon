@@ -22,6 +22,7 @@ export const SPECIES_SHEET: Record<string, string> = {
   pioppino: 'pioppino-stages',
   cremini: 'cremini-stages',
   golden_oyster: 'golden-oyster-stages',
+  pink_oyster: 'pink-oyster-stages',
   chestnut: 'chestnut-stages',
   enoki: 'enoki-stages',
   nameko: 'nameko-stages',
@@ -34,7 +35,7 @@ const LIFT: Record<string, number[]> = { enoki: [0, 6, 10, 10], nameko: [0, 4, 1
 /** Every sheet the bags need: name, frame width, frame height. */
 export const PIXEL_SHEETS: [string, number, number][] = [
   ['grow-bags', 54, 60], ['pearl-oyster-stages', 60, 60], ['blue-oyster-stages', 60, 60], ['lions-mane-stages', 60, 60], ['mold', 36, 36],
-  ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60], ['chestnut-stages', 60, 60],
+  ['grow-logs', 54, 60], ['shiitake-stages', 60, 60], ['pioppino-stages', 60, 60], ['grow-trays', 54, 60], ['cremini-stages', 60, 60], ['golden-oyster-stages', 60, 60], ['pink-oyster-stages', 60, 60], ['chestnut-stages', 60, 60],
   ['grow-bottles', 54, 60], ['enoki-stages', 60, 60], ['nameko-stages', 60, 60],
 ];
 

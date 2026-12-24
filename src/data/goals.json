@@ -117,6 +117,7 @@
     { "id": "earned_100k", "name": "Mushroom mogul", "about": "Earned $100,000 in all.", "when": { "earned": 100000 } },
     { "id": "contracts", "name": "Gus's favourite", "about": "Delivered 5 grocer contracts in a row on time.", "when": { "contractStreak": 5 } },
     { "id": "town_level", "name": "Town builder", "about": "Helped a town grow to level 5.", "when": { "townLevel": 5 } },
+    { "id": "tickled_pink", "name": "Tickled pink", "about": "Sold 5 kg of pink oysters on the day you picked them.", "when": { "pinkFresh": 5000 }, "hidden": true },
     { "id": "master_forager", "name": "Master forager", "about": "Wren confirmed every wild mushroom. A Field guide goal reward.", "when": { "goal": "fieldguide" } }
   ]
 }

@@ -47,6 +47,12 @@ const SCREENS = {
   islandMorning: isle('say(["The Hush took 3. 11 squares came alive.", I.W("uprooted", { name: "king oyster" }), I.W("grew", { name: "pink oyster", stage: 2, need: 5 }), I.W("crate", { list: "2 pearl oyster, 1 wine cap, and 1 shaggy mane" })].join("\\n"))', 'islandFind'),
   islandEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { of: 6, ...I.ISLE.effort }), 17)'),
   islandCamp: isle('openCamp()', 'islandDone'), islandBoat: isle('openBoat()', 'islandDone'), islandBoatSmall: isle('openBoat()', 'islandNoFarm'),
+  islandLessons1: isle('note(I.ISLE.lessons[0].title, I.ISLE.lessons[0].text, 18)'), islandLessons2: isle('note(I.ISLE.lessons[1].title, I.ISLE.lessons[1].text, 18)'),
+  islandLessons3: isle('note(I.ISLE.lessons[2].title, I.ISLE.lessons[2].text, 18)'), islandLessons4: isle('note(I.ISLE.lessons[3].title, I.ISLE.lessons[3].text, 18)'),
+  islandFirstDay: isle('choose("wine_cap")', 'islandNew'), islandGoal: isle('showGoal()', 'islandFind'), islandPink: isle('choose("pink_oyster")', 'islandPink'),
+  // The mushroom lab, at each step, and Tess's pink plate beside her chestnuts
+  labStudy: { ...menu('openLab()'), set: 'lab0' }, labLearn: { ...menu('openLab()'), set: 'lab1' }, labBuyers: { ...menu('openLab()'), set: 'lab2' }, labDone: { ...menu('openLab()'), set: 'lab3' },
+  labCafe: { ...menu('openCafe()'), set: 'lab3' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
   islandDock: { ...menu('openBoat()'), set: 'islandDone' },
 };
 
@@ -149,7 +155,16 @@ function inspect(calmBanner) {
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
         if (sc.set?.startsWith('lodge') || sc.set === 'booked') s.basket.push(...['oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 300, grade: 'A', wild: true })));
         const I = await import('/src/game/island.ts');
-        if (sc.set?.startsWith('island')) { I.arrive(s); s.island.seen = ['arrive']; }
+        if (sc.set?.startsWith('island')) { I.arrive(s); s.island.seen = ['arrive', ...(sc.set === 'islandNew' ? ['goal'] : I.ISLE.lessons.map((l) => l.id))]; }
+        if (sc.set === 'islandPink') { s.island.home = ['pink_oyster']; s.island.starters.pink_oyster = 3; }
+        if (sc.set?.startsWith('lab')) {
+          const n = Number(sc.set.slice(3));
+          I.skipAhead(s, ['west'], ['pink_oyster', ...(n ? ['king_oyster'] : [])]);
+          s.money = n ? 5000 : 200;
+          if (n) s.lab = { pink_oyster: { readyDay: s.day, ...(n > 2 ? { buyers: true, plateDue: s.day + 5, plates: 2, fresh: 2300 } : {}) } };
+          if (n > 1) { s.owned.push('guide_pink_oyster'); s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' }; }
+          if (n > 2) s.basket.push({ day: s.day, speciesId: 'pink_oyster', grams: 700, grade: 'A' }, { day: s.day - 1, speciesId: 'pink_oyster', grams: 300, grade: 'A', priceFactor: 0.35 });
+        }
         if (sc.set === 'islandFind') {
           const logs = [];
           for (let q = 0; q < I.COLS * I.ROWS; q++) if (I.xy(q)[0] > 15 && (I.ground(s.island, q) === 'l' || I.ground(s.island, q) === 'o')) { s.island.live.push(q); if (I.ground(s.island, q) === 'o') logs.push(q); }

@@ -6,7 +6,7 @@ import data from '../data/island.json';
 import type { GameState, IslandFind, IslandPatch, IslandState } from './types';
 
 export type StarterId = keyof typeof data.starters;
-export interface StarterConfig { name: string; short: string; eats: string; food: string; steps: number; range: number; meal: number; most: number; glow: string; feeders?: string[] }
+export interface StarterConfig { name: string; short: string; eats: string; food: string; steps: number; range: number; meal: number; most: number; glow: string; feeders?: string[]; home?: boolean } // home: only once you've learned to grow it in the lab
 export interface Knot { id: string; name: string; at: number[]; sides: number; title: string; page: string }
 
 /** A new mushroom found here: the ground it likes, and what it asks for at each stage ('water' or a starter's id). */
@@ -16,6 +16,8 @@ export const ISLE = data;
 export const FINDS: FindConfig[] = data.finds;
 export const STARTERS = data.starters as Record<StarterId, StarterConfig>;
 export const STARTER_IDS = Object.keys(STARTERS) as StarterId[];
+/** The mushrooms you can plant now: the island's own three, and any the lab has taught you to grow. */
+export const kinds = (isle: IslandState | undefined) => STARTER_IDS.filter((id) => !STARTERS[id].home || isle?.home?.includes(id));
 export const KNOTS: Knot[] = data.knots;
 export const COLS = data.rows[0].length;
 export const ROWS = data.rows.length;
@@ -53,8 +55,17 @@ export function arrive(s: GameState): IslandState {
     live: [...HOME], safe: [...HOME], stones: [], ground: {}, effort: data.effort.perDay, wokeDay: 1, watered: [],
     patches: [], fruit: [], woken: [], seen: [], away: 0, crateDay: 1,
   };
-  s.island.here = true;
-  return s.island;
+  const isle = s.island;
+  isle.here = true;
+  // Games from before the lessons already know their way around
+  if (isle.day > 1 && !isle.seen.includes('goal')) isle.seen.push(...data.lessons.map((l) => l.id));
+  // Mushrooms the lab taught you to grow come over in the boat, once for each day at home
+  for (const id of STARTER_IDS) if (STARTERS[id].home && s.journal[id]?.bestGrade === 'A' && !isle.home?.includes(id)) (isle.home ??= []).push(id);
+  if (isle.home?.length && isle.broughtDay !== s.day) {
+    for (const id of isle.home) isle.starters[id] = Math.max(isle.starters[id] ?? 0, data.bringOver);
+    isle.broughtDay = s.day;
+  }
+  return isle;
 }
 
 export const count = (isle: IslandState, id: StarterId) => isle.starters[id] ?? 0;
@@ -75,7 +86,7 @@ function taken(isle: IslandState): Set<number> {
 export function plantSpots(isle: IslandState, id: StarterId): number[] {
   const live = new Set(isle.live), held = taken(isle);
   const out = new Set<number>();
-  for (const l of live) for (const n of beside(l)) if (!held.has(n) && ground(isle, n) === STARTERS[id].eats) out.add(n);
+  for (const l of live) for (const n of beside(l)) if (!held.has(n) && STARTERS[id].eats.includes(ground(isle, n))) out.add(n);
   return [...out];
 }
 
@@ -85,7 +96,7 @@ function nextRing(isle: IslandState, p: { id: string; squares: number[]; far: nu
   const ring = new Map<number, number>();
   p.squares.forEach((sq, k) => {
     if (p.far[k] >= cfg.range) return;
-    for (const n of beside(sq)) if (!held.has(n) && ground(isle, n) === cfg.eats) ring.set(n, Math.min(ring.get(n) ?? Infinity, p.far[k] + 1));
+    for (const n of beside(sq)) if (!held.has(n) && cfg.eats.includes(ground(isle, n))) ring.set(n, Math.min(ring.get(n) ?? Infinity, p.far[k] + 1));
   });
   return ring;
 }
@@ -214,7 +225,29 @@ const countTouching = (k: Knot, reach: Map<number, number>) => new Set(knotSquar
 export const touching = (isle: IslandState, k: Knot) => countTouching(k, joined(isle, new Set(isle.live)));
 
 /** How many squares the Hush can take on a night: it swells night by night, ebbs, and starts over. Waking a knot starts it from the bottom. */
-export const hushOn = (isle: IslandState, day: number) => data.hush.tide[(day - isle.wokeDay) % data.hush.tide.length];
+export function hushOn(isle: IslandState, day: number): number {
+  // The first days are quiet, while you find your feet
+  const from = isle.woken.length ? isle.wokeDay : 1 + data.hush.quietDays;
+  return day < from ? 0 : data.hush.tide[(day - from) % data.hush.tide.length];
+}
+
+// ---------- Learning the island ----------
+
+export const taught = (isle: IslandState, lesson: string) => isle.seen.includes(lesson);
+/** The next thing to explain, one a day. Work by hand comes early if you've already been given a new mushroom to settle. */
+export const lessonDue = (isle: IslandState) => data.lessons.find((l) => !taught(isle, l.id) && (isle.day >= l.day || (l.id === 'hands' && !!isle.finds?.length)));
+/** The knot nearest your green ground that's still asleep: the one to go for next. */
+export function nextKnot(isle: IslandState): Knot | undefined {
+  const far = (k: Knot) => Math.min(...isle.live.map((i) => { const [x, y] = xy(i); return Math.abs(x - k.at[0]) + Math.abs(y - k.at[1]); }));
+  return KNOTS.filter((k) => !isle.woken.includes(k.id)).sort((a, b) => far(a) - far(b))[0];
+}
+/** A good first square: the one whose patch gets closest to that knot. */
+export function bestSpot(isle: IslandState, id: StarterId): number | undefined {
+  const k = nextKnot(isle);
+  if (!k) return undefined;
+  const reach = (i: number) => { const pv = preview(isle, id, i); return Math.min(...[...pv.tonight, ...pv.later].map((q) => { const [x, y] = xy(q); return Math.abs(x - k.at[0]) + Math.abs(y - k.at[1]); })); };
+  return plantSpots(isle, id).map((i) => ({ i, d: reach(i) })).sort((a, b) => a.d - b.d)[0]?.i;
+}
 
 /**
  * Exactly which squares the Hush takes tonight: living ground with grey on two or more sides, the thinnest and
@@ -247,7 +280,7 @@ export function hushTonight(isle: IslandState): number[] {
 export interface Night { waves: { id: StarterId; squares: number[] }[][]; grown: number; woken: Knot[]; boat?: Partial<Record<StarterId, number>>; rain: boolean; done: boolean; taken: number[]; lostFruit: number; found?: IslandFind; uprooted?: IslandFind; growing: { find: IslandFind; grew: boolean }[] }
 
 /** The starters your farm can send: those whose feeders fill enough packs in your mainland racks. */
-export const onOffer = (s: GameState): StarterId[] => STARTER_IDS.filter((id) =>
+export const onOffer = (s: GameState): StarterId[] => kinds(s.island).filter((id) =>
   s.grows.filter((g) => g && g.stage !== 'spent' && g.stage !== 'lost' && (STARTERS[id].feeders ?? []).includes(g.speciesId)).length >= data.supplyBoat.packsToOffer);
 
 /**
@@ -348,7 +381,7 @@ export function rest(s: GameState): Night {
     for (let y = k.at[1] - r; y <= k.at[1] + 1 + r; y++) for (let x = k.at[0] - r; x <= k.at[0] + 1 + r; x++) {
       if (x >= 0 && y >= 0 && x < COLS && y < ROWS && 'lh'.includes(ground(isle, at(x, y)))) { live.add(at(x, y)); held.add(at(x, y)); }
     }
-    for (const id of STARTER_IDS) isle.starters[id] = count(isle, id) + data.waking.starters;
+    for (const id of kinds(isle)) isle.starters[id] = count(isle, id) + data.waking.starters;
   }
 
   // A patch with nowhere left to go puts up its mushroom, if it ate well enough
@@ -375,7 +408,7 @@ export function rest(s: GameState): Night {
   let boat: Night['boat'];
   if (isle.day - isle.crateDay >= data.supplyBoat.everyDays) {
     boat = supplies(s);
-    for (const id of STARTER_IDS) {
+    for (const id of kinds(isle)) {
       // A long time without waking a knot: your workers send extra, so a bad run can always be turned round
       if (isle.day - isle.wokeDay >= data.supplyBoat.lateNights) boat[id] = Math.max(boat[id] ?? 0, data.supplyBoat.lateStarters);
       if (!boat[id] && !count(isle, id) && !isle.patches.some((p) => p.id === id) && !isle.fruit.some((f) => f.id === id)) boat[id] = 1;
@@ -386,6 +419,25 @@ export function rest(s: GameState): Night {
   const done = woken.length > 0 && allAwake(isle);
   if (done) isle.nightsTaken = isle.day - 1;
   return { waves, grown: live.size - before, woken, boat, rain, done, taken: gone, lostFruit, found, uprooted, growing };
+}
+
+/** For test starts: back home from the island, with these knots awake (the ground between turned green) and these finds carried home. */
+export function skipAhead(s: GameState, woken: string[], home: string[]) {
+  const isle = arrive(s);
+  for (const id of woken) {
+    const k = KNOTS.find((q) => q.id === id)!;
+    const from = new Map(isle.live.map((i) => [i, -1]));
+    const goal = new Set(knotSquares(k).flatMap(beside)), queue = [...isle.live], live = new Set(isle.live);
+    for (const i of queue) {
+      if (goal.has(i)) { for (let q = i; q >= 0; q = from.get(q)!) for (const n of [q, ...beside(q)]) if (DEAD.includes(ground(isle, n))) live.add(n); break; }
+      for (const n of beside(i)) if (!from.has(n) && DEAD.includes(ground(isle, n))) { from.set(n, i); queue.push(n); }
+    }
+    isle.live = [...live];
+    isle.safe = [...live];
+    isle.woken.push(id);
+  }
+  isle.finds = home.map((id) => ({ id, stage: data.finding.stages, need: data.finding.stages, picked: true, home: true }));
+  Object.assign(isle, { here: false, day: 9, wokeDay: 9, crateDay: 8, seen: ['arrive', ...data.lessons.map((l) => l.id)] });
 }
 
 /** How well you did: the best badge whose nights you kept within. */

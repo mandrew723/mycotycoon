@@ -7,7 +7,8 @@
   "species": [
     "pearl_oyster",
     "blue_oyster",
-    "golden_oyster"
+    "golden_oyster",
+    "pink_oyster"
   ],
   "moldFactor": 1.5,
   "farmer": {

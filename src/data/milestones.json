@@ -424,6 +424,9 @@
       "gotIt": true
     },
     { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
+    { "id": "lab_open", "name": "Wren's mushroom lab", "text": "Wren met you at the dock, and couldn't believe her eyes. She's turned the empty cottage by the dock into a mushroom lab. The pink oyster is waiting for you there: find out how to grow it at home.", "point": "lab", "gotIt": true },
+    { "id": "lab_learn", "name": "Wren has news", "text": "Wren has worked out the pink oyster. Go to the lab for her growing notes and your first kits.", "point": "lab", "gotIt": true },
+    { "id": "lab_grown", "name": "A crop nobody else has", "text": "You grew the first pink oyster on the mainland! Sell it the day you pick it. Wren can find you buyers now. And next time you row to Hush Island, you'll bring pink starters: they eat both leaves and logs.", "point": "lab", "gotIt": true },
     {
       "id": "audit_soon",
       "name": "An auditor is coming",
