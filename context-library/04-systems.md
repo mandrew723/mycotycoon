@@ -75,13 +75,13 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 **First gear, built for playtesting (game v0.8.0, live: merged 2 Dec).** Prices in `src/data/economy.json` (🟡 guesses):
   - **Humidifier, $40:** keeps humidity at least 10 points above the bottom of the good range, so no misting needed.
   - **Timer fan, $30:** keeps fresh air at least 15 points above the bottom of the good range; each run dries the air 4%.
-  - **Shelving rack, $40 (was $60, v0.56.0):** +2 spots (4 in total). Needs the second shelf spot first.
+  - **Shelving rack, $40 (was $60, v0.62.0):** +2 spots (4 in total). Needs the second shelf spot first.
 - 🟡 **Build order:** shelf rack + humidifier + timer fan first, then foraging walk and journal, then locked species cards + blue oyster + Marge's order, then the grow tent tier, then the old shed.
 - 🟡 **Built 14 Dec for playtesting (PRs #10, #11, #12; merge in that order).** All prices are guesses, in `src/data/economy.json` and `src/data/rooms.json`.
   - **New species unlock with money:** a one-time **growing guide** at the store teaches each new mushroom and makes its kits available. Blue oyster guide $15 (kits $12). Lion's mane guide $30, after the humidifier (kits $25). Locked kits show a 🔒 and what they need; the journal lists every growable species with its lock.
   - **Blue oyster:** likes it wetter and airier than pearl. Picked on a cool day (60°F or less), caps come out extra blue and sell for 25% more.
   - **Lion's mane:** wants very damp air but bruises when misted by hand (each mist costs 4 quality), so the humidifier does the work. Needs little fresh air. Slow (about 18 days, two flushes), $16 per 100 g.
-  - **Grow tent (tier 3), $100 (was $150, v0.56.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
+  - **Grow tent (tier 3), $100 (was $150, v0.62.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
@@ -89,7 +89,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 ✅ Decided (Andrew, 19 Dec, Q-61): "If the towns grow with more sales in the markets, we need a few extra expansions for every grow room. And the cannery needs a few more too." Built as `build-brief-expansions.md`.
 - **The rule:** an expansion can only be bought once the town its building is in has reached a set town level (`townLevel` on the shop item in `economy.json`; towns come from `rooms.json`; the cannery is in Port Bellows). A locked item reads "Needs Saltmere town level 3 (you're level 2)". Things you already own stay owned. So when a town grows and its market takes 25% more, you can add a rack to supply it.
 - **Home (Port Bellows):** kitchen shelf $120 (4 kits, a new "Kitchen" tab, level 2), second grow tent $300 (level 2), old shed lean-to $600 (level 2), shed loft rack $700 (level 3), back room $800 (level 4). The shed has five levels in all.
-- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $800 (3), $900 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $2,000 (town level 3), level 7 the hay barn $2,500 (level 4). Level 5 is $1,900. (Last racks cut to about half, v0.55.0, Q-83.)
+- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $800 (3), $900 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $2,000 (town level 3), level 7 the hay barn $2,500 (level 4). Level 5 is $1,900. (Last racks cut to about half, v0.61.0, Q-83.)
 - Each new rack needs the one before it. Every building screen shows "level N of M". Gear that says it covers every rack (humidifiers, fans, climate systems, air filters, misting lines, scrubbers), the species room lists and staff places all include the new racks. Bigger rooms spread mold more widely, so risk grows with reward.
 - The kitchen shelf is its own space (not extra spots on the cabin shelf) so the picture and the bag layout stay simple. The cabin humidifier and fan cover it.
 - Home can now show up to nine place buttons stacked down the left edge of the grow screen (cabin, kitchen, tent, tent 2, shed 1 to 5).
@@ -245,6 +245,14 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 
 ## 4.8 Saving, settings, accessibility 🟡
 Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
+
+### 4.8b Feedback from testers ✅ (Andrew, 24 Dec 2026, Q-85; game v0.60.0, 🟡 details)
+- ✅ A small beetle in the top bar, just left of the weather (moved there from the right side, Andrew, 24 Dec), easy to avoid but visible enough to notice. On the home screen it sits in the top right corner. ✅ It stays on top of every menu, so what's on the menu can be reported too; on tall menus it moves a little right, clear of the title and tabs. It opens one form with four choices: bug, question, comment, or suggestion.
+- ✅ Questions, comments, and suggestions carry one picture of the screen they were sent from (Andrew, 24 Dec).
+- ✅ A bug carries the last 30 seconds of play. 🟡 That's small pictures (up to two a second, fewer on slow phones), not a video: video recording is unreliable on iPhones, works the phone hard the whole time, and Claude reads pictures but can't watch video. It also carries recent taps and keys, error messages, the saved game from just before and now, the version, and the device. The form says so, and shows the pictures.
+- ✅ It goes to a private inbox: the private `mycotycoon-feedback` repo on Andrew's GitHub, through a small free Google script (set-up in `tools/feedback/README.md`). 🟡 Limits: 100 a day, 20 in 10 minutes. The script's address is in `src/data/feedback.json` (Andrew set it up on 24 Dec); if sending fails, the form offers to save a file instead.
+- 🟡 The clock stops while the form is open. The Menu has a Send feedback button too. After an error the beetle glows red, and it works even if the game has frozen. On a phone held sideways, typing gives the whole space above the keyboard to the words.
+- For Claude: `node tools/feedback/read.cjs <file>` turns a report into a summary, picture sheets, and saves to replay.
 
 ## 4.9 Time ✅
 - A clock ticks during the day (updated after playtesting, 1 Dec). Sleeping ends the day.
