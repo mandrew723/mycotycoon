@@ -91,3 +91,6 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-bottles.png | 324x60 | 6 frames of 54x60, same order as grow-bags | mine bottles (art #104) |
 | enoki-stages.png / nameko-stages.png | 240x60 | 4 frames of 60x60: pins, babies, ready, too late | on mine bottles (art #105) |
 | mush-enoki / -nameko / -porcini / -morel / -false-morel / -captain-pinchworth / -old-mother-mossy.png | 48x48 | | catalog, market (art #106, #107) |
+| cave-chamber.png | 480x270 | ledge tops at y=170, middles at x=49, 123, 197, 271, 345; tunnel mouth at x=430 | the deep chamber (art #110) |
+| doorbell-doug / captain-pinchworth / grumpus / puffball-mcgee / old-mother-mossy -stages.png | 180x60 | 3 frames of 60x60: tiny, half grown, full size and awake | growing in the deep chamber (art #111) |
+| product-oil.png | 48x48 | | truffle oil at the cannery and lodge (art #109) |
