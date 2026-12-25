@@ -34,14 +34,14 @@
 
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
-| **Doorbell Doug** | Original (was Knock-Knoki) | Enoki | 1 / 1 / 1 | A tutorial helper. Knocks on its tub when it needs something (water, air, harvest). Grows at room temperature, unlike its fussy parent. *"Who's there? Lunch."* |
-| **Puffball McGee** (🟡 found wild in Hollis Bend meadows, v0.43: journal piece only, none of its behaviour yet) | Original | Giant puffball | 2 / ✕ / 1 | Doubles in size every in-game hour. Wait too long and it pops, covering the area in spores (and new puffballs next week). *"Bigger. Bigger. BIGGER. Pop."* |
+| **Doorbell Doug** (✅ grown in the deep chamber, v0.57; see 04-systems) | Original (was Knock-Knoki) | Enoki | 1 / 1 / 1 | A tutorial helper. Knocks on its tub when it needs something (water, air, harvest). Grows at room temperature, unlike its fussy parent. *"Who's there? Lunch."* |
+| **Puffball McGee** (✅ grown in the deep chamber, v0.57; see 04-systems) | Original | Giant puffball | 2 / ✕ / 1 | Doubles in size every in-game hour. Wait too long and it pops, covering the area in spores (and new puffballs next week). *"Bigger. Bigger. BIGGER. Pop."* |
 
 ## 🟢 Uncommon
 
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
-| **Grumpus** (🟡 found wild around Fernhollow's mill, v0.43: journal piece only, none of its behaviour yet) | Original (was Lion's Meh) | Lion's mane | 3 / 2 / 2 | A cranky cousin. Yields less every time you check on it, more if you leave it alone. Rewards idle play. *"Do you mind?"* |
+| **Grumpus** (✅ grown in the deep chamber, v0.57; see 04-systems) | Original (was Lion's Meh) | Lion's mane | 3 / 2 / 2 | A cranky cousin. Yields less every time you check on it, more if you leave it alone. Rewards idle play. *"Do you mind?"* |
 | **Trailboots Tilly** | Original (was Shiitake-a-Hike) | Shiitake | 3 / 3 / 2 | Found on fallen logs along hiking trails (unlike its parent, it does grow wild). Only grows on logs you carried home from a hike yourself. Longer hikes = better logs. Ties foraging to growing. *"Earned, not bought."* |
 
 ## 🔵 Rare
@@ -49,7 +49,7 @@
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
 | **Sir Bramblecap** | Original (was Sir Mushalot) | King oyster | 4 / 3 / 3 | Wears its cap like a helmet. Shields its batch from mold. Pair it with fragile species. *"For honor! And texture!"* |
-| **Captain Pinchworth** | Original (was Lobster Thermidork) | Lobster mushroom | 3 / ✕ / 4 | Like its real parent, it takes over other mushrooms. Each one it converts doubles in value, but you lose the original. Risky, juicy choice. *"Pinch, pinch."* |
+| **Captain Pinchworth** (✅ grown in the deep chamber, v0.57; see 04-systems) | Original (was Lobster Thermidork) | Lobster mushroom | 3 / ✕ / 4 | Like its real parent, it takes over other mushrooms. Each one it converts doubles in value, but you lose the original. Risky, juicy choice. *"Pinch, pinch."* |
 
 ## 🟣 Epic
 
@@ -62,7 +62,7 @@
 
 | Name | Style | Parent | F / G / S | Twist (the hook) |
 |---|---|---|---|---|
-| **Old Mother Mossy** | Original (was Spore-acle) | Morel | 5 / ✕ / 5 | A rumored mushroom that tells your fortune: finding it triggers a special event (a rare culture, a secret spot, a famous buyer). *"It knew you'd come."* |
+| **Old Mother Mossy** (✅ grown in the deep chamber, v0.57; see 04-systems) | Original (was Spore-acle) | Morel | 5 / ✕ / 5 | A rumored mushroom that tells your fortune: finding it triggers a special event (a rare culture, a secret spot, a famous buyer). *"It knew you'd come."* |
 | **The Humongous Fungus** | Real nickname | Honey fungus (real, see note) | 5 / ✕ / 5 | An ancient mushroom network under the entire forest. A long quest chain to find where it fruits; reward: it reveals every secret spot on the map. *"You've been standing on it the whole time."* |
 
 **Note on The Humongous Fungus:** it's based on a real honey fungus (*Armillaria*) in Oregon's Malheur National Forest, nicknamed "the Humongous Fungus", often called one of the largest living things on Earth. A nice nod to the game's Oregon Trail roots. 🟡 (Fact from general knowledge, not yet checked.)

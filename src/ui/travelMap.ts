@@ -18,6 +18,7 @@ export interface TravelMapInfo {
   here: string; // the area the player is in
   visited: string[];
   roadClosed: (id: string) => boolean;
+  island?: boolean; // the island past the headland has come out of the fog (all five made-up mushrooms grown)
   level: (town: string) => number;
   trip: (id: string) => string; // "30 min, arrive 10:30 AM"
   onTravel: (id: string) => void;
@@ -67,6 +68,23 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
     c.add(scene.add.image(x, y - 12, 'map-mushrooms', l.mushroom));
     text(x, y, l.name, 16, C.cream, false);
     tapArea([x - 60, y - 26, 120, 48], () => select(undefined, l.text));
+  }
+
+  // The island: out at sea, seen but not reached yet. A flat stand-in until its art arrives (travel-island.png).
+  if (info.island) {
+    const { at: [x, y], tap, name, text: words } = data.island;
+    if (scene.textures.exists('travel-island')) c.add(scene.add.image(x, y, 'travel-island').setOrigin(0.5, 1));
+    else {
+      const g = scene.add.graphics();
+      g.fillStyle(0xdde6e3, 0.55).fillEllipse(x, y - 2, 150, 20);
+      g.fillStyle(0x3c5b4c, 1).fillEllipse(x, y - 6, 116, 20).fillTriangle(x - 46, y - 8, x - 12, y - 50, x + 20, y - 8).fillTriangle(x - 8, y - 8, x + 24, y - 36, x + 52, y - 8);
+      g.fillStyle(0x6f9a72, 1).fillTriangle(x - 26, y - 32, x - 12, y - 50, x - 4, y - 34);
+      g.fillStyle(0xe7d9ae, 1).fillEllipse(x + 30, y - 3, 40, 6);
+      g.fillStyle(0xeef2e6, 0.6).fillEllipse(x - 40, y - 26, 60, 9).fillEllipse(x + 46, y - 20, 50, 8);
+      c.add(g);
+    }
+    text(x, y + 2, name, 16, C.cream, false);
+    tapArea(tap, () => select(undefined, words));
   }
 
   const signs: Partial<Record<StopId, Phaser.GameObjects.Image>> = {};

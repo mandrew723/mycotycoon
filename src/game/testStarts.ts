@@ -2,6 +2,7 @@
 // Anything the game's own data decides (town level money, Bea's tasting, audit timing) is read from that data,
 // so the starting points stay right when it is tuned.
 import data from '../data/testStarts.json';
+import { CAVE_IDS, cave, freeSpot, mushroom, type CaveId } from './fantastic';
 import { visitGroves } from './truffles';
 import { CONTAM, ECON, addSpots, newGame, room, roomsOwned, spotsIn, supplies } from './growLogic';
 import { markReached } from './goals';
@@ -42,6 +43,11 @@ export interface TestStart {
   mold?: boolean; // a couple of bags have mold to clean
   rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
   licenceIn?: number; // licence inspections are booked, the first this many days away
+  deepChamberOpen?: boolean; // Bea's crew has broken through the back wall of the mine
+  found: string[]; // found in the wild (without the field guide puzzle being done)
+  // The deep chamber: mushrooms whose clues you have, whose puzzles you've solved, that you've grown before,
+  // and what's planted ('age' in days, 'knock' for a waiting Doug)
+  cave: { clued?: string[]; solved?: string[]; harvested?: string[]; growing?: { id: string; age: number; knock?: string }[] };
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
 }
@@ -75,7 +81,7 @@ function resolve(id: string): TestStart {
   if (!t) throw new Error(`No test start called ${id}`);
   const base = t.from ? resolve(t.from) : {
     at: 'cabin', day: 1, minutes: 600, money: 0, totalEarned: 0, buy: [], visited: [], roads: [], seen: [], townLevels: {}, towns: {},
-    selfIds: [], grown: [], kitStock: {}, basket: [], staff: [], pantry: [],
+    selfIds: [], grown: [], kitStock: {}, basket: [], staff: [], pantry: [], found: [], cave: {},
   };
   // 'tasting' and 'firstBag' belong to the one start that has them, not to the ones built on it
   return layer({ ...base, tasting: false, firstBag: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
@@ -108,6 +114,26 @@ function plant(s: GameState) {
   }
 }
 
+/** Fills in the deep chamber: clues, puzzles solved, and what's on its shelves. */
+function chamber(s: GameState, t: TestStart) {
+  s.deepChamberOpen = true;
+  const c = cave(s), { clued = [], solved = [], harvested = [], growing = [] } = t.cave;
+  for (const id of new Set([...clued, ...solved, ...harvested])) for (const clue of mushroom(id).clues) c.clues[clue.id] = s.day - 1;
+  c.solved = CAVE_IDS.filter((id) => solved.includes(id) || harvested.includes(id));
+  for (const id of harvested) {
+    c.harvested[id] = 1;
+    stats(s).firstFantasticalHarvest ??= s.day - 1;
+  }
+  for (const g of growing) {
+    const planted = s.day - g.age;
+    c.spots[freeSpot(s, g.id as CaveId)] = {
+      id: g.id, planted, ripeDay: planted + mushroom(g.id).grow.days, quality: 100, peeks: 0,
+      knock: g.knock ? { signal: g.knock, until: s.day + 1 } : undefined,
+      wakeHour: g.id === 'puffball_mcgee' && g.age >= mushroom(g.id).grow.days ? Math.floor(s.minutes / 60) + 1 : undefined,
+    };
+  }
+}
+
 /** A brand-new game, filled in as if you had played your way to this point. */
 export function buildStart(id: string): GameState {
   const t = resolve(id);
@@ -136,11 +162,13 @@ export function buildStart(id: string): GameState {
     (s.found ??= {})[sp] = 1;
     (s.recognized ??= {})[sp] = true;
   }
+  for (const sp of t.found) (s.found ??= {})[sp] = 1;
   for (const sp of t.grown) {
     s.journal[sp] = { timesHarvested: 3, bestGrade: 'A' };
     s.harvests.push({ day: s.day - 1, speciesId: sp, grams: 300, grade: 'A' });
   }
   plant(s);
+  if (t.deepChamberOpen) chamber(s, t);
   if (t.mold) s.grows.filter((g) => g && g.stage !== 'colonizing').slice(0, 2).forEach((g) => { g!.contamination = { type: Object.keys(CONTAM.contaminants)[0], spottedDay: s.day }; });
   s.kitStock = { ...t.kitStock };
   supplies(s);
