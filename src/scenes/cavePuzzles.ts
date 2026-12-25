@@ -211,7 +211,7 @@ function doorstep(h: CaveScene) {
       parts.add(h.add.text(x, 340, `${R.wet(t) ? 'Wet' : 'Dry'} ${P.doug.things[R.kindOf(t)]}`, { fontFamily: SANS, fontSize: '14px', color: '#4a2f1f' }).setOrigin(0.5, 0));
       tapAt(h, parts, x, 310, 94, 128, () => { const i = step.indexOf(-1); if (i < 0) return; step[i] = t; f.say(''); draw(); });
     }
-    h.words(parts, 338, 384, 'Tap to put one down. Tap the step to take it back.', 15, C.tan, 560);
+    h.words(parts, 338, 384, 'Tap three things, then ring. Tap his step to take one back.', 15, C.tan, 560);
   };
   const drawNotes = () => {
     [true, false].forEach((yes, k) => {

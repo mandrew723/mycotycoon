@@ -252,7 +252,7 @@
   ],
   "puzzles": {
     "doug": {
-      "ask": "Leave three things on his doorstep, then ring. What does he like?",
+      "ask": "Doug has one secret rule about how things are arranged. Can you work it out?",
       "signals": [
         {
           "id": "mist",
