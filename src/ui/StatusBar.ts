@@ -15,6 +15,8 @@ export class StatusBar {
   private basket: Phaser.GameObjects.Text;
   private kits: Phaser.GameObjects.Text;
   private weather: Phaser.GameObjects.Text;
+  /** Where the bar's own things begin: the feedback beetle's left edge. */
+  left = 575;
   private menu?: Phaser.GameObjects.Text;
 
   /** canOpenMenu: when given, a Menu button (save slots, tips switch) sits at the right end of the bar (Andrew, 20 Dec). */
@@ -54,6 +56,8 @@ export class StatusBar {
         t.setX(x);
         x -= t.width + 10;
       }
+      this.left = x - 26;
+      this.scene.registry.set('beetleX', x - 10); // the feedback beetle sits just left of the weather (src/feedback/feedback.ts)
       if (x >= 575 || size <= 12) break;
       size--;
     }
