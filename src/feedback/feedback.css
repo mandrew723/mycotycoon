@@ -1,10 +1,13 @@
-/* The feedback form, and the beetle that shows after an error. Colours match src/ui/theme.ts. Nothing here is under 16px where you type,
+/* The feedback beetle and form. Colours match src/ui/theme.ts. Nothing here is under 16px where you type,
    because iPhones zoom the page in on smaller boxes. */
 .fb-beetle {
   position: fixed; z-index: 5; margin: 0; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; touch-action: manipulation;
 }
 .fb-beetle img { display: block; image-rendering: pixelated; }
-.fb-beetle img { filter: drop-shadow(0 0 4px #ff5a3c) drop-shadow(0 0 4px #ff5a3c); }
+.fb-beetle:hover img, .fb-beetle:focus-visible img { filter: brightness(1.35); }
+.fb-beetle:focus-visible { outline: 2px solid #eab24a; }
+.fb-beetle.fb-crashed img { filter: drop-shadow(0 0 4px #ff5a3c) drop-shadow(0 0 4px #ff5a3c); }
+@media (orientation: portrait) and (max-width: 900px) { .fb-beetle { display: none; } } /* "turn your phone" is showing */
 
 .fb-shade {
   position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100dvh; z-index: 20; overflow-y: auto; overscroll-behavior: contain;

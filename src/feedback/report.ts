@@ -17,7 +17,7 @@ const secondsBefore = (at: number, end: number) => Math.round((at - end) / 100) 
 
 export interface Packed { id: string; body: string }
 
-/** One piece of feedback as text. Only a bug carries the pictures, taps, errors, and saved game. */
+/** One piece of feedback as text. A bug carries the last half minute of pictures, taps, errors, and the saved game; the rest carry one picture of the screen. */
 export async function pack(kind: Kind, words: string, name: string, snap: Snapshot): Promise<Packed> {
   const id = `${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
   const base = {
@@ -35,9 +35,10 @@ export async function pack(kind: Kind, words: string, name: string, snap: Snapsh
       touch: navigator.maxTouchPoints > 0,
     },
   };
-  if (kind !== 'bug') return { id, body: JSON.stringify(base) };
-
   const line = (l: Snapshot['log'][number]) => ({ t: secondsBefore(l.at, snap.end), what: l.what, x: l.x, y: l.y });
+  const picture = async (f: Snapshot['frames'][number]) => ({ t: secondsBefore(f.at, snap.end), jpg: await toBase64(f.blob) });
+  if (kind !== 'bug') return { id, body: JSON.stringify({ ...base, frames: await Promise.all(snap.frames.slice(-1).map(picture)) }) };
+
   const full = {
     ...base,
     log: snap.log.map(line),
@@ -45,7 +46,7 @@ export async function pack(kind: Kind, words: string, name: string, snap: Snapsh
     saveBefore: snap.saveBefore && { t: secondsBefore(snap.saveBefore.at, snap.end), json: snap.saveBefore.json },
     saveNow: snap.saveNow,
   };
-  let frames = await Promise.all(snap.frames.map(async (f) => ({ t: secondsBefore(f.at, snap.end), jpg: await toBase64(f.blob) })));
+  let frames = await Promise.all(snap.frames.map(picture));
   let body = JSON.stringify({ ...full, frames });
   // Too big to send: keep every other picture (always the newest) until it fits
   while (body.length > data.recording.maxSendMB * 1024 * 1024 && frames.length > 1) {

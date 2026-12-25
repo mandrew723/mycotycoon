@@ -4,7 +4,6 @@ import { SLOT_COUNT, clearSlot, loadSlot, saveGame, setActiveSlot } from '../gam
 import type { GameState } from '../game/types';
 import { TEST_MODE } from '../game/testMode';
 import { STARTS, TEST_TEXT, buildStart, type TestStart } from '../game/testStarts';
-import { addBeetle } from '../ui/beetle';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
@@ -43,7 +42,6 @@ export class TitleScene extends Phaser.Scene {
     else this.slotCards();
 
     if (!TEST_MODE) this.fullScreenOption();
-    addBeetle(this, TEST_MODE ? 48 : 932, TEST_MODE ? 46 : 32); // no top bar here, so it sits in a corner
 
     this.add
       .text(width - 12, height - 10, `v${__APP_VERSION__}`, {

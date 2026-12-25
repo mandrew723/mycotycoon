@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
 
 const URL = `http://localhost:${process.argv[2] || 5173}/`;
 const ONLY_SIZE = process.argv[3]; // 'computer' or 'phone' to check just one size
+const SHARE = process.argv[4]; // 0, 1, or 2 to check a third of the screens, so three can run at once
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-'));
 const SIZES = { computer: { width: 960, height: 540 }, phone: { width: 844, height: 390 } };
 
@@ -21,6 +22,9 @@ const grow = (room, inside = 'cabin') => ({ scene: 'Grow', room, inside });
 const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
 const SCREENS = {
+  activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
+  worker: { ...grow('shelf'), call: 'showWorker(m.s.staff.map((p) => p.id), 0)', set: 'staff' },
+  chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' },
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
@@ -48,11 +52,12 @@ function inspect(calmBanner) {
   const scenes = window.game.scene.getScenes(true);
   for (const scene of scenes) {
     const cam = scene.cameras.main;
-    const walk = (list, ox, oy, scrolls) => {
+    const walk = (list, ox, oy, scrolls, inMenu) => {
       for (const o of [...list].sort((a, b) => (a.depth || 0) - (b.depth || 0))) {
         if (!o.visible || o.alpha < 0.05 || (calmBanner && o.depth === 200)) continue;
         // A big dark sheet dims the screen behind a menu: forget everything under it
         const cover = (o.type === 'Rectangle' && o.width >= 960 && o.height >= 540 && o.fillAlpha > 0.4)
+          || (o.type === 'Image' && o.displayWidth >= 900 && o.displayHeight >= 500) // the travel map's painting
           || (o.type === 'NineSlice' && o.width * o.scaleX >= 900 && o.height * o.scaleY >= 500);
         if (cover) items.length = 0;
         const sf = o.scrollFactorX === 0 ? 0 : scrolls;
@@ -61,11 +66,9 @@ function inspect(calmBanner) {
         if (o.constructor.name && o.list && o.bg && o.label) { // a Button
           items.push({ kind: 'button', name: o.label.text, x, y, w: o.bw, h: o.bh });
           if (o.label.text && (o.label.width > o.bw - 4 || o.label.height > o.bh + 4)) items.push({ kind: 'spill', name: o.label.text });
-        } else if (o.type === 'Image' && o.texture.key === 'ui-beetle') { // the feedback button in the top bar
-          items.push({ kind: 'button', name: 'beetle', x: x - o.displayWidth / 2, y: y - o.displayHeight / 2, w: o.displayWidth, h: o.displayHeight });
         } else if (o.type === 'Container') {
           const from = items.length;
-          walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls);
+          walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls, true);
           const clip = o.getData('clip'); // a scrolling list: only what's inside its window counts
           if (clip) {
             items.splice(from, Infinity, ...items.slice(from).flatMap((i) => {
@@ -76,13 +79,17 @@ function inspect(calmBanner) {
           }
         }
         else if (o.type === 'Text' && o.text.trim() && o.text !== '!') { // '!' is a badge that sits on a tab on purpose
-          items.push({ kind: 'text', name: o.text.replace(/\n/g, ' ').slice(0, 40), x: x - o.displayOriginX, y: y - o.displayOriginY, w: o.width, h: o.height, pad: o.padding, boxed: !!o.style.backgroundColor, world: sf === 1 && cam.scrollX + cam.scrollY > 0 });
+          items.push({ kind: 'text', name: o.text.replace(/\n/g, ' ').slice(0, 40), x: x - o.displayOriginX, y: y - o.displayOriginY, w: o.width, h: o.height, pad: o.padding, boxed: !!o.style.backgroundColor, world: sf === 1 && cam.scrollX + cam.scrollY > 0, onMap: !inMenu && sf === 1 && cam.scrollX + cam.scrollY > 0 });
         }
       }
     };
     walk(scene.children.list, 0, 0, 1);
   }
   const issues = [];
+  // The feedback beetle is part of the page, laid over the game and its menus: it must not sit on a button or words
+  const bug = document.querySelector('.fb-beetle img').getBoundingClientRect(), cv = window.game.canvas.getBoundingClientRect();
+  const k = 960 / cv.width, bx = (bug.x - cv.x) * k, by = (bug.y - cv.y) * k;
+  for (const i of items) if (i.kind !== 'spill' && !i.onMap && Math.min(bx + 32, i.x + i.w) - Math.max(bx, i.x) > 3 && Math.min(by + 32, i.y + i.h) - Math.max(by, i.y) > 3) issues.push(`beetle covers ${i.kind} "${i.name}"`);
   const solid = (i) => (i.kind === 'text' && !i.boxed)
     ? { x: i.x + i.pad.left + 1, y: i.y + i.pad.top + 2, w: i.w - i.pad.left - i.pad.right - 2, h: i.h - i.pad.top - i.pad.bottom - 4 }
     : i;
@@ -111,7 +118,7 @@ function inspect(calmBanner) {
     p.on('pageerror', (e) => console.log('game error:', e.message));
     await p.goto(URL);
     await p.waitForFunction(() => window.game?.scene.isActive('Title'), null, { timeout: 30000 });
-    for (const [name, sc] of Object.entries(SCREENS)) {
+    for (const [name, sc] of Object.entries(SCREENS).filter((_, i) => !SHARE || i % 3 === Number(SHARE))) {
       const ok = await p.evaluate(async (sc) => {
         const G = await import('/src/game/growLogic.ts');
         const s = G.newGame();
@@ -137,6 +144,7 @@ function inspect(calmBanner) {
           s.grows = s.grows.map((g, i) => (G.roomOf(s, i).startsWith('mine') ? { speciesId: n % 2 ? 'nameko' : 'enoki', stage: stages[n++ % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null } : g));
           s.kitStock.enoki = 2; s.kitStock.nameko = 2;
         }
+        if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
@@ -148,6 +156,7 @@ function inspect(calmBanner) {
         await new Promise((r) => setTimeout(r, 900));
         const scene = game.scene.getScene(sc.scene);
         if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s);
+        if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
         if (sc.call) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
           if (typeof scene[fn] !== 'function') return false;

@@ -98,6 +98,7 @@ function takePicture(g: Phaser.Game, small: HTMLCanvasElement, t: number) {
     small.toBlob((blob) => {
       encoding = false;
       if (blob) frames.push({ at: t, blob });
+      frames.sort((a, b) => a.at - b.at); // a slow one can finish after a newer one
       while (frames.length && frames[0].at < t - KEEP_MS) frames.shift();
     }, 'image/jpeg', REC.quality);
   } catch {
@@ -151,6 +152,32 @@ export function startRecorder(g: Phaser.Game) {
     if (!e.repeat && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) note(`Key ${e.key}`);
   }, true);
   document.addEventListener('visibilitychange', () => note(document.hidden ? 'Left the game (tab hidden)' : 'Came back to the game'));
+}
+
+/** Takes a picture of the very next moment. Gives up after half a second (a frozen game), leaving the last one taken. */
+export function freshPicture(): Promise<void> {
+  return new Promise((done) => {
+    const g = game;
+    const small = document.createElement('canvas');
+    if (!g) return done();
+    small.width = REC.width;
+    small.height = Math.round((REC.width * g.scale.height) / g.scale.width);
+    const take = () => {
+      clearTimeout(timer);
+      try {
+        // Made on the spot, unlike the regular pictures: a tiny pause doesn't matter as the form opens
+        small.getContext('2d')?.drawImage(g.canvas, 0, 0, small.width, small.height);
+        const bytes = Uint8Array.from(atob(small.toDataURL('image/jpeg', REC.quality).split(',')[1]), (c) => c.charCodeAt(0));
+        frames.push({ at: now(), blob: new Blob([bytes], { type: 'image/jpeg' }) });
+      } catch { /* the last regular picture will do */ }
+      done();
+    };
+    const timer = setTimeout(() => {
+      g.events.off(Phaser.Core.Events.POST_RENDER, take);
+      done();
+    }, 500);
+    g.events.once(Phaser.Core.Events.POST_RENDER, take);
+  });
 }
 
 /** Everything remembered right now. Copied, so it doesn't change while the form is open. */
