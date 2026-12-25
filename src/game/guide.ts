@@ -245,6 +245,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   driver_hire: (s) => !!s.land?.driverOpen && L.stockedEnough(s),
   manager_open: (s) => !!s.land?.delivered,
   runs_itself: L.managing,
+  ready_to_sail: (s) => (s.land?.days ?? 0) >= L.LAND.days && !!s.islandSighted && !s.island,
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
@@ -316,6 +317,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   driver_hire: (s) => !!s.land?.driver,
   manager_open: L.managing,
   runs_itself: (s) => (s.land?.days ?? 0) >= L.LAND.days,
+  ready_to_sail: (s) => !!s.island,
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
@@ -386,6 +388,7 @@ function fill(text: string, s: GameState, id: string): string | null {
     stock_kinds: () => String(L.LAND.stock.kinds),
     stock_towns: () => String(L.LAND.stock.towns),
     self_days: () => String(L.LAND.days),
+    boat_line: () => (s.land?.boat ? 'Your boat is ready on the dock.' : 'Repair the old boat on the dock.'),
     coast_note: () => (roadOpen(s, 'coast') ? 'The bridge is fixed, so the road is open.' : 'Its bridge is out until Port Bellows reaches town level 2, and every sale in town helps.'),
     crates: () => { const k = T.contract(s); return id === 'contract' && k ? String(k.crates) : undefined; },
   };

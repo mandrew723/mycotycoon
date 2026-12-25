@@ -9,7 +9,7 @@ import { STAFF, hired, person, places, shift, wageFor, pickPortobellos } from '.
 import { buyerBanText, demandLeft, kg, lodgeSupplier, onlyBeaBuys, priceAtMarket, type MarketId } from './towns';
 import type { BasketLot, GameState, LandState } from './types';
 
-export const LAND = (staffData as unknown as { land: { wagonMarkup: number; shopCut: number; stock: { grams: number; kinds: number; towns: number }; managerPay: number; days: number; racks: Record<string, number> } }).land;
+export const LAND = (staffData as unknown as { land: { wagonMarkup: number; shopCut: number; stock: { grams: number; kinds: number; towns: number }; managerPay: number; days: number; racks: Record<string, number>; boatRepair: number; minNightly: number } }).land;
 
 export function land(s: GameState): LandState {
   return (s.land ??= { orders: {}, stocked: [], keep: [], days: 0, profits: [], missing: [] });
@@ -314,6 +314,27 @@ function crewMorning(s: GameState): string[] {
 }
 onMorning(crewMorning);
 
+// ---------- The boat ----------
+
+/** The boat can cross once the island has appeared, it's repaired, and the farm has run itself. After your first trip it always can. */
+export const canSail = (s: GameState): boolean => !!s.island || (!!s.islandSighted && !!s.land?.boat && s.land.days >= LAND.days);
+
+/** What the farm pays for each night away: the average profit of the last days that ran themselves. Undefined with none yet. */
+export function nightlyPay(s: GameState): number | undefined {
+  const p = s.land?.profits ?? [];
+  return p.length ? Math.max(LAND.minNightly, Math.round(p.reduce((a, b) => a + b, 0) / p.length)) : undefined;
+}
+
+export function repairBoat(s: GameState): string {
+  if (s.land?.boat) return 'The boat is already repaired.';
+  if (s.money < LAND.boatRepair) return `You need $${LAND.boatRepair - s.money} more to repair the boat.`;
+  s.money -= LAND.boatRepair;
+  land(s).boat = true;
+  const msg = 'New planks, fresh tar, and a patched sail. Your boat is ready.';
+  log(s, msg);
+  return msg;
+}
+
 // ---------- The Goals checklist ----------
 
 export interface SailLine { done: boolean; text: string }
@@ -339,5 +360,6 @@ export function sailChecklist(s: GameState): SailLine[] {
     { done: managing(s), text: managing(s) ? `${boss!.name} is your manager` : boss ? `Walk ${boss.name} round every place in one day` : 'Choose a manager at the job board' },
     { done: l.days >= LAND.days, text: `Days the farm ran itself (${Math.min(l.days, LAND.days)} of ${LAND.days})` },
     { done: got >= 5, text: `Five made-up mushrooms grown (${got} of 5)` },
+    { done: !!l.boat || !!s.island, text: l.boat || s.island ? 'Your boat is ready on the Port Bellows dock' : `Repair the old boat on the Port Bellows dock ($${LAND.boatRepair.toLocaleString('en-US')})` },
   ];
 }

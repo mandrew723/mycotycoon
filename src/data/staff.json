@@ -38,12 +38,14 @@
     {"id": "teddy", "frame": 9, "tint": "#f2cfc4", "name": "Teddy", "role": "driver", "wage": 25, "about": "Dell Pruitt's youngest, with their own wagon."}
   ],
   "land": {
-    "_readme": "THE FARM THAT RUNS ITSELF (Q-81, context-library/build-brief-land-automation.md). Every number is a guess. 'wagonMarkup': growers without a kit have one delivered at store price times this. 'shopCut': what a shop keeps of what the driver sells. 'stock': the delivery you make yourself to win a shop over ('grams' in at least 'kinds' kinds, in 'towns' towns). 'managerPay' is on top of the manager's usual wage. 'days': self-run days needed. 'racks': racks each building needs before a day can count.",
+    "_readme": "THE FARM THAT RUNS ITSELF (Q-81, context-library/build-brief-land-automation.md). Every number is a guess. 'wagonMarkup': growers without a kit have one delivered at store price times this. 'shopCut': what a shop keeps of what the driver sells. 'stock': the delivery you make yourself to win a shop over ('grams' in at least 'kinds' kinds, in 'towns' towns). 'managerPay' is on top of the manager's usual wage. 'days': self-run days needed. 'boatRepair': fixing the old boat. 'minNightly': the least the farm pays per night you're away (it pays the average profit of your last counted days). 'racks': racks each building needs before a day can count.",
     "wagonMarkup": 1.1,
     "shopCut": 0.15,
     "stock": { "grams": 3000, "kinds": 3, "towns": 3 },
     "managerPay": 40,
     "days": 3,
-    "racks": { "shed": 3, "loft": 3, "logyard": 3, "barn": 3 }
+    "racks": { "shed": 3, "loft": 3, "logyard": 3, "barn": 3 },
+    "boatRepair": 25000,
+    "minNightly": 50
   }
 }

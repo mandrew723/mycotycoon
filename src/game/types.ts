@@ -266,6 +266,7 @@ export interface LandState {
   days: number; // days the farm has run itself
   profits: number[]; // shop sales minus wages and supplies on the last few of those days
   missing: string[]; // why the last day didn't count
+  boat?: boolean; // the old boat is repaired
 }
 
 /** One of Wren's projects: a new mushroom from the island on its way to being a crop. */
@@ -315,6 +316,7 @@ export interface IslandState {
   woken: string[]; // knots awake
   finds?: IslandFind[]; // new mushrooms, in the order the knots gave them to you
   seen: string[]; // notes already shown ('arrive', 'camp')
+  perNight?: number; // what the farm pays for each night of this trip, fixed when you land
   away: number; // nights since you last left the mainland
   crateDay: number; // the last day the supply boat came
   home?: string[]; // starters you've learned to grow in the lab at home, so you can plant them here too

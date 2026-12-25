@@ -61,7 +61,7 @@ interface MapObject {
   door?: number[];
   action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab';
   label: string;
-  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'boat' | 'lab' | 'nolab'; // only there once truffles say so (the boat: once you've been to the island; the lab takes over a cottage once you bring something home)
+  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'lab' | 'nolab'; // only there once truffles say so (the lab takes over a cottage once you bring something home)
   grove?: Tr.GroveId; // which grove a pen belongs to
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
@@ -385,7 +385,6 @@ export class MapScene extends Phaser.Scene {
       case 'homebarn': return Tr.barnLevel(s) > 0;
       case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
       case 'pen': return Tr.hasPen(s, o.grove!);
-      case 'boat': return !!s.island;
       case 'lab': return Lab.labOpen(s);
       case 'nolab': return !Lab.labOpen(s);
       default: return true;
@@ -1796,11 +1795,37 @@ export class MapScene extends Phaser.Scene {
 
   // ---------- The boat to the island ----------
 
-  private openBoat() {
-    const { c, close, top } = this.modal(Isle.W('sailOutTitle'), '', 340);
-    this.text(c, 190, top + 74, Isle.W('sailOut', { per: Isle.ISLE.mainland.perNight, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
-    this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(this.s); this.scene.start('Island', { state: this.s }); }, C.button, C.buttonEdge);
-    this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
+  private openBoat(message = '') {
+    const s = this.s;
+    const ready = Land.canSail(s);
+    const { c, close, top } = this.modal(ready ? Isle.W('sailOutTitle') : Isle.W('boatOldTitle'), '', 340);
+    const price = Land.LAND.boatRepair;
+    if (ready) {
+      // What the farm will pay is fixed as you land, so say it before you go
+      const per = Land.nightlyPay(s) ?? Isle.ISLE.mainland.perNight;
+      this.text(c, 190, top + 74, Isle.W('sailOut', { per, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
+      this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(s); this.scene.start('Island', { state: s }); }, C.button, C.buttonEdge);
+      this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
+      return;
+    }
+    this.text(c, 190, top + 70, Isle.W('boatOld'), 17, C.tan, 580);
+    // Once you can hire growers, the boat becomes a thing to work toward
+    const late = Land.growersOpen(s);
+    if (late && s.islandSighted) {
+      this.text(c, 190, top + 122, Isle.W('boatNeeds'), 16, C.cream, 580);
+      const left = Land.sailChecklist(s).filter((l) => !l.done);
+      this.text(c, 190, top + 146, left.slice(0, 3).map((l) => `• ${l.text}`).join('\n') + (left.length > 3 ? '\n• …and more: see Goals in the Mycopedia.' : ''), 14, C.tan, 580);
+    }
+    if (message) this.text(c, 190, top + 236, message, 15, C.amber, 580);
+    if (late && !s.land?.boat) {
+      this.button(c, 200, top + 268, 270, 52, Isle.W('boatRepair', { price: price.toLocaleString('en-US') }), () => {
+        const msg = Land.repairBoat(s);
+        saveGame(s);
+        close();
+        this.openBoat(msg);
+      }, C.button, C.buttonEdge);
+      this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
+    } else this.button(c, 350, top + 268, 260, 52, 'Leave', close);
   }
 
   // ---------- The mushroom lab ----------

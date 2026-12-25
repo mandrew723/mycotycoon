@@ -2,6 +2,7 @@
 // leaves living ground behind. Reach the sleeping knots with living ground to wake the island, on a set amount
 // of effort a day, while the Hush (the grey) takes back the most exposed squares each night.
 // All numbers, words, and the map are in src/data/island.json. No drawing here (that's src/scenes/IslandScene.ts).
+import { nightlyPay } from './land';
 import data from '../data/island.json';
 import type { GameState, IslandFind, IslandPatch, IslandState } from './types';
 
@@ -57,6 +58,7 @@ export function arrive(s: GameState): IslandState {
   };
   const isle = s.island;
   isle.here = true;
+  isle.perNight = nightlyPay(s) ?? data.mainland.perNight;
   // Games from before the lessons already know their way around
   if (isle.day > 1 && !isle.seen.includes('goal')) isle.seen.push(...data.lessons.map((l) => l.id));
   // Mushrooms the lab taught you to grow come over in the boat, once for each day at home
@@ -464,7 +466,7 @@ export function lift(isle: IslandState, spot: number): FindConfig | undefined {
 export const packed = (isle: IslandState) => (isle.finds ?? []).filter((f) => f.picked && !f.home).map((f) => findConfig(f).name.toLowerCase()).join(' and ');
 
 /** What the mainland has put aside for you this trip. */
-export const payWaiting = (isle: IslandState) => Math.min(isle.away, data.mainland.maxNights) * data.mainland.perNight;
+export const payWaiting = (isle: IslandState) => Math.min(isle.away, data.mainland.maxNights) * (isle.perNight ?? data.mainland.perNight);
 
 /** Rowing home: you're paid for the nights away, and the mainland carries on from where you left it. */
 export function sailHome(s: GameState): string {

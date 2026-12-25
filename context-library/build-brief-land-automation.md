@@ -85,4 +85,9 @@ Choices Claude made where the brief didn't say (all 🟡, ask Andrew):
 
 Simulation (test farm, 132 spots, all climate gear, 80 nights): hands-off earned about $65 a day after everything, and 44 days counted.
 
-**Part 2 (not built):** the boat, island pay, `ready_to_sail`, and the `island_seen` change, on top of Hush Island.
+## Built: part 2 (v0.66.0, 25 Dec) 🟡
+The old boat (always on the dock), the $25,000 repair, island pay, `ready_to_sail`, the new `island_seen` words, and the "Ready to sail" test start. Built on top of Hush Island.
+- After your first crossing you can always go back; the three days and the repair are only needed once.
+- Pay is fixed each time you land, from the last 3 days that counted. With none yet (island test starts) it is $100 a night.
+- As Hush Island already did, a night only pays if something grew out there.
+- The repair button appears once growers can be hired.

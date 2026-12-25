@@ -37,6 +37,7 @@ const SCREENS = {
   // The farm that runs itself: hiring, the grower's order, and the Goals checklist
   growersTab: { ...menu('openStaff("", "grower")'), set: 'land' }, teamTab: { ...menu('openStaff("", "team")'), set: 'land' }, teamPick: { ...menu('openStaff("", "team")'), set: 'landPick' },
   orderPicker: { ...grow('shed', 'shed'), call: 'showOrders()', set: 'land' }, orderButton: { ...grow('shed', 'shed'), set: 'land' }, sail: { ...page('goals'), set: 'land', sail: true },
+  oldBoat: menu('openBoat()'), boatNeeds: { ...menu('openBoat()'), set: 'landBoat' }, boatReady: { ...menu('openBoat()'), set: 'landSail' },
   // Bea's stages, truffles, and pigs ('set' adjusts the save first, 'ui' calls a screen in src/scenes/truffleUI.ts)
   beaStage1: { ...menu('openLodge()'), set: 'lodge1' }, beaStage1booked: { ...menu('openLodge()'), set: 'booked' },
   beaStage2: { ...menu('openLodge()'), set: 'lodge2' }, beaStage3: { ...menu('openMarket("cinderridge")'), set: 'lodge3' },
@@ -206,6 +207,7 @@ const ONLY = process.env.ONLY?.split(',');
           s.staff = [['hazel', 'home'], ['jonah', 'saltmere'], ['mabel', 'fernhollow'], ['silas', 'hollisbend'], ['pip', 'home'], ['rosa', 'hollisbend'], ['moss', 'fernhollow'], ['tess', 'saltmere']].map(([id, place]) => ({ id, place, daysWorked: 20 }));
           s.journal = Object.fromEntries(['pearl_oyster', 'blue_oyster', 'lions_mane', 'chestnut', 'shiitake', 'pioppino', 'cremini'].map((id) => [id, { timesHarvested: 3, bestGrade: 'A' }]));
           s.land = { orders: { shed: 'pearl_oyster' }, driverOpen: true, stocked: ['port_bellows', 'saltmere', 'fernhollow'], driver: 'teddy', delivered: true, keep: ['chestnut'], days: 1, profits: [200], missing: ['Shed: 2 racks, and it needs 3. Buy more at the building.', 'Your land: Cabin has no standing order. Set one inside.', 'Shop sales ($120) didn\'t cover wages and supplies ($366). Shed, Net loft have no climate gear, so little grows there.', 'x'], ...(sc.set === 'landPick' ? {} : { manager: 'pip', toured: false }) };
+          if (sc.set === 'landBoat' || sc.set === 'landSail') { s.islandSighted = 1; if (sc.set === 'landSail') { s.land.days = 3; s.land.boat = true; } }
         }
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };

@@ -132,6 +132,7 @@ function chamber(s: GameState, t: TestStart) {
     c.harvested[id] = 1;
     stats(s).firstFantasticalHarvest ??= s.day - 1;
   }
+  if (CAVE_IDS.every((id) => harvested.includes(id))) s.islandSighted ??= s.day - 1; // all five grown: the island is on the map
   for (const g of growing) {
     const planted = s.day - g.age;
     c.spots[freeSpot(s, g.id as CaveId)] = {

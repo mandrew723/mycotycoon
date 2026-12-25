@@ -465,10 +465,11 @@
     {
       "id": "island_seen",
       "name": "The fog lifts",
-      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign.",
+      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! To get there you'll need a boat, and a farm that runs without you.",
       "point": "sign-cinder",
       "gotIt": true
     },
+    {"id": "ready_to_sail", "name": "Ready to sail", "text": "The farm can manage without you. {boat_line}", "point": "boat"},
     {"id": "growers_open", "name": "Growers", "text": "Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones.", "point": "jobs"},
     {"id": "standing_order", "name": "Standing orders", "text": "Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run.", "point": "grower_place"},
     {"id": "driver_open", "name": "Shop shelves", "text": "Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns.", "point": "next_shop"},

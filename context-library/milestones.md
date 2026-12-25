@@ -184,7 +184,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `cave_air` | The cave air is loose | Bea's crew has broken through (the deep chamber is open) | Whatever was in that air, it's loose now, and it can wake the strangest mushrooms you've met. People in each town know a little about them. Open the Cave air page in your Mycopedia to see who to ask. | Mycopedia button | You have your first clue |
 | `cave_puzzle` | Three clues | The first mushroom you've found wild and have all three clues for | You have all three clues for {ready_name}. Go to the old mine, step into the deep chamber, and tap Puzzles. | `ridge-mine` | Any puzzle is solved |
 | `cave_first` | Grown from cave air | You pick your first made-up mushroom | You grew {grown_name}! Only Bea buys mushrooms like this, at the lodge. Something out at sea stirs a little each time you grow a new one. There are five. | `ridge-lodge` | The island appears |
-| `island_seen` | The fog lifts | All five made-up mushrooms have been grown | Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign. | `sign-cinder` | Only Got it |
+| `island_seen` | The fog lifts | All five made-up mushrooms have been grown | Out past the headland, the fog lifts for the first time anyone can remember. There's an island! To get there you'll need a boat, and a farm that runs without you. | `sign-cinder` | Only Got it |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
 1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
@@ -197,7 +197,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ### 2i. Hush Island notes 🟡 (test start only, v0.58.0; words in `src/data/island.json`)
-The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). No mainland card points here yet: one for the boat comes with land automation (Q-81).
+The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). The mainland card that points to the boat is `ready_to_sail` (section 2k).
 
 | Note | Shows when |
 |---|---|
@@ -212,7 +212,7 @@ The island has no guide cards. It uses one hint line at the top of the screen, p
 | A knot wakes, with its journal page | The morning a knot wakes, once each |
 | A new mushroom | Right after the first and the second knot wake. Says where to settle it and that it only grows when looked after |
 | The shore is awake | All three knots awake. Nights taken and your badge |
-| Your boat | You use the boat, here or at the Port Bellows dock (it appears there after your first landing). Shows your pay, what's in your pack, and the next supply load |
+| Your boat | You use the boat, here or at the Port Bellows dock (the old boat is always there). Shows your pay, what's in your pack, and the next supply load |
 | Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
 
 The hint line shows the first of these that is true: the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, and how far the nearest knot is from waking.
@@ -239,8 +239,9 @@ The cards come in this order, each after its step is reached. All have Got it an
 | `driver_hire` | A driver | Three towns are stocked | The shops want your mushrooms every day. Hire a driver at the job board. | `jobs` | A driver is hired |
 | `manager_open` | A manager | The driver's first delivery | One of your team is ready to run things. Pick who at the job board, then go inside every place you own on the same day. | `jobs` | A manager is chosen and shown round |
 | `runs_itself` | Running itself | The manager has seen every place | Now see if the farm can run itself for {self_days} days. Help out all you like. Goals shows what's still missing. | Mycopedia glows | 3 days have counted |
+| `ready_to_sail` | Ready to sail | 3 days counted, the island has appeared, and you haven't sailed | The farm can manage without you. {boat_line} ("Repair the old boat on the dock." or "Your boat is ready on the dock.") | `boat` | You sail |
 
-Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. The boat, `ready_to_sail`, and the `island_seen` change come with the second part, on top of Hush Island.
+Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. If the 3 days are done before all five made-up mushrooms are grown, `ready_to_sail` waits, and the checklist says what's missing. The old boat on the Port Bellows dock is there from the start; its screen lists what you still need.
 
 ## 3. Paths through the first days
 
@@ -287,6 +288,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
+- **25 Dec (boat and island pay, v0.66.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
 - **25 Dec (farm runs itself, part 1, v0.65.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2i); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
 - **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.

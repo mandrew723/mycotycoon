@@ -549,8 +549,7 @@
     42
    ],
    "action": "boat",
-   "label": "Your boat",
-   "show": "boat"
+   "label": "Old boat"
   },
   {
    "id": "cannery",
