@@ -249,7 +249,7 @@ Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, p
 ### 4.8b Feedback from testers ✅ (Andrew, 24 Dec 2026, Q-85; game v0.60.0, 🟡 details)
 - ✅ A small beetle on the right side of every screen, easy to avoid but visible enough to notice. It opens one form with four choices: bug, question, comment, or suggestion.
 - ✅ A bug carries the last 30 seconds of play. 🟡 That's small pictures (up to two a second, fewer on slow phones), not a video: video recording is unreliable on iPhones, works the phone hard the whole time, and Claude reads pictures but can't watch video. It also carries recent taps and keys, error messages, the saved game from just before and now, the version, and the device. The form says so, and shows the pictures.
-- ✅ It goes to a private inbox: the private `mycotycoon-feedback` repo on Andrew's GitHub, through a small free Google script (set-up in `tools/feedback/README.md`). 🟡 Limits: 100 a day, 20 in 10 minutes. Until the script's address is in `src/data/feedback.json`, the form saves a file instead.
+- ✅ It goes to a private inbox: the private `mycotycoon-feedback` repo on Andrew's GitHub, through a small free Google script (set-up in `tools/feedback/README.md`). 🟡 Limits: 100 a day, 20 in 10 minutes. The script's address is in `src/data/feedback.json` (Andrew set it up on 24 Dec); if sending fails, the form offers to save a file instead.
 - 🟡 The clock stops while the form is open. The Menu has a Send feedback button too. After an error the beetle glows red.
 - For Claude: `node tools/feedback/read.cjs <file>` turns a report into a summary, picture sheets, and saves to replay.
 

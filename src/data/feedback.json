@@ -1,6 +1,6 @@
 {
   "_readme": "The beetle button (feedback): every word on its form, how far down the right side it sits (beetleHeight, 0 = top, 1 = bottom), and how much play it remembers. 'sendTo' is the web address feedback is posted to (Andrew's Google script, see tools/feedback/README.md). While it is empty, the form saves a file instead. It is an address, not a secret: never put a key or password in this file, because the game's code is public.",
-  "sendTo": "",
+  "sendTo": "https://script.google.com/macros/s/AKfycbzje7Zmob5cgnvG9LnSSQbMwsvVvGT_l1LGKm3lh2LUK0-CJw4X2OZ1yqCepST7pZ4i/exec",
   "recording": {
     "_readme": "Pictures of the game are kept in memory only, and thrown away unless a bug is sent.",
     "seconds": 30,
