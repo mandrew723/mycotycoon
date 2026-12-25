@@ -18,12 +18,12 @@ import { openKnock, openPuzzle } from './cavePuzzles';
 
 // The deep chamber: five stone shelves and Mother Mossy's nook, where only the made-up mushrooms grow.
 // The rules are in src/game/fantastic.ts, the words in src/data/fantastic.json, the puzzles in cavePuzzles.ts.
-// Flat stand-in picture until the chamber art arrives (art request: cave-chamber.png, 480x270).
+// The room is cave-chamber.png and each mushroom grows through <name>-stages.png (3 frames: tiny, half grown, awake).
 
 const BAR_Y = 468;
 const SPOT_X = [98, 246, 394, 542, 690, 860];
 const SHELF_Y = 340; // the top of the stone shelves
-const GLOW = 0x5fe0c8;
+const stagesArt = (id: string) => `${id.replace(/_/g, '-')}-stages`;
 
 export class CaveScene extends Phaser.Scene {
   s!: GameState;
@@ -46,6 +46,8 @@ export class CaveScene extends Phaser.Scene {
   }
 
   preload() {
+    if (!this.textures.exists('cave-chamber')) this.load.image('cave-chamber', 'assets/pixel/cave-chamber.png');
+    for (const k of Fa.CAVE_IDS.map(stagesArt)) if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 60, frameHeight: 60 });
     if (!this.textures.exists('map-pig')) this.load.spritesheet('map-pig', 'assets/pixel/map-pig.png', { frameWidth: 24, frameHeight: 24 });
     for (const id of [...Fa.CAVE_IDS, 'cremini']) {
       const art = artFor(id);
@@ -62,7 +64,7 @@ export class CaveScene extends Phaser.Scene {
       const art = artFor(id);
       if (art && this.textures.exists(art)) this.textures.get(art).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
-    if (this.textures.exists('map-pig')) this.textures.get('map-pig').setFilter(Phaser.Textures.FilterMode.NEAREST);
+    for (const k of ['map-pig', 'cave-chamber', ...Fa.CAVE_IDS.map(stagesArt)]) if (this.textures.exists(k)) this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.drawRoom();
     this.parts = this.add.container(0, 0);
 
@@ -91,37 +93,18 @@ export class CaveScene extends Phaser.Scene {
     if (this.openOn && Fa.puzzleReady(s, this.openOn)) openPuzzle(this, this.openOn as Fa.CaveId);
   }
 
-  /** The room: dark teal rock, glowing pools of light, and drifting motes. */
+  /** The painted room, with glowing motes drifting through it. */
   private drawRoom() {
-    if (this.textures.exists('cave-chamber')) this.add.image(0, 0, 'cave-chamber').setOrigin(0).setScale(PX);
-    else {
-      const g = this.add.graphics();
-      const bands = [0x0c1a20, 0x0f2329, 0x123036, 0x153b3f, 0x184547, 0x153b3f, 0x123036, 0x0f2329];
-      bands.forEach((col, i) => g.fillStyle(col, 1).fillRect(0, i * 68, 960, 68));
-      for (const [x, y, r] of [[180, 250, 150], [470, 210, 190], [760, 260, 160]]) for (let k = 5; k > 0; k--) g.fillStyle(GLOW, 0.035).fillEllipse(x, y, r * k * 0.6, r * k * 0.42);
-      // Stone teeth hanging from the roof
-      g.fillStyle(0x0a1418, 1);
-      for (let x = 0; x < 960; x += 38) g.fillTriangle(x, 50, x + 38, 50, x + 19, 80 + ((x * 13) % 60));
-      // The floor, and a glowing trickle across it
-      g.fillStyle(0x0d1a1c, 1).fillRect(0, 384, 960, 156);
-      g.fillStyle(0x13292b, 1);
-      for (let x = 0; x < 960; x += 64) g.fillRect(x + ((x * 7) % 20), 384 + ((x * 11) % 50), 40, 6);
-      // Mother Mossy's tunnel mouth, on the right
-      g.fillStyle(0x0a1215, 1).fillEllipse(860, 300, 150, 190).fillRect(785, 300, 150, 84);
-      g.lineStyle(4, 0x2a4a48, 1).strokeEllipse(860, 300, 150, 190);
-      // The shelves
-      SPOT_X.forEach((x, i) => {
-        if (i === Fa.MOSSY_SPOT) return;
-        g.fillStyle(0x0a1518, 0.5).fillEllipse(x, SHELF_Y - 55, 124, 150);
-        g.fillStyle(0x2f4b4c, 1).fillRect(x - 60, SHELF_Y, 120, 12);
-        g.fillStyle(0x223a3c, 1).fillRect(x - 52, SHELF_Y + 12, 104, 14);
-        g.fillStyle(GLOW, 0.5).fillRect(x - 60, SHELF_Y, 120, 2);
-      });
-    }
+    this.add.image(0, 0, 'cave-chamber').setOrigin(0).setScale(PX);
     for (let i = 0; i < 34; i++) {
       const m = this.add.rectangle(Phaser.Math.Between(0, 960), Phaser.Math.Between(90, 440), i % 3 ? 2 : 4, i % 3 ? 2 : 4, i % 4 ? 0x9ff5e2 : 0xf6f1b8, 1).setAlpha(0);
       this.tweens.add({ targets: m, y: m.y - Phaser.Math.Between(40, 110), x: m.x + Phaser.Math.Between(-30, 30), alpha: { from: 0, to: 0.75 }, duration: Phaser.Math.Between(2500, 5200), delay: Phaser.Math.Between(0, 3000), yoyo: true, repeat: -1 });
     }
+  }
+
+  /** True while a puzzle or menu is open: goal and badge banners step aside until it closes (src/ui/goalArt.ts). */
+  guideBusy(): boolean {
+    return !!this.overlay;
   }
 
   say(text: string) {
@@ -167,17 +150,12 @@ export class CaveScene extends Phaser.Scene {
       return;
     }
     const name = speciesName(g.id), ready = Fa.ripe(s, g), mcgee = g.id === 'puffball_mcgee' ? Fa.mcgee(s, g) : undefined;
-    // It grows from a small lump to its full size; McGee keeps going
-    const days = Fa.mushroom(g.id).grow.days;
-    const share = Phaser.Math.Clamp(1 - (g.ripeDay - s.day) / days, 0, 1);
-    const scale = mcgee?.awake ? 1 + Math.log2(mcgee.grams / 100) * 0.4 : ready ? 2 : g.id === 'puffball_mcgee' ? 0.5 + share * 0.5 : 0.75 + share * 1;
-    const art = artFor(g.id);
-    if (art) {
-      const img = this.add.image(x, SHELF_Y + 6, art).setOrigin(0.5, 1).setScale(scale);
-      if (!ready) img.setTint(0x9fc7c2);
-      if (ready || g.knock) this.tweens.add({ targets: img, angle: { from: -3, to: 3 }, duration: 420, yoyo: true, repeat: -1 });
-      this.parts.add(img);
-    }
+    // Tiny, half grown, then full size and awake. McGee wakes up half grown and swells every hour until he's about to pop.
+    const grow = Fa.mushroom(g.id).grow, share = 1 - (g.ripeDay - s.day) / grow.days;
+    const swell = mcgee?.awake ? Math.min(1, Math.log2(mcgee.grams / grow.startGrams!) / Math.log2(grow.burstOver! / grow.startGrams!)) : 1;
+    const img = this.add.image(x, SHELF_Y + 4, stagesArt(g.id), ready ? 2 : share < 0.5 ? 0 : 1).setOrigin(0.5, 1).setScale(PX * (0.6 + 0.4 * swell));
+    if (ready || g.knock) this.tweens.add({ targets: img, angle: { from: -3, to: 3 }, duration: 420, yoyo: true, repeat: -1 });
+    this.parts.add(img);
     this.label(x, 372, name, 15, C.cream).fitLines(1, 12);
     const status = g.knock ? 'Knock knock!' : mcgee?.awake ? `${mcgee.grams >= 1000 ? `${mcgee.grams / 1000} kg` : `${mcgee.grams} g`} and growing` : ready ? 'Ready!' : Fa.daysLeft(s, g);
     this.label(x, 392, status, 15, g.knock || ready ? C.amber : C.tan).fitLines(1, 12);

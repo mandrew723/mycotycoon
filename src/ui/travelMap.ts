@@ -29,6 +29,7 @@ export interface TravelMapInfo {
 export function loadTravelMap(scene: Phaser.Scene) {
   if (!scene.textures.exists('travel-map')) scene.load.image('travel-map', 'assets/pixel/travel-map.png');
   if (!scene.textures.exists('travel-fog')) scene.load.spritesheet('travel-fog', 'assets/pixel/travel-fog.png', { frameWidth: 480, frameHeight: 270 });
+  if (!scene.textures.exists('travel-island')) scene.load.image('travel-island', 'assets/hd/travel-island.png');
   if (!scene.textures.exists('map-mushrooms')) scene.load.spritesheet('map-mushrooms', 'assets/pixel/map-mushrooms.png', { frameWidth: 24, frameHeight: 24 });
   if (!scene.textures.exists('travel-signs')) scene.load.spritesheet('travel-signs', 'assets/hd/travel-signs.png', { frameWidth: 276, frameHeight: 184 });
 }
@@ -70,19 +71,10 @@ export function drawTravelMap(scene: Phaser.Scene, c: Phaser.GameObjects.Contain
     tapArea([x - 60, y - 26, 120, 48], () => select(undefined, l.text));
   }
 
-  // The island: out at sea, seen but not reached yet. A flat stand-in until its art arrives (travel-island.png).
+  // The island: out at sea, seen but not reached yet.
   if (info.island) {
     const { at: [x, y], tap, name, text: words } = data.island;
-    if (scene.textures.exists('travel-island')) c.add(scene.add.image(x, y, 'travel-island').setOrigin(0.5, 1));
-    else {
-      const g = scene.add.graphics();
-      g.fillStyle(0xdde6e3, 0.55).fillEllipse(x, y - 2, 150, 20);
-      g.fillStyle(0x3c5b4c, 1).fillEllipse(x, y - 6, 116, 20).fillTriangle(x - 46, y - 8, x - 12, y - 50, x + 20, y - 8).fillTriangle(x - 8, y - 8, x + 24, y - 36, x + 52, y - 8);
-      g.fillStyle(0x6f9a72, 1).fillTriangle(x - 26, y - 32, x - 12, y - 50, x - 4, y - 34);
-      g.fillStyle(0xe7d9ae, 1).fillEllipse(x + 30, y - 3, 40, 6);
-      g.fillStyle(0xeef2e6, 0.6).fillEllipse(x - 40, y - 26, 60, 9).fillEllipse(x + 46, y - 20, 50, 8);
-      c.add(g);
-    }
+    c.add(scene.add.image(x, y, 'travel-island').setOrigin(0.5, 1).setScale(0.5));
     text(x, y + 2, name, 16, C.cream, false);
     tapArea(tap, () => select(undefined, words));
   }
