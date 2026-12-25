@@ -728,7 +728,10 @@
    "w": 2,
    "h": 2,
    "note": "A mountain cottage with a woodpile taller than the door. Smoke curls from the chimney.",
-   "label": "A cottage"
+   "label": "Wick's cottage",
+   "door": [116, 6],
+   "action": "wick",
+   "prompt": "Knock at Wick's"
   },
   {
    "id": "ridge-cottage2",

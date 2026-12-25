@@ -775,6 +775,16 @@
       "description": "Make three batches of tea or broth at once."
     },
     {
+      "id": "cannery_infuser",
+      "name": "Infusion bench",
+      "price": 800,
+      "kind": "gear",
+      "soldAt": "cannery",
+      "room": "cannery",
+      "requires": "cannery_buy",
+      "description": "Steep truffle in olive oil: 40 g of truffle makes four bottles in three nights."
+    },
+    {
       "id": "cannery_dehumidifier",
       "name": "Cannery dehumidifier",
       "price": 80,

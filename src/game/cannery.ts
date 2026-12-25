@@ -15,8 +15,11 @@ export interface Recipe {
   frame: number; // picture in products.png
   name: string;
   short: string;
-  kind: 'dry' | 'tea';
+  kind: 'dry' | 'tea' | 'infuse';
   speciesId: string;
+  speciesIds?: string[]; // any of these will do (truffle oil); 'speciesId' is the one pictured
+  what?: string; // what to call the ingredient ('truffle')
+  art?: string; // a picture of its own, instead of a frame in products.png
   grams: number;
   supplies: number;
   makes: number;
@@ -24,7 +27,8 @@ export interface Recipe {
   price: number;
   lore: string;
 }
-interface Station { id: string; name: string; kind: 'dry' | 'tea'; needs: string }
+export type StationKind = Recipe['kind'];
+interface Station { id: string; name: string; kind: StationKind; needs: string }
 interface CanneryConfig {
   gradeMultiplier: Record<Grade, number>;
   dampWeather: string[];
@@ -33,7 +37,7 @@ interface CanneryConfig {
   recipes: Recipe[];
   loadMinutes: number;
   ovenDaysSaved: number;
-  steps: Record<'dry' | 'tea', ChoreStep[]>;
+  steps: Record<StationKind, ChoreStep[]>;
   apothecary: {
     name: string; owner: string; openHour: number; closeHour: number; overflowFactor: number;
     weeklyMax: Record<string, number>; hello: string; noLicence: string; noCannery: string; thanks: string[]; note: string;
@@ -89,13 +93,21 @@ export function stationState(s: GameState, id: string): StationState {
 }
 
 /** Grams of a mushroom in the basket that a recipe may use (never the share kept back for orders). */
-export function gramsFor(s: GameState, speciesId: string): number {
-  return splitForOrder(s).sell.filter((l) => l.speciesId === speciesId && !l.pickedAt).reduce((n, l) => n + l.grams, 0);
+export function gramsFor(s: GameState, r: Recipe): number {
+  return usable(s, r).reduce((n, l) => n + l.grams, 0);
 }
 
+/** The basket lots a recipe can take. Melting mushrooms are no good, except truffles, which only need to be still fresh. */
+function usable(s: GameState, r: Recipe): BasketLot[] {
+  const ids = r.speciesIds ?? [r.speciesId];
+  return splitForOrder(s).sell.filter((l) => ids.includes(l.speciesId) && (r.speciesIds || !l.pickedAt));
+}
+
+export const ingredient = (r: Recipe): string => r.what ?? speciesName(r.speciesId).toLowerCase();
+
 /** The recipes a station can make, and whether you have enough mushrooms for each. */
-export function recipesFor(s: GameState, kind: 'dry' | 'tea') {
-  return CAN.recipes.filter((r) => r.kind === kind).map((r) => ({ recipe: r, have: gramsFor(s, r.speciesId) }));
+export function recipesFor(s: GameState, kind: StationKind) {
+  return CAN.recipes.filter((r) => r.kind === kind).map((r) => ({ recipe: r, have: gramsFor(s, r) }));
 }
 
 /** Same kind of mushroom lot: interchangeable when taking grams out of the basket. */
@@ -107,8 +119,7 @@ const lotKey = (l: BasketLot) => `${l.speciesId}:${l.grade}:${(l.priceFactor ?? 
  * Returns the batch's grade (the average of what went in), or undefined if there isn't enough.
  */
 function takeLowestFirst(s: GameState, r: Recipe, commit: boolean): Grade | undefined {
-  const free = splitForOrder(s).sell
-    .filter((l) => l.speciesId === r.speciesId && !l.pickedAt)
+  const free = usable(s, r)
     .sort((a, b) => b.grade.localeCompare(a.grade));
   if (free.reduce((n, l) => n + l.grams, 0) < r.grams) return undefined;
   let need = r.grams;
@@ -149,9 +160,9 @@ export function dampRisk(s: GameState): boolean {
 /** Can this recipe go in this station right now? Returns why not, or undefined if it can. */
 export function cantLoad(s: GameState, stationId: string, r: Recipe): string | undefined {
   if (stationState(s, stationId).state !== 'empty') return 'That station is busy.';
-  const have = gramsFor(s, r.speciesId);
-  if (have < r.grams) return `You need ${kg(r.grams)} of ${speciesName(r.speciesId).toLowerCase()} (you have ${kg(have)}).`;
-  if (s.money < r.supplies) return `You need $${r.supplies} for ${r.kind === 'dry' ? 'bags' : 'boxes'}.`;
+  const have = gramsFor(s, r);
+  if (have < r.grams) return `You need ${kg(r.grams)} of ${ingredient(r)} (you have ${kg(have)}).`;
+  if (s.money < r.supplies) return `You need $${r.supplies} for ${r.kind === 'dry' ? 'bags' : r.kind === 'tea' ? 'boxes' : 'olive oil'}.`;
   if (s.minutes + CAN.loadMinutes > 24 * 60) return 'Too late in the day to start a batch.';
   return undefined;
 }
@@ -170,7 +181,7 @@ export function load(s: GameState, stationId: string, recipeId: string): { messa
   const nights = nightsFor(s, r);
   const when = nights === 1 ? 'tomorrow morning' : `in ${nights} days`;
   const warn = damp ? ' It\'s a damp day: the batch might pick up a little mold while it dries. A dehumidifier would stop that.' : '';
-  const message = `You load ${kg(r.grams)} of ${speciesName(r.speciesId).toLowerCase()} for ${r.name.toLowerCase()} ($${r.supplies} of supplies, ${CAN.loadMinutes} min). Ready ${when}, about grade ${grade}.${warn}`;
+  const message = `You load ${kg(r.grams)} of ${ingredient(r)} for ${r.name.toLowerCase()} ($${r.supplies} of supplies, ${CAN.loadMinutes} min). Ready ${when}, about grade ${grade}.${warn}`;
   log(s, message);
   return { message, bedtime };
 }

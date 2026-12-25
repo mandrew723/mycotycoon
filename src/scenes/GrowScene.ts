@@ -17,6 +17,7 @@ import { artFor, allArt } from '../game/catalog';
 import * as O from '../game/orders';
 import * as T from '../game/towns';
 import * as H from '../game/homemade';
+import * as Fa from '../game/fantastic';
 import * as Staff from '../game/staff';
 import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -90,6 +91,9 @@ export class GrowScene extends Phaser.Scene {
   private rackLetter!: Phaser.GameObjects.Text;
   private bg!: Phaser.GameObjects.Image;
   private climateArt!: Phaser.GameObjects.Image;
+  private chamberTab!: Phaser.GameObjects.Text;
+  private books!: Phaser.GameObjects.Zone;
+  private sparkle!: Phaser.GameObjects.Graphics;
   private roomTabs: Phaser.GameObjects.Text[] = [];
   private placeText!: Phaser.GameObjects.Text;
   private humidifier!: Phaser.GameObjects.Image;
@@ -200,6 +204,29 @@ export class GrowScene extends Phaser.Scene {
       tab.setData('room', id);
       this.roomTabs.push(tab);
     });
+
+    // The way through to the deep chamber, once Bea's crew has broken through the back wall
+    this.chamberTab = this.add.text(16, 62, Fa.CAVE.words.tab, {
+      fontFamily: SERIF, fontSize: '16px', color: hex(C.cream), backgroundColor: hex(C.activity), padding: { x: 10, y: 8 },
+    }).setDepth(3).setVisible(false).setInteractive({ useHandCursor: true });
+    this.chamberTab.on('pointerup', () => {
+      if (this.overlay || popupOpen(this)) return;
+      saveGame(this.s);
+      this.scene.start('Cave', { state: this.s });
+    });
+    // The old books by the cabin stove twinkle while they still hold a clue
+    this.books = this.add.zone(130, 424, 110, 44).setOrigin(0).setDepth(4);
+    this.books.on('pointerup', () => {
+      const found = !this.overlay && !popupOpen(this) && Fa.clueAt(this.s, 'books');
+      if (!found) return;
+      const said = Fa.learn(this.s, found.id, found.clue);
+      saveGame(this.s);
+      showPopup(this, said.title, said.text);
+      this.refresh();
+    });
+    this.sparkle = this.add.graphics().setDepth(4).setVisible(false);
+    for (const [x, y, r] of [[152, 440, 7], [184, 450, 5], [212, 438, 8]]) this.sparkle.fillStyle(0xfff1a8, 1).fillTriangle(x - 2, y, x + 2, y, x, y - r).fillTriangle(x - 2, y, x + 2, y, x, y + r).fillTriangle(x, y - 2, x, y + 2, x - r, y).fillTriangle(x, y - 2, x, y + 2, x + r, y);
+    this.tweens.add({ targets: this.sparkle, alpha: { from: 0.25, to: 1 }, duration: 700, yoyo: true, repeat: -1 });
 
     // Top right: the picked bag's details and the latest message, on a see-through panel
     this.add.rectangle(INFO.x, INFO.y, INFO.w, INFO.h, 0x1f2a24, 0.82).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9).setDepth(5);
@@ -441,6 +468,12 @@ export class GrowScene extends Phaser.Scene {
       // Stacked down the left edge, so they never run into the details panel (Andrew, 17 Dec)
       if (have) { tab.setPosition(16, ty); ty += tab.height + 6; }
     }
+
+    this.chamberTab.setVisible(roomId.startsWith('mine') && s.inside === 'mine' && Fa.chamberOpen(s)).setPosition(16, ty);
+    const twinkle = roomId === 'shelf' && !!Fa.clueAt(s, 'books');
+    this.sparkle.setVisible(twinkle);
+    if (twinkle) this.books.setInteractive({ useHandCursor: true });
+    else this.books.disableInteractive();
 
     // The room picture: the cabin is lantern-lit after 7 PM; the tent and racks just dim
     const night = s.minutes >= 19 * 60;
