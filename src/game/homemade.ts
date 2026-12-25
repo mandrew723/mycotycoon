@@ -50,7 +50,7 @@ export function startHomemade(s: GameState, speciesId: string, useCompost = true
 
 /** The farmer's hay cart at the Port Bellows market keeps the market's hours. */
 export function hayCartOpen(s: GameState): boolean {
-  return isOpenAt(marketHours('port_bellows'), s.minutes);
+  return isOpenAt(marketHours('port_bellows', s), s.minutes);
 }
 
 /** Buys straw bundles from the farmer at the Port Bellows market. */

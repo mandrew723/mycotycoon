@@ -90,7 +90,7 @@ export function sellableValue(s: GameState, m: MarketId = 'port_bellows'): numbe
 
 /** Sell everything in the basket, except mushrooms kept back for an open order. */
 export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
-  const h = marketHours(m);
+  const h = marketHours(m, s);
   if (s.basket.length === 0) return 'Your basket is empty. Harvest some mushrooms first.';
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
   const stopped = buyerBanText(s, m);
@@ -397,7 +397,7 @@ export function priceChoice(s: GameState, m: MarketId, groups: SellGroup[], chos
 
 /** Sell the chosen grams of each group. */
 export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, number>): string {
-  const h = marketHours(m);
+  const h = marketHours(m, s);
   if (!isOpenAt(h, s.minutes)) return `The market is closed. It's open ${hoursOf(h)}.`;
   const stopped = buyerBanText(s, m);
   if (stopped) return stopped;

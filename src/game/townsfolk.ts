@@ -9,6 +9,7 @@ import { roadOpen } from './roads';
 import { townLevel } from './townLevels';
 import type { TownId } from './townLevels';
 import { folkWanted } from './fantastic';
+import { HARBOUR, built, type JobId } from './harbour';
 import type { GameState } from './types';
 
 export interface Person {
@@ -17,6 +18,7 @@ export interface Person {
   town: string; // map area id: town, saltmere, fernhollow, hollisbend, cinderridge
   likes: string[];
   story: string[];
+  needs?: JobId; // a visitor, who only comes once this harbour job is done
 }
 
 interface Gate { id: string; town: string; lines: string[] }
@@ -31,6 +33,7 @@ interface Config {
   hours: { from: number; until: number };
   shuffleHours: number;
   perTown: number[];
+  visitors: number[]; // most visitors in Saltmere at once: with the terrace, then with the ferry
   stepSeconds: number[];
   standStillChance: number;
   spawnRadius: number;
@@ -63,7 +66,7 @@ function seeded(seed: number) {
 /** Which block of hours it is (changes every 'shuffleHours'), or -1 when nobody is out. */
 export function blockOf(minutes: number): number {
   const h = minutes / 60;
-  if (h < FOLK.hours.from || h >= FOLK.hours.until) return -1;
+  if (h < FOLK.hours.from || h >= Math.max(FOLK.hours.until, HARBOUR.lights.closeHour)) return -1;
   return Math.floor((h - FOLK.hours.from) / FOLK.shuffleHours);
 }
 
@@ -74,7 +77,9 @@ export function whoIsOut(s: GameState): Person[] {
   const out: Person[] = [];
   const wanted = folkWanted(s);
   FOLK_TOWNS.forEach((town, ti) => {
-    const here = FOLK.people.filter((p) => p.town === town);
+    // Folk go in for the night, except in Saltmere once the harbour lights are on
+    if (s.minutes >= FOLK.hours.until * 60 && !(town === 'saltmere' && built(s, 'lights'))) return;
+    const here = FOLK.people.filter((p) => p.town === town && !p.needs);
     const rnd = seeded(s.day * 7919 + block * 104729 + ti * 31 + 17);
     const [lo, hi] = FOLK.perTown;
     const count = Math.min(here.length, lo + Math.floor(rnd() * (hi - lo + 1)));
@@ -85,6 +90,10 @@ export function whoIsOut(s: GameState): Person[] {
     for (const p of here) if (!picked.includes(p) && wanted.some((x) => x.id === p.id)) picked.splice(-1, 1, p);
     if (!picked.length && here.length && wanted.some((x) => x.town === town)) picked.push(here[0]);
     out.push(...picked);
+    // Visitors come on top: three with the terrace, five with the ferry
+    const away = FOLK.people.filter((p) => p.town === town && p.needs && built(s, p.needs));
+    const visiting = FOLK.visitors[away.some((p) => p.needs === 'lighthouse') ? 1 : 0];
+    for (let i = 0; i < visiting && away.length; i++) out.push(away.splice(Math.floor(rnd() * away.length), 1)[0]);
   });
   return out;
 }
@@ -183,6 +192,9 @@ function reactionApplies(s: GameState, p: Person, kind: string): boolean {
     case 'veteran': return s.day >= 40;
     case 'wellOff': return s.totalEarned >= 3000;
     case 'badLuck': return (s.kitsLost ?? 0) >= 2;
+    case 'saltLights': return built(s, 'lights') && !built(s, 'terrace');
+    case 'saltTerrace': return built(s, 'terrace') && !built(s, 'lighthouse');
+    case 'saltFerry': return built(s, 'lighthouse');
     case 'evening': return hour >= 17;
     case 'morning': return hour < 10;
     default: return false;

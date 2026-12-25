@@ -63,6 +63,11 @@ const SCREENS = {
   islandFirstDay: isle('choose("wine_cap")', 'islandNew'), islandGoal: isle('showGoal()', 'islandFind'), islandPink: isle('choose("pink_oyster")', 'islandPink'),
   // The mushroom lab, at each step, and Tess's pink plate beside her chestnuts
   labStudy: { ...menu('openLab()'), set: 'lab0' }, labLearn: { ...menu('openLab()'), set: 'lab1' }, labBuyers: { ...menu('openLab()'), set: 'lab2' }, labDone: { ...menu('openLab()'), set: 'lab3' },
+  // Saltmere's comeback: the plan at each stage, and Pink Night before, during, and after dinner ('hb' calls src/scenes/harbourUI.ts)
+  harbourPlan: { ...menu(), set: 'salt0', hb: 'openHarbour(m)' }, harbourPaid: { ...menu(), set: 'saltPaid', hb: 'openHarbour(m)' }, harbourFestival: { ...menu(), set: 'saltAll', hb: 'openHarbour(m)' },
+  terraceEarly: { ...menu(), set: 'saltAll', hb: 'openTerrace(m)' }, terraceNight: { ...menu(), set: 'saltNight', hb: 'openTerrace(m, ["pink_oyster", "lions_mane"])' },
+  terracePick: { ...menu(), set: 'saltNight', hb: 'pickDish(m, ["pink_oyster"], 1)' }, terraceServed: { ...menu(), set: 'saltNight', hb: 'showServed(m, H.serve(m.s, ["pink_oyster", "lions_mane", "chestnut", "pioppino", undefined, "shiitake"]))', wait: 3500 },
+  nightOrders: { ...page('orders'), set: 'saltAll' }, nightMarket: { ...menu('openMarket("saltmere")'), set: 'saltNight' },
   labCafe: { ...menu('openCafe()'), set: 'lab3' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
   islandDock: { ...menu('openBoat()'), set: 'islandDone' },
   // The deep chamber: its page, its puzzles, and the places that lead to it
@@ -197,6 +202,19 @@ const ONLY = process.env.ONLY?.split(',');
           const on = (id, ripeDay, more) => ({ id, planted: 30, ripeDay, quality: 100, peeks: 0, ...more });
           c.spots = [on('doorbell_doug', 45, { knock: { signal: 'fan', until: 41 } }), on('captain_pinchworth', 40), on('grumpus', 44), on('puffball_mcgee', 40, { wakeHour: 7 }), null, null];
         }
+        if (sc.set?.startsWith('salt')) {
+          // Every mushroom Pink Night takes, grown before; two long wishes booked first, so the tightest fit is tested
+          const { HARBOUR } = await import('/src/game/harbour.ts');
+          const kinds = Object.keys(HARBOUR.tastes), done = { paid: true, doneDay: 1 }, all = sc.set !== 'salt0' && sc.set !== 'saltPaid';
+          for (const id of kinds) s.journal[id] = { timesHarvested: 2, bestGrade: 'A' };
+          s.day = sc.set === 'saltNight' ? 48 : 45; s.minutes = sc.set === 'saltNight' ? 17 * 60 : 600; s.money = 30000;
+          s.basket = kinds.map((id) => ({ day: s.day, speciesId: id, grams: 600, grade: 'A' }));
+          s.towns = { saltmere: { trial: true, permit: true } };
+          s.lab = { pink_oyster: { readyDay: 1, buyers: true, plates: 2, plateDue: 50 } };
+          s.harbour = { jobs: all ? { lights: done, terrace: done, lighthouse: done } : { lights: sc.set === 'saltPaid' ? { paid: true, given: 100 } : {} }, nights: all ? 12 : 0, full: 1, festivals: all ? 3 : 0 };
+          const long = HARBOUR.wishes.map((w, i) => [w.who.length + w.says.length, i]).sort((x, y) => y[0] - x[0]).slice(0, 6).map((x) => x[1]);
+          if (all) s.harbour.book = { day: 48, guests: long };
+        }
         if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
@@ -243,6 +261,11 @@ const ONLY = process.env.ONLY?.split(',');
           const Sg = await import('/src/scenes/signatureUI.ts');
           new Function('Sg', 'm', `Sg.${sc.sig}`)(Sg, scene);
           await new Promise((r) => setTimeout(r, sc.wait));
+        }
+        if (sc.hb) {
+          const Hu = await import('/src/scenes/harbourUI.ts'), H = await import('/src/game/harbour.ts');
+          new Function('Hu', 'H', 'm', `Hu.${sc.hb}`)(Hu, H, scene);
+          await new Promise((r) => setTimeout(r, sc.wait ?? 0));
         }
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');

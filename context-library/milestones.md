@@ -228,6 +228,18 @@ Tess asks for her pink plate herself, on the lab's last step and in her café, s
 
 **Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters.
 
+### 2k. Saltmere comes back to life 🟡 (v0.65.0)
+| Card | Shows when | Closes when | Points to |
+|---|---|---|---|
+| `harbour_plan` | You've delivered Tess's first pink plate | You read the harbour plan | The harbour board |
+| `harbour_lights` | The morning the lights are finished | The terrace is finished | Saltmere market |
+| `pink_night` | The morning the terrace is finished. Says when, where the wishes are, and what to bring | You host a Pink Night | The terrace |
+| `harbour_ferry` | The morning the lighthouse is lit. Also introduces the festival | A festival has its money and its pinks | The harbour board |
+
+The morning report says when a job is done, the day before Pink Night, on the day, if you missed it, and when a festival starts and ends.
+
+**Path:** Tess's first plate → `harbour_plan` → pay and bring pinks → sleep → `harbour_lights` → the same → `pink_night` → three Saturdays → pay and bring pinks → `harbour_ferry` → festivals.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -317,3 +329,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
 - **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.
+- **25 Dec (v0.65.0, Q-84):** Saltmere comes back to life: `harbour_plan`, `harbour_lights`, `pink_night`, and `harbour_ferry` (2k).

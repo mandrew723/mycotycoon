@@ -128,6 +128,10 @@
     { "id": "contracts", "name": "Gus's favourite", "about": "Delivered 5 grocer contracts in a row on time.", "when": { "contractStreak": 5 } },
     { "id": "town_level", "name": "Town builder", "about": "Helped a town grow to level 5.", "when": { "townLevel": 5 } },
     { "id": "tickled_pink", "name": "Tickled pink", "about": "Sold 5 kg of pink oysters on the day you picked them.", "when": { "pinkFresh": 5000 }, "hidden": true },
+    {"id": "lamplighter", "name": "Lamplighter", "about": "Lit up Saltmere's harbour.", "when": {"harbour": "lights"}},
+    {"id": "full_house", "name": "Full house", "about": "Every table loved its mushroom on a Pink Night.", "when": {"fullHouse": 1}},
+    {"id": "light_keeper", "name": "Keeper of the light", "about": "Lit the old lighthouse and brought the ferry back.", "when": {"harbour": "lighthouse"}},
+    {"id": "festival_maker", "name": "Festival maker", "about": "Paid for 3 harbour festivals.", "when": {"festivals": 3}, "hidden": true},
     { "id": "master_forager", "name": "Master forager", "about": "Wren confirmed every wild mushroom. A Field guide goal reward.", "when": { "goal": "fieldguide" } }
   ]
 }

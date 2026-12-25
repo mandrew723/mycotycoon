@@ -427,6 +427,10 @@
     { "id": "lab_open", "name": "Wren's mushroom lab", "text": "Wren met you at the dock, and couldn't believe her eyes. She's turned the empty cottage by the dock into a mushroom lab. The pink oyster is waiting for you there: find out how to grow it at home.", "point": "lab", "gotIt": true },
     { "id": "lab_learn", "name": "Wren has news", "text": "Wren has worked out the pink oyster. Go to the lab for her growing notes and your first kits.", "point": "lab", "gotIt": true },
     { "id": "lab_grown", "name": "A crop nobody else has", "text": "You grew the first pink oyster on the mainland! Sell it the day you pick it. Wren can find you buyers now. And next time you row to Hush Island, you'll bring pink starters: they eat both leaves and logs.", "point": "lab", "gotIt": true },
+    {"id": "harbour_plan", "name": "Tess has a plan", "text": "All of Saltmere is talking about Tess's pink plate, and it's given her big ideas. Read her harbour plan, on the board by the café. It takes money and fresh pink oysters, and every job changes the town.", "point": "harbour-board", "gotIt": true},
+    {"id": "harbour_lights", "name": "The harbour is lit", "text": "Saltmere's market stays open into the evening now. Pick your pinks and bring them the same day: from {evening_from}, they sell for {evening_more} more. Tess's next job is on the harbour board.", "point": "salt-market", "gotIt": true},
+    {"id": "pink_night", "name": "Pink Night", "text": "Guests have booked Tess's terrace for {night_day}, from {night_from}. Read their wishes there now, or on your Orders page. Then bring {night_grams} of a different mushroom for each of them. Pinks must be picked that day.", "point": "terrace", "gotIt": true},
+    {"id": "harbour_ferry", "name": "The ferry is back", "text": "Saltmere's market now takes {ferry_more} more of everything. With this many visitors, Tess is ready to hold a harbour festival. Pay for one at the harbour board when you have a big harvest coming.", "point": "harbour-board", "gotIt": true},
     {
       "id": "menu_ask",
       "name": "Bea's signature menu",
