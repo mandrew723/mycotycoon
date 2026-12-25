@@ -32,6 +32,9 @@
     },
     "golden_oyster": {
       "perHundredGrams": 14
+    },
+    "pink_oyster": {
+      "perHundredGrams": 22
     }
   },
   "gradeMultiplier": {
@@ -1022,6 +1025,9 @@
       "requires": "guide_golden_oyster",
       "description": "Grain spawn for golden oysters. Mix it with a straw bag to start a home-made bag."
     },
+    {"id": "guide_pink_oyster", "name": "Pink oyster notes", "price": 2500, "kind": "guide", "soldAt": "lab", "speciesId": "pink_oyster", "description": "Wren's notes on growing the pink oyster at home."},
+    {"id": "pink_kit", "name": "Pink oyster grow kit", "price": 14, "kind": "kit", "speciesId": "pink_oyster", "requires": "guide_pink_oyster", "hideUntilRequired": true, "description": "From your own lab. Two quick harvests. Sell them the day you pick them: the colour fades overnight."},
+    {"id": "pink_spawn", "name": "Pink oyster grain spawn", "price": 6, "kind": "spawn", "speciesId": "pink_oyster", "requires": "guide_pink_oyster", "hideUntilRequired": true, "description": "Grain spawn from your own lab. Mix it with a straw bag to start a home-made bag."},
     {"id": "mine_lease", "name": "Mine tunnel lease", "price": 2000, "kind": "slot", "soldAt": "mine", "room": "mine", "addsSpots": 8, "description": "The county's lease, paid once: the front tunnel of the old mine, with one rack of 8 bottles. Cold and steady all year."},
     {"id": "mine_gallery", "name": "The gallery", "price": 3000, "kind": "slot", "soldAt": "mine", "room": "mine2", "alsoRooms": ["mine3"], "addsSpots": 8, "requires": "mine_lease", "townLevel": 2, "description": "Shore up the wide gallery behind the tunnel: two more racks of 8 bottles."},
     {"id": "guide_enoki", "name": "Enoki growing notes", "price": 90, "kind": "guide", "speciesId": "enoki", "requires": "mine_lease", "description": "Teaches you enoki, grown in bottles in the mine. Slow to start, then two good cuts."},

@@ -3,6 +3,10 @@
  "tileSize": 24,
  "stepMs": 150,
  "start": {
+  "dock": [
+   37,
+   41
+  ],
   "cabin": [
    6,
    28
@@ -263,7 +267,21 @@
    "y": 34,
    "w": 2,
    "h": 2,
-   "label": "A cottage"
+   "label": "A cottage",
+   "show": "nolab"
+  },
+  {
+   "id": "lab",
+   "sprite": "map-lab",
+   "x": 29,
+   "y": 34,
+   "w": 2,
+   "h": 2,
+   "door": [29, 36],
+   "action": "lab",
+   "label": "The mushroom lab",
+   "prompt": "Go into the lab",
+   "show": "lab"
   },
   {
    "id": "jobs",
@@ -518,6 +536,21 @@
    "h": 1,
    "label": "The mossy woods",
    "note": "The mossy woods. Golden chanterelles hide in the moss here, more after rain. Careful: poisonous jack-o'-lanterns look a lot like them."
+  },
+  {
+   "id": "boat",
+   "sprite": "island-boat",
+   "x": 38,
+   "y": 42,
+   "w": 3,
+   "h": 1,
+   "door": [
+    37,
+    42
+   ],
+   "action": "boat",
+   "label": "Your boat",
+   "show": "boat"
   },
   {
    "id": "cannery",

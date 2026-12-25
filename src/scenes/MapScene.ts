@@ -34,6 +34,8 @@ import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
 import * as Id from '../game/idpuzzle';
 import * as Tr from '../game/truffles';
+import * as Isle from '../game/island';
+import * as Lab from '../game/lab';
 import { meltText } from '../game/melt';
 import * as Ui from './truffleUI';
 
@@ -57,9 +59,9 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab';
   label: string;
-  show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
+  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'boat' | 'lab' | 'nolab'; // only there once truffles say so (the boat: once you've been to the island; the lab takes over a cottage once you bring something home)
   grove?: Tr.GroveId; // which grove a pen belongs to
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
@@ -97,7 +99,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen'];
+const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -129,6 +131,7 @@ export class MapScene extends Phaser.Scene {
   private penPigs: Phaser.GameObjects.Sprite[] = [];
   private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
+  private arriving?: string; // a line to say as you arrive (home from the island)
 
   private player!: Phaser.GameObjects.Sprite;
   private tx = 0;
@@ -186,7 +189,8 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
-  init(data: { state: GameState; at?: string }) {
+  init(data: { state: GameState; at?: string; say?: string }) {
+    this.arriving = data.say;
     this.s = data.state;
     this.at = data.at ?? 'cabin';
   }
@@ -365,6 +369,7 @@ export class MapScene extends Phaser.Scene {
     this.refreshHoursBadges();
     this.checkTown();
     this.checkGrove();
+    if (this.arriving) this.say(this.arriving);
     Guide.wentOutside(this.s);
     showGuide(this, this.s, 'map');
     // Sent here by a "Take me there" button in the cabin
@@ -380,6 +385,9 @@ export class MapScene extends Phaser.Scene {
       case 'homebarn': return Tr.barnLevel(s) > 0;
       case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
       case 'pen': return Tr.hasPen(s, o.grove!);
+      case 'boat': return !!s.island;
+      case 'lab': return Lab.labOpen(s);
+      case 'nolab': return !Lab.labOpen(s);
       default: return true;
     }
   }
@@ -1622,6 +1630,10 @@ export class MapScene extends Phaser.Scene {
         return Ui.openFarm(this);
       case 'barn':
         return this.openBarn();
+      case 'boat':
+        return this.openBoat();
+      case 'lab':
+        return this.openLab();
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -1780,6 +1792,42 @@ export class MapScene extends Phaser.Scene {
     this.s.inside = 'cabin';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
+  }
+
+  // ---------- The boat to the island ----------
+
+  private openBoat() {
+    const { c, close, top } = this.modal(Isle.W('sailOutTitle'), '', 340);
+    this.text(c, 190, top + 74, Isle.W('sailOut', { per: Isle.ISLE.mainland.perNight, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
+    this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(this.s); this.scene.start('Island', { state: this.s }); }, C.button, C.buttonEdge);
+    this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
+  }
+
+  // ---------- The mushroom lab ----------
+
+  /** Wren's lab: the mushroom on her bench, its three steps, and the one thing to do next. */
+  openLab(message = '') {
+    const s = this.s;
+    const p = Lab.onBench(s), bench = Lab.benchText(s, p), act = Lab.nextAction(s, p);
+    const { c, close, top } = this.modal(Lab.LAB.title, Lab.LAB.hello, 500);
+    c.add(this.add.image(240, top + 148, artFor(p.id)!).setScale(2));
+    this.text(c, 176, top + 202, F.speciesName(p.id), 18, C.cream, 140).setX(240).setOrigin(0.5, 0);
+    bench.steps.forEach((st, i) => {
+      const now = !st.done && (i === 0 || bench.steps[i - 1].done);
+      this.text(c, 326, top + 92 + i * 46, `${st.done ? '✔' : '☐'} ${i + 1}. ${st.text}`, 17, st.done ? C.dim : now ? C.cream : C.tan, 450).fitLines(2, 15);
+    });
+    this.text(c, 190, top + 242, message || bench.says, 17, message ? C.amber : C.tan, 580);
+    this.text(c, 190, top + 376, act?.missing && !message ? act.missing : Lab.nextUp(s), 15, act?.missing && !message ? C.amber : C.dim, 580);
+    const y = top + 500 - 76;
+    if (!act) { this.button(c, 350, y, 260, 56, 'Leave', close); return; }
+    this.button(c, 190, y, 340, 56, act.label, () => {
+      const said = act.go();
+      saveGame(s);
+      this.refreshHud();
+      close();
+      this.openLab(said);
+    }, C.button, C.buttonEdge).setEnabled(!act.missing);
+    this.button(c, 570, y, 200, 56, 'Leave', close);
   }
 
   // ---------- Menus ----------
@@ -2761,23 +2809,35 @@ export class MapScene extends Phaser.Scene {
     }
     if (t.trial) {
       // Once you grow chestnuts, Tess orders them every week
-      const news = T.cafeCheck(this.s);
+      const news = [T.cafeCheck(this.s), Lab.plateCheck(this.s)].filter(Boolean).join(' ') || undefined;
       if (news) saveGame(this.s);
       const line = news ?? cafe.after[(this.s.day + Math.floor(this.s.minutes / 120)) % cafe.after.length];
       const permit = t.permit ? '' : '\n\nTess: "Have you got your permit at the market yet? Tell the harbour master I sent you."';
       this.text(c, 190, top + 96, line + permit, 16, C.tan, 580);
-      const order = this.text(c, 190, top + 200, T.weeklyText(this.s), 15, C.cream, 580);
       const w = T.weeklyOrder(this.s);
+      const pink = Lab.plate(this.s);
+      const order = this.text(c, 190, top + (pink ? 176 : 200), T.weeklyText(this.s), 15, C.cream, 580);
+      if (pink) {
+        // The lab's mushroom of the week, beside her chestnuts
+        const line = this.text(c, 190, top + (w ? 246 : 200), Lab.plateText(this.s), 15, C.cream, 580);
+        const give = this.button(c, 376, bottom, 190, 56, `Deliver ${F.speciesName(pink.p.id).toLowerCase()}`, () => {
+          line.setText(Lab.deliverPlate(this.s)).setColor(hex(C.amber));
+          saveGame(this.s);
+          this.refreshHud();
+          give.setEnabled(false);
+        }, C.activity, C.activityEdge);
+        give.setEnabled(Lab.plateGrams(this.s, pink.cfg) >= pink.cfg.grams);
+      }
       if (w) {
-        const deliver = this.button(c, 200, bottom, 300, 56, 'Deliver chestnuts', () => {
+        const deliver = this.button(c, pink ? 176 : 200, bottom, pink ? 190 : 300, 56, 'Deliver chestnuts', () => {
           order.setText(T.deliverWeekly(this.s)).setColor(hex(C.amber));
           saveGame(this.s);
           this.refreshHud();
           deliver.setEnabled(false);
         }, C.activity, C.activityEdge);
         deliver.setEnabled(O.gramsReady(this.s, w.cfg) >= w.cfg.grams);
-        this.button(c, 560, bottom, 200, 56, 'Leave', close);
-      } else this.button(c, 350, bottom, 260, 56, 'Leave', close);
+        this.button(c, pink ? 576 : 560, bottom, pink ? 190 : 200, 56, 'Leave', close);
+      } else this.button(c, pink ? 576 : 350, bottom, pink ? 190 : 260, 56, 'Leave', close);
       return;
     }
     const have = T.trialGramsReady(this.s);

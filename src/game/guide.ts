@@ -14,6 +14,7 @@ import { clockText } from './growLogic';
 import * as Fa from './fantastic';
 import { speciesName } from './forage';
 import { activeOrder } from './orders';
+import { labOpen, onBench, stage } from './lab';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
 import { STAFF, hired, unlocked as staffUnlocked } from './staff';
@@ -226,6 +227,10 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   mine_ready: (s) => !!s.towns?.cinderridge?.mineLease && !own(s, 'mine_lease'),
   mine_open: (s) => own(s, 'mine_lease'),
+  // The island's mushrooms come home (Q-84)
+  lab_open: labOpen,
+  lab_learn: (s) => labAt(s) === 'learn',
+  lab_grown: (s) => labAt(s) === 'buyers',
   menu_ask: (s) => Sig.menuAsked(s) && own(s, 'mine_lease'),
   menu_order: (s) => !!Sig.menuOrder(s),
   // The deep chamber (Q-80): the clues, the first puzzle, the first harvest, and the island
@@ -244,6 +249,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
 
+const labAt = (s: GameState) => stage(s, onBench(s));
 const puzzleWaiting = (s: GameState) => Fa.CAVE_IDS.find((id) => Fa.puzzleReady(s, id));
 const grownFirst = (s: GameState) => Fa.CAVE_IDS.find((id) => (s.cave?.harvested[id] ?? 0) > 0);
 const trainedPig = (s: GameState) => Tr.pigs(s).find(Tr.trained);
@@ -296,6 +302,9 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
   mine_ready: (s) => own(s, 'mine_lease'),
   mine_open: (s) => spotsIn(s, 'mine').some((i) => s.grows[i]),
+  lab_open: (s) => !['away', 'study'].includes(labAt(s)),
+  lab_learn: (s) => !['away', 'study', 'studying', 'learn'].includes(labAt(s)),
+  lab_grown: (s) => ['deliver', 'done'].includes(labAt(s)),
   menu_ask: Sig.onTheMenu,
   menu_order: (s) => !Sig.menuOrder(s),
   cave_air: (s) => Fa.totalClues(s) > 0,

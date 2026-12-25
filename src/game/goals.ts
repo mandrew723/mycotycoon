@@ -199,6 +199,7 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.allFantastic) return CAVE_IDS.every((id) => (s.cave?.harvested[id] ?? 0) > 0);
   if (w.island) return !!s.islandSighted;
   if (w.contractStreak !== undefined) return contractStreak(s) >= Number(w.contractStreak);
+  if (w.pinkFresh !== undefined) return (s.lab?.pink_oyster?.fresh ?? 0) >= Number(w.pinkFresh);
   if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
   return false; // { goal: ... } badges come only from goal rewards
 }

@@ -18,7 +18,8 @@
     "oregon_black_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your Oregon black truffle ({grams} g) went off. Truffles keep about a week." },
     "black_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your black truffle ({grams} g) went off. Truffles keep about a week." },
     "white_truffle": { "freshHours": 120, "inkHours": 168, "lowestPrice": 0.5, "overnight": false, "keeps": true, "goneText": "Your white truffle ({grams} g) went off. Truffles keep about a week." },
-    "golden_oyster": { "freshHours": 24, "inkHours": 48, "lowestPrice": 0.4, "overnight": false, "goneText": "Your golden oysters ({grams} g) have turned to mush. Sell them within a day of picking." }
+    "golden_oyster": { "freshHours": 24, "inkHours": 48, "lowestPrice": 0.4, "overnight": false, "goneText": "Your golden oysters ({grams} g) have turned to mush. Sell them within a day of picking." },
+    "pink_oyster": { "freshHours": 24, "inkHours": 36, "lowestPrice": 0.35, "overnight": false, "fades": 0.35, "goneText": "Your pink oysters ({grams} g) have gone soft and grey. Sell them the day you pick them." }
   },
   "fairLuck": { "picks": 15, "patches": { "woods": "doorbell_doug", "saltmere": "captain_pinchworth", "fernhollow": "grumpus", "hollisbend": "puffball_mcgee", "burnridge": "old_mother_mossy" } },
   "morelNews": "It rained yesterday: morels may be up on the burned ridge at Cinder Ridge.",
