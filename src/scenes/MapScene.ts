@@ -2422,7 +2422,7 @@ export class MapScene extends Phaser.Scene {
       face(boss, top + 318);
       this.text(c, 250, top + 286, `${boss.name} · Manager · ${pay}`, 17, C.cream, 520);
       const left = Staff.places(s).filter((p) => !(s.land?.tour?.day === s.day && s.land.tour.places.includes(p.id)));
-      this.text(c, 250, top + 312, s.land?.toured ? 'Books deep cleans before audits, and sends one short report each morning.' : `Walk ${boss.name} round: go inside every place you own on the same day. Still to show today: ${left.map((p) => p.short).join(', ')}.`, 14, s.land?.toured ? C.tan : C.amber, 520).fitLines(3);
+      this.text(c, 250, top + 312, s.land?.toured ? 'Books deep cleans before audits, and sends one short report each morning.' : `Walk ${boss.name} round: go inside every place you own on the same day. Still to show today: ${Land.listAnd(left.map((p) => p.short))}.`, 14, s.land?.toured ? C.tan : C.amber, 520).fitLines(3);
     } else if (!s.land?.delivered) {
       this.text(c, 190, top + 286, 'A manager', 17, C.cream, 580);
       this.text(c, 190, top + 312, "Not yet: once your driver has made a first delivery, one of your team can run things.", 15, C.tan, 570);

@@ -197,7 +197,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ### 2i. The farm that runs itself (Q-81, v0.65.0, 🟡 words and unlock tasks)
-Each card waits for the one above it. All have Got it and Skip tips.
+The cards come in this order, each after its step is reached. All have Got it and Skip tips.
 
 | Id | Name | Shows when | Says | Take me there | Closes when |
 |---|---|---|---|---|---|

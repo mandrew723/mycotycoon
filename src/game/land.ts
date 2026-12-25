@@ -150,7 +150,7 @@ export function visit(s: GameState, town: string): string {
   if (!l.tour.places.includes(town)) l.tour.places.push(town);
   const left = places(s).filter((p) => !l.tour!.places.includes(p.id));
   const name = person(l.manager)!.name;
-  if (left.length) return `${name} has a look round. Still to show them today: ${left.map((p) => p.short).join(', ')}.`;
+  if (left.length) return `${name} has a look round. Still to show them today: ${listAnd(left.map((p) => p.short))}.`;
   l.toured = true;
   const msg = `${name} has seen it all, and starts as your manager tomorrow.`;
   log(s, msg);
@@ -160,6 +160,9 @@ export function visit(s: GameState, town: string): string {
 export const managing = (s: GameState): boolean => !!s.land?.manager && !!s.land.toured;
 
 // ---------- Did the farm run itself today? ----------
+
+/** "A", "A and B", or "A, B, and C". */
+export const listAnd = (a: string[]): string => (a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')}, and ${a[a.length - 1]}`);
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -176,7 +179,7 @@ function missingToday(s: GameState, short: Set<string>, unpaid: string[], sales:
     const racks = owned.filter((r) => STAFF.places[p.id].rooms.includes(r));
     if (!growerAt(s, p.id)) out.push(`${p.short}: no grower. Hire one at the job board.`);
     const free = racks.filter((r) => !s.land?.orders[r]);
-    if (free.length) out.push(`${p.short}: ${free.map((r) => room(r).short).join(', ')} ${free.length === 1 ? 'has' : 'have'} no standing order. Set one inside.`);
+    if (free.length) out.push(`${p.short}: ${listAnd(free.map((r) => room(r).short))} ${free.length === 1 ? 'has' : 'have'} no standing order. Set one inside.`);
     const spots = racks.filter((r) => s.land?.orders[r]).flatMap((r) => spotsIn(s, r));
     const empty = spots.filter((i) => !s.grows[i]).length;
     if (empty && growerAt(s, p.id)) out.push(`${p.short}: ${plural(empty, 'empty spot')}. ${short.has(p.id) ? 'The grower ran out of money for kits.' : 'The grower fills them next morning.'}`);
@@ -186,10 +189,10 @@ function missingToday(s: GameState, short: Set<string>, unpaid: string[], sales:
     const moldy = all.filter((g) => g?.contamination).length;
     if (moldy) out.push(`${p.short}: mold on ${plural(moldy, 'bag')}. A cleaner would catch it.`);
   }
-  if (unpaid.length) out.push(`${unpaid.join(', ')} couldn't be paid.`);
+  if (unpaid.length) out.push(`${listAnd(unpaid)} couldn't be paid.`);
   if (sales < costs || sales <= 0) {
     const bare = owned.filter((r) => { const gear = gearRunning(s, r); return !ROOMS[r].steadyF && (!gear.humidity || !gear.air); });
-    const why = bare.length ? ` ${bare.map((r) => room(r).short).join(', ')} ${bare.length === 1 ? 'has' : 'have'} no climate gear, so little grows there.` : '';
+    const why = bare.length ? ` ${listAnd(bare.map((r) => room(r).short))} ${bare.length === 1 ? 'has' : 'have'} no climate gear, so little grows there.` : '';
     out.push(`Shop sales ($${sales}) didn't cover wages and supplies ($${costs}).${why}`);
   }
   return out;
@@ -320,11 +323,17 @@ export function sailChecklist(s: GameState): SailLine[] {
   const l = land(s);
   const spots = places(s);
   const growers = spots.filter((p) => growerAt(s, p.id)).length;
+  const owned = roomsOwned(s);
+  const built = Object.entries(LAND.racks).every(([b, need]) => owned.filter((r) => r.replace(/\d+$/, '') === b).length >= need) && owned.includes('mine') && owned.includes('mine2');
+  const racks = owned.filter((r) => !!placeOfRoom(r));
+  const ordered = racks.filter((r) => l.orders[r]).length;
   const got = Object.values(s.cave?.harvested ?? {}).filter((n) => n > 0).length;
   const driver = person(l.driver ?? '');
   const boss = person(l.manager ?? '');
   return [
+    { done: built, text: `${LAND.racks.shed} racks in the shed, loft, log yard, and barn; mine gallery open` },
     { done: growers === spots.length, text: `A grower in every place (${growers} of ${spots.length})` },
+    { done: ordered === racks.length, text: `A standing order on every rack (${ordered} of ${racks.length})` },
     { done: stockedEnough(s), text: `Shops stocked: ${kg(LAND.stock.grams)} in ${LAND.stock.kinds} kinds, sold in one go (${Math.min(l.stocked.length, LAND.stock.towns)} of ${LAND.stock.towns} towns)` },
     { done: !!driver, text: driver ? `${driver.name} drives for you` : 'Hire a driver at the job board' },
     { done: managing(s), text: managing(s) ? `${boss!.name} is your manager` : boss ? `Walk ${boss.name} round every place in one day` : 'Choose a manager at the job board' },

@@ -304,7 +304,7 @@ export class CardsScene extends Phaser.Scene {
     if (sail && this.sailing) return this.drawSail();
     if (sail) {
       const done = Land.sailChecklist(this.s).filter((l) => l.done).length;
-      new Button(this, 36, 462, 270, 50, `Sail to the island (${done}/6)`, () => { this.sailing = true; this.draw(); }, C.activity, C.activityEdge);
+      new Button(this, 36, 462, 270, 50, `Sail to the island (${done}/8)`, () => { this.sailing = true; this.draw(); }, C.activity, C.activityEdge);
     }
     const rows = Goals.goalRows(this.s);
     const waiting = Goals.rewardsWaiting(this.s);
@@ -347,7 +347,7 @@ export class CardsScene extends Phaser.Scene {
     this.heading('Sail to the island', 'Get the farm running without you.');
     framePanel(this, 180, 100, 600, 344, UI.paperPanel);
     Land.sailChecklist(this.s).forEach((l, i) => {
-      this.add.text(202, 116 + i * 36, `${l.done ? '✔' : '☐'} ${l.text}`, { fontFamily: SANS, fontSize: '16px', color: l.done ? '#2f6a2f' : INK, wordWrap: { width: 560 } });
+      this.add.text(202, 112 + i * 26, `${l.done ? '✔' : '☐'} ${l.text}`, { fontFamily: SANS, fontSize: '15px', color: l.done ? '#2f6a2f' : INK, wordWrap: { width: 560 } });
     });
     const why = this.s.land?.missing ?? [];
     const note = why.length

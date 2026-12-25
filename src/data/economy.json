@@ -56,7 +56,7 @@
     "closeHour": 18
   },
   "shop": [
-    {"id": "compost_big", "name": "Bigger compost heap", "price": 800, "kind": "gear", "icon": "notebook", "afterGrowers": true, "description": "Board up a much bigger heap: it holds 30 scoops instead of 6, enough for your growers."},
+    {"id": "compost_big", "name": "Bigger compost heap", "price": 800, "kind": "gear", "icon": "notebook", "afterGrowers": true, "description": "Board up a much bigger heap: the heap and its bin hold 30 scoops instead of 6, enough for your growers."},
     { "id": "truffle_rake", "hideWhenOwned": true, "name": "Truffle rake", "price": 40, "kind": "gear", "icon": "harvest", "description": "Rake under the trees below Cinder Ridge to turn up truffles. A pig finds far more." },
     { "id": "pig_feed", "name": "Pig feed", "price": 3, "kind": "feed", "icon": "basket", "description": "One scoop feeds one pig for a day. No feed just means no hunting." },
     {
