@@ -19,6 +19,7 @@ import * as T from '../game/towns';
 import * as H from '../game/homemade';
 import * as Fa from '../game/fantastic';
 import * as Staff from '../game/staff';
+import * as Land from '../game/land';
 import { bookDeepClean, deepCleanOffer } from '../game/deepClean';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { MOLD, OYSTER, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
@@ -79,6 +80,8 @@ interface SlotArt {
   ready: Phaser.GameObjects.Text;
 }
 
+const ORDER = { x: 168, y: 128, w: 166, h: 28 }; // the grower's order button, under the helpers and left of the details panel
+
 export class GrowScene extends Phaser.Scene {
   private s!: GameState;
   private startData: { sleepReason?: string; message?: string } = {};
@@ -95,6 +98,8 @@ export class GrowScene extends Phaser.Scene {
   private books!: Phaser.GameObjects.Zone;
   private sparkle!: Phaser.GameObjects.Graphics;
   private roomTabs: Phaser.GameObjects.Text[] = [];
+  private orderBtn?: Button;
+  private orderKey = '';
   private placeText!: Phaser.GameObjects.Text;
   private humidifier!: Phaser.GameObjects.Image;
   private fanArt!: Phaser.GameObjects.Image;
@@ -196,6 +201,8 @@ export class GrowScene extends Phaser.Scene {
     this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
     // Tabs to switch between grow spaces, once you have more than one
     this.roomTabs = [];
+    this.orderBtn = undefined;
+    this.orderKey = '';
     Object.keys(G.ROOMS).forEach((id) => {
       const tab = this.add.text(16, 62, G.room(id).short, {
         fontFamily: SERIF, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 10, y: 8 },
@@ -260,6 +267,53 @@ export class GrowScene extends Phaser.Scene {
     if (this.startData.message) this.setFeedback(this.startData.message);
     if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
     showGuide(this, this.s, 'cabin');
+    // Showing a new manager round: walking into a building counts it
+    const seen = Land.visit(this.s, G.townOfRoom(G.currentRoom(this.s)));
+    if (seen) {
+      saveGame(this.s);
+      this.setFeedback(seen);
+    }
+  }
+
+  /** "Grower's order", once your grower works this place: what to keep planted on this rack. */
+  private drawOrderButton(roomId: string) {
+    const place = Land.placeOfRoom(roomId);
+    const show = !!place && !!Land.growerAt(this.s, place);
+    const want = this.s.land?.orders[roomId];
+    const label = show ? `Order: ${want ? G.species(want).name : 'yours'}` : '';
+    if (label === this.orderKey) return;
+    this.orderKey = label;
+    this.orderBtn?.destroy();
+    this.orderBtn = show ? new Button(this, ORDER.x, ORDER.y, ORDER.w, ORDER.h, label, () => !this.overlay && this.showOrders(), want ? C.button : C.plain, want ? C.buttonEdge : C.plainEdge).setDepth(4) : undefined;
+  }
+
+  private showOrders() {
+    const s = this.s;
+    const roomId = G.currentRoom(s);
+    const c = this.add.container(0, 0).setDepth(10);
+    this.overlay = c;
+    const close = () => { c.destroy(); this.overlay = undefined; };
+    const choices = Land.orderChoices(s, roomId);
+    const rows = Math.ceil((choices.length + 1) / 2);
+    const h = 170 + rows * 58;
+    const top = (540 - h) / 2;
+    c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 170, top, 620, h)]);
+    c.add(this.add.text(480, top + 16, `${G.room(roomId).short}: grower's order`, { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setOrigin(0.5, 0));
+    c.add(this.add.text(480, top + 50, "Pick what your grower keeps planted here. Your own kits go first, then Dell Pruitt's wagon delivers at store price plus a little.", {
+      fontFamily: SANS, fontSize: '14px', color: hex(C.tan), align: 'center', wordWrap: { width: 570 },
+    }).setOrigin(0.5, 0));
+    [undefined, ...choices].forEach((id, i) => {
+      const on = s.land?.orders[roomId] === id;
+      const label = id ? `${G.species(id).name} · $${Land.wagonPrice(id)}` : 'Leave this rack to me';
+      c.add(new Button(this, 190 + (i % 2) * 295, top + 98 + Math.floor(i / 2) * 58, 285, 50, label, () => {
+        const msg = Land.setOrder(s, roomId, id);
+        saveGame(s);
+        close();
+        this.refresh();
+        this.setFeedback(msg);
+      }, on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge).setSelected(on));
+    });
+    c.add(new Button(this, 380, top + h - 62, 200, 50, 'Back', close, C.plain, C.plainEdge));
   }
 
   /** For the new-player guide: the button or bag a tip is about. */
@@ -482,6 +536,7 @@ export class GrowScene extends Phaser.Scene {
       .setTint(lay.art !== 'shelf-room-day' && lay.art !== 'mine-rack' && night ? 0x9088a8 : 0xffffff);
     this.drawSpace(roomId);
     this.drawHelpers(roomId);
+    this.drawOrderButton(roomId);
 
     const multi = s.grows.length > 1;
     this.slotSpots = [];
@@ -551,6 +606,7 @@ export class GrowScene extends Phaser.Scene {
     const p = Staff.person(h.id)!;
     const face = this.add.image(x, y, 'portraits-staff', p.frame).setDisplaySize(size, size);
     if (h.off) face.setTint(0x777777);
+    else if (p.tint) face.setTint(Phaser.Display.Color.HexStringToColor(p.tint).color);
     return face;
   }
 

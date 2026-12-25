@@ -365,3 +365,6 @@ Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers)
 | Old Mother Mossy | **Mossy's Fortunes:** work out her marks from six old fortunes and their pictures, then read two new ones. A mark upside down means the opposite. | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
 
 - **The island:** the fifth different one you pick makes the fog lift. A card says so, and an island shows on the travel map. Sailing there is Q-81.
+
+## The farm that runs itself (Q-81) · part 1 built 25 Dec, ✅ design (Andrew, 22 and 25 Dec), 🟡 numbers and words
+Growers keep racks planted from a standing order, a driver sells the morning's picking on shop shelves (they keep 15%), and a manager looks after it all. Three days that the team could have handled alone will unlock sailing. Full rules and what was built: `build-brief-land-automation.md`.

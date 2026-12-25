@@ -13,6 +13,7 @@ import * as Fa from '../game/fantastic';
 import { hoursText } from '../game/economy';
 import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
+import * as Land from '../game/land';
 import * as Guide from '../game/guide';
 import { noOrdersText, orderRows } from '../game/ordersBoard';
 import { auditNotices } from '../game/towns';
@@ -171,6 +172,7 @@ export class CardsScene extends Phaser.Scene {
         if (dragged || !inView(i) && scrolls) return; // a swipe isn't a tap, and half-hidden tabs stay shut
         if (this.mode === mode) return;
         this.mode = mode;
+        this.sailing = false;
         this.page = 0;
         this.guidePage = undefined;
         this.caveId = undefined;
@@ -297,6 +299,13 @@ export class CardsScene extends Phaser.Scene {
 
   /** The Goals page: one row per track with its next target, a progress bar, its ribbon and a Collect button. */
   private drawGoals() {
+    // "Sail to the island": one checklist, from your first grower on (Q-81)
+    const sail = Land.growersOpen(this.s) && (Land.hasGrower(this.s) || !!this.s.land);
+    if (sail && this.sailing) return this.drawSail();
+    if (sail) {
+      const done = Land.sailChecklist(this.s).filter((l) => l.done).length;
+      new Button(this, 36, 462, 270, 50, `Sail to the island (${done}/6)`, () => { this.sailing = true; this.draw(); }, C.activity, C.activityEdge);
+    }
     const rows = Goals.goalRows(this.s);
     const waiting = Goals.rewardsWaiting(this.s);
     this.heading('Goals', waiting ? `${waiting} reward${waiting === 1 ? '' : 's'} ready: tap Collect!` : 'Each goal has a next target, forever.');
@@ -312,6 +321,8 @@ export class CardsScene extends Phaser.Scene {
       const askT = this.add.text(x + 56, y + 37, ask, { fontFamily: SANS, fontSize: '13px', color: r.collect ? '#8a4a10' : INK_SOFT, fontStyle: r.collect ? 'bold' : '' });
       let size = 13;
       while (askT.width > W - 56 - right && size > 10) askT.setFontSize(--size);
+      if (askT.width > W - 56 - right) askT.setFontSize(9); // (the longest one: the Field guide's last ribbon)
+      if (askT.width > W - 56 - right) askT.setWordWrapWidth(W - 56 - right);
       // Progress bar toward the next target
       const bw = W - 56 - right - 6;
       this.add.rectangle(x + 56, y + 63, bw, 13, 0x3a2a20, 0.25).setOrigin(0, 0.5);
@@ -325,7 +336,26 @@ export class CardsScene extends Phaser.Scene {
         }, C.activity, C.activityEdge);
       }
     });
-    this.footer(this.message || 'Streak goals count your best run, so a broken streak never takes a ribbon away. Collect rewards any time.');
+    const tip = 'Streak goals count your best run, so a broken streak never takes a ribbon away. Collect rewards any time.';
+    if (!sail) this.footer(this.message || tip);
+    else this.add.text(322, 466, this.message || 'Streak goals count your best run. Collect rewards any time.', { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 430 }, lineSpacing: 2 });
+  }
+
+  private sailing = false;
+
+  private drawSail() {
+    this.heading('Sail to the island', 'Get the farm running without you.');
+    framePanel(this, 180, 100, 600, 344, UI.paperPanel);
+    Land.sailChecklist(this.s).forEach((l, i) => {
+      this.add.text(202, 116 + i * 36, `${l.done ? '✔' : '☐'} ${l.text}`, { fontFamily: SANS, fontSize: '16px', color: l.done ? '#2f6a2f' : INK, wordWrap: { width: 560 } });
+    });
+    const why = this.s.land?.missing ?? [];
+    const note = why.length
+      ? `Last day didn't count:\n${why.slice(0, 3).map((w) => `• ${w}`).join('\n')}${why.length > 3 ? `\n…and ${why.length - 3} more.` : ''}`
+      : "A day counts if your team could have handled it without you. Helping out never costs you a day.";
+    const t = this.add.text(202, 326, note, { fontFamily: SANS, fontSize: '13px', color: why.length ? '#8a4a10' : INK_SOFT, wordWrap: { width: 556 }, lineSpacing: 2 });
+    for (let size = 13; t.height > 94 && size > 9;) t.setFontSize(--size);
+    new Button(this, 36, 462, 270, 50, 'Back to goals', () => { this.sailing = false; this.draw(); }, C.plain, C.plainEdge);
   }
 
   private menuOrderCard(x: number, y: number, w: number) {

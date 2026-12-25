@@ -466,6 +466,12 @@
       "point": "sign-cinder",
       "gotIt": true
     },
+    {"id": "growers_open", "name": "Growers", "text": "Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones.", "point": "jobs"},
+    {"id": "standing_order", "name": "Standing orders", "text": "Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run.", "point": "grower_place"},
+    {"id": "driver_open", "name": "Shop shelves", "text": "Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns.", "point": "next_shop"},
+    {"id": "driver_hire", "name": "A driver", "text": "The shops want your mushrooms every day. Hire a driver at the job board.", "point": "jobs"},
+    {"id": "manager_open", "name": "A manager", "text": "One of your team is ready to run things. Pick who at the job board, then go inside every place you own on the same day.", "point": "jobs"},
+    {"id": "runs_itself", "name": "Running itself", "text": "Now see if the farm can run itself for {self_days} days. Help out all you like. Goals shows what's still missing.", "point": "mycopedia"},
     {
       "id": "audit_soon",
       "name": "An auditor is coming",

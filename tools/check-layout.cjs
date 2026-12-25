@@ -33,6 +33,9 @@ const SCREENS = {
   shedRepairs: menu('openShed()', 'bare'), loftUpgrades: menu('openLoft()', 'bare'), jobs: menu('openJobs()'),
   alerts: menu('showAlerts()'), kits: page('kits'), basket: page('basket'), notebook: page('notebook'), catalog: page('catalog'),
   orders: page('orders'), goals: page('goals'), badges: page('badges'), fieldguide: page('fieldguide'),
+  // The farm that runs itself: hiring, the grower's order, and the Goals checklist
+  growersTab: { ...menu('openStaff("", "grower")'), set: 'land' }, teamTab: { ...menu('openStaff("", "team")'), set: 'land' }, teamPick: { ...menu('openStaff("", "team")'), set: 'landPick' },
+  orderPicker: { ...grow('shed', 'shed'), call: 'showOrders()', set: 'land' }, orderButton: { ...grow('shed', 'shed'), set: 'land' }, sail: { ...page('goals'), set: 'land', sail: true },
   // Bea's stages, truffles, and pigs ('set' adjusts the save first, 'ui' calls a screen in src/scenes/truffleUI.ts)
   beaStage1: { ...menu('openLodge()'), set: 'lodge1' }, beaStage1booked: { ...menu('openLodge()'), set: 'booked' },
   beaStage2: { ...menu('openLodge()'), set: 'lodge2' }, beaStage3: { ...menu('openMarket("cinderridge")'), set: 'lodge3' },
@@ -183,6 +186,12 @@ const ONLY = process.env.ONLY?.split(',');
           c.spots = [on('doorbell_doug', 45, { knock: { signal: 'fan', until: 41 } }), on('captain_pinchworth', 40), on('grumpus', 44), on('puffball_mcgee', 40, { wakeHour: 7 }), null, null];
         }
         if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];
+        if (sc.set?.startsWith('land')) {
+          s.stats = undefined; (await import('/src/game/stats.ts')).stats(s).firstFantasticalHarvest = 1;
+          s.staff = [['hazel', 'home'], ['jonah', 'saltmere'], ['mabel', 'fernhollow'], ['silas', 'hollisbend'], ['pip', 'home'], ['rosa', 'hollisbend'], ['moss', 'fernhollow'], ['tess', 'saltmere']].map(([id, place]) => ({ id, place, daysWorked: 20 }));
+          s.journal = Object.fromEntries(['pearl_oyster', 'blue_oyster', 'lions_mane', 'chestnut', 'shiitake', 'pioppino', 'cremini'].map((id) => [id, { timesHarvested: 3, bestGrade: 'A' }]));
+          s.land = { orders: { shed: 'pearl_oyster' }, driverOpen: true, stocked: ['port_bellows', 'saltmere', 'fernhollow'], driver: 'teddy', delivered: true, keep: ['chestnut'], days: 1, profits: [200], missing: ['Shed: 2 racks, and it needs 3. Buy more at the building.', 'Your land: Cabin has no standing order. Set one inside.', 'Shop sales ($120) didn\'t cover wages and supplies ($366). Shed, Net loft have no climate gear, so little grows there.', 'x'], ...(sc.set === 'landPick' ? {} : { manager: 'pip', toured: false }) };
+        }
         if (sc.set === 'seen') s.truffles = { seen: true };
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
@@ -194,6 +203,7 @@ const ONLY = process.env.ONLY?.split(',');
         await new Promise((r) => setTimeout(r, 900));
         const scene = game.scene.getScene(sc.scene);
         if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s, sc.focus);
+        if (sc.sail) { await new Promise((r) => setTimeout(r, 500)); const cards = game.scene.getScene('Cards'); cards.sailing = true; cards.draw(); }
         if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
         if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
         if (sc.call) {

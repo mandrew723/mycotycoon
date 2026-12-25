@@ -26,6 +26,7 @@ import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
 import * as Sig from '../game/signature';
 import * as Staff from '../game/staff';
+import * as Land from '../game/land';
 import * as H from '../game/homemade';
 import { showCards, showMycopedia } from './CardsScene';
 import * as Tf from '../game/townsfolk';
@@ -2312,31 +2313,41 @@ export class MapScene extends Phaser.Scene {
   // ---------- Staff (hired at the job board) ----------
 
   /** Named townsfolk you can hire. Each works one place and does one job every morning. */
-  private openStaff(message = '', tab: 'picker' | 'keeper' = 'picker', page = 0) {
+  private openStaff(message = '', tab: 'picker' | 'keeper' | 'grower' | 'team' = 'picker', page = 0) {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
     const { c, close, top } = this.modal('Hire help', 'Wages come out each morning, and grow with the racks and rooms someone looks after. Can\'t pay? They take the day off.', 520);
     const reopen = (msg: string, t = tab, pg = page) => { saveGame(s); close(); this.openStaff(msg, t, pg); };
-    // Tabs: pickers and cleaners, with how many of each are hired. Four people show at a time; the Page button flips to the rest.
+    // Tabs: each kind of help, with how many of each are hired. Four people show at a time; the Page button flips to the rest.
+    // Growers join the board once you've picked a made-up mushroom; the driver and manager once the shops ask.
+    const tabs: ('picker' | 'keeper' | 'grower' | 'team')[] = ['picker', 'keeper'];
+    if (Land.growersOpen(s)) tabs.push('grower');
+    if (Land.stockedEnough(s) || s.land?.driver || s.land?.delivered) tabs.push('team');
     const PER = 4;
     const mine = Staff.STAFF.people.filter((p) => p.role === tab);
     const pages = Math.max(1, Math.ceil(mine.length / PER));
     page = Math.min(page, pages - 1);
-    (['picker', 'keeper'] as const).forEach((r, i) => {
+    const tabW = Math.floor((608 - 6 * (tabs.length - 1)) / tabs.length);
+    tabs.forEach((r, i) => {
       const all = Staff.STAFF.people.filter((p) => p.role === r);
       const n = all.filter((p) => Staff.hiredAs(s, p.id)).length;
-      const label = `${r === 'picker' ? 'Pickers' : 'Cleaners'} ${n}/${all.length}`;
-      const tb = this.button(c, 176 + i * 250, top + 90, 238, 36, label, () => { if (r !== tab) reopen('', r, 0); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
+      const label = r === 'team' ? 'Driver, manager' : `${{ picker: 'Pickers', keeper: 'Cleaners', grower: 'Growers' }[r]} ${n}/${all.length}`;
+      const tb = this.button(c, 176 + i * (tabW + 6), top + 90, tabW, 36, label, () => { if (r !== tab) reopen('', r, 0); }, r === tab ? C.button : C.plain, r === tab ? C.buttonEdge : C.plainEdge);
       tb.setSelected(r === tab); // the open tab looks pushed in; the other stays bright because you can tap it
     });
-    if (pages > 1) this.button(c, 680, top + 90, 104, 36, `Page ${page + 1}/${pages}`, () => reopen('', tab, (page + 1) % pages), C.activity, C.activityEdge);
+    if (tab === 'team') {
+      this.teamPanel(c, top, message, (msg) => reopen(msg));
+      this.button(c, 620, top + 458, 150, 52, 'Leave', close);
+      return;
+    }
     mine.slice(page * PER, page * PER + PER).forEach((p, k) => {
       const y = top + 130 + k * 70;
       const h = Staff.hiredAs(s, p.id);
       const role = Staff.STAFF.roles[p.role];
       c.add(this.add.rectangle(176, y - 4, 608, 64, 0x000000, 0.18).setOrigin(0));
       const face = this.add.image(210, y + 28, 'portraits-staff', p.frame).setDisplaySize(60, 60);
+      if (p.tint) face.setTint(Phaser.Display.Color.HexStringToColor(p.tint).color);
       c.add(face);
       this.text(c, 250, y, `${p.name} · ${role.name} · ${h ? '' : 'from '}$${h ? Staff.wageFor(s, h) : p.wage} a day`, 17, C.cream, 280);
       const n = h ? Staff.roomsAt(s, h.place) : 0;
@@ -2371,12 +2382,58 @@ export class MapScene extends Phaser.Scene {
     });
     const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
     this.text(c, 190, top + 414, info, 15, message ? C.amber : C.tan, 580).fitLines(2);
-    if (tab === 'picker' && s.owned.includes('barn_buy')) {
+    const cremini = tab === 'picker' && s.owned.includes('barn_buy');
+    if (cremini) {
       // Cremini left two days open into portobellos; say whether pickers wait for that (Andrew, 19 Dec)
       const on = Staff.pickPortobellos(s);
-      this.button(c, 190, top + 458, 400, 52, `Cremini: ${on ? `wait for portobellos (+$${Staff.STAFF.portobelloExtra}/day)` : 'pick as cremini'}`, () => reopen(Staff.setPickPortobellos(s, !on)), C.activity, C.activityEdge);
-      this.button(c, 620, top + 458, 150, 52, 'Leave', close);
-    } else this.button(c, 350, top + 458, 260, 52, 'Leave', close);
+      this.button(c, 176, top + 458, 300, 52, `Cremini: ${on ? `wait, +$${Staff.STAFF.portobelloExtra}/day` : 'pick right away'}`, () => reopen(Staff.setPickPortobellos(s, !on)), C.activity, C.activityEdge);
+    }
+    if (pages > 1) this.button(c, 486, top + 458, 124, 52, `Page ${page + 1}/${pages}`, () => reopen('', tab, (page + 1) % pages), C.activity, C.activityEdge);
+    if (cremini || pages > 1) this.button(c, 620, top + 458, 150, 52, 'Leave', close);
+    else this.button(c, 350, top + 458, 260, 52, 'Leave', close);
+  }
+
+  /** The job board's third note: your driver (and what they leave for you) and your manager. */
+  private teamPanel(c: Phaser.GameObjects.Container, top: number, message: string, reopen: (msg: string) => void) {
+    const s = this.s;
+    const face = (p: { frame: number; tint?: string }, y: number) => {
+      const f = this.add.image(210, y, 'portraits-staff', p.frame).setDisplaySize(60, 60);
+      if (p.tint) f.setTint(Phaser.Display.Color.HexStringToColor(p.tint).color);
+      c.add(f);
+    };
+    const driver = Staff.STAFF.people.find((p) => p.role === 'driver')!;
+    const hired = s.land?.driver === driver.id;
+    c.add(this.add.rectangle(176, top + 134, 608, 132, 0x000000, 0.18).setOrigin(0));
+    face(driver, top + 170);
+    this.text(c, 250, top + 142, `${driver.name} · Driver · $${driver.wage} a day`, 17, C.cream, 370);
+    this.text(c, 250, top + 165, `${driver.about} ${Staff.STAFF.roles.driver.does}`, 13, C.tan, 370).fitLines(2);
+    this.button(c, 640, top + 144, 136, 46, hired ? 'Fire' : 'Hire', () => reopen(hired ? Land.fireDriver(s) : Land.hireDriver(s, driver.id)), hired ? C.plain : C.button, hired ? C.plainEdge : C.buttonEdge);
+    // What the driver leaves in your basket (for the cannery, Bea's menu, or yourself)
+    this.text(c, 190, top + 204, 'Tap any the driver should leave for you:', 13, C.tan, 580);
+    const kinds = Object.keys(s.journal).filter((id) => G.growableSpecies().includes(id) && !T.onlyBeaBuys(id)).slice(0, 10);
+    kinds.forEach((id, i) => {
+      const kept = s.land?.keep.includes(id) ?? false;
+      this.button(c, 182 + (i % 5) * 120, top + 220 + Math.floor(i / 5) * 27, 116, 24, `${kept ? '\u2713 ' : ''}${G.species(id).name}`, () => { Land.toggleKeep(s, id); reopen(''); }, kept ? C.button : C.plain, kept ? C.buttonEdge : C.plainEdge);
+    });
+    const boss = s.land?.manager ? Staff.person(s.land.manager) : undefined;
+    c.add(this.add.rectangle(176, top + 274, 608, 134, 0x000000, 0.18).setOrigin(0));
+    const pay = `$${Land.LAND.managerPay} a day on top of their wage`;
+    if (boss) {
+      face(boss, top + 318);
+      this.text(c, 250, top + 286, `${boss.name} · Manager · ${pay}`, 17, C.cream, 520);
+      const left = Staff.places(s).filter((p) => !(s.land?.tour?.day === s.day && s.land.tour.places.includes(p.id)));
+      this.text(c, 250, top + 312, s.land?.toured ? 'Books deep cleans before audits, and sends one short report each morning.' : `Walk ${boss.name} round: go inside every place you own on the same day. Still to show today: ${left.map((p) => p.short).join(', ')}.`, 14, s.land?.toured ? C.tan : C.amber, 520).fitLines(3);
+    } else if (!s.land?.delivered) {
+      this.text(c, 190, top + 286, 'A manager', 17, C.cream, 580);
+      this.text(c, 190, top + 312, "Not yet: once your driver has made a first delivery, one of your team can run things.", 15, C.tan, 570);
+    } else {
+      this.text(c, 190, top + 282, `Pick who runs things (${pay}):`, 15, C.cream, 580);
+      Staff.hired(s).slice(0, 12).forEach((h, i) => {
+        const p = Staff.person(h.id)!;
+        this.button(c, 184 + (i % 4) * 150, top + 306 + Math.floor(i / 4) * 34, 142, 30, p.name, () => reopen(Land.chooseManager(s, h.id)), C.button, C.buttonEdge);
+      });
+    }
+    this.text(c, 190, top + 414, message || `Wages: $${Staff.wagesPerDay(s) + (hired ? driver.wage : 0) + (boss ? Land.LAND.managerPay : 0)} a day in all.`, 15, message ? C.amber : C.tan, 580).fitLines(2);
   }
 
   // ---------- The old cannery and the apothecary (Andrew, 17 Dec) ----------

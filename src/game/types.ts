@@ -89,6 +89,7 @@ export interface BasketLot {
   grade: Grade;
   priceFactor?: number; // e.g. 1.25 for extra-blue oysters picked on a cool day; below 1 for a melting shaggy mane
   pickedAt?: number; // game minute it was picked, for mushrooms that melt (see src/game/melt.ts)
+  team?: number; // the day your pickers picked it (the driver only takes these)
   wild?: boolean; // foraged, not grown: wild mushrooms sell, but never count toward orders (Andrew, 17 Dec)
 }
 
@@ -126,6 +127,7 @@ export interface ShopItem {
   alsoRooms?: string[]; // a 'slot' item that opens more than one rack adds 'addsSpots' to each of these too (the mine gallery)
   requires?: string; // id of an item you must own before you can buy this one
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
+  afterGrowers?: boolean; // only shops it once you can hire growers
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
   addOnFor?: string; // set by the game on those add-ons: the space (room id) it fits the gear to
   // Gear that does a care job by itself: keeps the meter this far above the species' good line.
@@ -236,6 +238,7 @@ export interface GameState {
   // Hen of the woods at the Hollis Bend oak (see src/game/oak.ts): the first 28-day cycle it can show up in, and the last cycle you picked it.
   oak?: { firstCycle?: number; pickedCycle?: number };
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once
+  land?: LandState; // growers, driver, and manager: the farm that runs itself (src/game/land.ts)
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
   cave?: CaveState; // clues, puzzles, and what grows in the deep chamber (src/game/fantastic.ts)
@@ -244,6 +247,22 @@ export interface GameState {
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   deepChamberOpen?: boolean; // Bea's signature menu broke through to the deep chamber (src/game/signature.ts)
   log: LogEntry[]; // newest first
+}
+
+/** The farm that runs itself (Q-81): see src/game/land.ts. */
+export interface LandState {
+  orders: Record<string, string>; // standing order per rack (room id -> mushroom); no entry = you run that rack
+  driverOpen?: boolean; // every place has had a grower, so the shops are watching
+  stocked: string[]; // towns whose shop you've filled yourself since then
+  driver?: string; // the hired driver
+  delivered?: boolean; // the driver has made a first delivery
+  keep: string[]; // mushrooms the driver leaves for you
+  manager?: string; // the worker you made manager
+  toured?: boolean; // ...and have walked round every place
+  tour?: { day: number; places: string[] };
+  days: number; // days the farm has run itself
+  profits: number[]; // shop sales minus wages and supplies on the last few of those days
+  missing: string[]; // why the last day didn't count
 }
 
 /** Bea's signature menu (stage 3): see src/game/signature.ts. */

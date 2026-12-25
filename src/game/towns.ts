@@ -210,7 +210,8 @@ export function demandLine(s: GameState, m: MarketId): string {
  * What a batch of mushrooms fetches at this market, using up its demand as it goes.
  * With `commit` the sale is recorded; without, it's just a price check.
  */
-export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], value: (l: BasketLot) => number, commit = false) {
+export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], value: (l: BasketLot) => number, commit = false, shelf = false) {
+  // 'shelf': sold on a shop's shelf by your driver, so today's demand spikes don't count (selling by hand only)
   // The wholesale grocer: no daily limit and no demand spikes, every crate pays a flat share of the price
   if (m === 'hollisbend') {
     return { value: Math.round(lots.reduce((n, l) => n + value(l), 0) * grocerFactor(s)), cheapGrams: 0 };
@@ -223,7 +224,7 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) * (m === 'cinderridge' ? lodgeFactor(lot) : 1) : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * (shelf ? 1 : surgeFactor(s, m, lot.speciesId)) * (m === 'cinderridge' ? lodgeFactor(lot) : 1) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);

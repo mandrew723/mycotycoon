@@ -196,6 +196,20 @@ The page lists below are the pages after the greeting, in the host's voice; word
 
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
+### 2i. The farm that runs itself (Q-81, v0.65.0, 🟡 words and unlock tasks)
+Each card waits for the one above it. All have Got it and Skip tips.
+
+| Id | Name | Shows when | Says | Take me there | Closes when |
+|---|---|---|---|---|---|
+| `growers_open` | Growers | You've picked a made-up mushroom, after `cave_first` | Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones. | `jobs` | A grower is hired |
+| `standing_order` | Standing orders | Your first grower is hired | Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run. | That grower's building | One standing order is set |
+| `driver_open` | Shop shelves | Every place you own has a grower | Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns. | The next town's shop not stocked yet | All three towns are stocked |
+| `driver_hire` | A driver | Three towns are stocked | The shops want your mushrooms every day. Hire a driver at the job board. | `jobs` | A driver is hired |
+| `manager_open` | A manager | The driver's first delivery | One of your team is ready to run things. Pick who at the job board, then go inside every place you own on the same day. | `jobs` | A manager is chosen and shown round |
+| `runs_itself` | Running itself | The manager has seen every place | Now see if the farm can run itself for {self_days} days. Help out all you like. Goals shows what's still missing. | Mycopedia glows | 3 days have counted |
+
+Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. The boat, `ready_to_sail`, and the `island_seen` change come with the second part, on top of Hush Island.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -241,6 +255,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
+- **25 Dec (farm runs itself, part 1, v0.65.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2i); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
 - **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.
 - **25 Dec (Slippery Doug, boat weight notes, v0.62.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed. Doug's three town clues now describe how he slides.

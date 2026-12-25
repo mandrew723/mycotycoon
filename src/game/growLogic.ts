@@ -43,12 +43,17 @@ for (const item of [...ECON.shop]) {
 }
 /** Home-made bags: straw, compost and spawn numbers (see the note in src/data/homemade.json). */
 export const HOMEMADE = homemadeData as {
+  bigHeapMax: number;
   scoopsPerSpentKit: number; heapMax: number; richMax: number; strawPerBag: number; species: string[]; moldFactor: number;
   bedding: { species: string[]; scoops: number; yieldFactor: number }; // cremini trays: the big user of compost
   boost: { scoops: number; yieldFactor: number }; // any other kit or bag: a small boost
   compostBuyers: Record<'dell' | 'coop', { name: string; pricePerScoop: number; maxPerDay: number }>;
   farmer: { name: string; stall: string; hello: string; strawPrice: number; maxCarry: number };
 };
+
+/** How many scoops the compost heap and its bin hold: more once you've bought the bigger heap. */
+export const heapMax = (s: GameState): number => (s.owned.includes('compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.heapMax);
+export const binMax = (s: GameState): number => (s.owned.includes('compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.richMax);
 
 /** Your straw, straw bags, compost and spawn (filled in for saves from before home-made bags). */
 export function supplies(s: GameState): NonNullable<GameState['supplies']> {
@@ -325,11 +330,11 @@ export function canHarvest(g: Grow | null): boolean {
  * Mixes your own rich compost into the grow just started in the selected spot, if you have enough:
  * a big dose (bedding) for cremini trays, a small one for every other kit or bag. Returns a sentence, or '' if none was used.
  */
-export function addCompost(s: GameState, speciesId: string): string {
+export function addCompost(s: GameState, speciesId: string, spot = s.selected): string {
   const sup = supplies(s);
   const tray = HOMEMADE.bedding.species.includes(speciesId);
   const { scoops, yieldFactor } = tray ? HOMEMADE.bedding : HOMEMADE.boost;
-  const grow = s.grows[s.selected];
+  const grow = s.grows[spot];
   if (!grow || sup.compost < scoops) return '';
   sup.compost -= scoops;
   grow.rich = true;
@@ -356,14 +361,16 @@ export function startKit(s: GameState, speciesId = kitsInStock(s)[0], useCompost
   }
   const vessel = sp.rooms?.[0] === 'mine' ? 'bottle' : 'bag';
   s.kitStock[speciesId]--;
-  s.grows[s.selected] = {
-    speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100,
-    dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null,
-  };
+  s.grows[s.selected] = newKit(speciesId);
   const rich = useCompost ? addCompost(s, speciesId) : '';
   const msg = `You start the ${sp.kitName}.${rich ? ` ${rich}` : ''} The white fuzz (mycelium) needs about ${sp.colonizeDays} days, sealed in its ${vessel}, to fill it. Keep the shelf clean so mold can't sneak in.`;
   log(s, msg);
   return msg;
+}
+
+/** A freshly started kit. */
+export function newKit(speciesId: string): Grow {
+  return { speciesId, stage: 'colonizing', daysInStage: 0, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 100, contamination: null };
 }
 
 export function mist(s: GameState): string {
@@ -494,8 +501,8 @@ export function compost(s: GameState): string {
   let heap = '';
   if (!lost) {
     const sup = supplies(s);
-    if (sup.heap < HOMEMADE.heapMax) {
-      sup.heap = Math.min(HOMEMADE.heapMax, sup.heap + HOMEMADE.scoopsPerSpentKit);
+    if (sup.heap < heapMax(s)) {
+      sup.heap = Math.min(heapMax(s), sup.heap + HOMEMADE.scoopsPerSpentKit);
       heap = ` It goes on the compost heap (${sup.heap} scoop${sup.heap === 1 ? '' : 's'}). Tend the heap (Activities) to turn it into rich compost.`;
     } else heap = ' The compost heap is full: tend it (Activities) to turn it into rich compost.';
   }

@@ -5,7 +5,7 @@
 // cremini trays in the barn, gives every other kit or bag a small boost (see addCompost), and can be sold to
 // Dell Pruitt or the Fernhollow co-op.
 // Numbers live in src/data/homemade.json.
-import { ECON, HOMEMADE, addCompost, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
+import { ECON, HOMEMADE, addCompost, binMax, cur, growsIn, log, onMorning, room, roomOf, species, speciesLock, supplies } from './growLogic';
 import { addCoffee } from './stall';
 import { FERN, isOpenAt, marketHours } from './towns';
 import type { GameState } from './types';
@@ -74,12 +74,12 @@ onMorning((s) => {
   const sup = s.supplies;
   if (!sup?.heapTurned) return [];
   sup.heapTurned = false;
-  const n = Math.min(sup.heap, HOMEMADE.richMax - sup.compost);
+  const n = Math.min(sup.heap, binMax(s) - sup.compost);
   sup.heap -= n;
   sup.compost += n;
   if (n <= 0) return ['The compost bin is full. Start a kit to use some, or sell a few.'];
   return [`The compost heap has done its work: ${n} scoop${n === 1 ? '' : 's'} of rich compost ready (${sup.compost} in the bin). Spread it under a cremini tray in the barn for bigger harvests (a scoop in any other kit gives a small boost), or sell it to Dell Pruitt or the Fernhollow co-op.`];
-});
+}, 'first'); // before your growers turn the heap, so it takes its usual night
 
 /** How many scoops this buyer will still take today (they only want so much). */
 export function compostRoom(s: GameState, who: 'dell' | 'coop'): number {
