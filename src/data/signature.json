@@ -1,0 +1,53 @@
+{
+  "_readme": "Bea's signature menu at the Cinder Ridge lodge (stage 3, Q-80; every number is a first guess, so change them here). 'ask': the one big delivery: 'oil' bottles of truffle oil, 'mushroomGrams' of mine mushrooms (any mix of 'mushrooms') and 'truffleGrams' of truffle ('truffles' kinds, grade 'truffleGrade' or better). It pays the lodge price, and 'oilPrice' for each bottle. Delivering it opens the deep chamber. 'weekly': every 'offerWeekday' Bea asks for one of 'menus' (they take turns), due 'dueWeekday'. It pays 'payFactor' times what the lodge would normally pay, plus 'streakBonus' for each week in a row, up to 'maxBonus'. Missing one only ends the streak. 'oil': how many bottles Bea buys a week outside her menu ('weeklyMax'), at 'oilPrice' (grade B and C get less, as at the apothecary). 'auction': once you're on the menu, a white truffle goes to the highest of these bids (times her normal price), one auction a day, from 'fromHour' until the lodge closes (the record-price badge is in goals.json).",
+  "oilRecipe": "truffle_oil",
+  "mushrooms": ["enoki", "nameko"],
+  "truffles": ["oregon_white_truffle", "oregon_black_truffle", "black_truffle"],
+  "ask": { "oil": 24, "mushroomGrams": 2000, "mushroomGrade": "C", "truffleGrams": 200, "truffleGrade": "B" },
+  "weekly": {
+    "offerWeekday": "Monday",
+    "dueWeekday": "Saturday",
+    "payFactor": 1.2,
+    "streakBonus": 0.1,
+    "maxBonus": 0.5,
+    "grade": "B",
+    "menus": [
+      { "oil": 4, "mushroomGrams": 1000, "truffleGrams": 100 },
+      { "oil": 3, "mushroomGrams": 1500, "truffleGrams": 80 },
+      { "oil": 5, "mushroomGrams": 800, "truffleGrams": 120 }
+    ]
+  },
+  "oilPrice": 35,
+  "oil": { "weeklyMax": 6 },
+  "auction": { "fromHour": 17, "bids": [2, 3, 4] },
+  "words": {
+    "ask": "\"One menu with my name and yours on it: 24 bottles of truffle oil, 2 kg from the mine, and 200 g of truffle. Bring it all at once.\"",
+    "askNote": "Make truffle oil on the infusion bench at the old cannery in Port Bellows.",
+    "askReady": "It all goes over the counter at once.",
+    "short": "Bea wants everything at once: {oil} bottles of truffle oil, {mushrooms} of enoki or nameko, and {truffle} of truffle.",
+    "thanks": "Bea writes your name at the bottom of a fresh menu card, and underlines it. \"There. Now come and see what my crew found at the back of the mine.\"",
+    "news": "You're on Bea's signature menu!",
+    "done": "\"The diners ask who grows for us. Keep it coming.\" Bea takes a mix every {day}, and buys up to {oil} bottles of oil a week.",
+    "offered": "Bea's tasting menu this week: {mix}. Due {due}.",
+    "firstLater": "Bea's first weekly order comes on {day}.",
+    "delivered": "\"Every plate came back clean.\"",
+    "missed": "Bea's weekly order passed. No harm done, but the streak starts again.",
+    "needs": "Still short for Bea: {missing}.",
+    "none": "Bea has no order waiting.",
+    "oilNone": "Bea has all the truffle oil she needs this week.",
+    "oilSold": "Bea takes {count} bottle{s} of truffle oil for ${price}.",
+    "auctionTitle": "White truffle auction",
+    "auctionIntro": "Bea sets your white truffle on a silver plate. The dining room goes quiet.",
+    "auctionBids": ["The man by the window", "A lady in a green hat", "The chef from the city"],
+    "auctionSold": "Sold for ${price}! Your record is ${best}.",
+    "auctionLater": "Auction from {time}",
+    "auctionDone": "One auction an evening. Come back tomorrow.",
+    "breakTitle": "Behind the last wall",
+    "breakLines": [
+      "Bea's crew swings the picks. The last wall at the back of the mine gives way.",
+      "A breath of cold, glittering air rolls out of the dark.",
+      "Something in it feels... alive."
+    ],
+    "breakButton": "Breathe it in"
+  }
+}

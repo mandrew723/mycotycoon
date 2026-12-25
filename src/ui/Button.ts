@@ -114,6 +114,12 @@ export class Button extends Phaser.GameObjects.Container {
     return this;
   }
 
+  /** Turn the picture on the button, e.g. a page arrow into an up arrow. */
+  turnIcon(angle: number) {
+    this.icon?.setAngle(angle);
+    return this;
+  }
+
   setText(text: string) {
     if (this.label.text === text) return this;
     this.label.setText(text);
