@@ -61,6 +61,8 @@ function inspect(calmBanner) {
         if (o.constructor.name && o.list && o.bg && o.label) { // a Button
           items.push({ kind: 'button', name: o.label.text, x, y, w: o.bw, h: o.bh });
           if (o.label.text && (o.label.width > o.bw - 4 || o.label.height > o.bh + 4)) items.push({ kind: 'spill', name: o.label.text });
+        } else if (o.type === 'Image' && o.texture.key === 'ui-beetle') { // the feedback button in the top bar
+          items.push({ kind: 'button', name: 'beetle', x: x - o.displayWidth / 2, y: y - o.displayHeight / 2, w: o.displayWidth, h: o.displayHeight });
         } else if (o.type === 'Container') {
           const from = items.length;
           walk(o.list, ox + o.x, oy + o.y, o.scrollFactorX === 0 ? 0 : scrolls);
@@ -81,12 +83,6 @@ function inspect(calmBanner) {
     walk(scene.children.list, 0, 0, 1);
   }
   const issues = [];
-  // The feedback beetle is part of the page, not the game: it must not sit on a button or words
-  const bug = document.querySelector('.fb-beetle')?.getBoundingClientRect(), cv = window.game.canvas.getBoundingClientRect();
-  if (bug) {
-    const f = 960 / cv.width, b = { x: (bug.x - cv.x) * f, y: (bug.y - cv.y) * f, w: bug.width * f, h: bug.height * f };
-    for (const i of items) if (i.kind !== 'spill' && !i.world && Math.min(b.x + b.w, i.x + i.w) - Math.max(b.x, i.x) > 3 && Math.min(b.y + b.h, i.y + i.h) - Math.max(b.y, i.y) > 3) issues.push(`beetle covers ${i.kind} "${i.name}"`);
-  }
   const solid = (i) => (i.kind === 'text' && !i.boxed)
     ? { x: i.x + i.pad.left + 1, y: i.y + i.pad.top + 2, w: i.w - i.pad.left - i.pad.right - 2, h: i.h - i.pad.top - i.pad.bottom - 4 }
     : i;

@@ -7,6 +7,7 @@ import { canSend, pack, saveFile, send, type Kind } from './report';
 import './feedback.css';
 
 let game: Phaser.Game | undefined;
+let crashed = false;
 let form: HTMLElement | undefined;
 const NAME_KEY = 'mycotycoon-feedback-name';
 // What was being written, kept if the form is closed by accident
@@ -23,8 +24,8 @@ const host = () => document.fullscreenElement ?? document.body;
 
 const beetle = el('button', 'fb-beetle');
 beetle.type = 'button';
-beetle.title = data.tab;
-beetle.setAttribute('aria-label', data.tab);
+beetle.title = data.crashed;
+beetle.setAttribute('aria-label', data.crashed);
 const beetleArt = el('img');
 beetleArt.src = 'assets/pixel/ui-beetle.png';
 beetleArt.alt = '';
@@ -35,11 +36,11 @@ beetle.addEventListener('click', openFeedback);
 for (const ev of ['mousedown', 'mouseup', 'touchstart', 'touchend', 'touchcancel']) beetle.addEventListener(ev, (e) => e.stopPropagation());
 
 /**
- * A small beetle on the right side (Andrew, 24 Dec). It sits in the empty strip beside the game when there is one,
- * and otherwise on the game's right edge, at a height that no screen's buttons use (tools/check-layout.cjs checks that).
+ * The everyday beetle is drawn by the game, in the top bar (src/ui/beetle.ts). This one only appears after an error:
+ * the game may have frozen, but this is part of the page, so it still opens the form. It sits at the right side.
  */
 function placeBeetle() {
-  if (!game) return;
+  if (!game || !crashed) return;
   if (beetle.parentElement !== host()) host().append(beetle);
   const r = game.canvas.getBoundingClientRect();
   const strip = innerWidth - r.right;
@@ -55,8 +56,8 @@ function placeBeetle() {
 /** Before the game loads: start listening for errors. */
 export function prepareFeedback() {
   watchErrors(() => {
-    beetle.classList.add('fb-crashed'); // glows red: the game may have frozen, but the form still works
-    beetle.title = data.crashed;
+    crashed = true;
+    placeBeetle();
   });
 }
 
@@ -69,7 +70,6 @@ export function startFeedback(g: Phaser.Game) {
     if (form) host().append(form);
     setTimeout(placeBeetle, 100);
   });
-  g.events.once('ready', placeBeetle);
   placeBeetle();
 }
 
@@ -111,7 +111,8 @@ export function openFeedback() {
   const sendBtn = el('button', 'fb-btn', canSend() ? data.send : data.save);
   const saveBtn = el('button', 'fb-btn fb-plain', data.save);
   const closeBtn = el('button', 'fb-btn fb-plain', data.close);
-  saveBtn.type = closeBtn.type = 'button';
+  const doneBtn = el('button', 'fb-btn fb-done-typing', data.doneTyping);
+  saveBtn.type = closeBtn.type = doneBtn.type = 'button';
   saveBtn.hidden = true; // offered only when sending fails
   status.setAttribute('role', 'status');
   words.maxLength = data.maxWords;
@@ -146,7 +147,20 @@ export function openFeedback() {
     if (!view) return;
     shade.style.height = `${view.height}px`;
     shade.style.top = `${view.offsetTop}px`;
+    // A phone held sideways has only a sliver left above the keyboard: give all of it to the box being typed in
+    const typing = document.activeElement === words || document.activeElement === name;
+    shade.classList.toggle('fb-typing', typing && view.height < 300 && matchMedia('(pointer: coarse)').matches);
   };
+  const typed = () => {
+    // iPhones leave the page nudged up after the keyboard closes
+    if (document.activeElement !== words && document.activeElement !== name) window.scrollTo(0, 0);
+    fit();
+  };
+  words.addEventListener('focus', typed);
+  words.addEventListener('blur', () => setTimeout(typed));
+  name.addEventListener('focus', typed);
+  name.addEventListener('blur', () => setTimeout(typed));
+  doneBtn.addEventListener('click', () => (document.activeElement as HTMLElement | null)?.blur());
   view?.addEventListener('resize', fit);
   view?.addEventListener('scroll', fit);
   fit();
@@ -219,7 +233,7 @@ export function openFeedback() {
   const write = el('div', 'fb-write');
   write.append(words, name);
   const middle = el('div', 'fb-middle');
-  middle.append(write, clip.box);
+  middle.append(write, doneBtn, clip.box);
   const buttons = el('div', 'fb-buttons');
   buttons.append(closeBtn, saveBtn, sendBtn);
   panel.append(el('h2', '', data.title), kinds, middle, privacy, status, buttons);

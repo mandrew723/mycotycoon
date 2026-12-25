@@ -1,16 +1,15 @@
-/* The beetle button and the Feedback form. Colours match src/ui/theme.ts. Nothing here is under 16px where you type,
+/* The feedback form, and the beetle that shows after an error. Colours match src/ui/theme.ts. Nothing here is under 16px where you type,
    because iPhones zoom the page in on smaller boxes. */
 .fb-beetle {
   position: fixed; z-index: 5; margin: 0; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; touch-action: manipulation;
 }
 .fb-beetle img { display: block; image-rendering: pixelated; }
-.fb-beetle:hover, .fb-beetle:focus-visible { filter: brightness(1.35); outline: none; }
-.fb-beetle.fb-crashed { filter: drop-shadow(0 0 4px #ff5a3c) drop-shadow(0 0 4px #ff5a3c); }
-@media (orientation: portrait) and (max-width: 900px) { .fb-beetle { display: none; } } /* "turn your phone" is showing */
+.fb-beetle img { filter: drop-shadow(0 0 4px #ff5a3c) drop-shadow(0 0 4px #ff5a3c); }
 
 .fb-shade {
   position: fixed; inset: 0 0 auto 0; height: 100vh; height: 100dvh; z-index: 20; overflow-y: auto; overscroll-behavior: contain;
   display: flex; box-sizing: border-box; background: #000000a6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef2e6;
+  box-shadow: 0 0 0 100vmax #000000a6; /* keeps the game dimmed behind and around a phone's keyboard */
   padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 .fb-shade * { box-sizing: border-box; }
@@ -58,3 +57,11 @@
   .fb-clip { flex-basis: 30%; }
   .fb-small { font-size: 13px; line-height: 1.3; }
 }
+/* Typing on a phone held sideways: only the box being typed in, and Done, fit above the keyboard */
+.fb-done-typing { display: none; }
+.fb-typing { background: #22302b; box-shadow: 0 0 0 100vmax #22302b; padding-top: 6px; padding-bottom: 6px; }
+.fb-typing .fb-panel { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+.fb-typing .fb-panel > :not(.fb-middle), .fb-typing .fb-clip, .fb-typing .fb-write > :not(:focus) { display: none; }
+.fb-typing .fb-middle { flex: 1 1 0; min-height: 0; flex-direction: row; }
+.fb-typing .fb-write textarea { flex-basis: 0; min-height: 0; }
+.fb-typing .fb-done-typing { display: block; min-width: 90px; align-self: flex-start; }

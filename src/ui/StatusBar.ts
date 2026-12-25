@@ -6,6 +6,7 @@ import { showPopup } from '../scenes/PopupScene';
 import { showCards } from '../scenes/CardsScene';
 import { openMenu } from '../scenes/MenuScene';
 import * as Wx from '../game/weather';
+import { addBeetle } from './beetle';
 import { C, SANS, hex } from './theme';
 
 // Weather, money, basket, kits and the Menu in the top-right corner. Basket, kits and weather open a panel when tapped.
@@ -15,6 +16,7 @@ export class StatusBar {
   private basket: Phaser.GameObjects.Text;
   private kits: Phaser.GameObjects.Text;
   private weather: Phaser.GameObjects.Text;
+  private beetle: Phaser.GameObjects.Image;
   private menu?: Phaser.GameObjects.Text;
 
   /** canOpenMenu: when given, a Menu button (save slots, tips switch) sits at the right end of the bar (Andrew, 20 Dec). */
@@ -32,7 +34,13 @@ export class StatusBar {
     this.basket = chip(() => this.showBasket());
     this.money = chip();
     this.weather = chip(() => this.showForecast());
+    this.beetle = addBeetle(scene, 0, 28);
     this.refresh();
+  }
+
+  /** Where the bar's own things begin: the beetle's left edge. */
+  get left() {
+    return this.beetle.getBounds().left;
   }
 
   refresh() {
@@ -54,6 +62,7 @@ export class StatusBar {
         t.setX(x);
         x -= t.width + 10;
       }
+      this.beetle.x = x - 10; // just left of the weather
       if (x >= 575 || size <= 12) break;
       size--;
     }

@@ -28,6 +28,7 @@ export function loadSharedArt(scene: Phaser.Scene) {
   // The guide's pointer: arrow, brighter arrow, sparkle ring (24x24 each)
   scene.load.spritesheet('ui-pointer', 'assets/pixel/ui-pointer.png', { frameWidth: 24, frameHeight: 24 });
   scene.load.spritesheet('ui-care', 'assets/pixel/ui-care.png', { frameWidth: 20, frameHeight: 20 });
+  scene.load.image('ui-beetle', 'assets/pixel/ui-beetle.png'); // the feedback button
   // Page arrows for ◀ ▶ buttons: left, right (16x16 each)
   scene.load.spritesheet('ui-arrows', 'assets/pixel/ui-arrows.png', { frameWidth: 16, frameHeight: 16 });
 }

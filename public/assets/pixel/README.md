@@ -71,7 +71,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | mush-amethyst-deceiver.png / mush-lobster.png | 48x48 | | Saltmere wild finds: catalog, basket, field guide (art requests #76, #77) |
 | mush-bitter-oyster.png / mush-black-trumpet.png / mush-bleeding-tooth.png / mush-cauliflower.png / mush-grumpus.png / mush-giant-puffball.png / mush-wine-cap.png / mush-phoenix-oyster.png / mush-devils-fingers.png | 48x48 | | inland wild finds (Fernhollow, Hollis Bend): catalog, basket, field guide (art request #78) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
-| ui-beetle.png | 16x16 | a small copper beetle | The feedback button on the right side of every screen, shown up to 2x (made by Claude) |
+| ui-beetle.png | 16x16 | a small copper beetle | The feedback button in the top bar (made by Claude) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |
 | map-bridge-out.png | 96x48 | 2 frames of 48x48: closed (washed-out bridge, rope, board), open (mended bridge) | road lock, Port Bellows to Saltmere (art request #66) |
 | map-tollgate.png | 96x48 | 2 frames of 48x48: bar across, bar raised | road lock, River Road (art request #66) |
