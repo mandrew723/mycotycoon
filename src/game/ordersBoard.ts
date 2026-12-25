@@ -133,6 +133,7 @@ export function noOrdersText(s: GameState): string {
   else lines.push('Marge will ask again in a few days.');
   if (s.owned.includes('guide_chestnut')) lines.push('Tess at the Saltmere café starts a weekly chestnut order when you visit her.');
   if (s.towns?.hollisbend?.certified) lines.push('Gus at the Hollis Bend grocer offers a contract every Monday.');
+  if (s.towns?.cinderridge?.menu?.done) lines.push('Bea asks for a new tasting menu every Monday.');
   lines.push(...auditNotices(s));
   return lines.join(' ');
 }

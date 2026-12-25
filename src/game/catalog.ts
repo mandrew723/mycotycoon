@@ -34,14 +34,14 @@ export function knows(s: GameState, id: string): boolean {
 function topPrice(id: string): number | undefined {
   if (ECON.prices[id]) return ECON.prices[id].perHundredGrams;
   const wild = findConfig(id);
-  return wild?.kind === 'edible' ? wild.perHundredGrams : undefined;
+  return wild?.kind === 'edible' || wild?.kind === 'fantastical' ? wild.perHundredGrams : undefined;
 }
 
 /** "Usually $4 to $8 per 100 g" (grade C to grade A), or why it isn't sold. */
 export function priceRange(id: string): string {
   const top = topPrice(id);
   if (top === undefined) {
-    return findConfig(id)?.kind === 'fantastical' ? 'Not for sale (yet)' : 'Collection only';
+    return 'Collection only';
   }
   const grades = Object.values(ECON.gradeMultiplier);
   const lo = Math.round(top * Math.min(...grades));

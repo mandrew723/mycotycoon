@@ -75,13 +75,13 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 **First gear, built for playtesting (game v0.8.0, live: merged 2 Dec).** Prices in `src/data/economy.json` (🟡 guesses):
   - **Humidifier, $40:** keeps humidity at least 10 points above the bottom of the good range, so no misting needed.
   - **Timer fan, $30:** keeps fresh air at least 15 points above the bottom of the good range; each run dries the air 4%.
-  - **Shelving rack, $40 (was $60, v0.62.0):** +2 spots (4 in total). Needs the second shelf spot first.
+  - **Shelving rack, $40 (was $60, v0.64.0):** +2 spots (4 in total). Needs the second shelf spot first.
 - 🟡 **Build order:** shelf rack + humidifier + timer fan first, then foraging walk and journal, then locked species cards + blue oyster + Marge's order, then the grow tent tier, then the old shed.
 - 🟡 **Built 14 Dec for playtesting (PRs #10, #11, #12; merge in that order).** All prices are guesses, in `src/data/economy.json` and `src/data/rooms.json`.
   - **New species unlock with money:** a one-time **growing guide** at the store teaches each new mushroom and makes its kits available. Blue oyster guide $15 (kits $12). Lion's mane guide $30, after the humidifier (kits $25). Locked kits show a 🔒 and what they need; the journal lists every growable species with its lock.
   - **Blue oyster:** likes it wetter and airier than pearl. Picked on a cool day (60°F or less), caps come out extra blue and sell for 25% more.
   - **Lion's mane:** wants very damp air but bruises when misted by hand (each mist costs 4 quality), so the humidifier does the work. Needs little fresh air. Slow (about 18 days, two flushes), $16 per 100 g.
-  - **Grow tent (tier 3), $100 (was $150, v0.62.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
+  - **Grow tent (tier 3), $100 (was $150, v0.64.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
@@ -89,7 +89,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 ✅ Decided (Andrew, 19 Dec, Q-61): "If the towns grow with more sales in the markets, we need a few extra expansions for every grow room. And the cannery needs a few more too." Built as `build-brief-expansions.md`.
 - **The rule:** an expansion can only be bought once the town its building is in has reached a set town level (`townLevel` on the shop item in `economy.json`; towns come from `rooms.json`; the cannery is in Port Bellows). A locked item reads "Needs Saltmere town level 3 (you're level 2)". Things you already own stay owned. So when a town grows and its market takes 25% more, you can add a rack to supply it.
 - **Home (Port Bellows):** kitchen shelf $120 (4 kits, a new "Kitchen" tab, level 2), second grow tent $300 (level 2), old shed lean-to $600 (level 2), shed loft rack $700 (level 3), back room $800 (level 4). The shed has five levels in all.
-- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $800 (3), $900 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $2,000 (town level 3), level 7 the hay barn $2,500 (level 4). Level 5 is $1,900. (Last racks cut to about half, v0.61.0, Q-83.)
+- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $800 (3), $900 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $2,000 (town level 3), level 7 the hay barn $2,500 (level 4). Level 5 is $1,900. (Last racks cut to about half, v0.62.2, Q-83.)
 - Each new rack needs the one before it. Every building screen shows "level N of M". Gear that says it covers every rack (humidifiers, fans, climate systems, air filters, misting lines, scrubbers), the species room lists and staff places all include the new racks. Bigger rooms spread mold more widely, so risk grows with reward.
 - The kitchen shelf is its own space (not extra spots on the cabin shelf) so the picture and the bag layout stay simple. The cabin humidifier and fan cover it.
 - Home can now show up to nine place buttons stacked down the left edge of the grow screen (cabin, kitchen, tent, tent 2, shed 1 to 5).
@@ -341,3 +341,27 @@ The road to each next town is blocked just past its signpost until you have its 
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
 - **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
 - **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.
+
+## Truffle oil and Bea's signature menu (Q-80 part B) · built 23 Dec, 🟡 numbers
+Built: the infusion bench ($800, shows at the cannery once you've had a truffle; 40 g of truffle and $6 of oil make 4 bottles in 3 nights), Bea's signature delivery, her weekly tasting menu (1.2x the lodge price, +10% a week up to +50%), 6 bottles a week over the counter at $35, the white truffle auction (one an evening from 5 PM, highest of 2x, 3x, and 4x), and the break-through scene that sets the deep chamber open. To check after play: every number; with one bench, 24 bottles takes at least 18 nights; the auction as written always pays 4x, so it is a short show rather than a gamble. Words and numbers: `src/data/signature.json` and `cannery.json`.
+
+## The deep chamber, the five puzzles, and the island (Q-80 part C) · built 23 Dec, ✅ design (Andrew, 22 Dec), 🟡 numbers and words
+Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers).
+- **Opens** when Bea's signature menu is delivered. The mine door then asks: deep chamber or tunnel. Workers can't be placed there.
+- ✅ **How hard (Andrew, 23 Dec):** compelling and slightly difficult, but not hard: just enough to get the player thinking.
+- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles were too easy: they felt like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. From 20 ideas he picked The Doorstep Test (swapped for Slippery Doug on 25 Dec), Level the Boat, The Grumpy Gearbox, Chain Pop, and Mossy's Fortunes. Built the same day (v0.61.0). 🟡 how hard each one is.
+- 🟡 **Every game is different:** each game gets its own version of each puzzle, so friends can't pass answers along. Boards come from `src/data/puzzleBoards.json`, made and checked by `tools/make-puzzles.mjs` (each can be solved, has few answers, and has a tempting wrong idea).
+- 🟡 **Clues are evidence, never instructions.** Each is something somebody noticed, true in every game.
+- **Unlocking a mushroom:** find it in the wild, collect its three clues in its own town, then solve its puzzle. The Mycopedia's **Cave air** page lists all five, the clues you have, and where to look for the rest. People who hold a clue are always out 8 AM to 7 PM.
+- **Wrong answers** cost 10 minutes and nothing else, and trying things out is free. 🟡 Wren gives three hints when asked, 10 minutes each: where to look, how it works, and nearly the answer. Your clues can be read from inside the puzzle. Solved once, solved for good.
+- **Growing:** five shelves for any mix, and Mossy only in her own nook. No mold, misting, or weather. Only Bea buys them.
+
+| Mushroom | Puzzle (answer) | Grows | How it behaves |
+|---|---|---|---|
+| Doorbell Doug | **Slippery Doug (✅ Andrew, 25 Dec, in place of The Doorstep Test):** he slides over a wet floor until something stops him, and must stop on his jar. Three floors: no pegs, one peg to place, then two. | 10 days, 300 g, $60 per 100 g | Knocks on days 3, 6, and 9 and waits 2 days for the right answer; a missed knock costs quality. Once you've grown one, he tells you each morning which bags need care. |
+| Captain Pinchworth | **Level the Boat:** load four crates of unknown weight until the boat sits flat; one seat stays empty, the game says how many notches each crate moves the marker, and you can write down each crate's weight. Distance from the mast counts as much as weight. | 12 days, 500 g, $50 | Needs a cremini tray: one cremini kit, or $40 for a tray. |
+| Grumpus | **The Grumpy Gearbox:** two boards. Lay a limited number of gears so his fan, and then his back scratcher too, turn the right way. | 14 days, 400 g, $70 | Every peek costs 15%, down to 40%. |
+| Puffball McGee | **Chain Pop:** three rooms. Clear each in 2 or 3 pops by planning the chain. Full puffballs blow twice as far, so the order matters. | 10 days, up to 3.2 kg, $12 | The morning he's ready he starts at 100 g and doubles every hour from a random hour (7 to 10 AM). Too late and he bursts, then regrows in 5 days. |
+| Old Mother Mossy | **Mossy's Fortunes:** work out her marks from six old fortunes and their pictures, then read two new ones. A mark upside down means the opposite. | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
+
+- **The island:** the fifth different one you pick makes the fog lift. A card says so, and an island shows on the travel map. Sailing there is Q-81.

@@ -216,7 +216,7 @@ export interface GameState {
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
   catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean; menu?: MenuState } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -240,9 +240,23 @@ export interface GameState {
   roadsOpened?: string[]; // locked roads whose key you've got (see src/game/roads.ts), so each opening is announced once
   deepCleanDay?: number; // the audit day a paid deep clean is booked for (see src/game/deepClean.ts)
   auditNoteDay?: number; // the last morning an audit notice was given (a long sleep stops there so you see it)
+  cave?: CaveState; // clues, puzzles, and what grows in the deep chamber (src/game/fantastic.ts)
+  islandSighted?: number; // the day all five made-up mushrooms had been grown, and the island appeared
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
+  deepChamberOpen?: boolean; // Bea's signature menu broke through to the deep chamber (src/game/signature.ts)
   log: LogEntry[]; // newest first
+}
+
+/** Bea's signature menu (stage 3): see src/game/signature.ts. */
+export interface MenuState {
+  done?: boolean; // the signature delivery is made: you're on the menu
+  order?: { menu: number; dueDay: number }; // this week's tasting menu (an index into signature.json 'menus')
+  count?: number; // weekly orders offered so far (the menus take turns)
+  streak?: number;
+  oil?: { week: number; sold: number }; // truffle oil Bea bought this week
+  auctionDay?: number;
+  best?: number; // your record auction price
 }
 
 /** The county restaurant licence Bea asks for: three announced inspections (src/game/towns.ts). */
@@ -252,6 +266,32 @@ export interface Licence {
   warned?: number; // the visit day whose heads-up has been given
   retryDay?: number; // after a failed visit: the first day you can book again
   passed?: boolean; // licensed for good
+}
+
+/** One made-up mushroom growing in the deep chamber. */
+export interface CaveGrow {
+  id: string;
+  planted: number;
+  ripeDay: number;
+  quality: number; // 0-100, drops when Doug's knocks go unanswered
+  peeks?: number; // times you've peeked at Grumpus
+  knock?: { signal: string; until: number }; // Doug is asking for something, until the end of this day
+  wakeHour?: number; // the hour Puffball McGee starts doubling on his day
+}
+
+/** The deep chamber: what you know and what's growing (src/game/fantastic.ts). */
+export interface CaveState {
+  clues: Record<string, number>; // clue id: the day you got it
+  misses: Record<string, number>; // wrong answers per puzzle
+  seeds?: Record<string, number>; // which version of each puzzle this game has (made the first time it's opened)
+  stage?: Record<string, number>; // how far you are in a puzzle with several parts
+  hints?: Record<string, number>; // how many of Wren's hints you've had, per puzzle
+  weights?: number[]; // the weights you've written down for the Captain's crates (0 is nothing yet)
+  solved: string[];
+  spots: (CaveGrow | null)[]; // the stone shelves, then Mother Mossy's nook
+  harvested: Record<string, number>; // times each kind has been picked
+  guestUntil?: number; // a famous guest at the lodge: Bea pays more through this day
+  newsDay?: number; // the last morning with chamber news
 }
 
 export interface TruffleSpot { x: number; y: number; species?: string; day?: number; dugUntil?: number } // species: a ripe truffle, and the day it ripened
@@ -313,6 +353,7 @@ export interface Stats {
   seen: Record<string, number>; // goal tiers already announced, per track
   badges: string[]; // badge ids earned
   townXp: Record<string, number>; // money earned selling in each market town, plus orders delivered there
+  firstFantasticalHarvest?: number; // the day you first picked a made-up mushroom in the deep chamber
   pending: string[]; // banners waiting to be shown (goal reached, new badge, town level up)
 }
 

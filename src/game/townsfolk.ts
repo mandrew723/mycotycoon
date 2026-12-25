@@ -8,6 +8,7 @@ import { auditNotices, lodgeSupplier, weeklyOrder } from './towns';
 import { roadOpen } from './roads';
 import { townLevel } from './townLevels';
 import type { TownId } from './townLevels';
+import { folkWanted } from './fantastic';
 import type { GameState } from './types';
 
 export interface Person {
@@ -71,13 +72,19 @@ export function whoIsOut(s: GameState): Person[] {
   const block = blockOf(s.minutes);
   if (block < 0) return [];
   const out: Person[] = [];
+  const wanted = folkWanted(s);
   FOLK_TOWNS.forEach((town, ti) => {
     const here = FOLK.people.filter((p) => p.town === town);
     const rnd = seeded(s.day * 7919 + block * 104729 + ti * 31 + 17);
     const [lo, hi] = FOLK.perTown;
     const count = Math.min(here.length, lo + Math.floor(rnd() * (hi - lo + 1)));
     const pool = [...here];
-    for (let i = 0; i < count; i++) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    const picked: Person[] = [];
+    for (let i = 0; i < count; i++) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    // Someone who holds a clue you need is always out, in place of the last person picked (src/game/fantastic.ts)
+    for (const p of here) if (!picked.includes(p) && wanted.some((x) => x.id === p.id)) picked.splice(-1, 1, p);
+    if (!picked.length && here.length && wanted.some((x) => x.town === town)) picked.push(here[0]);
+    out.push(...picked);
   });
   return out;
 }

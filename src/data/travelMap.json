@@ -6,6 +6,7 @@
     "closed": "This road is closed. Its signpost says how to open it.",
     "unknown": "Walk there once first. After that, the town signs can take you."
   },
+  "island": { "name": "An island!", "text": "An island, clear of the fog at last. You'd need a boat, and a business that runs itself.", "at": [845, 510], "tap": [770, 452, 160, 84] },
   "stops": {
     "cabin": { "name": "Your cabin", "at": [105, 303], "tap": [40, 220, 130, 112], "you": [165, 322] },
     "town": { "name": "Port Bellows", "sign": 0, "at": [345, 392], "level": "port_bellows", "tap": [205, 245, 285, 175], "you": [438, 398], "fog": 4, "mark": [345, 325] },
