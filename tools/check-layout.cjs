@@ -13,9 +13,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const URL = `http://localhost:${process.argv[2] || 5173}/`;
-const PICK = process.argv[3]; // 'computer' or 'phone' to check just one size, or a pattern to check just some screens, e.g. '^island'
-const ONLY_SIZE = PICK in { computer: 1, phone: 1 } ? PICK : undefined;
-const ONLY = PICK && !ONLY_SIZE ? new RegExp(PICK) : undefined;
+const ONLY_SIZE = process.argv[3]; // 'computer' or 'phone' to check just one size
 const SHARE = process.argv[4]; // 0, 1, or 2 to check a third of the screens, so three can run at once
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-'));
 const SIZES = { computer: { width: 960, height: 540 }, phone: { width: 844, height: 390 } };
@@ -45,6 +43,13 @@ const SCREENS = {
   barnPlot: { ...menu(), ui: 'openHomeBarn(m)', set: 'seen' }, pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
+  // Bea's signature menu: the desk before and after, the order card, the auction, the break-through, and the cannery bench
+  menuAsk: { ...menu('openLodge()'), set: 'lodge3', ui: 'openLodgeDesk(m)' }, menuReady: { ...menu(), set: 'menuReady', ui: 'openLodgeDesk(m)' },
+  menuOn: { ...menu(), set: 'menuOn', ui: 'openLodgeDesk(m)' }, menuMarket: { ...menu('openMarket("cinderridge")'), set: 'menuOn' },
+  menuOrders: { ...page('orders'), set: 'menuOn' }, badges2: { ...page('badges'), set: 'menuOn' },
+  breakthrough: { ...menu(), set: 'menuOn', sig: 'openBreakthrough(m)', wait: 5000 }, auction: { ...menu(), set: 'menuOn', sig: 'openAuction(m, () => {})', wait: 5000 },
+  cannery: { ...menu('openCannery()'), set: 'menuReady' }, dryingRoom: { ...menu('openDryingRoom()'), set: 'menuReady' },
+  infuser: { ...menu('openRecipes("infuse1", "infuse")'), set: 'menuReady' }, apothecaryOil: { ...menu('openApothecary()'), set: 'menuReady' },
   dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
   // Hush Island: just landed, then raising a new mushroom, then the whole shore awake with every page found
   island: isle(), islandPlant: isle('choose("wine_cap"); m.lookAt(I.plantSpots(m.isle, "wine_cap")[0])'), islandAhead: isle('showAhead()'),
@@ -60,6 +65,12 @@ const SCREENS = {
   labStudy: { ...menu('openLab()'), set: 'lab0' }, labLearn: { ...menu('openLab()'), set: 'lab1' }, labBuyers: { ...menu('openLab()'), set: 'lab2' }, labDone: { ...menu('openLab()'), set: 'lab3' },
   labCafe: { ...menu('openCafe()'), set: 'lab3' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
   islandDock: { ...menu('openBoat()'), set: 'islandDone' },
+  // The deep chamber: its page, its puzzles, and the places that lead to it
+  deepChamber: { scene: 'Cave', set: 'cave' }, cavePlant: { scene: 'Cave', set: 'cave', call: 'choose(4)' }, cavePuzzles: { scene: 'Cave', set: 'cave', call: 'choose()' },
+  ...Object.fromEntries(['doorbell_doug', 'captain_pinchworth', 'grumpus', 'puffball_mcgee', 'old_mother_mossy'].flatMap((id) => [
+    [`puzzle_${id}`, { scene: 'Cave', set: 'cave', puzzle: id }], [`puzzleHint_${id}`, { scene: 'Cave', set: 'caveHint', puzzle: id }]])),
+  caveAir: { scene: 'Cave', set: 'cave', page: 'caveair' }, caveClues: { scene: 'Cave', set: 'cave', page: 'caveair', focus: 'old_mother_mossy' }, caveNoClues: { scene: 'Cave', set: 'mineOpen', page: 'caveair', focus: 'captain_pinchworth' },
+  mineDoor: { ...menu('openMine()'), set: 'cave' }, wick: { ...menu('openWick()'), set: 'cave' }, travelIsland: { ...menu('openTravel()'), set: 'cave' },
 };
 
 // Runs inside the game: lists every word and button you can see, then compares them.
@@ -126,6 +137,9 @@ function inspect(calmBanner) {
   return issues;
 }
 
+// Name some screens to check just those: ONLY=cave,puzzle node tools/check-layout.cjs
+const ONLY = process.env.ONLY?.split(',');
+
 (async () => {
   const browser = await chromium.launch();
   let total = 0;
@@ -135,7 +149,10 @@ function inspect(calmBanner) {
     p.on('pageerror', (e) => console.log('game error:', e.message));
     await p.goto(URL);
     await p.waitForFunction(() => window.game?.scene.isActive('Title'), null, { timeout: 30000 });
-    for (const [name, sc] of Object.entries(SCREENS).filter(([n], i) => (!ONLY || ONLY.test(n)) && (!SHARE || i % 3 === Number(SHARE)))) {
+    // ONLY picks screens by name; SHARE (0, 1, or 2) does a third of them
+    for (const [i, [name, sc]] of Object.entries(SCREENS).entries()) {
+      if (ONLY && !ONLY.some((w) => name.toLowerCase().includes(w.toLowerCase()))) continue;
+      if (SHARE && i % 3 !== Number(SHARE)) continue;
       const ok = await p.evaluate(async (sc) => {
         const G = await import('/src/game/growLogic.ts');
         const s = G.newGame();
@@ -153,13 +170,32 @@ function inspect(calmBanner) {
         if (sc.set === 'booked') bea({ licence: { paid: true, visits: [4, 7, 10] } });
         if (sc.set === 'lodge2') bea({ supplier: true });
         if (sc.set === 'lodge3') bea({ supplier: true, mineLease: true });
-        if (sc.set === 'mineOpen') {
+        if (sc.set === 'mineOpen' || sc.set?.startsWith('cave')) {
           bea({ supplier: true, mineLease: true });
           s.owned.push('mine_lease', 'mine_gallery', 'guide_enoki', 'guide_nameko');
           for (const room of ['mine', 'mine2', 'mine3']) G.addSpots(s, room, 8);
           let n = 0;
           s.grows = s.grows.map((g, i) => (G.roomOf(s, i).startsWith('mine') ? { speciesId: n % 2 ? 'nameko' : 'enoki', stage: stages[n++ % 4], daysInStage: 1, flush: 0, humidity: 50, freshAir: 50, quality: 100, dryHours: 0, wetHours: 0, stuffyHours: 0, cleanliness: 80, contamination: null } : g));
           s.kitStock.enoki = 2; s.kitStock.nameko = 2;
+        }
+        if (sc.set === 'menuReady' || sc.set === 'menuOn') {
+          bea({ supplier: true, mineLease: true, ...(sc.set === 'menuOn' ? { menu: { done: true, order: { menu: 0, dueDay: 6 }, streak: 2 } } : {}) });
+          s.owned.push('mine_lease', 'cannery_buy', 'kitchen_licence', 'cannery_infuser', 'cannery_rack2', 'cannery_tea2');
+          s.truffles = { seen: true, pigFinds: 5 };
+          s.pantry = [{ recipeId: 'truffle_oil', grade: 'A', count: 30 }];
+          s.minutes = 18 * 60;
+          s.basket.push(...['enoki', 'nameko', 'oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 1100, grade: 'A', wild: id.includes('truffle') })));
+        }
+        if (sc.set?.startsWith('cave')) {
+          const Fa = await import('/src/game/fantastic.ts');
+          s.deepChamberOpen = true; s.islandSighted = 1; s.day = 40; s.visited = ['town', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'];
+          s.found = Object.fromEntries(Fa.CAVE_IDS.map((id) => [id, 1]));
+          const c = Fa.cave(s);
+          for (const id of Fa.CAVE_IDS) for (const k of Fa.mushroom(id).clues) c.clues[k.id] = 1;
+          if (sc.set === 'caveHint') for (const id of Fa.CAVE_IDS) (c.hints ??= {})[id] = 3;
+          else c.solved = sc.puzzle ? [] : ['doorbell_doug', 'captain_pinchworth', 'grumpus', 'puffball_mcgee'];
+          const on = (id, ripeDay, more) => ({ id, planted: 30, ripeDay, quality: 100, peeks: 0, ...more });
+          c.spots = [on('doorbell_doug', 45, { knock: { signal: 'fan', until: 41 } }), on('captain_pinchworth', 40), on('grumpus', 44), on('puffball_mcgee', 40, { wakeHour: 7 }), null, null];
         }
         if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];
         if (sc.set === 'seen') s.truffles = { seen: true };
@@ -194,7 +230,8 @@ function inspect(calmBanner) {
         game.scene.start(sc.scene, { state: s, at: 'town' });
         await new Promise((r) => setTimeout(r, 900));
         const scene = game.scene.getScene(sc.scene);
-        if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s);
+        if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s, sc.focus);
+        if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
         if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
         if (sc.call) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
@@ -202,6 +239,11 @@ function inspect(calmBanner) {
           new Function('m', `m.${sc.call}`)(scene);
         }
         if (sc.island) new Function('I', 'm', `m.${sc.island}`)(I, scene);
+        if (sc.sig) {
+          const Sg = await import('/src/scenes/signatureUI.ts');
+          new Function('Sg', 'm', `Sg.${sc.sig}`)(Sg, scene);
+          await new Promise((r) => setTimeout(r, sc.wait));
+        }
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');
           new Function('Ui', 'm', `Ui.${sc.ui}`)(Ui, scene);
