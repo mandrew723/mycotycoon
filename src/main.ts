@@ -12,7 +12,10 @@ import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
 import './ui/digits.css';
 import './ui/nineSliceFix'; // stops buttons being drawn with pieces missing
+import { prepareFeedback, startFeedback } from './feedback/feedback';
 import './ui/fitText'; // adds text.fitLines(): shrink or trim words so no menu text is cut off
+
+prepareFeedback(); // notes any errors from here on, for bug reports
 
 // The game is laid out on a 960x540 landscape canvas and scaled to fit
 // any screen, so it works on a PC window and a phone held sideways.
@@ -39,6 +42,7 @@ Promise.race([fontsReady, timeout]).then(() => {
     },
     scene: [TitleScene, GrowScene, MapScene, GuideScene, CardsScene, MiniGameScene, PopupScene, MenuScene],
   });
+  startFeedback(game); // the Feedback button, and the last 30 seconds of play for bug reports
   // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning
   // the phone): measure again each time, so the game never runs under a bar.
   const refit = () => setTimeout(() => game.scale.refresh(), 50);

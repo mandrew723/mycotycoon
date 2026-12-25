@@ -1,0 +1,43 @@
+{
+  "_readme": "The beetle button (feedback): every word on its form, how far down the right side it sits (beetleHeight, 0 = top, 1 = bottom), and how much play it remembers. 'sendTo' is the web address feedback is posted to (Andrew's Google script, see tools/feedback/README.md). While it is empty, the form saves a file instead. It is an address, not a secret: never put a key or password in this file, because the game's code is public.",
+  "sendTo": "",
+  "recording": {
+    "_readme": "Pictures of the game are kept in memory only, and thrown away unless a bug is sent.",
+    "seconds": 30,
+    "everyMs": 500,
+    "width": 640,
+    "quality": 0.6,
+    "maxSendMB": 4
+  },
+  "maxWords": 3000,
+  "beetleHeight": 0.8,
+  "tab": "Report a bug or send feedback",
+  "title": "Tell us what you think",
+  "kinds": [
+    { "id": "bug", "label": "Bug", "ask": "What went wrong, and what did you expect to happen?" },
+    { "id": "question", "label": "Question", "ask": "What would you like to know?" },
+    { "id": "comment", "label": "Comment", "ask": "What did you like, or not like?" },
+    { "id": "suggestion", "label": "Suggestion", "ask": "What would make the game better?" }
+  ],
+  "name": "Your name (optional)",
+  "privacy": {
+    "bug": "Sends your words, the pictures shown here, your recent taps and keys, your saved game, any error messages, the game's address and version, and your device, browser, and screen size. Only the people making the game can see it.",
+    "other": "Sends your words, the game's address and version, your game day, time, and open screens, and your device, browser, and screen size. Only the people making the game can see it."
+  },
+  "filePrivacy": {
+    "bug": "Saves a file with your words, the pictures shown here, your recent taps and keys, your saved game, any error messages, the game's address and version, and your device, browser, and screen size. Nothing is sent until you share it.",
+    "other": "Saves a file with your words, the game's address and version, your game day, time, and open screens, and your device, browser, and screen size. Nothing is sent until you share it."
+  },
+  "clip": "The last {seconds} seconds",
+  "noClip": "No pictures yet. Your words will still help.",
+  "send": "Send",
+  "save": "Save a copy",
+  "sending": "Sending...",
+  "close": "Back to game",
+  "needWords": "Please write a few words first.",
+  "sent": "Thank you! It's on its way to us.",
+  "saved": "Saved as {file}. Please send that to Andrew.",
+  "failed": "That didn't send. Check your connection and try again, or save it as a file and send it to Andrew.",
+  "busy": "Lots of feedback just came in. Please try again later, or save it as a file and send it to Andrew.",
+  "crashed": "Something went wrong. Tell us?"
+}
