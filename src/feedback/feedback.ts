@@ -2,7 +2,7 @@
 // so they still work if the game itself freezes, and phones bring up their own keyboard.
 import type Phaser from 'phaser';
 import data from '../data/feedback.json';
-import { snapshot, startRecorder, watchErrors, type Snapshot } from './recorder';
+import { note, snapshot, startRecorder, watchErrors, type Snapshot } from './recorder';
 import { canSend, pack, saveFile, send, type Kind } from './report';
 import './feedback.css';
 
@@ -96,6 +96,7 @@ export function openFeedback() {
   if (form || !game) return;
   const g = game;
   const snap = snapshot();
+  note('Feedback form opened (game paused)'); // after the snapshot, so it only shows in a later report
   const wasPaused = g.isPaused;
   g.pause(); // the clock waits while you write
 
@@ -155,6 +156,7 @@ export function openFeedback() {
   };
   const close = () => {
     if (form !== shade) return;
+    note('Feedback form closed');
     draft.words = words.value;
     clip.stop();
     view?.removeEventListener('resize', fit);

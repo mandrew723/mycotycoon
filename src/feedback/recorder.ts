@@ -27,7 +27,7 @@ let onCrash: (() => void) | undefined;
 
 const now = () => performance.now();
 
-function note(what: string, x?: number, y?: number) {
+export function note(what: string, x?: number, y?: number) {
   log.push({ at: now(), what: what.slice(0, 200), x, y });
   if (log.length > 400) log.shift();
 }
@@ -120,8 +120,8 @@ export function startRecorder(g: Phaser.Game) {
       takePicture(g, small, t);
     }
     if (t >= nextSave) {
-      nextSave = t + SAVE_EVERY_MS;
-      const s = currentState();
+      const s = currentState(); // none on the home screen or between screens: try again soon
+      nextSave = t + (s ? SAVE_EVERY_MS : 500);
       if (s) saves.push({ at: t, json: JSON.stringify(s) });
       while (saves.length > 1 && saves[0].at < t - KEEP_MS - SAVE_EVERY_MS) saves.shift();
     }
