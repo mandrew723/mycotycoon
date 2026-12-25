@@ -211,7 +211,7 @@ The island has no guide cards. It uses one hint line at the top of the screen, p
 
 The hint line shows the first of these that is true: the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, and how far the nearest knot is from waking.
 
-### 2j. The mushroom lab 🟡 (v0.59.0)
+### 2j. The mushroom lab 🟡 (v0.61.0)
 | Card | Shows when | Closes when | Points to |
 |---|---|---|---|
 | `lab_open` | You bring a new mushroom home from the island | The study has started | The lab |
@@ -305,3 +305,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (small playtest notes):** ✅ Port Bellows tour says to follow the arrows; cards about a town you haven't walked to yet ask you to walk there instead of offering Take me there; `sell` drops "so plan your walk" (Andrew).
 - **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
+- **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.

@@ -342,6 +342,7 @@ export class IslandScene extends Phaser.Scene {
     this.weather = word(556, C.tan, () => this.showAhead());
     this.knotsText = word(740, C.cream, () => this.showGoal());
     word(868, C.gold, () => openMenu(this, this.s)).setText('Menu ▾');
+    this.registry.set('beetleX', 708); // the feedback beetle sits between the weather and the knots (src/feedback/feedback.ts)
     this.hint = fixed(this.add.text(480, 58, '', { fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302be0', padding: { x: 12, y: 6 } }).setOrigin(0.5, 0));
     this.toast = fixed(this.add.text(480, 98, '', {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: '#22302bf2', padding: { x: 14, y: 9 }, align: 'center', wordWrap: { width: 620 },

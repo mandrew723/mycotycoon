@@ -4,9 +4,10 @@ import { TEST_MODE } from '../game/testMode';
 import type { GameState } from '../game/types';
 import { Button } from '../ui/Button';
 import { C, SANS, SERIF, hex } from '../ui/theme';
+import { openFeedback } from '../feedback/feedback';
 import { framePanel } from '../ui/pixel';
 
-// The game menu (Andrew, 20 Dec): Home screen (the save slots) and tips on/off, from the Menu button at the right end of the top bar (cabin and map).
+// The game menu (Andrew, 20 Dec): Home screen (the save slots) and tips on/off, and Send feedback, from the Menu button at the right end of the top bar (cabin and map).
 // It runs as its own scene on top, so it lines up on the scrolling map too. The clock pauses while it's open (see popupOpen).
 export class MenuScene extends Phaser.Scene {
   private from!: Phaser.Scene;
@@ -23,7 +24,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
-    const top = 120, h = 300;
+    const top = 88, h = 364;
     framePanel(this, 300, top, 360, h);
     this.add.text(480, top + 24, 'Menu', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, top + 60, TEST_MODE ? 'Test game: Games 1 to 4 are safe.' : 'Your game saves automatically.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
@@ -38,7 +39,11 @@ export class MenuScene extends Phaser.Scene {
       saveGame(this.s);
       tips.setText(this.tipsLabel());
     }, C.plain, C.plainEdge);
-    new Button(this, 330, top + 224, 300, 52, 'Close', () => this.scene.stop());
+    new Button(this, 330, top + 224, 300, 52, 'Send feedback', () => {
+      this.scene.stop(); // so you're back in the game once it's sent
+      openFeedback();
+    }, C.plain, C.plainEdge);
+    new Button(this, 330, top + 288, 300, 52, 'Close', () => this.scene.stop());
     this.input.keyboard?.once('keydown-ESC', () => this.scene.stop());
   }
 

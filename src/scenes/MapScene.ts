@@ -657,11 +657,12 @@ export class MapScene extends Phaser.Scene {
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
-  /** The place name in the top bar, shrunk to fit between the date and the money chips. */
+  /** The place name in the top bar, shrunk to fit between the date and the beetle. */
   private setPlace(name: string) {
     this.placeText.setText(name).setFontSize(18);
     let size = 18;
-    while (this.placeText.width > 280 && size > 13) this.placeText.setFontSize(--size);
+    const room = Math.min(280, 2 * (this.status.left - 8 - this.placeText.x)); // it's centred, so both sides count
+    while (this.placeText.width > room && size > 13) this.placeText.setFontSize(--size);
   }
 
   refreshHud() {

@@ -24,7 +24,7 @@ Everything else here is 🟡: the name Hush Island, all words and numbers, the t
 ## The shore, as built 🟡
 All numbers, words, and the map are in `src/data/island.json`. Rules are in `src/game/island.ts`, and the screen is `src/scenes/IslandScene.ts`.
 
-- **A guided start (v0.59.0).** The goal comes first: the view glides to the nearest knot, and a note says what waking it is for. Then one new idea a day: day 1 planting only, with an arrow over the thing to tap; day 2 the other two mushrooms; day 3 the Hush, which is quiet until then; day 4 working by hand. Buttons stay hidden until they've been explained. A sign at the edge of the screen shows the way to the next knot, and tapping Knots shows the goal and how far along you are.
+- **A guided start (v0.61.0).** The goal comes first: the view glides to the nearest knot, and a note says what waking it is for. Then one new idea a day: day 1 planting only, with an arrow over the thing to tap; day 2 the other two mushrooms; day 3 the Hush, which is quiet until then; day 4 working by hand. Buttons stay hidden until they've been explained. A sign at the edge of the screen shows the way to the next knot, and tapping Knots shows the goal and how far along you are.
 - **Planting.** Pearl oysters eat fallen logs, wine caps eat dry leaves (the fast one), and shaggy manes crack hard ground. Threads creep outward each night. A big enough meal earns starters back.
 - **The Hush.** Each night the grey takes the thinnest and furthest new ground, 3 squares up to 12, then it ebbs. The squares are marked in violet all day. Stones, or filling in around a square, protect it. It never takes ground you had when a knot last woke.
 - **Effort.** 6 a day: plant 1, ring with stones 1, carry water 2, haul a log or break hard ground 3, settle a new mushroom 2, water it 2, feed it 1 plus a starter.
@@ -37,7 +37,7 @@ All numbers, words, and the map are in `src/data/island.json`. Rules are in `src
 
 **Checked by simulation:** a careful planner always finished, usually in 18 to 28 nights (a few runs on a small farm took 32 to 43). Resting without planting never wins, and neither does planting at random without looking after the new mushrooms.
 
-## The mushroom lab: pink oyster, as built (v0.59.0) 🟡
+## The mushroom lab: pink oyster, as built (v0.61.0) 🟡
 Words and numbers are in `src/data/lab.json`, rules in `src/game/lab.ts`, and the screen is `openLab()` in `MapScene.ts`.
 
 - **It opens** in the empty cottage by the Port Bellows dock the day you carry the pink oyster home. A card points to it.
@@ -67,7 +67,7 @@ Bigger goals: Bea's island table (all five, grade A, in one week), all five sold
 ## Build order
 1. ✅ The shore, as a test start.
 2. After Andrew plays it: tune, then paint the art (requests below).
-3. ✅ The lab with the pink oyster (v0.59.0). Next: **Saltmere comes back to life**, then the king oyster with Cinder Ridge.
+3. ✅ The lab with the pink oyster (v0.61.0). Next: **Saltmere comes back to life**, then the king oyster with Cinder Ridge.
 4. The self-running land and the boat (`build-brief-land-automation.md`). This is what lets real players sail. The boat costs $25,000 (Q-83).
 5. The young forest (beech, reishi), the dark hollow (cordyceps; the five made-up mushrooms from the mine each get a job), and the heart.
 
