@@ -102,6 +102,11 @@ export class CaveScene extends Phaser.Scene {
     }
   }
 
+  /** True while a puzzle or menu is open: goal and badge banners step aside until it closes (src/ui/goalArt.ts). */
+  guideBusy(): boolean {
+    return !!this.overlay;
+  }
+
   say(text: string) {
     this.message.setText(text).fitLines(2, 13);
     this.refresh();
