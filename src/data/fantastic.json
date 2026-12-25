@@ -285,8 +285,12 @@
         "stone",
         "fern"
       ],
-      "yes": "One happy knock. He likes that one!",
-      "no": "Two knocks. Not to his taste.",
+      "start": "Your notes start with one step he likes and one he doesn't. The same three things, too.",
+      "means": "Tap three things, then ring. One knock means yes, two knocks mean no.",
+      "likes": "He likes it!",
+      "dislikes": "No, thanks.",
+      "yes": "One knock: yes! That one fits his rule.",
+      "no": "Two knocks: no. That one breaks his rule.",
       "again": "You've tried that one. He never changes his mind.",
       "ready": "I know what he likes!",
       "exam": "Six new doorsteps. Which ones will he like? Get all six right.",
@@ -307,11 +311,15 @@
       "win": "One long, happy string of knocks. Nobody has ever understood him so well."
     },
     "boat": {
-      "ask": "Load all five crates so his boat sits level. The Captain stays where he is.",
+      "ask": "Load all four crates so his boat sits level. One seat stays empty.",
       "pick": "Tap a crate, then a seat.",
       "seat": "Now tap a seat for crate {crate}.",
+      "back": "Crate {crate} is back on the dock. Tap an empty seat to put it there, or pick another crate.",
       "level": "Level! But there's still cargo on the dock.",
       "off": "All aboard, but she leans {side}.",
+      "near": "So close! She leans just a hair {side}.",
+      "tries": "Your tries",
+      "triesNone": "Load all four, and each try is written down here.",
       "bow": "to the bow",
       "stern": "to the stern",
       "hints": [

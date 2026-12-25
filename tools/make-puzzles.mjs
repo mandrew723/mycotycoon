@@ -10,16 +10,16 @@ const r = R.rng(Number(process.env.SEED ?? 1224));
 const pct = (x) => `${(100 * x).toFixed(2)}%`;
 
 // ---------- The boat ----------
-// One or two answers out of 120. The heaviest crate isn't at the far end in any of them.
+// Two to five answers out of 120, and in most of them the heaviest crate isn't at the far end.
 function boatInfo(b) {
   const a = R.boatAnswers(b), far = b.crates.indexOf(Math.max(...b.crates));
-  return { answers: a.length, trap: a.every((o) => o[4] !== far) };
+  return { answers: a.length, trap: a.filter((o) => o[4] === far).length * 2 < a.length };
 }
 function makeBoat() {
   for (;;) {
-    const b = { captain: 3 + Math.floor(r() * 3), crates: R.shuffle(r, [1, 2, 3, 4, 5, 6, 7]).slice(0, 5) };
+    const b = { captain: 2 + Math.floor(r() * 2), crates: R.shuffle(r, [1, 2, 3, 4, 5]).slice(0, 4) };
     const i = boatInfo(b);
-    if (i.answers >= 1 && i.answers <= 2 && i.trap) return b;
+    if (i.answers >= 2 && i.answers <= 5 && i.trap) return b;
   }
 }
 
@@ -96,7 +96,7 @@ function makeRoom(rows, cols, pops, most, greedyOk) {
 const list = (n, f) => { const t = Date.now(), out = Array.from({ length: n }, f); console.log(`made ${n} in ${((Date.now() - t) / 1000).toFixed(1)}s`); return out; };
 if (!process.argv.includes('--check')) {
   const data = {
-    _readme: 'Boards for three of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don\'t edit by hand; run it again instead). Each game uses one from each list. boat: weights of the Captain and five crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.',
+    _readme: 'Boards for three of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don\'t edit by hand; run it again instead). Each game uses one from each list. boat: weights of the Captain and four crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.',
     boats: list(8, makeBoat),
     gears: list(6, () => [makeGears(4, 6, 5, 5, 5, false), makeGears(5, 7, 9, 6, 7, true)]),
     rooms: list(6, () => [makeRoom(3, 3, 2, 0.08, true), makeRoom(3, 4, 3, 0.03, false), makeRoom(4, 5, 3, 0.02, false)]),

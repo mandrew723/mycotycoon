@@ -152,7 +152,7 @@ function doorstep(h: CaveScene) {
     saveGame(s);
   }
   const tried = cave.doorsteps;
-  let step = [-1, -1, -1], last = -1, exam: R.Step[] | undefined, said: (boolean | undefined)[] = [], marked = false, notes = false;
+  let step = [-1, -1, -1], last = -1, answered: boolean | undefined,  exam: R.Step[] | undefined, said: (boolean | undefined)[] = [], marked = false, notes = false;
   const f = frame(h, id, P.doug.ask, () => P.doug.hints.map((t) => fill(t, { taste: (P.doug.tastes as Record<string, string>)[taste] })), () => undefined);
   const test = h.add.container(0, 0), sheet = h.add.container(0, 0);
   f.c.add([test, sheet]);
@@ -183,6 +183,7 @@ function doorstep(h: CaveScene) {
       f.say(yes ? P.doug.yes : P.doug.no, yes ? C.green : C.amber);
     }
     who.play([signalById(yes ? 'mist' : 'fan')], false, () => undefined);
+    answered = yes;
     draw();
   };
   const answer = () => {
@@ -198,11 +199,13 @@ function doorstep(h: CaveScene) {
       const x = 250 + i * 100;
       parts.add(h.add.rectangle(x, 162, 90, 90, 0x10231f).setStrokeStyle(3, step[i] < 0 && i === step.indexOf(-1) && !exam ? C.cream : 0x3f7a70));
       if (exam) continue;
-      tapAt(h, parts, x, 162, 96, 96, () => { step[i] = -1; f.say(''); draw(); });
+      tapAt(h, parts, x, 162, 96, 96, () => { step[i] = -1; answered = undefined; f.say(''); draw(); });
     }
     trio(parts, 350, 162, step, 100, 64);
     if (exam) return;
     parts.add(new Button(h, 526, 136, 104, 54, 'Ring', ring, C.activity, C.activityEdge).setEnabled(!step.includes(-1)));
+    // What his last knock meant, right under him
+    if (answered !== undefined) parts.add(h.add.text(112, 232, answered ? `✓ ${P.doug.likes}` : `✗ ${P.doug.dislikes}`, { fontFamily: SERIF, fontSize: '20px', color: answered ? hex(C.green) : hex(C.amber) }).setOrigin(0.5));
     // Things to leave there
     for (let t = 0; t < 6; t++) {
       const x = 88 + t * 101;
@@ -211,12 +214,12 @@ function doorstep(h: CaveScene) {
       parts.add(h.add.text(x, 340, `${R.wet(t) ? 'Wet' : 'Dry'} ${P.doug.things[R.kindOf(t)]}`, { fontFamily: SANS, fontSize: '14px', color: '#4a2f1f' }).setOrigin(0.5, 0));
       tapAt(h, parts, x, 310, 94, 128, () => { const i = step.indexOf(-1); if (i < 0) return; step[i] = t; f.say(''); draw(); });
     }
-    h.words(parts, 338, 384, 'Tap three things, then ring. Tap his step to take one back.', 15, C.tan, 560);
+    h.words(parts, 338, 384, P.doug.means, 16, C.tan, 560);
   };
   const drawNotes = () => {
     [true, false].forEach((yes, k) => {
       const x = 718 + k * 140;
-      h.words(parts, x, 94, yes ? 'One knock' : 'Two knocks', 16, yes ? C.green : C.amber, 138);
+      h.words(parts, x, 94, yes ? '✓ Likes' : '✗ No', 18, yes ? C.green : C.amber, 138);
       parts.add(h.add.rectangle(x, 260, 134, 286, 0x10231f, 0.8).setStrokeStyle(2, 0x3f7a70));
       const list = tried.map((d, i) => ({ d, i })).filter((q) => likes(q.d) === yes).slice(-7);
       list.forEach(({ d, i }, n) => {
@@ -247,6 +250,7 @@ function doorstep(h: CaveScene) {
     know.setText(!exam ? P.doug.ready : notes ? 'Back to the six' : "That's my answer").setEnabled(!exam || notes || (!marked && said.filter((x) => x !== undefined).length === 6));
     peek.setVisible(!!exam).setText(marked ? 'Try more' : 'My notes').setEnabled(!notes);
   };
+  f.say(tried.length > 2 ? '' : P.doug.start, C.tan);
   draw();
 }
 
@@ -281,11 +285,12 @@ const CRATES = 'ABCDE';
 function boat(h: CaveScene) {
   const id = 'captain_pinchworth', seed = Fa.puzzleSeed(h.s, id), b = boards.boats[seed % boards.boats.length] as R.Boat;
   const sizes = R.shuffle(R.rng(seed), [40, 48, 56, 64, 72]); // how big a crate looks says nothing about its weight
-  const right = R.boatAnswers(b)[0];
+  const right = R.boatAnswers(b)[0], sure = right[4] < 0 ? 3 : 4; // sure: the seat Wren's last hint gives away
+  const tries: number[][] = [];
   const load = [-1, -1, -1, -1, -1];
-  let held = -1, done = false;
-  const f = frame(h, id, P.boat.ask, () => P.boat.hints.map((t) => fill(t, { crate: CRATES[right[4]], seat: P.boat.seats[4] })), () => undefined);
-  const cx = 480, deck = 268, gap = 88;
+  let held = -1, off = -1, done = false; // off: the crate you last took off the boat
+  const f = frame(h, id, P.boat.ask, () => P.boat.hints.map((t) => fill(t, { crate: CRATES[right[sure]], seat: P.boat.seats[sure] })), () => undefined);
+  const cx = 370, deck = 268, gap = 88, n = b.crates.length, dockX = (k: number) => 202 + k * 112;
   const g = h.add.graphics();
   // The marker: it slides toward the side that's down
   g.fillStyle(0x10231f, 1).fillRoundedRect(cx - 200, 98, 400, 26, 8).lineStyle(2, 0x3f7a70, 1).strokeRoundedRect(cx - 200, 98, 400, 26, 8);
@@ -305,11 +310,11 @@ function boat(h: CaveScene) {
   const cargo = h.add.container(0, 0);
   hull.add(cargo);
   const sea = h.add.graphics();
-  sea.fillStyle(0x2c5f74, 0.92).fillRect(34, 306, 892, 100).fillStyle(0x4c8aa0, 1);
-  for (let x = 40; x < 910; x += 46) sea.fillRect(x, 306 + (x % 3), 26, 4);
+  sea.fillStyle(0x2c5f74, 0.92).fillRect(34, 306, 672, 100).fillStyle(0x4c8aa0, 1);
+  for (let x = 40; x < 690; x += 46) sea.fillRect(x, 306 + (x % 3), 26, 4);
   // The dock, with the cargo on it
-  for (let x = 206; x <= 756; x += 110) sea.fillStyle(0x4a2f1c, 1).fillRect(x - 6, 400, 12, 14);
-  sea.fillStyle(0x4a2f1c, 1).fillRect(186, 400, 588, 11).fillStyle(0x8a6a48, 1).fillRect(186, 398, 588, 8);
+  for (let x = 150; x <= 590; x += 110) sea.fillStyle(0x4a2f1c, 1).fillRect(x - 6, 400, 12, 14);
+  sea.fillStyle(0x4a2f1c, 1).fillRect(130, 400, 480, 11).fillStyle(0x8a6a48, 1).fillRect(130, 398, 480, 8);
   f.c.add(sea);
   const dock = h.add.container(0, 0);
   f.c.add(dock);
@@ -323,12 +328,13 @@ function boat(h: CaveScene) {
   };
   f.c.once('destroy', () => h.tweens.killTweensOf([hull, marker]));
   const changed = () => {
+    if (load.filter((k) => k >= 0).length === n && !tries.some((t) => t.every((k, i) => k === load[i]))) tries.push([...load]);
     tip();
     draw();
-    const aboard = load.every((k) => k >= 0), at = lean();
+    const aboard = load.filter((k) => k >= 0).length === n, at = lean();
     if (held >= 0) f.say(fill(P.boat.seat, { crate: CRATES[held] }), C.tan);
-    else if (!aboard) f.say(at ? '' : P.boat.level, C.tan);
-    else if (at) f.say(fill(P.boat.off, { side: at < 0 ? P.boat.bow : P.boat.stern }));
+    else if (!aboard) f.say(!at ? P.boat.level : off >= 0 ? fill(P.boat.back, { crate: CRATES[off] }) : '', C.tan);
+    else if (at) f.say(fill(Math.abs(at) <= 2 ? P.boat.near : P.boat.off, { side: at < 0 ? P.boat.bow : P.boat.stern }));
     else {
       done = true;
       f.say('');
@@ -337,25 +343,43 @@ function boat(h: CaveScene) {
   };
   const seat = (i: number) => {
     if (done) return;
-    if (held < 0) { held = load[i]; load[i] = -1; } else { const was = load[i]; load[i] = held; held = was; }
+    // A crate taken off goes back to the dock, not picked up (tester feedback, 25 Dec). With nothing picked up, a tap on an
+    // empty seat loads the crate you just took off, so moving one still takes two taps.
+    const was = load[i];
+    if (was < 0 && held < 0 && off < 0) return;
+    load[i] = held >= 0 ? held : was < 0 ? off : -1;
+    held = -1;
+    off = was;
     changed();
+  };
+  // Every full load you've tried, with where the marker stopped, so there's nothing to memorise (Andrew, 25 Dec)
+  const drawTries = () => {
+    h.words(dock, 818, 96, P.boat.tries, 18, C.cream, 200, SERIF);
+    if (!tries.length) h.words(dock, 818, 130, P.boat.triesNone, 15, C.tan, 180);
+    tries.slice(-6).forEach((t, i) => {
+      const y = 142 + i * 46, now = t.every((k, j) => k === load[j]), to = 818 + Phaser.Math.Clamp(R.lean(b, t), -12, 12) * 7;
+      dock.add(h.add.rectangle(818, y, 204, 42, now ? 0x3a4a22 : 0x10231f).setStrokeStyle(2, now ? C.gold : 0x3f7a70));
+      t.forEach((k, j) => dock.add(h.add.text(818 + R.SEATS[j] * 28, y - 8, k < 0 ? '·' : CRATES[k], { fontFamily: SERIF, fontSize: '18px', color: hex(k < 0 ? C.tan : C.cream) }).setOrigin(0.5)));
+      dock.add([h.add.rectangle(818, y + 12, 172, 3, 0x6f9a90), h.add.rectangle(818, y + 12, 4, 13, C.gold), h.add.circle(to, y + 12, 5, C.amber)]);
+    });
   };
   const draw = () => {
     cargo.removeAll(true);
     dock.removeAll(true);
+    drawTries();
     R.SEATS.forEach((pos, i) => {
       const x = pos * gap, k = load[i];
       if (k < 0) cargo.add(h.add.rectangle(x, -10, 64, 6, held >= 0 ? C.gold : 0xd8c8a0, held >= 0 ? 1 : 0.5));
       else cargo.add(drawCrate(h, x, -6, sizes[k], CRATES[k]));
       tapAt(h, cargo, x, -38, gap - 4, 100, () => seat(i));
     });
-    for (let k = 0; k < 5; k++) {
-      const x = 256 + k * 112;
+    for (let k = 0; k < n; k++) {
+      const x = dockX(k);
       if (load.includes(k)) continue;
       if (k === held) dock.add(h.add.rectangle(x, 400 - sizes[k] / 2, sizes[k] + 10, sizes[k] + 10).setStrokeStyle(4, C.gold));
       dock.add(drawCrate(h, x, 398, sizes[k], CRATES[k]));
     }
-    for (let k = 0; k < 5; k++) tapAt(h, dock, 256 + k * 112, 364, 108, 84, () => { if (done || load.includes(k)) return; held = held === k ? -1 : k; changed(); });
+    for (let k = 0; k < n; k++) tapAt(h, dock, dockX(k), 364, 108, 84, () => { if (done || load.includes(k)) return; held = held === k ? -1 : k; off = -1; changed(); });
   };
   f.say(P.boat.pick, C.tan);
   tip(true);

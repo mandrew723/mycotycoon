@@ -242,6 +242,7 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 
 ## Changelog
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
+- **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.
 - **23 Dec (deep chamber, Q-80 part C, v0.57.0):** new cards `cave_air`, `cave_puzzle`, `cave_first`, and `island_seen`; new placeholders `{ready_name}` and `{grown_name}`; seven badges (one for each made-up mushroom grown, "Cave whisperer" for all five, and "Land ho" for the island). Clues are pop-ups from the person or page that has them, saved on the Cave air page, not cards. Knocks, ripening, bursts, and fortunes are morning-report lines or notes in the chamber. The five field guide pages say how each one grows once its puzzle is solved.
 - **23 Dec (Cinder Ridge signature menu, Q-80 part B):** new cards `menu_ask` and `menu_order`; new placeholders `{menu_oil}`, `{menu_mush}`, `{menu_truffle}`, `{menu_due}`, and `{auction_time}`; badges "Liquid gold", "Signature dish", and "Record bid". Bea's break-through is a scene, not a card; the deep chamber card comes with the puzzles build.
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.

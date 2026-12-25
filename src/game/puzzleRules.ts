@@ -68,7 +68,8 @@ export function dougExam(r: Rng, taste: string, seen: Step[]): Step[] {
 }
 
 // ---------- 2. Level the Boat ----------
-// Seats are counted from the middle. The Captain stands on seat -3 and won't move; five crates fill the others.
+// Seats are counted from the middle. The Captain stands on seat -3 and won't move; four crates go on
+// the others, with one seat left empty (four, not five: Andrew found five too hard, 25 Dec).
 
 export const SEATS = [-2, -1, 1, 2, 3];
 export interface Boat { captain: number; crates: number[] }
@@ -79,7 +80,8 @@ export function orders(n: number): number[][] {
   if (!n) return [[]];
   return orders(n - 1).flatMap((o) => Array.from({ length: n }, (_, i) => [...o.slice(0, i), n - 1, ...o.slice(i)]));
 }
-export const boatAnswers = (b: Boat): number[][] => orders(5).filter((o) => lean(b, o) === 0);
+/** Every way to load her level: the crate on each seat, -1 for the empty one. */
+export const boatAnswers = (b: Boat): number[][] => orders(5).map((o) => o.map((k) => (k === b.crates.length ? -1 : k))).filter((o) => lean(b, o) === 0);
 
 // ---------- 3. The Grumpy Gearbox ----------
 // Pegs in rows, every other row shifted half a step, so each peg touches up to six others.

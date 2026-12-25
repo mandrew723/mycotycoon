@@ -1,37 +1,37 @@
 {
- "_readme": "Boards for three of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don't edit by hand; run it again instead). Each game uses one from each list. boat: weights of the Captain and five crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.",
+ "_readme": "Boards for three of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don't edit by hand; run it again instead). Each game uses one from each list. boat: weights of the Captain and four crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.",
  "boats": [
   {
-   "captain": 3,
-   "crates": [6, 7, 5, 4, 1]
+   "captain": 2,
+   "crates": [1, 5, 2, 4]
   },
   {
    "captain": 3,
-   "crates": [1, 3, 2, 7, 4]
+   "crates": [3, 4, 5, 1]
   },
   {
    "captain": 3,
-   "crates": [7, 6, 4, 5, 1]
+   "crates": [5, 1, 4, 3]
   },
   {
-   "captain": 4,
-   "crates": [1, 3, 7, 2, 4]
+   "captain": 2,
+   "crates": [1, 4, 5, 2]
   },
   {
-   "captain": 3,
-   "crates": [1, 7, 4, 2, 3]
+   "captain": 2,
+   "crates": [1, 5, 2, 4]
   },
   {
-   "captain": 3,
-   "crates": [4, 3, 1, 7, 2]
-  },
-  {
-   "captain": 3,
-   "crates": [7, 4, 1, 3, 2]
+   "captain": 2,
+   "crates": [1, 4, 2, 5]
   },
   {
    "captain": 3,
-   "crates": [1, 2, 4, 7, 3]
+   "crates": [1, 5, 4, 3]
+  },
+  {
+   "captain": 3,
+   "crates": [1, 4, 5, 3]
   }
  ],
  "gears": [
