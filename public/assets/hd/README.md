@@ -12,5 +12,6 @@ How they are made: take the `__big.png` from `art-direction/inbox/` (drawn on ma
 | id-habitat.png | 384x192 | on wood, on the ground | ID puzzle "Where did it grow?" picture tiles |
 | id-flipside.png | 5184x192 | the 27 wild mushrooms turned over (order in ../pixel/README.md; frames 10-21 from id-flipside-inland, #79; 22-26 from id-flipside-ridge, #108) | ID puzzle Flip it view |
 | travel-signs.png | 552x920 | one row per town (Port Bellows, Saltmere, Fernhollow, Hollis Bend, Cinder Ridge), unlit then lit, 276x184 each | the travel map's town signs, drawn at half size |
+| travel-island.png | 216x120 | the island that appears once all five made-up mushrooms are grown (art #113) | the travel map, drawn at half size |
 
 The small pixel versions in `../pixel/` stay as a fallback.
