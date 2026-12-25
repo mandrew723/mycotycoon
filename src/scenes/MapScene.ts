@@ -24,6 +24,7 @@ import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, ICON, crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { allArt, artFor } from '../game/catalog';
 import * as Can from '../game/cannery';
+import * as Sig from '../game/signature';
 import * as Staff from '../game/staff';
 import * as H from '../game/homemade';
 import { showCards, showMycopedia } from './CardsScene';
@@ -39,6 +40,7 @@ type Find = NonNullable<GameState['finds']>[number];
 /** Identify offers you've answered (Identify it yourself or Take to Wren), so they don't show again this visit. */
 const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
+import * as Fa from '../game/fantastic';
 import { showGoalNews } from '../ui/goalArt';
 import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
@@ -54,7 +56,7 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick';
   label: string;
   show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
   grove?: Tr.GroveId; // which grove a pen belongs to
@@ -197,6 +199,7 @@ export class MapScene extends Phaser.Scene {
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
     // Cannery products, staff faces and portraits
     this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
+    this.load.image('product-oil', 'assets/pixel/product-oil.png');
     this.load.spritesheet('portraits-staff', 'assets/pixel/portraits-staff.png', { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet('ui-stall', 'assets/pixel/ui-stall.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('portraits-stall', 'assets/pixel/portraits-stall.png', { frameWidth: 64, frameHeight: 64 });
@@ -224,7 +227,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -1225,9 +1228,21 @@ export class MapScene extends Phaser.Scene {
     const back: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
     f.facing = back[this.facing];
     f.sprite.setFrame(f.f0 + DIR_ROW[f.facing] * 3);
+    // Someone who knows about a made-up mushroom says that first (src/data/fantastic.json)
+    if (this.hearClue(`folk:${f.p.id}`, `town:${f.p.town}`)) return;
     const said = Tf.talk(this.s, f.p);
     saveGame(this.s);
     showPopup(this, said.name, said.text);
+  }
+
+  /** A clue about a made-up mushroom, if this place or person has one you need. It shows on top of whatever opens next. */
+  private hearClue(...at: string[]): boolean {
+    const found = Fa.clueAt(this.s, ...at);
+    if (!found) return false;
+    const said = Fa.learn(this.s, found.id, found.clue);
+    saveGame(this.s);
+    showPopup(this, said.title, said.text);
+    return true;
   }
 
   /** Puts the right people out for this block of hours, and sends the others home. */
@@ -1539,6 +1554,8 @@ export class MapScene extends Phaser.Scene {
   private use(o: MapObject) {
     if (this.overlay) return;
     if (this.guideDoor && o.door && o.door[0] === this.guideDoor[0] && o.door[1] === this.guideDoor[1]) this.guideDoorUsed = true;
+    const hours = this.hoursFor(o);
+    if (o.action && (!hours || T.isOpenAt(hours, this.s.minutes))) this.hearClue(o.action);
     switch (o.action) {
       case 'cabin':
         // Walking into the cabin shows the cabin, even if you were last in the shed
@@ -1577,6 +1594,8 @@ export class MapScene extends Phaser.Scene {
         return this.openTradingPost();
       case 'mine':
         return this.openMine();
+      case 'wick':
+        return this.openWick();
       case 'homebarn':
         return Ui.openHomeBarn(this);
       case 'pen':
@@ -1879,6 +1898,8 @@ export class MapScene extends Phaser.Scene {
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
       orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+    } else if (m === 'cinderridge' && Sig.menuOrder(this.s)) {
+      orderLine = this.text(c, 190, y, `📋 ${T.RIDGE.lodge.owner}'s tasting menu is due ${Sig.SIG.weekly.dueWeekday}; its share is kept back. Hand it in under Bea's menu.`, 14, C.cream, 590);
     } else if (m === 'cinderridge') {
       const lm = T.RIDGE.lodge.market;
       orderLine = this.text(c, 190, y, `🍽 ${T.RIDGE.lodge.owner} pays ${lm.priceFactor}x the normal price, but only for ${T.kg(lm.fullGrams)} of each kind a day. Wild and rare finds pay ${Math.round(lm.rareBonus * 100)}% more.`, 14, C.cream, 590);
@@ -1924,7 +1945,7 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 674, bottom, 110, 54, 'Leave', close);
       return;
     }
-    if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
+    if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, Sig.onTheMenu(this.s) ? "Bea's menu" : "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
     this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
   }
 
@@ -2346,7 +2367,8 @@ export class MapScene extends Phaser.Scene {
   /** The old cannery on the dock: buy it and its gear, then go inside to make dried packs and teas. */
   private openCannery(tab = 0, page = 0, message = '') {
     const s = this.s;
-    const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery');
+    // The infusion bench only shows once you've had a truffle to put in it
+    const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery' && (i.id !== 'cannery_infuser' || (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0 || s.owned.includes(i.id)));
     this.shopPanel({
       title: 'The old cannery',
       subtitle: (Can.owns(s) ? 'Your drying room on the dock.' : 'Boarded up, smelling faintly of sardines. For sale.') + ' The dehumidifier is sold at the general store and the co-op.',
@@ -2375,13 +2397,14 @@ export class MapScene extends Phaser.Scene {
       c.add(this.add.rectangle(176, y - 4, 608, 66, 0x000000, 0.18).setOrigin(0));
       this.text(c, 190, y, st.name, 18, C.cream, 360);
       const nights = st.kind === 'dry' ? Can.dryNights(s) : 1;
-      const line = now.state === 'empty' ? (st.kind === 'dry' ? `Empty. Dried packs take ${nights === 1 ? 'one night' : `${nights} nights`}${Can.hasOven(s) ? ' (the oven helps)' : ''}.` : 'Empty. Teas and broth take one night.')
+      const bench = Can.CAN.recipes.find((r) => r.kind === 'infuse');
+      const line = now.state === 'empty' ? (st.kind === 'dry' ? `Empty. Dried packs take ${nights === 1 ? 'one night' : `${nights} nights`}${Can.hasOven(s) ? ' (the oven helps)' : ''}.` : st.kind === 'tea' ? 'Empty. Teas and broth take one night.' : `Empty. Truffle oil takes ${bench?.days ?? 3} nights.`)
         : now.state === 'working' ? `${now.recipe.name}: ready ${now.readyDay <= s.day + 1 ? 'tomorrow morning' : `in ${now.readyDay - s.day} days`} (about grade ${now.grade}).`
         : `${now.recipe.name} is ready (grade ${now.grade})!`;
       this.text(c, 190, y + 26, line, 14, now.state === 'ready' ? C.amber : C.tan, 360);
       const reopen = (msg: string) => { saveGame(s); close(); this.openDryingRoom(msg, page); };
       if (now.state === 'ready') this.button(c, 600, y + 4, 170, 50, 'Collect', () => reopen(Can.collect(s, st.id)), C.activity, C.activityEdge);
-      else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, 'Drying…', () => {}).setEnabled(false);
+      else if (now.state === 'working') this.button(c, 600, y + 4, 170, 50, st.kind === 'infuse' ? 'Steeping…' : 'Drying…', () => {}).setEnabled(false);
       else this.button(c, 600, y + 4, 170, 50, 'Make…', () => { close(); this.openRecipes(st.id, st.kind, page); }, C.button, C.buttonEdge);
     });
     const n = Can.pantryCount(s);
@@ -2396,18 +2419,22 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 620, top + 452, 150, 52, 'Leave', close);
   }
 
+  private productPicture(x: number, y: number, r: Can.Recipe) {
+    return r.art ? this.add.image(x, y, r.art) : this.add.image(x, y, 'products', r.frame);
+  }
+
   /** What a station can make: each recipe with what it needs, what it sells for, and its label. */
-  private openRecipes(stationId: string, kind: 'dry' | 'tea', page = 0) {
+  private openRecipes(stationId: string, kind: Can.StationKind, page = 0) {
     const s = this.s;
-    const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : 'Tea table', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
+    const { c, close, top } = this.modal(kind === 'dry' ? 'Drying rack' : kind === 'tea' ? 'Tea table' : 'Infusion bench', `Uses your lowest grades first, never order mushrooms. You have $${s.money}.`, 520);
     Can.recipesFor(s, kind).forEach(({ recipe: r, have }, k) => {
       const y = top + 90 + k * 80;
       const why = Can.cantLoad(s, stationId, r);
       const grade = Can.previewGrade(s, r);
       c.add(this.add.rectangle(176, y - 4, 608, 74, 0x000000, 0.18).setOrigin(0));
-      c.add(this.add.image(206, y + 32, 'products', r.frame));
+      c.add(this.productPicture(206, y + 32, r));
       this.text(c, 240, y, `${r.name} · $${r.price} at grade A`, 16, why ? C.dim : C.cream, 370);
-      this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).fitLines(1);
+      this.text(c, 240, y + 22, `Uses ${T.kg(r.grams)}${r.what ? ` ${r.what}` : ''} + $${r.supplies} supplies · you have ${T.kg(have)}${grade ? `, makes grade ${grade}` : ''}`, 13, why ? C.amber : C.tan, 370).fitLines(1);
       this.text(c, 240, y + 42, `"${r.lore}"`, 12, C.dim, 370).fitLines(2);
       this.button(c, 620, y + 8, 150, 50, 'Make', () => {
         playChore(this, r.name, Can.CAN.steps[kind].map((st) => ({ ...st, item: st.item === '{mushroom}' ? artFor(r.speciesId) ?? 'mush-pearl-oyster' : st.item })), () => {
@@ -2460,7 +2487,7 @@ export class MapScene extends Phaser.Scene {
       const pick = Math.min(p.count, chosen[key] ?? 0);
       const y = top + 88 + k * 66;
       c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
-      c.add(this.add.image(206, y + 26, 'products', r.frame));
+      c.add(this.productPicture(206, y + 26, r));
       this.text(c, 240, y, `${r.short} · grade ${p.grade} · $${Can.unitPrice(r.id, p.grade)}`, 16, C.cream, 300);
       this.text(c, 240, y + 24, `You have ${p.count} · full price for ${Can.fullPriceLeft(s, r.id)} more this week`, 13, C.dim, 300);
       const set = (v: number) => reopen(page, { ...chosen, [key]: Math.max(0, Math.min(p.count, v)) }, message);
@@ -2508,6 +2535,7 @@ export class MapScene extends Phaser.Scene {
         const road = Roads.roadTo(id);
         return !!road && !Roads.roadOpen(this.s, road);
       },
+      island: !!this.s.islandSighted,
       level: (town) => townLevel(this.s, town as TownId),
       trip: (id) => {
         const mins = this.travelMinutes(id);
@@ -2872,8 +2900,25 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
+  /** Wick the lamp-trimmer's cottage: he kept the mine lit, and knows the old workings. */
+  private openWick() {
+    const w = Fa.CAVE.words;
+    const { c, close, top } = this.modal("Wick's cottage", 'Lamps on every shelf, all of them spotless.', 320);
+    c.add(this.add.image(230, top + 150, 'portraits-staff', Staff.person('wick')?.frame).setScale(1.5));
+    this.text(c, 296, top + 104, Fa.chamberOpen(this.s) ? w.wickAfter : w.wickBefore, 17, C.tan, 480);
+    this.button(c, 350, top + 320 - 76, 260, 56, 'Leave', close);
+  }
+
+  private goInMine(deep: boolean) {
+    const s = this.s;
+    s.inside = 'mine';
+    if (!deep) s.room = 'mine';
+    saveGame(s);
+    this.scene.start(deep ? 'Cave' : 'Grow', { state: s });
+  }
+
   /** The old mine: boarded up until Bea has her truffles, then leased here, with a second expansion, the gallery. */
-  private openMine(tab = 0, page = 0, message = '') {
+  private openMine(tab = 0, page = 0, message = '', building = false) {
     const s = this.s;
     const words = T.RIDGE.mine;
     if (!s.towns?.cinderridge?.mineLease) {
@@ -2884,6 +2929,17 @@ export class MapScene extends Phaser.Scene {
     }
     const leased = s.owned.includes('mine_lease');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'mine');
+    // Once the deep chamber is open, the door asks which way (and still leads to anything left to build)
+    if (leased && Fa.chamberOpen(s) && !building) {
+      const left = items.some((i) => !s.owned.includes(i.id));
+      const h = left ? 380 : 316;
+      const { c, close, top } = this.modal(words.openTitle, 'Which way?', h);
+      this.button(c, 280, top + 96, 400, 56, 'The deep chamber', () => { close(); this.goInMine(true); }, C.activity, C.activityEdge);
+      this.button(c, 280, top + 162, 400, 56, 'The tunnel', () => { close(); this.goInMine(false); }, C.button, C.buttonEdge);
+      if (left) this.button(c, 280, top + 228, 400, 56, 'Build more', () => { close(); this.openMine(0, 0, '', true); }, C.plain, C.plainEdge);
+      this.button(c, 380, top + h - 72, 200, 50, 'Leave', close);
+      return;
+    }
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: leased ? `${words.openTitle} · level ${level} of ${items.length}` : words.openTitle,
@@ -2891,15 +2947,8 @@ export class MapScene extends Phaser.Scene {
       groups: [{ label: 'The mine', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'mine_lease' ? 'Lease' : 'Build'),
       ownedWord: () => 'Done',
-      reopen: (t, p, m) => this.openMine(t, p, m),
-      extra: {
-        label: 'Go in', enabled: leased, onPress: () => {
-          s.room = 'mine';
-          s.inside = 'mine';
-          saveGame(s);
-          this.scene.start('Grow', { state: s });
-        },
-      },
+      reopen: (t, p, m) => this.openMine(t, p, m, building),
+      extra: { label: 'Go in', enabled: leased, onPress: () => this.goInMine(false) },
     });
   }
 

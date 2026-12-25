@@ -1,6 +1,8 @@
 // The screens for truffles, pigs and Bea's three stages (Q-80). The rules are in src/game/truffles.ts and src/game/towns.ts.
 import Phaser from 'phaser';
 import * as T from '../game/towns';
+import * as Sig from '../game/signature';
+import { openAuction, openBreakthrough } from './signatureUI';
 import * as Tr from '../game/truffles';
 import * as Guide from '../game/guide';
 import { saveGame } from '../game/save';
@@ -171,11 +173,11 @@ export function beaStage(h: MapScene): number {
   return !T.lodgeSupplier(h.s) ? 1 : !h.s.towns?.cinderridge?.mineLease ? 2 : 3;
 }
 
-function checklist(h: MapScene, c: Phaser.GameObjects.Container, lines: T.CheckLine[], top: number) {
-  const half = Math.ceil(lines.length / 2);
+function checklist(h: MapScene, c: Phaser.GameObjects.Container, lines: T.CheckLine[], top: number, cols = 2) {
+  const half = Math.ceil(lines.length / cols);
   lines.forEach((line, i) => {
     const col = i < half ? 0 : 1;
-    h.text(c, 190 + col * 298, top + (i - col * half) * 27, `${line.done ? '✔' : '☐'} ${line.text}`, 15, line.done ? C.cream : C.tan, 286).fitLines(1, 12);
+    h.text(c, 190 + col * 298, top + (i - col * half) * 27, `${line.done ? '✔' : '☐'} ${line.text}`, 15, line.done ? C.cream : C.tan, cols === 1 ? 580 : 286).fitLines(1, 12);
   });
 }
 
@@ -189,20 +191,22 @@ export function openLodgeDesk(h: MapScene, message = '') {
     Guide.mark(s, 'lodge_asked'); // sets off the "Bea's delivery" card, and keeps the ready mushrooms back in the basket
     if (!T.cinderridge(s).asked) { T.cinderridge(s).asked = true; saveGame(s); }
   }
-  const { c, close, top } = h.modal(l.name, `Bea's trust: stage ${stage} of 3`, 520);
+  const onMenu = Sig.onTheMenu(s);
+  const { c, close, top } = h.modal(l.name, onMenu ? "You're on the signature menu." : `Bea's trust: stage ${stage} of 3`, 520);
   // The ladder: the current stage is lit, the ones ahead keep their secrets
   l.stages.forEach((st, i) => {
-    const x = 176 + i * 205, n = i + 1;
-    c.add(h.add.rectangle(x, top + 80, 198, 46, n === stage ? 0x8a6a2a : 0x000000, n === stage ? 0.9 : 0.25).setOrigin(0).setStrokeStyle(2, n === stage ? C.gold : C.panelEdge));
-    h.text(c, x + 8, top + 85, `${n < stage ? '✔ ' : ''}${n}. ${st.name}`, 14, n <= stage ? C.cream : C.dim, 182).fitLines(1, 11);
-    h.text(c, x + 8, top + 105, n < stage ? 'Done' : n === stage ? 'Now' : '???', 13, n === stage ? C.gold : C.dim, 182);
+    const x = 176 + i * 205, n = i + 1, done = n < stage || (onMenu && n === 3), now = n === stage && !done;
+    c.add(h.add.rectangle(x, top + 80, 198, 46, now ? 0x8a6a2a : 0x000000, now ? 0.9 : 0.25).setOrigin(0).setStrokeStyle(2, now ? C.gold : C.panelEdge));
+    h.text(c, x + 8, top + 85, `${done ? '✔ ' : ''}${n}. ${st.name}`, 14, done || now ? C.cream : C.dim, 182).fitLines(1, 11);
+    h.text(c, x + 8, top + 105, done ? 'Done' : now ? 'Now' : '???', 13, now ? C.gold : C.dim, 182);
   });
   if (h.textures.exists('portrait-bea')) c.add(h.add.image(728, top + 178, 'portrait-bea').setDisplaySize(96, 96));
   const reopen = (m: string) => openLodgeDesk(h, m);
   const bottom = top + 520 - 68;
   const ban = T.buyerBanText(s, 'cinderridge');
   const words = !open ? `The chairs are up and the kitchen is dark. Bea is in ${T.hoursOf(l)}.`
-    : stage === 1 ? l.gate.ask : stage === 2 ? l.truffle.ask : l.stageLater;
+    : stage === 1 ? l.gate.ask : stage === 2 ? l.truffle.ask
+    : onMenu ? Sig.WORDS.done.replace('{day}', Sig.SIG.weekly.offerWeekday).replace('{oil}', String(Sig.SIG.oil.weeklyMax)) : Sig.WORDS.ask;
   h.text(c, 190, top + 140, words, 15, C.tan, 474).fitLines(4, 12);
 
   let note = message;
@@ -213,7 +217,11 @@ export function openLodgeDesk(h: MapScene, message = '') {
     checklist(h, c, T.truffleChecklist(s), top + 248);
     note ||= ban ?? 'Only a pig finds grade A truffles. They go over the counter all at once.';
   } else {
-    note ||= T.RIDGE.mine.leaseNote;
+    checklist(h, c, Sig.checklist(s), top + 238, 1);
+    const order = Sig.menuOrder(s);
+    note ||= ban ?? (!onMenu ? (Sig.oilCount(s) < Sig.SIG.ask.oil ? Sig.WORDS.askNote : Sig.WORDS.askReady)
+      : order ? `Due ${Sig.SIG.weekly.dueWeekday} (day ${order.dueDay}), pays about $${Sig.orderPayNow(s)} when it's all in. Weeks in a row: ${Sig.menuStreak(s)}.`
+      : Sig.WORDS.firstLater.replace('{day}', Sig.SIG.weekly.offerWeekday));
   }
   h.text(c, 190, top + 348, note, 15, message ? C.amber : C.tan, 580).fitLines(3, 12);
 
@@ -223,7 +231,13 @@ export function openLodgeDesk(h: MapScene, message = '') {
     const price = T.licencePrice(s);
     extra.push({ label: price ? `Book licence ($${price})` : 'Book licence (free)', on: open && s.money >= price, run: after(h, close, reopen, () => T.bookLicence(s)) });
   }
-  if (T.whiteGrams(s)) extra.push({ label: `Sell white truffle $${T.whiteValue(s)}`, on: open, run: after(h, close, reopen, () => T.sellWhite(s)) });
+  if (T.whiteGrams(s) && !onMenu) extra.push({ label: `Sell white truffle $${T.whiteValue(s)}`, on: open, run: after(h, close, reopen, () => T.sellWhite(s)) });
+  if (T.whiteGrams(s) && onMenu) {
+    const why = Sig.auctionBlock(s);
+    const later = why === Sig.WORDS.auctionDone ? 'Auction again tomorrow' : why && open && !ban ? why : 'White truffle auction';
+    extra.push({ label: later, on: !why, run: () => { close(); openAuction(h, reopen); } });
+  }
+  if (stage > 1 && Sig.oilSpare(s)) extra.push({ label: `Sell ${Sig.oilSpare(s)} oil $${Sig.oilSpareValue(s)}`, on: open && !ban, run: after(h, close, reopen, () => Sig.sellOil(s)) });
   extra.forEach((b, i) => h.button(c, 190 + i * 296, top + 398, 284, 46, b.label, b.run, C.button, C.buttonEdge).setEnabled(b.on));
 
   let main: Button | undefined;
@@ -237,6 +251,19 @@ export function openLodgeDesk(h: MapScene, message = '') {
     }, C.activity, C.activityEdge);
     main.setEnabled(open && certified && T.licensed(s) && T.gateReadyKinds(s).length >= l.gate.kinds && T.gateHasWild(s));
   } else {
+    if (stage === 3 && !onMenu) {
+      main = h.button(c, 190, bottom, 300, 52, 'Hand over the menu', () => {
+        const r = Sig.deliverSignature(s);
+        saveGame(s);
+        h.refreshHud();
+        close();
+        if (r.ok) openLodgeThanks(h, r.message, { label: 'Go and look', run: () => openBreakthrough(h) }); else reopen(r.message);
+      }, C.activity, C.activityEdge);
+      main.setEnabled(open && !ban && Sig.ready(s));
+    } else if (stage === 3) {
+      main = h.button(c, 190, bottom, 300, 52, Sig.menuOrder(s) ? 'Deliver the order' : 'No order yet', after(h, close, reopen, () => Sig.deliverOrder(s)), C.activity, C.activityEdge);
+      main.setEnabled(open && !ban && !!Sig.menuOrder(s) && Sig.ready(s));
+    }
     if (stage === 2) {
       main = h.button(c, 190, bottom, 300, 52, `Hand over ${l.truffle.grams} g`, () => {
         const done = !T.truffleReady(s);
@@ -254,12 +281,12 @@ export function openLodgeDesk(h: MapScene, message = '') {
 }
 
 /** Bea's thank-you after a delivery, then on to the lodge market. */
-function openLodgeThanks(h: MapScene, text: string) {
+function openLodgeThanks(h: MapScene, text: string, next?: { label: string; run: () => void }) {
   const l = T.RIDGE.lodge;
   const { c, close, top } = h.modal(l.name, 'Bea is pleased.', 360);
   h.text(c, 190, top + 92, text, 16, C.tan, 470).fitLines(8, 13);
   if (h.textures.exists('portrait-bea')) c.add(h.add.image(722, top + 175, 'portrait-bea').setDisplaySize(96, 96));
-  h.button(c, 350, top + 360 - 72, 260, 52, 'To the lodge market', () => { close(); h.openMarket('cinderridge'); });
+  h.button(c, 350, top + 360 - 72, 260, 52, next?.label ?? 'To the lodge market', () => { close(); if (next) next.run(); else h.openMarket('cinderridge'); });
 }
 
 // ---------- The dig ----------

@@ -1,5 +1,5 @@
 {
-  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). If the place is in a town the player hasn't walked to yet, there's no button: 'walkThereNote' is added to the card's words instead, so don't write 'walk there' into the card itself. A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {bag_cost} is what the straw and spawn you still need cost, and {money} is what you have; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits; {licence_days} is the licence visits still to come; {rake}, {piglet}, and {feed} are truffle prices; {pig} is your trained pig's name; {truffle_grams} is Bea's truffle delivery; {rested_finds} and {rested_days} are the rested-pig bonus. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. The first-bag tour (a forced step-by-step walk through making a grow bag) has its own file, bagTour.json. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
+  "_readme": "The guide that runs the whole game (milestones, Q-63, 20 Dec). Every line of it is a guess until Andrew has played it. The full list, with what sets each one off, is context-library/milestones.md: keep the two in step. WHAT'S IN HERE. 'extras' are milestones that pop up when something happens (first order, first mold, a shelving rack bought...); the rule for WHEN each one shows is in src/game/guide.ts, by id. 'steps' are the starter walk-through, shown one at a time in this order, each moving on by itself once the player has done it. Extras come before steps; one card shows at a time, the first one due wins. 'welcomes' are the multi-page cards shown the first time the player walks into a town ('area' is the map area that sets it off). Each welcome page can point at a building. A town welcome is led by that town's key person: 'hosts' (keyed by the welcome's area) gives their name and a greeting that becomes page 1, and every page is shown as their words with their name under it, so write the pages in their voice (first person). A welcome with no host entry works as before. THE WORDS. 'text' is shown in the cabin and outdoors; 'cabin' / 'map' override it for just one place, and leave out the one you don't want (a card with no words for the place it is in simply doesn't show there). 'name' is the short label in the Mycopedia's Journey tab. 'tip': true makes the card title 'Tip' instead of 'Milestone'. 'gotIt': true adds a Got it button (cards without one close by themselves when the player does the next step). 'point' names the place the card is about: a building or sign id from map.json 'objects' (like 'market', 'house1', 'sign-coast') gives the card a 'Take me there' button that walks the player to it (from the cabin it goes outside first). If the place is in a town the player hasn't walked to yet, there's no button: 'walkThereNote' is added to the card's words instead, so don't write 'walk there' into the card itself. A button on screen ('mycopedia', or 'cabin' inside the cabin) gets the glowing frame instead. Town welcome pages still use the glowing arrow. PLACEHOLDERS are filled in from the game's data so the numbers never go out of date: {market} {store} {saltmere_market} {cafe} {coop} {grocer} are opening hours; {permit} {loft} {membership} {certificate} are prices; {grams} {grade} {species} {day} {crates} come from the order, trial or contract the card is about; {bag_cost} is what the straw and spawn you still need cost, and {money} is what you have; {town} is the town that just grew; {crate} is the grocer's crate size; {due} is the day contracts are due; {tess_day} is the day Tess's weekly order is due; {letter_ids} is how many kinds you must identify yourself for Wren's letter; {coast_note} says whether the coast road bridge is fixed yet; {lodge} and {post} are the Cinder Ridge lodge and trading post hours; {gate_grams} is how many grams of each kind Bea's tasting needs; {ridge_need} and {ridge_have} are the contracts the mountain road needs and the player has delivered; {audit_days} is the days between audits; {licence_days} is the licence visits still to come; {rake}, {piglet}, and {feed} are truffle prices; {pig} is your trained pig's name; {truffle_grams} is Bea's truffle delivery; {menu_oil}, {menu_mush}, and {menu_truffle} are Bea's signature menu, {infuser} the infusion bench's price, {menu_due} the day her weekly order is due, and {auction_time} when the white truffle auction opens; {ready_name} is the made-up mushroom whose clues are all found, {grown_name} the first one you grew; {rested_finds} and {rested_days} are the rested-pig bonus. If a placeholder has nothing to fill it with, that card is left out instead of showing '{x}'. The first-bag tour (a forced step-by-step walk through making a grow bag) has its own file, bagTour.json. When a build adds a town, building or gate, add its milestones (and a welcome for a new town) here AND in context-library/milestones.md.",
   "title": "Tip",
   "milestoneTitle": "Milestone",
   "skipLabel": "Skip tips",
@@ -424,6 +424,48 @@
       "gotIt": true
     },
     { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
+    {
+      "id": "menu_ask",
+      "name": "Bea's signature menu",
+      "text": "Bea's last ask is {menu_oil} bottles of truffle oil, {menu_mush} of enoki or nameko, and {menu_truffle} of truffle, all at once. Make the oil on an infusion bench, bought at the old cannery in Port Bellows ({infuser}).",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "menu_order",
+      "name": "The tasting menu",
+      "text": "Bea's weekly order is in! Check the Orders page, and hand it in at the lodge by {menu_due}. White truffles can now go to auction there, from {auction_time}.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "cave_air",
+      "name": "The cave air is loose",
+      "text": "Whatever was in that air, it's loose now, and it can wake the strangest mushrooms you've met. People in each town know a little about them. Open the Cave air page in your Mycopedia to see who to ask.",
+      "point": "mycopedia",
+      "gotIt": true
+    },
+    {
+      "id": "cave_puzzle",
+      "name": "Three clues",
+      "text": "You have all three clues for {ready_name}. Go to the old mine, step into the deep chamber, and tap Puzzles.",
+      "point": "ridge-mine",
+      "gotIt": true
+    },
+    {
+      "id": "cave_first",
+      "name": "Grown from cave air",
+      "text": "You grew {grown_name}! Only Bea buys mushrooms like this, at the lodge. Something out at sea stirs a little each time you grow a new one. There are five.",
+      "point": "ridge-lodge",
+      "gotIt": true
+    },
+    {
+      "id": "island_seen",
+      "name": "The fog lifts",
+      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign.",
+      "point": "sign-cinder",
+      "gotIt": true
+    },
     {
       "id": "audit_soon",
       "name": "An auditor is coming",

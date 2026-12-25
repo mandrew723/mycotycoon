@@ -179,6 +179,12 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `pig_first` | A pig's truffle | The pig's first truffle | A pig truffle! Bea wants {truffle_grams} g of grade A, two kinds, at once. A truffle keeps about five days before it loses value. | The lodge | Only Got it |
 | `mine_ready` | The mine lease | Bea's truffle delivery is handed over (and the tunnel is not leased yet) | Bea has her truffles, and the county signed the mine lease over. Go to the old mine, up the slope from the lodge, to lease it. | `ridge-mine` | The tunnel lease is bought |
 | `mine_open` | The mine tunnel | The tunnel lease is bought | The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits. | `ridge-post` | A bottle is started in the tunnel |
+| `menu_ask` | Bea's signature menu | The tunnel is leased (and the signature menu is not delivered yet) | Bea's last ask is {menu_oil} bottles of truffle oil, {menu_mush} of enoki or nameko, and {menu_truffle} of truffle, all at once. Make the oil on an infusion bench, bought at the old cannery in Port Bellows ({infuser}). | `ridge-lodge` | The signature menu is delivered |
+| `menu_order` | The tasting menu | Bea's first weekly order arrives (a Monday morning) | Bea's weekly order is in! Check the Orders page, and hand it in at the lodge by {menu_due}. White truffles can now go to auction there, from {auction_time}. | `ridge-lodge` | The order is delivered or passes |
+| `cave_air` | The cave air is loose | Bea's crew has broken through (the deep chamber is open) | Whatever was in that air, it's loose now, and it can wake the strangest mushrooms you've met. People in each town know a little about them. Open the Cave air page in your Mycopedia to see who to ask. | Mycopedia button | You have your first clue |
+| `cave_puzzle` | Three clues | The first mushroom you've found wild and have all three clues for | You have all three clues for {ready_name}. Go to the old mine, step into the deep chamber, and tap Puzzles. | `ridge-mine` | Any puzzle is solved |
+| `cave_first` | Grown from cave air | You pick your first made-up mushroom | You grew {grown_name}! Only Bea buys mushrooms like this, at the lodge. Something out at sea stirs a little each time you grow a new one. There are five. | `ridge-lodge` | The island appears |
+| `island_seen` | The fog lifts | All five made-up mushrooms have been grown | Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign. | `sign-cinder` | Only Got it |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
 1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
@@ -188,7 +194,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 5. **Under the trees.** Folks say the foothills below town keep a secret buried under the trees. And on the burned ridge, morels come up the morning after rain.
 6. **Town sign.** One last thing: the town sign. Fast travel to Cinder Ridge is unlocked. (`sign-cinder`)
 
-Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
+Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ## 3. Paths through the first days
 
@@ -232,9 +238,14 @@ The main path, then the side roads. Each arrow is one card.
 | Audit passed or failed | Morning-report line, notebook, Orders page | `audit_failed` (first fail only); pass has the badge "Spotless" |
 
 ## 5. Not decided yet
-Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). Truffle oil, Bea's stage 3, the deep chamber, and the five puzzles will add their cards when they are built.
+Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
+- **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
+- **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.
+- **25 Dec (Slippery Doug, boat weight notes, v0.62.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed. Doug's three town clues now describe how he slides.
+- **23 Dec (deep chamber, Q-80 part C, v0.57.0):** new cards `cave_air`, `cave_puzzle`, `cave_first`, and `island_seen`; new placeholders `{ready_name}` and `{grown_name}`; seven badges (one for each made-up mushroom grown, "Cave whisperer" for all five, and "Land ho" for the island). Clues are pop-ups from the person or page that has them, saved on the Cave air page, not cards. Knocks, ripening, bursts, and fortunes are morning-report lines or notes in the chamber. The five field guide pages say how each one grows once its puzzle is solved.
+- **23 Dec (Cinder Ridge signature menu, Q-80 part B):** new cards `menu_ask` and `menu_order`; new placeholders `{menu_oil}`, `{menu_mush}`, `{menu_truffle}`, `{menu_due}`, and `{auction_time}`; badges "Liquid gold", "Signature dish", and "Record bid". Bea's break-through is a scene, not a card; the deep chamber card comes with the puzzles build.
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.
 - **20 Dec (v0.36.0):** road cards (`road_closed`, `coast_open`; letter and membership cards reworded).
 - **20 Dec (v0.37.x):** Take me there buttons, the day-2 walk-through cards, bedtime tip only from 9 PM on day 1, Got it and Hide on every card, the first wild find shows only the card, the job board mentioned once.
