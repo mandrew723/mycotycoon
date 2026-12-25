@@ -56,7 +56,7 @@
     "closeHour": 18
   },
   "shop": [
-    { "id": "truffle_rake", "hideWhenOwned": true, "name": "Truffle rake", "price": 40, "kind": "gear", "icon": "harvest", "description": "Rake under the trees below Cinder Ridge to turn up truffles. A pig finds far more." },
+    { "id": "truffle_rake", "hideWhenOwned": true, "name": "Truffle rake", "price": 40, "kind": "gear", "icon": "harvest", "description": "Rake anywhere under the trees below Cinder Ridge and hope for a truffle. A pig can smell them." },
     { "id": "pig_feed", "name": "Pig feed", "price": 3, "kind": "feed", "icon": "basket", "description": "One scoop feeds one pig for a day. No feed just means no hunting." },
     {
       "id": "pearl_kit",

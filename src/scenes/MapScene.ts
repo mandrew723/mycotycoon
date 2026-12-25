@@ -122,7 +122,6 @@ const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
 export class MapScene extends Phaser.Scene {
   s!: GameState;
   private objectParts = new Map<string, Phaser.GameObjects.GameObject[]>(); // what each truffle-dependent object drew
-  private scratches?: Phaser.GameObjects.Graphics;
   private penPigs: Phaser.GameObjects.Sprite[] = [];
   private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
@@ -354,7 +353,6 @@ export class MapScene extends Phaser.Scene {
     });
 
     this.hunt = undefined;
-    this.scratches = undefined;
     this.penPigs = [];
     this.refreshTruffles();
     this.refreshHud();
@@ -410,7 +408,7 @@ export class MapScene extends Phaser.Scene {
       }
   }
 
-  /** Puts up or takes down the barn plot, barn and pens, the pigs in their pens, and the rakers' scratch marks. */
+  /** Puts up or takes down the barn plot, barn and pens, and the pigs in their pens. */
   refreshTruffles() {
     for (const o of MAP.objects.filter((x) => x.show)) {
       const up = this.objectParts.has(o.id);
@@ -435,19 +433,6 @@ export class MapScene extends Phaser.Scene {
       const o = MAP.objects.find((x) => x.show === 'pen' && x.grove === g);
       if (o) this.penPigs.push(this.add.sprite((o.x + 0.5 + (n - 1) * 0.6) * TS, (o.y + 0.8) * TS, 'map-pig', 0).setScale(PX).setDepth(4));
     }
-    this.drawScratches();
-  }
-
-  /** Little squirrel scratches beside each ripe truffle, for anyone carrying a rake. */
-  private drawScratches() {
-    const g = (this.scratches ??= this.add.graphics().setDepth(2));
-    g.clear();
-    if (!Tr.hasRake(this.s)) return;
-    g.lineStyle(3, 0x4a3320, 0.75);
-    for (const p of Tr.ripeSpots(this.s)) {
-      const x = (p.x + ((p.x + p.y) % 2 ? 0.75 : -0.15)) * TS, y = (p.y + 0.6) * TS;
-      for (let i = 0; i < 3; i++) g.lineBetween(x + i * 6, y - 5, x + i * 6 + 4, y + 7);
-    }
   }
 
   /** Walking into a grove: the first time, the truffle story starts. */
@@ -463,7 +448,6 @@ export class MapScene extends Phaser.Scene {
     saveGame(this.s);
     this.refreshHud();
     this.checkGrove();
-    this.drawScratches();
     this.forageNote(r.message);
     if (r.bedtime) this.goToBed('Midnight. You trudge home from the groves and fall into bed.');
   }
@@ -535,7 +519,6 @@ export class MapScene extends Phaser.Scene {
       const r = Tr.dig(this.s, h.pig, spot, share);
       saveGame(this.s);
       this.refreshHud();
-      this.drawScratches();
       this.forageNote(r.message);
       if (Tr.findsLeft(this.s, h.pig) <= 0) {
         this.endHunt(false);

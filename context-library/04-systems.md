@@ -341,3 +341,4 @@ The road to each next town is blocked just past its signpost until you have its 
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
 - **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
 - **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.
+- **No marks on the ground (✅ Andrew, 25 Dec; replaces the scratch clues):** raking is a guess on any grove tile, and finding the exact spot is the pig's job. 🟡 Rake chance raised from 35% to 75% (it applies only when a ripe truffle is on your tile or next to it): about 1 rake in 4 or 5 should find one.

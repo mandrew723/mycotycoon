@@ -161,3 +161,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.53.0 (22 Dec 2026): first-bag tour (Q-82).** ✅ Andrew: the straw, spawn, and Activities tip was too much for one message, so it's now a second tour the player follows step by step, with everything else locked until it's done. The job board tip now shows only when you can't afford your first bag and have nothing to sell. See `milestones.md` 2b-2. New `?test` start: First bag.
 - **v0.54.0 (22 Dec 2026):** everything above in one version: truffles, the mine, the new art, the small playtest notes, and the first-bag tour.
 - **v0.60.0 (24 Dec 2026):** the feedback beetle (Q-85, 04-systems 4.8b).
+- **25 Dec 2026 (v0.60.1):** ✅ truffle spots no longer show on the ground; rake chance 35% → 75% (🟡). See `04-systems.md`.
