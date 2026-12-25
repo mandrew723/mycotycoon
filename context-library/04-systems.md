@@ -246,6 +246,14 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 ## 4.8 Saving, settings, accessibility 🟡
 Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
 
+### 4.8b Feedback from testers ✅ (Andrew, 24 Dec 2026, Q-85; game v0.60.0, 🟡 details)
+- ✅ A small beetle in the top bar, just left of the weather (moved there from the right side, Andrew, 24 Dec), easy to avoid but visible enough to notice. On the home screen it sits in the top right corner. ✅ It stays on top of every menu, so what's on the menu can be reported too; on tall menus it moves a little right, clear of the title and tabs. It opens one form with four choices: bug, question, comment, or suggestion.
+- ✅ Questions, comments, and suggestions carry one picture of the screen they were sent from (Andrew, 24 Dec).
+- ✅ A bug carries the last 30 seconds of play. 🟡 That's small pictures (up to two a second, fewer on slow phones), not a video: video recording is unreliable on iPhones, works the phone hard the whole time, and Claude reads pictures but can't watch video. It also carries recent taps and keys, error messages, the saved game from just before and now, the version, and the device. The form says so, and shows the pictures.
+- ✅ It goes to a private inbox: the private `mycotycoon-feedback` repo on Andrew's GitHub, through a small free Google script (set-up in `tools/feedback/README.md`). 🟡 Limits: 100 a day, 20 in 10 minutes. The script's address is in `src/data/feedback.json` (Andrew set it up on 24 Dec); if sending fails, the form offers to save a file instead.
+- 🟡 The clock stops while the form is open. The Menu has a Send feedback button too. After an error the beetle glows red, and it works even if the game has frozen. On a phone held sideways, typing gives the whole space above the keyboard to the words.
+- For Claude: `node tools/feedback/read.cjs <file>` turns a report into a summary, picture sheets, and saves to replay.
+
 ## 4.9 Time ✅
 - A clock ticks during the day (updated after playtesting, 1 Dec). Sleeping ends the day.
 - ✅ **Things to do between care tasks** (Andrew, 1 Dec). Each one uses clock time. All of them should exist as options, even if some are built later:
@@ -341,7 +349,7 @@ Built: the infusion bench ($800, shows at the cannery once you've had a truffle;
 Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers).
 - **Opens** when Bea's signature menu is delivered. The mine door then asks: deep chamber or tunnel. Workers can't be placed there.
 - ✅ **How hard (Andrew, 23 Dec):** compelling and slightly difficult, but not hard: just enough to get the player thinking.
-- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles were too easy: they felt like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. From 20 ideas he picked The Doorstep Test, Level the Boat, The Grumpy Gearbox, Chain Pop, and Mossy's Fortunes. Built the same day (v0.60.0). 🟡 how hard each one is.
+- ✅ **Thinking, not a checklist (Andrew, 24 Dec, after playing):** the first five puzzles were too easy: they felt like a checklist of actions. The player must have "brain-equity" in the solving; reading clues and doing prescribed actions is not enough. From 20 ideas he picked The Doorstep Test, Level the Boat, The Grumpy Gearbox, Chain Pop, and Mossy's Fortunes. Built the same day (v0.61.0). 🟡 how hard each one is.
 - 🟡 **Every game is different:** each game gets its own version of each puzzle, so friends can't pass answers along. Boards come from `src/data/puzzleBoards.json`, made and checked by `tools/make-puzzles.mjs` (each can be solved, has few answers, and has a tempting wrong idea).
 - 🟡 **Clues are evidence, never instructions.** Each is something somebody noticed, true in every game.
 - **Unlocking a mushroom:** find it in the wild, collect its three clues in its own town, then solve its puzzle. The Mycopedia's **Cave air** page lists all five, the clues you have, and where to look for the rest. People who hold a clue are always out 8 AM to 7 PM.

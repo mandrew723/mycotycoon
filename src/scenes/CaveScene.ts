@@ -263,7 +263,8 @@ export class CaveScene extends Phaser.Scene {
     const c = this.add.container(0, 0).setDepth(10);
     const top = (540 - h) / 2;
     c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 480 - w / 2, top, w, h)]);
-    this.words(c, 480, top + 16, title, 25, C.cream, w - 40, SERIF);
+    // On a tall panel the feedback beetle sits in the title's row, to the right (src/feedback/feedback.ts), so leave it room
+    this.words(c, 480, top + 16, title, 25, C.cream, top < 30 ? 410 : w - 40, SERIF).fitLines(1, 18);
     this.overlay = c;
     const close = () => {
       c.destroy();

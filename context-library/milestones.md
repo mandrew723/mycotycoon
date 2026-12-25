@@ -241,7 +241,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
-- **24 Dec (new deep chamber puzzles, v0.60.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
+- **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
 - **23 Dec (deep chamber, Q-80 part C, v0.57.0):** new cards `cave_air`, `cave_puzzle`, `cave_first`, and `island_seen`; new placeholders `{ready_name}` and `{grown_name}`; seven badges (one for each made-up mushroom grown, "Cave whisperer" for all five, and "Land ho" for the island). Clues are pop-ups from the person or page that has them, saved on the Cave air page, not cards. Knocks, ripening, bursts, and fortunes are morning-report lines or notes in the chamber. The five field guide pages say how each one grows once its puzzle is solved.
 - **23 Dec (Cinder Ridge signature menu, Q-80 part B):** new cards `menu_ask` and `menu_order`; new placeholders `{menu_oil}`, `{menu_mush}`, `{menu_truffle}`, `{menu_due}`, and `{auction_time}`; badges "Liquid gold", "Signature dish", and "Record bid". Bea's break-through is a scene, not a card; the deep chamber card comes with the puzzles build.
 - **20 Dec 2026 (v0.35.0):** guide built (starter tips + milestones + town welcomes in one), Journey tab.
@@ -282,3 +282,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (small playtest notes):** ✅ Port Bellows tour says to follow the arrows; cards about a town you haven't walked to yet ask you to walk there instead of offering Take me there; `sell` drops "so plan your walk" (Andrew).
 - **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
+- **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.
