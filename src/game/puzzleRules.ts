@@ -23,49 +23,47 @@ export function shuffle<T>(r: Rng, list: readonly T[]): T[] {
   return out;
 }
 
-// ---------- 1. The Doorstep Test ----------
-// A doorstep is three things in a row. Each thing is a number: its kind (0 log, 1 stone, 2 fern) plus 3 if it's wet.
+// ---------- 1. Slippery Doug ----------
+// Doug slides over the wet floor until a wall, a rock, or a peg stops him, and wins by stopping on his jar (sliding past it
+// doesn't count). In 'rows' . is floor, # rock, D Doug, and J his jar. A place is row x 100 + place in the row.
 
-export type Step = [number, number, number];
-export const kindOf = (t: number): number => t % 3;
-export const wet = (t: number): boolean => t >= 3;
-const beside = (d: Step, test: (a: number, b: number) => boolean): boolean => [[0, 1], [1, 0], [1, 2], [2, 1]].some(([a, b]) => test(d[a], d[b]));
+export interface Slide { rows: string[]; pegs: number }
+export const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // up, right, down, left
+const floorAt = (rows: string[], id: number): string => rows[Math.floor(id / 100)]?.[id % 100] ?? '#';
+export const findSpot = (rows: string[], ch: string): number => { const r = rows.findIndex((x) => x.includes(ch)); return r * 100 + rows[r].indexOf(ch); };
 
-/** Doug's possible tastes. All of them are about WHERE things sit, so the same three things can please him or not. */
-export const TASTES: Record<string, (d: Step) => boolean> = {
-  wetByLog: (d) => beside(d, (a, b) => kindOf(a) === 0 && wet(b)),
-  middleWet: (d) => wet(d[1]),
-  endsMatch: (d) => kindOf(d[0]) === kindOf(d[2]),
-  neighboursDiffer: (d) => kindOf(d[0]) !== kindOf(d[1]) && kindOf(d[1]) !== kindOf(d[2]),
-  stoneByFern: (d) => beside(d, (a, b) => kindOf(a) === 1 && kindOf(b) === 2),
-  oneWetEnd: (d) => wet(d[0]) !== wet(d[2]),
-};
-export const ALL_STEPS: Step[] = Array.from({ length: 216 }, (_, i) => [i % 6, Math.floor(i / 6) % 6, Math.floor(i / 36)]);
-export const sameStep = (a: Step, b: Step): boolean => a.every((x, i) => x === b[i]);
-
-/** Two examples to start from: the same three things in another order, one he likes and one he doesn't. */
-export function firstSteps(r: Rng, taste: string): { yes: Step; no: Step } {
-  const likes = TASTES[taste];
-  for (;;) {
-    const yes = pick(r, ALL_STEPS);
-    if (!likes(yes) || new Set(yes).size < 3) continue;
-    const no = shuffle(r, yes) as Step;
-    if (!likes(no)) return { yes, no };
-  }
+/** Every place he slides over going one way, ending where he stops (empty if he can't move). */
+export function slide(rows: string[], pegs: number[], from: number, dir: number): number[] {
+  const step = DIRS[dir][0] * 100 + DIRS[dir][1], over: number[] = [];
+  for (let at = from + step; at >= 0 && at % 100 < 50 && floorAt(rows, at) !== '#' && !pegs.includes(at); at += step) over.push(at);
+  return over;
 }
-
-/** Six new doorsteps to sort, three he'd like. Any of his other tastes would get at least two of the six wrong. */
-export function dougExam(r: Rng, taste: string, seen: Step[]): Step[] {
-  const likes = TASTES[taste], fresh = ALL_STEPS.filter((d) => !seen.some((x) => sameStep(x, d)));
-  let best: Step[] = [];
-  for (let tries = 0; tries < 400; tries++) {
-    const mix = shuffle(r, fresh);
-    const six = shuffle(r, [...mix.filter(likes).slice(0, 3), ...mix.filter((d) => !likes(d)).slice(0, 3)]);
-    best = six;
-    if (Object.keys(TASTES).every((k) => k === taste || six.filter((d) => TASTES[k](d) !== likes(d)).length >= 2)) break;
+/** The shortest run of slides that stops him on his jar, if there is one. */
+export function slideRoute(rows: string[], pegs: number[]): number[] | undefined {
+  const start = findSpot(rows, 'D'), jar = findSpot(rows, 'J'), seen = new Set([start]);
+  let edge: { at: number; way: number[] }[] = [{ at: start, way: [] }];
+  while (edge.length) {
+    const next: typeof edge = [];
+    for (const { at, way } of edge) for (let d = 0; d < 4; d++) {
+      const to = slide(rows, pegs, at, d).at(-1);
+      if (to === undefined || seen.has(to)) continue;
+      if (to === jar) return [...way, d];
+      seen.add(to);
+      next.push({ at: to, way: [...way, d] });
+    }
+    edge = next;
   }
-  return best;
+  return undefined;
 }
+export const slideFloor = (rows: string[]): number[] => rows.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '.' ? [r * 100 + c] : [])));
+/** Every way to set down that many pegs, and which of them work. */
+export function pegWays(rows: string[], pegs: number): number[][] {
+  const floor = slideFloor(rows);
+  let ways: number[][] = [[]];
+  for (let i = 0; i < pegs; i++) ways = ways.flatMap((w) => floor.filter((x) => !w.length || x > w[w.length - 1]).map((x) => [...w, x]));
+  return ways;
+}
+export const slideAnswers = (g: Slide): number[][] => pegWays(g.rows, g.pegs).filter((w) => slideRoute(g.rows, w));
 
 // ---------- 2. Level the Boat ----------
 // Seats are counted from the middle. The Captain stands on seat -3 and won't move; four crates go on

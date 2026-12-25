@@ -1,5 +1,295 @@
 {
- "_readme": "Boards for three of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don't edit by hand; run it again instead). Each game uses one from each list. boat: weights of the Captain and four crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.",
+ "_readme": "Boards for four of the deep chamber puzzles, made and checked by tools/make-puzzles.mjs (don't edit by hand; run it again instead). Each game uses one from each list. slides: three floors in a row for Doug (. wet floor, # rock, D Doug, J his jar), how many pegs you get, and one answer (row x 100 + place in the row). boats: weights of the Captain and four crates. gears: two boards in a row (. a peg, # rock, W wheel, F fan, S back scratcher; 1 is clockwise, -1 the other way; answer is one that works, as row x 100 + place in the row). rooms: three rooms in a row of puffball sizes (0 is empty floor), and how many pops clear each.",
+ "slides": [
+  [
+   {
+    "rows": [
+     "..##..",
+     "......",
+     ".D....",
+     "..#...",
+     ".##.J."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     ".J...#.",
+     ".....#.",
+     ".#....D",
+     "....#..",
+     "...#..."
+    ],
+    "pegs": 1,
+    "answer": [0]
+   },
+   {
+    "rows": [
+     ".....#..",
+     "........",
+     ".J...#.D",
+     "...#.#..",
+     ".#......",
+     ".....#.#"
+    ],
+    "pegs": 2,
+    "answer": [102, 200]
+   }
+  ],
+  [
+   {
+    "rows": [
+     "..#..#",
+     "#.D#..",
+     "......",
+     "......",
+     "...#.J"
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     "....#..",
+     "...#..#",
+     "..#J...",
+     ".......",
+     "D.#...."
+    ],
+    "pegs": 1,
+    "answer": [200]
+   },
+   {
+    "rows": [
+     "..D.#..#",
+     "...#....",
+     "........",
+     "........",
+     "...#.#J.",
+     "#.#....."
+    ],
+    "pegs": 2,
+    "answer": [302, 507]
+   }
+  ],
+  [
+   {
+    "rows": [
+     "....J.",
+     "#.#D..",
+     ".....#",
+     "......",
+     ".#.#.."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     ".......",
+     "......D",
+     "....J.#",
+     "##....#",
+     "...#..."
+    ],
+    "pegs": 1,
+    "answer": [205]
+   },
+   {
+    "rows": [
+     ".....#.D",
+     ".#......",
+     "#..#...#",
+     "........",
+     ".J..#...",
+     "......#."
+    ],
+    "pegs": 2,
+    "answer": [400, 502]
+   }
+  ],
+  [
+   {
+    "rows": [
+     ".##...",
+     "D.....",
+     "..#...",
+     ".....J",
+     ".#.#.."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     "#......",
+     "#..D...",
+     "..###..",
+     "....J..",
+     "......."
+    ],
+    "pegs": 1,
+    "answer": [403]
+   },
+   {
+    "rows": [
+     "...#....",
+     "........",
+     ".J#.....",
+     "........",
+     "#.#...#.",
+     "##.....D"
+    ],
+    "pegs": 2,
+    "answer": [7, 300]
+   }
+  ],
+  [
+   {
+    "rows": [
+     "......",
+     "J.....",
+     ".#...#",
+     "#.....",
+     "#..D#."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     ".......",
+     "....#D.",
+     "#..#...",
+     "....J..",
+     "...##.."
+    ],
+    "pegs": 1,
+    "answer": [305]
+   },
+   {
+    "rows": [
+     "...J.##.",
+     "#..#....",
+     "D#......",
+     "........",
+     "....#...",
+     ".....#.."
+    ],
+    "pegs": 2,
+    "answer": [4, 503]
+   }
+  ],
+  [
+   {
+    "rows": [
+     "#....D",
+     "...#..",
+     "......",
+     "J#....",
+     "##...."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     ".....#.",
+     "..D....",
+     "......#",
+     "....J..",
+     "##...#."
+    ],
+    "pegs": 1,
+    "answer": [204]
+   },
+   {
+    "rows": [
+     "...#....",
+     "........",
+     "...#....",
+     "..#..#..",
+     "..#.J#..",
+     "D..#...."
+    ],
+    "pegs": 2,
+    "answer": [0, 304]
+   }
+  ],
+  [
+   {
+    "rows": [
+     ".#....",
+     ".#J...",
+     ".D..##",
+     "......",
+     "....#."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     "#..#.#D",
+     ".......",
+     "...#...",
+     "...J..#",
+     "......."
+    ],
+    "pegs": 1,
+    "answer": [402]
+   },
+   {
+    "rows": [
+     "...#..#.",
+     "D.#.J...",
+     "#.......",
+     "#.......",
+     "..#.#...",
+     "........"
+    ],
+    "pegs": 2,
+    "answer": [7, 103]
+   }
+  ],
+  [
+   {
+    "rows": [
+     "##..#.",
+     "......",
+     "......",
+     "#.....",
+     ".#.JD."
+    ],
+    "pegs": 0,
+    "answer": []
+   },
+   {
+    "rows": [
+     "....##.",
+     "...J...",
+     "#......",
+     "D..#.#.",
+     "......."
+    ],
+    "pegs": 1,
+    "answer": [203]
+   },
+   {
+    "rows": [
+     "#.##....",
+     "........",
+     "........",
+     ".J.##...",
+     ".....#.D",
+     ".....#.."
+    ],
+    "pegs": 2,
+    "answer": [200, 401]
+   }
+  ]
+ ],
  "boats": [
   {
    "captain": 2,

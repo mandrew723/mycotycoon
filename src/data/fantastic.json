@@ -37,28 +37,28 @@
     "doorbell_doug": {
       "town": "Port Bellows",
       "find": "the woods by your cabin",
-      "puzzle": "The Doorstep Test",
+      "puzzle": "Slippery Doug",
       "clues": [
         {
           "id": "doug_diary",
           "at": "books",
           "from": "An old diary in your cabin",
           "where": "Look through the old books in your cabin.",
-          "text": "\"Left a log, a stone, and a fern on his step. One knock: delighted! Same three things next day, and he knocked twice and sulked.\""
+          "text": "\"Wet floor again. Doug came sliding in and couldn't stop till he hit the stove. Then he slid off the other way, straight past me.\""
         },
         {
           "id": "doug_marge",
           "at": "marge",
           "from": "Marge",
           "where": "Visit Marge at her cottage in Port Bellows.",
-          "text": "\"My aunt left hers little presents,\" says Marge. \"She always said it was never what you brought him, dear. It was how you set it down.\""
+          "text": "\"My aunt had wooden pegs stuck all over her cellar floor,\" says Marge. \"Not where he was going, dear. Where he needed to turn.\""
         },
         {
           "id": "doug_page",
           "at": "page:doorbell_doug",
           "from": "A note in your field guide",
           "where": "Read Doorbell Doug's page in your field guide.",
-          "text": "In the margin: \"He never changes his mind. The same step gets the same knock, today or next year.\""
+          "text": "In the margin: \"Sailed right over his own jar again, waving. Being there isn't enough. He has to stop there.\""
         }
       ],
       "grow": {
@@ -280,50 +280,41 @@
         }
       ],
       "knockAsk": "One knock is mist, two is air, and a scratch is mold. What did he ask for?",
-      "things": [
-        "log",
-        "stone",
-        "fern"
+      "ask": [
+        "Slide Doug to his jar. Once he's moving, he can't stop until he hits something.",
+        "He can't get there alone now. Tap the floor to put down a peg that will stop him.",
+        "Two pegs this time. He can't get there without both."
       ],
-      "start": "Your notes start with one step he likes and one he doesn't. The same three things, too.",
-      "means": "Tap three things, then ring. One knock means yes, two knocks mean no.",
-      "likes": "He likes it!",
-      "dislikes": "No, thanks.",
-      "yes": "One knock: yes! That one fits his rule.",
-      "no": "Two knocks: no. That one breaks his rule.",
-      "again": "You've tried that one. He never changes his mind.",
-      "ready": "I know what he likes!",
-      "exam": "Six new doorsteps. Which ones will he like? Get all six right.",
-      "wrong": "{n} of 6 right. Test your idea some more, and there will be six new ones.",
-      "tastes": {
-        "wetByLog": "something wet right beside a log",
-        "middleWet": "something wet in the middle",
-        "endsMatch": "the same kind of thing at both ends",
-        "neighboursDiffer": "no two of the same kind side by side",
-        "stoneByFern": "a stone right beside a fern",
-        "oneWetEnd": "one end wet and the other end dry"
-      },
+      "round": "Floor {n} of 3",
+      "pegs": "Pegs left",
+      "none": "No pegs left. Tap one to pick it up.",
+      "back": "Doug goes back to the start when you move a peg.",
+      "stuck": "Something is in his way there.",
+      "past": "Whoosh! He slid right past his jar. Something has to stop him there.",
+      "next": "Plop! Into the jar. On to a trickier floor.",
+      "ways": ["up", "to the right", "down", "to the left"],
       "hints": [
-        "Change one thing at a time. If his answer changes too, you've found something that matters.",
-        "It's all about places: the middle, the ends, or who sits beside whom.",
-        "Between us? He likes {taste}."
+        "Start at the jar and think backward. What could stop him there, and which way would he have to be going?",
+        "On this floor, his last slide into the jar can go {way}.",
+        "I've chalked the floor in gold for you. With pegs, that's where they go. Without, it's where he stops on the way."
       ],
-      "win": "One long, happy string of knocks. Nobody has ever understood him so well."
+      "win": "Plop! One last slide, one happy knock, and he's home. He'd like to go again, please."
     },
     "boat": {
       "ask": "Load all four crates so his boat sits level. One seat stays empty.",
       "pick": "Tap a crate, then a seat.",
       "seat": "Now tap a seat for crate {crate}.",
       "back": "Crate {crate} is back on the dock. Tap an empty seat to put it there, or pick another crate.",
+      "moved": "Crate {crate} moved the marker {n} {side}.",
+      "notch": ["1 notch", "{n} notches"],
       "level": "Level! But there's still cargo on the dock.",
-      "off": "All aboard, but she leans {side}.",
-      "near": "So close! She leans just a hair {side}.",
-      "tries": "Your tries",
-      "triesNone": "Load all four, and each try is written down here.",
+      "off": "All aboard, but she leans {n} {side}.",
+      "notes": "Your notes",
+      "notesAbout": "Tap a number to note how heavy each crate is.",
       "bow": "to the bow",
       "stern": "to the stern",
       "hints": [
-        "Put one crate on by itself and watch the marker. Then move that same crate to another seat.",
+        "Put one crate just past the mast and count the notches the marker moves. Write that down as its weight. Then try the same crate further out.",
         "The further from the mast, the harder a crate pulls. A light one at the end can match a heavy one near the middle.",
         "Crate {crate} goes {seat}. I'm sure of that much."
       ],

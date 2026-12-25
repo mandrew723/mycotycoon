@@ -284,7 +284,7 @@ export interface CaveState {
   seeds?: Record<string, number>; // which version of each puzzle this game has (made the first time it's opened)
   stage?: Record<string, number>; // how far you are in a puzzle with several parts
   hints?: Record<string, number>; // how many of Wren's hints you've had, per puzzle
-  doorsteps?: [number, number, number][]; // what you've tried on Doug's doorstep
+  weights?: number[]; // the weights you've written down for the Captain's crates (0 is nothing yet)
   solved: string[];
   spots: (CaveGrow | null)[]; // the stone shelves, then Mother Mossy's nook
   harvested: Record<string, number>; // times each kind has been picked

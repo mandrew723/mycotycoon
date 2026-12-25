@@ -1,36 +1,37 @@
-// Little drawings for the deep chamber puzzles: things on Doug's doorstep, crates, gears, and Mother Mossy's marks.
+// Little drawings for the deep chamber puzzles: Doug's wet floor, crates, gears, and Mother Mossy's marks.
 // All flat stand-ins drawn by code; nothing about the rules here (those are in src/game/puzzleRules.ts).
 import Phaser from 'phaser';
 import { artFor } from '../game/catalog';
-import { kindOf, wet, type Fortune } from '../game/puzzleRules';
+import type { Fortune } from '../game/puzzleRules';
+import { C } from '../ui/theme';
 
 type G = Phaser.GameObjects.Graphics;
 const INK = 0x3a2416;
 
-/** A log, a stone, or a fern (0 to 2), or a wet one (3 to 5): bluish, with drops and a puddle. */
-export function drawThing(h: Phaser.Scene, x: number, y: number, t: number, size: number): G {
-  const g = h.add.graphics({ x, y }).setScale(size / 64), w = wet(t);
-  if (w) g.fillStyle(0x4c9fd0, 0.95).fillEllipse(0, 24, 62, 15);
-  if (kindOf(t) === 0) {
-    g.fillStyle(INK, 1).fillRoundedRect(-29, -14, 58, 34, 11).fillStyle(w ? 0x5a4a4a : 0x8a5e3a, 1).fillRoundedRect(-26, -11, 52, 28, 9);
-    g.fillStyle(INK, 0.35).fillRect(-18, -4, 20, 3).fillRect(-10, 6, 18, 3);
-    g.fillStyle(0xe0bf8c, 1).fillEllipse(20, 3, 15, 26).lineStyle(2, 0xa07a4a, 1).strokeEllipse(20, 3, 7, 14);
-  } else if (kindOf(t) === 1) {
-    g.fillStyle(INK, 1).fillEllipse(0, 5, 58, 38).fillStyle(w ? 0x66788a : 0x9a9a94, 1).fillEllipse(0, 5, 52, 32);
-    g.fillStyle(0xffffff, 0.35).fillEllipse(-10, -3, 20, 9);
-  } else {
-    g.lineStyle(5, INK, 1).lineBetween(0, 24, 0, -24).lineStyle(9, INK, 1);
-    const leaf = (col: number, wide: number) => { g.lineStyle(wide, col, 1); for (let i = 0; i < 4; i++) { const yy = 16 - i * 11, out = 25 - i * 5; g.lineBetween(0, yy, -out, yy - 10).lineBetween(0, yy, out, yy - 10); } };
-    leaf(INK, 9);
-    leaf(w ? 0x3f8a7a : 0x6fae4c, 5);
-    g.lineStyle(3, w ? 0x3f8a7a : 0x6fae4c, 1).lineBetween(0, 23, 0, -23);
-  }
-  if (w) for (const [dx, dy] of [[-21, -21], [3, -26], [23, -17]]) drop(g, dx, dy);
+/** One square of Doug's floor: wet stone with a shine on it, or a rock standing in the way. */
+export function drawFloor(g: G, x: number, y: number, size: number, rock: boolean, dark: boolean) {
+  const a = size / 2;
+  g.fillStyle(dark ? 0x245468 : 0x2b6078, 1).fillRect(x - a, y - a, size, size);
+  g.lineStyle(2, 0x8fd4e8, 0.35).lineBetween(x - a * 0.6, y - a * 0.2, x - a * 0.2, y - a * 0.6).lineBetween(x + a * 0.1, y + a * 0.6, x + a * 0.6, y + a * 0.1);
+  if (!rock) return;
+  g.fillStyle(INK, 1).fillEllipse(x, y + 2, size * 0.92, size * 0.8).fillStyle(0x8d8d88, 1).fillEllipse(x, y + 1, size * 0.8, size * 0.68);
+  g.fillStyle(0xffffff, 0.3).fillEllipse(x - a * 0.3, y - a * 0.3, size * 0.3, size * 0.15);
+}
+/** A stout wooden peg. */
+export function drawPeg(h: Phaser.Scene, x: number, y: number, size: number): G {
+  const g = h.add.graphics({ x, y }).setScale(size / 52);
+  g.fillStyle(INK, 1).fillRoundedRect(-11, -14, 22, 36, 5).fillEllipse(0, -13, 32, 18);
+  g.fillStyle(0xc08a50, 1).fillRoundedRect(-8, -12, 16, 31, 4).fillStyle(0xe8bd84, 1).fillEllipse(0, -13, 26, 12);
   return g;
 }
-function drop(g: G, x: number, y: number) {
-  g.fillStyle(0x1f5f8a, 1).fillCircle(x, y + 2, 6.5).fillTriangle(x - 6, y, x + 6, y, x, y - 11);
-  g.fillStyle(0x8fd4ff, 1).fillCircle(x, y + 2, 4.5).fillTriangle(x - 4, y, x + 4, y, x, y - 7);
+/** Doug's jar, lying open and waiting. */
+export function drawJar(h: Phaser.Scene, x: number, y: number, size: number): G {
+  const g = h.add.graphics({ x, y }).setScale(size / 52);
+  g.fillStyle(C.gold, 0.35).fillCircle(0, 0, 25);
+  g.fillStyle(INK, 1).fillRoundedRect(-17, -14, 34, 36, 8).fillRoundedRect(-14, -22, 28, 11, 3);
+  g.fillStyle(0xbfe8ee, 1).fillRoundedRect(-14, -11, 28, 30, 6).fillStyle(C.gold, 1).fillRoundedRect(-11, -19, 22, 6, 2);
+  g.fillStyle(0xffffff, 0.8).fillRect(-9, -6, 4, 16);
+  return g;
 }
 
 /** A crate standing on (x, y), with its letter. */

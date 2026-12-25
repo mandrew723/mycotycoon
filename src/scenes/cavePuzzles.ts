@@ -16,7 +16,7 @@ import { ART_SCALE as PX, CARE_ICON, ICON, UI, framePanel } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import type { CaveScene } from './CaveScene';
 import { showPopup } from './PopupScene';
-import { drawCarving, drawCrate, drawFan, drawGear, drawMark, drawScratcher, drawThing, drawTurnArrow, picture } from './puzzleArt';
+import { drawCarving, drawCrate, drawFan, drawGear, drawMark, drawScratcher, drawFloor, drawJar, drawPeg, drawTurnArrow, picture } from './puzzleArt';
 
 const P = Fa.CAVE.puzzles;
 const W = Fa.CAVE.words;
@@ -88,14 +88,14 @@ function tapAt(h: CaveScene, c: Phaser.GameObjects.Container, x: number, y: numb
 }
 
 export function openPuzzle(h: CaveScene, id: Fa.CaveId) {
-  if (id === 'doorbell_doug') doorstep(h);
+  if (id === 'doorbell_doug') slippery(h);
   else if (id === 'captain_pinchworth') boat(h);
   else if (id === 'grumpus') gearbox(h, id);
   else if (id === 'puffball_mcgee') chainPop(h, id);
   else fortunes(h, id);
 }
 
-// ---------- 1. Doorbell Doug: the doorstep test ----------
+// ---------- 1. Doorbell Doug: slippery Doug (Andrew's pick, 25 Dec, in place of the Doorstep Test) ----------
 
 type Signal = (typeof P.doug.signals)[number];
 const signalById = (id: string) => P.doug.signals.find((x) => x.id === id)!;
@@ -142,115 +142,92 @@ function dougKnocker(h: CaveScene, c: Phaser.GameObjects.Container, x: number, y
   return { play };
 }
 
-function doorstep(h: CaveScene) {
-  const id = 'doorbell_doug', s = h.s, seed = Fa.puzzleSeed(s, id), tastes = Object.keys(R.TASTES);
-  const taste = tastes[seed % tastes.length], likes = R.TASTES[taste];
-  const cave = Fa.cave(s);
-  if (!cave.doorsteps) {
-    const first = R.firstSteps(R.rng(seed), taste);
-    cave.doorsteps = [first.yes, first.no];
-    saveGame(s);
-  }
-  const tried = cave.doorsteps;
-  let step = [-1, -1, -1], last = -1, answered: boolean | undefined,  exam: R.Step[] | undefined, said: (boolean | undefined)[] = [], marked = false, notes = false;
-  const f = frame(h, id, P.doug.ask, () => P.doug.hints.map((t) => fill(t, { taste: (P.doug.tastes as Record<string, string>)[taste] })), () => undefined);
-  const test = h.add.container(0, 0), sheet = h.add.container(0, 0);
-  f.c.add([test, sheet]);
-  const who = dougKnocker(h, test, 112, 170);
+function slippery(h: CaveScene) {
+  const id = 'doorbell_doug', round = Math.min(Fa.stage(h.s, id), 2);
+  const g = boards.slides[Fa.puzzleSeed(h.s, id) % boards.slides.length][round];
+  const start = R.findSpot(g.rows, 'D'), jar = R.findSpot(g.rows, 'J'), route = R.slideRoute(g.rows, g.answer)!;
+  let pegs: number[] = [], path = [start], busy = false;
+  const f = frame(h, id, P.doug.ask[round], () => P.doug.hints.map((t) => fill(t, { way: P.doug.ways[route[route.length - 1]] })), () => draw());
+  h.words(f.c, 130, 120, fill(P.doug.round, { n: round + 1 }), 20, C.cream, 176, SERIF);
+  if (g.pegs) h.words(f.c, 130, 164, P.doug.pegs, 17, C.tan, 176);
+  const rows = g.rows.length, cols = g.rows[0].length, size = Math.min(60, Math.floor(312 / rows));
+  const x0 = 470 - ((cols - 1) * size) / 2, y0 = 248 - ((rows - 1) * size) / 2;
+  const at = (spot: number): [number, number] => [x0 + (spot % 100) * size, y0 + Math.floor(spot / 100) * size];
+  const floor = h.add.graphics();
+  g.rows.forEach((row, r) => [...row].forEach((ch, c) => drawFloor(floor, x0 + c * size, y0 + r * size, size, ch === '#', (r + c) % 2 > 0)));
+  floor.lineStyle(6, 0x6a5a4a, 1).strokeRect(x0 - size / 2 - 3, y0 - size / 2 - 3, cols * size + 6, rows * size + 6);
+  f.c.add(floor);
   const parts = h.add.container(0, 0);
-  test.add(parts);
-  const know = new Button(h, 356, 462, 280, 50, P.doug.ready, () => {
-    if (!exam) { exam = R.dougExam(R.rng(seed + (Fa.cave(s).misses[id] ?? 0) * 7919 + tried.length), taste, tried); said = []; marked = false; notes = false; }
-    else if (!notes) { answer(); return; } else notes = false;
-    f.say('');
-    draw();
-  }, C.activity, C.activityEdge);
-  const peek = new Button(h, 644, 462, 118, 50, 'My notes', () => {
-    if (marked) exam = undefined; else notes = !notes;
-    f.say('');
-    draw();
-  }, C.plain, C.plainEdge);
-  f.c.add([know, peek]);
+  const doug = h.add.image(...at(start), artFor(id)!);
+  doug.setScale((size - 6) / Math.max(doug.width, doug.height));
+  f.c.add([drawJar(h, ...at(jar), size), parts, doug]);
+  f.c.once('destroy', () => h.tweens.killTweensOf(doug));
 
-  const trio = (c: Phaser.GameObjects.Container, x: number, y: number, d: number[], gap: number, size: number) => d.forEach((t, i) => t >= 0 && c.add(drawThing(h, x + (i - 1) * gap, y, t, size)));
-  const ring = () => {
-    const d = step as R.Step, yes = likes(d);
-    if (tried.some((x) => R.sameStep(x, d))) f.say(P.doug.again, C.tan);
-    else {
-      tried.push([...d]);
-      last = tried.length - 1;
-      saveGame(s);
-      f.say(yes ? P.doug.yes : P.doug.no, yes ? C.green : C.amber);
-    }
-    who.play([signalById(yes ? 'mist' : 'fan')], false, () => undefined);
-    answered = yes;
-    draw();
-  };
-  const answer = () => {
-    const right = exam!.filter((d, i) => likes(d) === said[i]).length;
-    if (right === 6) return f.win(P.doug.win);
-    marked = true;
-    if (f.wrong(fill(P.doug.wrong, { n: right }))) draw();
-  };
-  const drawTest = () => {
-    // His doorstep: three places
-    parts.add(h.add.rectangle(350, 214, 330, 14, 0x5a4a3c).setStrokeStyle(2, 0x3a2e24));
-    for (let i = 0; i < 3; i++) {
-      const x = 250 + i * 100;
-      parts.add(h.add.rectangle(x, 162, 90, 90, 0x10231f).setStrokeStyle(3, step[i] < 0 && i === step.indexOf(-1) && !exam ? C.cream : 0x3f7a70));
-      if (exam) continue;
-      tapAt(h, parts, x, 162, 96, 96, () => { step[i] = -1; answered = undefined; f.say(''); draw(); });
-    }
-    trio(parts, 350, 162, step, 100, 64);
-    if (exam) return;
-    parts.add(new Button(h, 526, 136, 104, 54, 'Ring', ring, C.activity, C.activityEdge).setEnabled(!step.includes(-1)));
-    // What his last knock meant, right under him
-    if (answered !== undefined) parts.add(h.add.text(112, 232, answered ? `✓ ${P.doug.likes}` : `✗ ${P.doug.dislikes}`, { fontFamily: SERIF, fontSize: '20px', color: answered ? hex(C.green) : hex(C.amber) }).setOrigin(0.5));
-    // Things to leave there
-    for (let t = 0; t < 6; t++) {
-      const x = 88 + t * 101;
-      parts.add(framePanel(h, x - 47, 246, 94, 128, UI.paperPanel));
-      parts.add(drawThing(h, x, 298, t, 60));
-      parts.add(h.add.text(x, 340, `${R.wet(t) ? 'Wet' : 'Dry'} ${P.doug.things[R.kindOf(t)]}`, { fontFamily: SANS, fontSize: '14px', color: '#4a2f1f' }).setOrigin(0.5, 0));
-      tapAt(h, parts, x, 310, 94, 128, () => { const i = step.indexOf(-1); if (i < 0) return; step[i] = t; f.say(''); draw(); });
-    }
-    h.words(parts, 338, 384, P.doug.means, 16, C.tan, 560);
-  };
-  const drawNotes = () => {
-    [true, false].forEach((yes, k) => {
-      const x = 718 + k * 140;
-      h.words(parts, x, 94, yes ? '✓ Likes' : '✗ No', 18, yes ? C.green : C.amber, 138);
-      parts.add(h.add.rectangle(x, 260, 134, 286, 0x10231f, 0.8).setStrokeStyle(2, 0x3f7a70));
-      const list = tried.map((d, i) => ({ d, i })).filter((q) => likes(q.d) === yes).slice(-7);
-      list.forEach(({ d, i }, n) => {
-        if (i === last) parts.add(h.add.rectangle(x, 137 + n * 40, 128, 38, C.gold, 0.25));
-        trio(parts, x, 137 + n * 40, d, 40, 32);
+  const undo = new Button(h, 742, 292, 182, 48, 'Undo', () => { if (busy || path.length < 2) return; path.pop(); f.say(''); draw(); }, C.plain, C.plainEdge);
+  const again = new Button(h, 742, 346, 182, 48, 'Start over', () => { if (busy || path.length < 2) return; path = [start]; f.say(''); draw(); }, C.plain, C.plainEdge);
+  f.c.add([undo, again]);
+  const go = (dir: number) => {
+    if (busy) return;
+    const from = path[path.length - 1], over = R.slide(g.rows, pegs, from, dir);
+    if (!over.length) return f.say(P.doug.stuck, C.tan);
+    const to = over[over.length - 1], [x, y] = at(to);
+    busy = true;
+    f.say('');
+    h.tweens.add({ targets: doug, x, y, angle: { from: dir === 3 ? 12 : -12, to: 0 }, duration: 110 + over.length * 70, ease: 'Quad.easeOut' });
+    soon(h, f, 130 + over.length * 70, () => {
+      path.push(to);
+      if (to !== jar) {
+        busy = false;
+        draw();
+        if (over.includes(jar)) f.say(P.doug.past);
+        return;
+      }
+      draw();
+      playKnock(h);
+      f.say(round < 2 ? P.doug.next : '', C.green);
+      h.tweens.add({ targets: doug, y: y - 14, duration: 120, yoyo: true, repeat: 1 });
+      soon(h, f, round < 2 ? 1500 : 700, () => {
+        if (round === 2) return f.win(P.doug.win);
+        Fa.nextStage(h.s, id);
+        saveGame(h.s);
+        slippery(h);
       });
     });
   };
-  const drawExam = () => {
-    h.words(sheet, 480, 92, P.doug.exam, 18, C.cream, 840);
-    exam!.forEach((d, i) => {
-      const x = 184 + (i % 3) * 296, y = 122 + Math.floor(i / 3) * 144, ok = marked && likes(d) === said[i];
-      sheet.add(framePanel(h, x - 140, y, 280, 136, UI.paperPanel));
-      trio(sheet, x, y + 42, d, 70, 50);
-      if (marked) {
-        sheet.add(h.add.text(x, y + 98, `${ok ? '✓' : '✗'} ${likes(d) ? 'One knock: he likes it' : "Two knocks: he doesn't"}`, { fontFamily: SANS, fontSize: '17px', color: ok ? '#2f6a2f' : '#9a3020' }).setOrigin(0.5));
-        return;
-      }
-      sheet.add(new Button(h, x - 128, y + 78, 126, 46, 'Likes', () => { said[i] = true; draw(); }, C.care, C.careEdge).setSelected(said[i] === true));
-      sheet.add(new Button(h, x + 2, y + 78, 126, 46, "Doesn't", () => { said[i] = false; draw(); }, C.care, C.careEdge).setSelected(said[i] === false));
-    });
+  // Four arrows around an empty middle, and the arrow keys on a computer
+  [[804, 104], [864, 162], [804, 220], [744, 162]].forEach(([x, y], dir) => f.c.add(new Button(h, x, y, 58, 56, '▶', () => go(dir), C.activity, C.activityEdge).turnIcon(dir === 3 ? 180 : (dir - 1) * 90)));
+  const keys = (e: KeyboardEvent) => { const dir = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key); if (dir >= 0 && !e.repeat && !h.scene.isActive('Popup')) go(dir); };
+  h.input.keyboard?.on('keydown', keys);
+  f.c.once('destroy', () => h.input.keyboard?.off('keydown', keys));
+
+  const peg = (spot: number) => {
+    if (busy || !g.pegs) return;
+    const has = pegs.includes(spot);
+    if (!has && pegs.length >= g.pegs) return f.say(P.doug.none);
+    pegs = has ? pegs.filter((x) => x !== spot) : [...pegs, spot];
+    f.say(path.length > 1 ? P.doug.back : '', C.tan);
+    path = [start]; // his slides so far may not work any more
+    draw();
   };
   const draw = () => {
     parts.removeAll(true);
-    sheet.removeAll(true);
-    test.setVisible(!exam || notes);
-    if (!exam || notes) { drawTest(); drawNotes(); } else drawExam();
-    know.setText(!exam ? P.doug.ready : notes ? 'Back to the six' : "That's my answer").setEnabled(!exam || notes || (!marked && said.filter((x) => x !== undefined).length === 6));
-    peek.setVisible(!!exam).setText(marked ? 'Try more' : 'My notes').setEnabled(!notes);
+    undo.setEnabled(!busy && path.length > 1);
+    again.setEnabled(!busy && path.length > 1);
+    for (let i = 0; i < g.pegs; i++) parts.add(drawPeg(h, 130 + (i - (g.pegs - 1) / 2) * 40, 212, 46).setAlpha(i < g.pegs - pegs.length ? 1 : 0.2));
+    // The way he's come
+    const trail = h.add.graphics().lineStyle(5, 0xe8f6fa, 0.45);
+    path.slice(1).forEach((to, i) => trail.lineBetween(...at(path[i]), ...at(to)));
+    parts.add(trail);
+    if (Fa.hintsHad(h.s, id) >= 3) {
+      let spot = start;
+      const stops = route.slice(0, -1).map((d) => (spot = R.slide(g.rows, g.answer, spot, d).at(-1)!));
+      for (const x of g.pegs ? g.answer : stops) parts.add(h.add.rectangle(...at(x), size - 8, size - 8).setStrokeStyle(4, C.gold));
+    }
+    for (const x of pegs) parts.add(drawPeg(h, ...at(x), size));
+    if (g.pegs && !busy) for (const x of R.slideFloor(g.rows)) tapAt(h, parts, ...at(x), size, size, () => peg(x));
+    h.tweens.killTweensOf(doug);
+    doug.setPosition(...at(path[path.length - 1])).setAngle(0);
   };
-  f.say(tried.length > 2 ? '' : P.doug.start, C.tan);
   draw();
 }
 
@@ -286,7 +263,7 @@ function boat(h: CaveScene) {
   const id = 'captain_pinchworth', seed = Fa.puzzleSeed(h.s, id), b = boards.boats[seed % boards.boats.length] as R.Boat;
   const sizes = R.shuffle(R.rng(seed), [40, 48, 56, 64, 72]); // how big a crate looks says nothing about its weight
   const right = R.boatAnswers(b)[0], sure = right[4] < 0 ? 3 : 4; // sure: the seat Wren's last hint gives away
-  const tries: number[][] = [];
+  const notes = (Fa.cave(h.s).weights ??= b.crates.map(() => 0)); // the player's own guesses, kept if they leave (Andrew, 25 Dec)
   const load = [-1, -1, -1, -1, -1];
   let held = -1, off = -1, done = false; // off: the crate you last took off the boat
   const f = frame(h, id, P.boat.ask, () => P.boat.hints.map((t) => fill(t, { crate: CRATES[right[sure]], seat: P.boat.seats[sure] })), () => undefined);
@@ -327,14 +304,16 @@ function boat(h: CaveScene) {
     h.tweens.add({ targets: marker, x: cx + at * 15, duration: ms, ease: 'Back.easeOut' });
   };
   f.c.once('destroy', () => h.tweens.killTweensOf([hull, marker]));
-  const changed = () => {
-    if (load.filter((k) => k >= 0).length === n && !tries.some((t) => t.every((k, i) => k === load[i]))) tries.push([...load]);
+  const notches = (n: number) => fill(P.boat.notch[Math.abs(n) === 1 ? 0 : 1], { n: Math.abs(n) });
+  const side = (n: number) => (n < 0 ? P.boat.bow : P.boat.stern);
+  /** 'put' is the crate that just went onto an empty seat, and how far that moved the marker. */
+  const changed = (put?: { k: number; by: number }) => {
     tip();
     draw();
     const aboard = load.filter((k) => k >= 0).length === n, at = lean();
     if (held >= 0) f.say(fill(P.boat.seat, { crate: CRATES[held] }), C.tan);
-    else if (!aboard) f.say(!at ? P.boat.level : off >= 0 ? fill(P.boat.back, { crate: CRATES[off] }) : '', C.tan);
-    else if (at) f.say(fill(Math.abs(at) <= 2 ? P.boat.near : P.boat.off, { side: at < 0 ? P.boat.bow : P.boat.stern }));
+    else if (!aboard) f.say(!at ? P.boat.level : put ? fill(P.boat.moved, { crate: CRATES[put.k], n: notches(put.by), side: side(put.by) }) : off >= 0 ? fill(P.boat.back, { crate: CRATES[off] }) : '', C.tan);
+    else if (at) f.say(fill(P.boat.off, { n: notches(at), side: side(at) }));
     else {
       done = true;
       f.say('');
@@ -347,30 +326,44 @@ function boat(h: CaveScene) {
     // empty seat loads the crate you just took off, so moving one still takes two taps.
     const was = load[i];
     if (was < 0 && held < 0 && off < 0) return;
+    const before = lean();
     load[i] = held >= 0 ? held : was < 0 ? off : -1;
     held = -1;
     off = was;
-    changed();
+    changed(was < 0 ? { k: load[i], by: lean() - before } : undefined);
   };
-  // Every full load you've tried, with where the marker stopped, so there's nothing to memorise (Andrew, 25 Dec)
-  const drawTries = () => {
-    h.words(dock, 818, 96, P.boat.tries, 18, C.cream, 200, SERIF);
-    if (!tries.length) h.words(dock, 818, 130, P.boat.triesNone, 15, C.tan, 180);
-    tries.slice(-6).forEach((t, i) => {
-      const y = 142 + i * 46, now = t.every((k, j) => k === load[j]), to = 818 + Phaser.Math.Clamp(R.lean(b, t), -12, 12) * 7;
-      dock.add(h.add.rectangle(818, y, 204, 42, now ? 0x3a4a22 : 0x10231f).setStrokeStyle(2, now ? C.gold : 0x3f7a70));
-      t.forEach((k, j) => dock.add(h.add.text(818 + R.SEATS[j] * 28, y - 8, k < 0 ? '·' : CRATES[k], { fontFamily: SERIF, fontSize: '18px', color: hex(k < 0 ? C.tan : C.cream) }).setOrigin(0.5)));
-      dock.add([h.add.rectangle(818, y + 12, 172, 3, 0x6f9a90), h.add.rectangle(818, y + 12, 4, 13, C.gold), h.add.circle(to, y + 12, 5, C.amber)]);
+  // A place to write down how heavy each crate is, so there's nothing to memorise
+  const drawNotes = () => {
+    h.words(dock, 820, 92, P.boat.notes, 18, C.cream, 200, SERIF);
+    h.words(dock, 820, 120, P.boat.notesAbout, 15, C.tan, 200);
+    notes.forEach((noted, k) => {
+      const y = 202 + k * 54;
+      dock.add(h.add.text(722, y, CRATES[k], { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0.5));
+      for (let w = 1; w <= 5; w++) {
+        const x = 717 + w * 37, on = noted === w;
+        dock.add(h.add.rectangle(x, y, 33, 46, on ? C.gold : 0x10231f).setStrokeStyle(2, on ? 0xfff6e2 : 0x3f7a70));
+        dock.add(h.add.text(x, y, String(w), { fontFamily: SANS, fontSize: '19px', fontStyle: 'bold', color: on ? '#3a2416' : hex(C.tan) }).setOrigin(0.5));
+        tapAt(h, dock, x, y, 37, 54, () => { if (done) return; notes[k] = on ? 0 : w; saveGame(h.s); draw(); });
+      }
     });
+  };
+  /** The weight you wrote down, on a tag above the crate. */
+  const tag = (c: Phaser.GameObjects.Container, k: number, x: number, y: number) => {
+    if (!notes[k]) return;
+    c.add(h.add.rectangle(x, y - sizes[k] - 13, 24, 22, 0xf3e2b8).setStrokeStyle(2, 0x3a2416));
+    c.add(h.add.text(x, y - sizes[k] - 13, String(notes[k]), { fontFamily: SANS, fontSize: '17px', fontStyle: 'bold', color: '#3a2416' }).setOrigin(0.5));
   };
   const draw = () => {
     cargo.removeAll(true);
     dock.removeAll(true);
-    drawTries();
+    drawNotes();
     R.SEATS.forEach((pos, i) => {
       const x = pos * gap, k = load[i];
       if (k < 0) cargo.add(h.add.rectangle(x, -10, 64, 6, held >= 0 ? C.gold : 0xd8c8a0, held >= 0 ? 1 : 0.5));
-      else cargo.add(drawCrate(h, x, -6, sizes[k], CRATES[k]));
+      else {
+        cargo.add(drawCrate(h, x, -6, sizes[k], CRATES[k]));
+        tag(cargo, k, x, -6);
+      }
       tapAt(h, cargo, x, -38, gap - 4, 100, () => seat(i));
     });
     for (let k = 0; k < n; k++) {
@@ -378,6 +371,7 @@ function boat(h: CaveScene) {
       if (load.includes(k)) continue;
       if (k === held) dock.add(h.add.rectangle(x, 400 - sizes[k] / 2, sizes[k] + 10, sizes[k] + 10).setStrokeStyle(4, C.gold));
       dock.add(drawCrate(h, x, 398, sizes[k], CRATES[k]));
+      tag(dock, k, x, 398);
     }
     for (let k = 0; k < n; k++) tapAt(h, dock, dockX(k), 364, 108, 84, () => { if (done || load.includes(k)) return; held = held === k ? -1 : k; off = -1; changed(); });
   };
