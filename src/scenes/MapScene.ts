@@ -1847,8 +1847,8 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     this.text(c, 190, top + 70, Isle.W('boatOld'), 17, C.tan, 580);
-    // Once you can hire growers, the boat becomes a thing to work toward
-    const late = Land.growersOpen(s);
+    // Once you've picked a made-up mushroom, the boat becomes a thing to work toward
+    const late = Land.farmOpen(s);
     if (late && s.islandSighted) {
       this.text(c, 190, top + 122, Isle.W('boatNeeds'), 16, C.cream, 580);
       const left = Land.sailChecklist(s).filter((l) => !l.done);
@@ -2028,7 +2028,7 @@ export class MapScene extends Phaser.Scene {
       orderLine = this.text(c, 190, y, 'Marge, at the next stall, sometimes needs mushrooms for special occasions. Make your first sale and she might ask.', 14, C.cream, 590);
     } else if (m === 'hollisbend') {
       const k = T.contract(this.s);
-      orderLine = this.text(c, 190, y, k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
+      orderLine = this.text(c, 190, y, T.contractOffer(this.s) ? `📋 ${T.offerText(this.s, 'offerLine')}` : k ? `📋 Gus's contract: ${T.contractText(this.s)}. You have ${T.kg(T.contractGramsReady(this.s))} of ${T.kg(k.crates * crate)}; its share is kept back.` : `📋 ${T.HOLLIS.contract.none}${T.contractStreak(this.s) ? ` Contracts in a row: ${T.contractStreak(this.s)}.` : ''}`, 14, C.cream, 590);
     } else if (m === 'cinderridge' && Sig.menuOrder(this.s)) {
       orderLine = this.text(c, 190, y, `📋 ${T.RIDGE.lodge.owner}'s tasting menu is due ${Sig.SIG.weekly.dueWeekday}; its share is kept back. Hand it in under Bea's menu.`, 14, C.cream, 590);
     } else if (m === 'cinderridge') {
@@ -2063,7 +2063,8 @@ export class MapScene extends Phaser.Scene {
     if (home) this.button(c, 404, bottom, 216, 54, 'Shop', () => { close(); this.openMarketBuy(); }, C.activity, C.activityEdge).setData('tour', 'shop');
     if (m === 'hollisbend') {
       const k = T.contract(this.s);
-      this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
+      if (T.contractOffer(this.s)) this.button(c, 404, bottom, 216, 54, 'Pick contract', () => { close(); this.openContractPick(); }, C.activity, C.activityEdge).setEnabled(open);
+      else this.button(c, 404, bottom, 216, 54, k ? `Deliver: $${T.contractPay(this.s)}` : 'Deliver contract', () => {
         const r = T.deliverContract(this.s);
         saveGame(this.s);
         this.refreshHud();
@@ -2078,6 +2079,35 @@ export class MapScene extends Phaser.Scene {
     }
     if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, Sig.onTheMenu(this.s) ? "Bea's menu" : "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
     this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
+  }
+
+  /** Gus's offer: his mushrooms side by side, with what helps you choose (Q-86). */
+  openContractPick() {
+    const s = this.s;
+    const o = T.contractOffer(s);
+    if (!o) return;
+    const { c, close, top } = this.modal(T.HOLLIS.contract.pickTitle, T.offerText(s, 'pickAsk'), 430);
+    const back = (msg = '') => { close(); this.openMarket('hollisbend', 0, {}, msg); };
+    const W = 292, gap = 16, left = 480 - (o.speciesIds.length * (W + gap) - gap) / 2;
+    o.speciesIds.forEach((id, i) => {
+      const x = left + i * (W + gap), y = top + 92;
+      const info = T.contractChoice(s, id);
+      c.add(this.add.rectangle(x, y, W, 256, 0x000000, 0.18).setOrigin(0));
+      const art = artFor(id);
+      if (art) c.add(this.add.image(x + 44, y + 40, art).setDisplaySize(64, 64));
+      this.text(c, x + 86, y + 16, G.species(id).name, 19, C.cream, W - 96);
+      this.text(c, x + 86, y + 42, `$${info.pay} at grade A`, 16, C.gold, W - 96);
+      this.text(c, x + 16, y + 86, `Needs ${T.kg(info.need)}`, 16, C.cream, W - 32);
+      this.text(c, x + 16, y + 110, `In your basket: ${T.kg(info.have)}`, 16, C.tan, W - 32);
+      this.text(c, x + 16, y + 134, `Growing: ${info.growing} pack${info.growing === 1 ? '' : 's'}`, 16, C.tan, W - 32);
+      this.text(c, x + 16, y + 158, `New packs: ${info.days} days to first pick`, 16, C.tan, W - 32);
+      this.button(c, x + 16, y + 192, W - 32, 50, 'Pick this one', () => {
+        const msg = T.pickContract(s, id);
+        saveGame(s);
+        back(msg);
+      }, C.button, C.buttonEdge);
+    });
+    this.button(c, 380, top + 362, 200, 50, 'Decide later', () => back());
   }
 
   /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
@@ -2433,7 +2463,7 @@ export class MapScene extends Phaser.Scene {
     const { c, close, top } = this.modal('Hire help', 'Wages come out each morning. More racks, more pay. Can\'t pay? Day off.', 520);
     const reopen = (msg: string, t = tab, pg = page) => { saveGame(s); close(); this.openStaff(msg, t, pg); };
     // Tabs: each kind of help, with how many of each are hired. Four people show at a time; the Page button flips to the rest.
-    // Growers join the board once you've picked a made-up mushroom; the driver and manager once the shops ask.
+    // Growers join the board after your first Gus contract; the driver and manager once the shops ask.
     const tabs: ('picker' | 'keeper' | 'grower' | 'team')[] = ['picker', 'keeper'];
     if (Land.growersOpen(s)) tabs.push('grower');
     if (Land.stockedEnough(s) || s.land?.driver || s.land?.delivered) tabs.push('team');
@@ -2454,6 +2484,8 @@ export class MapScene extends Phaser.Scene {
       this.button(c, 620, top + 458, 150, 52, 'Leave', close);
       return;
     }
+    // Growers come in steps (Q-86): at the limit, the others can't be hired and the line below says why
+    const full = tab === 'grower' && Staff.growersFull(s) ? Staff.STAFF.growerLimit.full : '';
     mine.slice(page * PER, page * PER + PER).forEach((p, k) => {
       const y = top + 130 + k * 70;
       const h = Staff.hiredAs(s, p.id);
@@ -2468,7 +2500,7 @@ export class MapScene extends Phaser.Scene {
       this.text(c, 250, y + 23, `${where}${p.about}`, 13, h ? C.amber : C.tan, 280).fitLines(2);
       // Where they work is a drop-down: tap the button, then pick a place from the list (Andrew, 18 Dec)
       const dropdown = (bx: number, bw: number, label: string, current: string | undefined, onPick: (id: string) => void) => {
-        this.button(c, bx, y + 4, bw, 50, `${label} \u25BC`, () => {
+        return this.button(c, bx, y + 4, bw, 50, `${label} \u25BC`, () => {
           const mh = places.length * 42 + 10;
           const my = y + 58 + mh > top + 505 ? y - mh : y + 58; // open upwards when near the bottom of the panel
           const menu = this.add.container(0, 0);
@@ -2488,12 +2520,12 @@ export class MapScene extends Phaser.Scene {
         else this.button(c, 540, y + 4, 150, 50, 'Hired', () => {}).setEnabled(false);
         this.button(c, 700, y + 4, 76, 50, 'Fire', () => reopen(Staff.letGo(s, p.id)));
       } else if (places.length > 1) {
-        dropdown(560, 216, 'Hire at', undefined, (id) => reopen(Staff.hire(s, p.id, id)));
+        dropdown(560, 216, 'Hire at', undefined, (id) => reopen(Staff.hire(s, p.id, id))).setEnabled(!full);
       } else {
-        this.button(c, 560, y + 4, 216, 50, 'Hire', () => reopen(Staff.hire(s, p.id, places[0].id)), C.button, C.buttonEdge);
+        this.button(c, 560, y + 4, 216, 50, 'Hire', () => reopen(Staff.hire(s, p.id, places[0].id)), C.button, C.buttonEdge).setEnabled(!full);
       }
     });
-    const info = message || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
+    const info = message || full || `${Staff.STAFF.roles[tab].does} ` + (wages ? `Wages: $${wages} a day in all.` : 'Tap where you want someone to work. They start tomorrow morning.');
     this.text(c, 190, top + 414, info, 15, message ? C.amber : C.tan, 580).fitLines(2);
     const cremini = tab === 'picker' && s.owned.includes('barn_buy');
     if (cremini) {
