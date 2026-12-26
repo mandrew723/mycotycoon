@@ -44,7 +44,7 @@ Columns: **Shows when** = what has to be true for the card to come up. **Closes 
 | `harvest` | Ready to harvest | A bag says Ready! | Cabin: Your mushrooms are ready! Tap the bag, then tap Harvest. (Picking before it says Ready! gives you fewer, lower-grade mushrooms.)<br>Outdoors: Your mushrooms are ready to pick! Head to the cabin to harvest them. | Cabin (shelf / buttons) | You harvest |
 | `sell` | First harvest | Just after the first harvest | You've harvested your first bag! Now take it to the farmers' market. It's open {market}. | Farmers' market | No grown mushrooms left in your basket (sold, or used on an order) |
 | `store` | First sale | After the first harvest is gone from the basket | First sale, the hobby is earning! Spend it on straw and grain spawn to make more bags of your own. The general store (open {store}) sells ready-made kits once you've made {own_bags}. Your bag will rest, then fruit again. | General store | You walk to the general store |
-| `finale` | The basics | After the store tip | Cabin: That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!<br>Outdoors: That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing! | – | Only Got it |
+| `finale` | The basics | After the store tip | Cabin: That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}<br>Outdoors: That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. {next_goal} | – | Only Got it |
 
 ### 2b. While the first kit is sealed ("day 2" walk-through)
 Only while the first kit is still sealed and nothing has been harvested. These are milestones, so they come before starter steps, except at 9 PM on day 1 when they hold back for the bedtime tip.
@@ -91,9 +91,9 @@ A second tour, after Marge's: the player makes their first grow bag one step at 
 | ID | Journey name | Shows when | Card says | Take me there / points at | Closes by itself when |
 |---|---|---|---|---|---|
 | `coast_open` | The coast road opens | Port Bellows reaches level 2 (the bridge is fixed) | Port Bellows is growing! Its market wants more now, and the town has fixed the coast road bridge. Saltmere is up the coast to the east, with a second market to sell at. | Coast Road sign | You walk into Saltmere, or read the open Coast Road sign |
-| `tess_asks` | Tess's trial order | Retired (20 Dec): never shows. Tess has just told you the order herself in the café. | Tess wants {grams} g of grade {grade} mushrooms you grew. Bring them to her café (open {cafe}). | Tess's café | Trial order delivered |
+| `tess_asks` | Find Tess's café | ✅ You've walked into Saltmere and haven't heard Tess's order yet (26 Dec) | Want a stall here? Tess can vouch for you. Her café is north-east of the town sign (open {cafe}), so go and ask her how. | Tess's café | You go into the café while it's open, or deliver the order |
 | `tess_done` | Tess vouched for you | Trial order delivered | Tess vouched for you! Buy your stall permit ({permit}) at the Saltmere harbour market (open {saltmere_market}). | Harbour market | Stall permit bought |
-| `permit` | Saltmere stall permit | Stall permit bought | You can sell in Saltmere now. Two markets means twice the full-price demand. | – | Only Got it |
+| `permit` | Saltmere stall permit | Stall permit bought | You can sell in Saltmere now. Two markets means twice the full-price demand. {next_goal} | – | Only Got it |
 | `loft` | The net loft | Net loft bought | Your loft is ready. Chestnut notes and kits are sold at the loft. Once you own the chestnut notes, Tess orders chestnuts every {tess_day}. | Net loft | Only Got it |
 | `hire_help` | Hire help | ✅ The next time you're outdoors after your first second-town building, net loft or log yard (or barn), whichever comes first, once its card is closed with Got it (Andrew, 20 Dec); not if you've already hired someone | With buildings in two towns, you can hire help now! Townsfolk will pick or clean for you every morning, for a daily wage. See who's free at the job board in Port Bellows. *(outdoors only)* | Job board | You hire someone |
 
@@ -256,6 +256,11 @@ The cards come in this order, each after its step is reached. All have Got it an
 
 Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. If the 3 days are done before all five made-up mushrooms are grown, `ready_to_sail` waits, and the checklist says what's missing. The old boat on the Port Bellows dock is there from the start; its screen lists what you still need.
 
+### 2m. The next big goal ✅ (26 Dec; 🟡 words, `goals` in `milestones.json`; rules in `nextGoal`, `guide.ts`)
+`{next_goal}` in a card, and **Next step** on the Journey tab when no card is waiting, show the first of these that still applies, up to joining the Fernhollow co-op: grow Port Bellows to level 2 (money to go) → walk the Coast Road → ask Tess → buy the stall permit → get the field guide → name wild mushrooms yourself (how many so far) → visit Wren for the letter → walk the River Road → join the co-op. Later chapters have none yet.
+
+When a card sends you to a town you haven't walked to, the arrow at the screen's edge now has the town's name under it.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -301,6 +306,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
+- **26 Dec (where do I go next, first chapters):** `tess_asks` is back as "Find Tess's café"; `finale` and `permit` end with the next big goal; Journey's Next step shows it too; the edge arrow names the town.
 - **25 Dec (boat and island pay, v0.67.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
 - **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2l); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
