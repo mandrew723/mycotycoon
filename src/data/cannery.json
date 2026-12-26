@@ -58,11 +58,11 @@
       { "type": "carry", "say": "Drag the mushrooms onto the drying rack.", "item": "{mushroom}", "target": "shelf", "count": 4 }
     ],
     "tea": [
-      { "type": "tap", "say": "Tap the mushrooms to chop them fine.", "item": "{mushroom}", "count": 3, "hits": 2 },
+      { "type": "tap", "say": "Tap each mushroom twice to chop it fine.", "item": "{mushroom}", "count": 3, "hits": 2 },
       { "type": "tap", "say": "Tap each jar to fill it and stick on a label.", "item": "jar", "count": 3, "hits": 1 }
     ],
     "infuse": [
-      { "type": "tap", "say": "Tap the truffle to shave it thin.", "item": "{mushroom}", "count": 3, "hits": 2 },
+      { "type": "tap", "say": "Tap each truffle twice to shave it thin.", "item": "{mushroom}", "count": 3, "hits": 2 },
       { "type": "tap", "say": "Tap each bottle to fill it with oil and cork it.", "item": "jar", "count": 4, "hits": 1 }
     ]
   },

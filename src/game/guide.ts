@@ -6,7 +6,7 @@ import MAPDATA from '../data/map.json';
 import { hoursText, oddJobHoursOk, oddJobsLeftToday } from './economy';
 import { TOUR_TEXT, bagCost, canFinish, tourOwed, tourRecap } from './bagTour';
 import { needsCare, ECON, species, spotsIn } from './growLogic';
-import { LEVELS, townLevel, type TownId } from './townLevels';
+import { LEVELS, townLevel, townProgress, type TownId } from './townLevels';
 import * as T from './towns';
 import * as Tr from './truffles';
 import * as Sig from './signature';
@@ -45,6 +45,7 @@ export interface Tip {
   gotIt: boolean;
   point?: string;
   walk: boolean; // offer a Take me there button
+  toward?: string; // no button yet (a town not walked to): the town's name, written by the arrow that points there
 }
 
 export interface Welcome { id: string; name: string; host?: string; pages: WelcomePage[] }
@@ -53,6 +54,7 @@ export const GUIDE_TEXT = MS as unknown as {
   title: string; milestoneTitle: string; skipLabel: string; skipConfirm: string; gotItLabel: string; walkLabel: string; walkThereNote: string; caughtUp: string;
   welcomeButtons: { back: string; next: string; done: string; pageOf: string; readAgain: string };
   steps: GuideEntry[]; extras: GuideEntry[]; welcomes: WelcomeEntry[];
+  goals: Record<string, string>;
   hosts?: Record<string, { name: string; greeting: string }>;
 };
 
@@ -195,7 +197,8 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   town_level: (s) => !!grownTown(s),
   road_closed: () => false, // retired (Andrew, 20 Dec): the sign panel already says what opens the road, so the card only repeated it
   coast_open: (s) => !!s.roadsOpened?.includes('coast'),
-  tess_asks: () => false, // retired (Andrew, 20 Dec): Tess has just said it herself in the café, so the card only repeated her
+  // Friends couldn't find the café (26 Dec): points them there until Tess has told them about her order
+  tess_asks: (s) => s.visited.includes('saltmere') && !has(s, 'tess_asked') && !trial(s) && !s.towns?.saltmere?.permit,
   tess_done: trial,
   permit: (s) => !!s.towns?.saltmere?.permit,
   loft: (s) => own(s, 'loft_buy'),
@@ -286,7 +289,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   shed: (s) => own(s, 'shed_humidifier') || own(s, 'shed_fan') || own(s, 'shed_climate'),
   shed_sealed: (s) => own(s, 'cannery_buy'),
   coast_open: (s) => s.visited.includes('saltmere') || has(s, 'read_coast'), // or you've read the open sign
-  tess_asks: trial,
+  tess_asks: (s) => trial(s) || has(s, 'tess_asked'),
   tess_done: (s) => !!s.towns?.saltmere?.permit,
   hire_help: (s) => !!s.staff?.length,
   letter: (s) => s.visited.includes('fernhollow') || has(s, 'read_river'),
@@ -336,11 +339,35 @@ export function slept(s: GameState) {
   if (DONE.care(s) && anyGrow(s)) mark(s, 'daily');
 }
 
+// ---------- The next big goal ----------
+
+/** The one thing to work towards now, up to joining the Fernhollow co-op (later chapters: none yet). */
+export function nextGoal(s: GameState): string | undefined {
+  if (!harvested(s) && !s.visited.includes('saltmere')) return undefined;
+  const say = (key: string, vars: Record<string, string | number> = {}) =>
+    GUIDE_TEXT.goals[key].replace(/\{(\w+)\}/g, (_m, k: string) => String(vars[k]));
+  const salt = s.towns?.saltmere, fern = s.towns?.fernhollow;
+  if (fern?.member) return undefined;
+  if (s.visited.includes('fernhollow')) return say('member', { price: T.FERN.membership.price });
+  if (fern?.letter) return say('river');
+  if (!s.visited.includes('saltmere')) {
+    if (roadOpen(s, 'coast')) return say('coast');
+    const { xp, to } = townProgress(s, 'port_bellows');
+    return say('bridge', { left: Math.max(0, (to ?? xp) - xp) });
+  }
+  if (!salt?.permit) return salt?.trial ? say('permit', { price: T.SALT.permit.price }) : say('tess');
+  const need = T.FERN.letter.selfIds, have = T.selfIdCount(s);
+  if (have >= need) return say('letter');
+  if (own(s, 'field_guide')) return say('names', { need, have });
+  return say('guide', { need, price: ECON.shop.find((i) => i.id === 'field_guide')!.price });
+}
+
 // ---------- Words with real numbers in them ----------
 
 /** Fills {placeholders} from the game's data. Returns null if one can't be filled (the card is then left out). */
 function fill(text: string, s: GameState, id: string): string | null {
   const vars: Record<string, () => string | undefined> = {
+    next_goal: () => nextGoal(s) ?? 'Happy growing!',
     market: () => hoursText('market'),
     store: () => hoursText('store'),
     bag_cost: () => `$${bagCost(s)}`,
@@ -440,7 +467,7 @@ function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | nu
   const town = unvisitedTown(s, point);
   if (text && town) text += ' ' + GUIDE_TEXT.walkThereNote.replace('{place}', town);
   // Every card has a Got it button that dismisses it (Andrew, 20 Dec); the Journey tab still keeps it
-  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point, walk: isPlace(point) && !town } : null;
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point, walk: isPlace(point) && !town, toward: town } : null;
 }
 
 const dueHere = (e: GuideEntry, s: GameState, place: GuidePlace | 'any') =>
@@ -557,7 +584,7 @@ export function journey(s: GameState): { next: string | null; rows: JourneyRow[]
     const tip = e ? toTip(e, s, 'any') : null;
     return { id: l.id, day: l.day, name: e?.name ?? l.id, text: tip?.text ?? null, welcome: false };
   });
-  return { next: next?.text ?? null, rows };
+  return { next: next?.text ?? nextGoal(s) ?? null, rows };
 }
 
 // ---------- Old saves ----------

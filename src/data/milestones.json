@@ -9,6 +9,18 @@
   "walkThereNote": "Walk down the road to {place} to find it.",
   "welcomeButtons": { "back": "Back", "next": "Next", "done": "Done", "pageOf": "{n} of {total}", "readAgain": "Read again" },
   "caughtUp": "You're all caught up! Tend your kits, sell at the market, and explore.",
+  "goals": {
+    "_readme": "The next big goal, for the first chapters. {next_goal} in a card, and the Mycopedia's Journey tab, show the first one that still applies (rules in src/game/guide.ts, nextGoal). {left}, {need}, {have}, {price} are filled in.",
+    "bridge": "Next big goal: grow Port Bellows to town level 2 by selling and filling orders there (${left} to go). The town then fixes the bridge to Saltmere.",
+    "coast": "Next: walk the Coast Road east from Port Bellows to Saltmere.",
+    "tess": "Next: a stall in Saltmere. Ask Tess at her café, north-east of the town sign.",
+    "permit": "Next: buy your stall permit at the Saltmere harbour market (${price}).",
+    "guide": "Next: Fernhollow, up the River Road. Wren writes you a letter for it once you can name {need} wild mushrooms yourself, so get the field guide at the general store (${price}).",
+    "names": "Next: name {need} wild mushrooms yourself with your field guide ({have} so far), and Wren will write you a letter for Fernhollow. She has to check a kind twice before you can name it.",
+    "letter": "Next: visit Wren in Port Bellows for your letter to Fernhollow.",
+    "river": "Next: take Wren's letter up the River Road to Fernhollow.",
+    "member": "Next: join the river co-op in Fernhollow (${price})."
+  },
   "steps": [
     {
       "id": "open_kit",
@@ -68,8 +80,8 @@
       "id": "finale",
       "name": "The basics",
       "tip": true,
-      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. Happy growing!",
-      "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. Happy growing!",
+      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}",
+      "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. {next_goal}",
       "gotIt": true
     }
   ],
@@ -239,9 +251,10 @@
     },
     {
       "id": "tess_asks",
-      "name": "Tess's trial order",
-      "text": "Tess wants {grams} g of grade {grade} mushrooms you grew. Bring them to her café (open {cafe}).",
-      "point": "salt-cafe"
+      "name": "Find Tess's café",
+      "text": "Want a stall here? Tess can vouch for you. Her café is north-east of the town sign (open {cafe}), so go and ask her how.",
+      "point": "salt-cafe",
+      "gotIt": true
     },
     {
       "id": "tess_done",
@@ -252,7 +265,7 @@
     {
       "id": "permit",
       "name": "Saltmere stall permit",
-      "text": "You can sell in Saltmere now. Two markets means twice the full-price demand.",
+      "text": "You can sell in Saltmere now. Two markets means twice the full-price demand. {next_goal}",
       "gotIt": true
     },
     {
