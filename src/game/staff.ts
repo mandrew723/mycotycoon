@@ -2,6 +2,7 @@
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
 import { CONTAM, harvest, log, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
+import { contractsDone, lodgeSupplier } from './towns';
 import type { GameState, Grade } from './types';
 
 export type Role = 'picker' | 'keeper' | 'grower' | 'driver';
@@ -10,6 +11,7 @@ interface StaffConfig {
   unlockedBy: string[]; // owning any one of these (a grow building in a second town) unlocks staff
   mistake: { start: number; perDay: number; floor: number };
   perExtraRoom: number; // extra dollars a day for each rack or room beyond the first that a person looks after
+  growerLimit: { firstContract: number; full: string }; // growers come in steps (Q-86)
   portobelloExtra: number; // extra dollars a day for each barn picker while pickers are set to wait for portobellos
   roles: Record<Role, { name: string; does: string }>;
   places: Record<string, { name: string; short: string; rooms: string[]; needs?: string }>;
@@ -20,6 +22,20 @@ export const STAFF = staffData as unknown as StaffConfig;
 
 export function unlocked(s: GameState): boolean {
   return STAFF.unlockedBy.some((id) => s.owned.includes(id));
+}
+
+/**
+ * How many growers you may have (Andrew, 26 Dec, Q-86): one after your first Gus contract, then one for every place
+ * once Bea takes you on as a supplier (or you've picked a made-up mushroom).
+ */
+export function growerLimit(s: GameState): number {
+  if (lodgeSupplier(s) || s.stats?.firstFantasticalHarvest !== undefined) return Infinity;
+  return contractsDone(s) >= 1 ? STAFF.growerLimit.firstContract : 0;
+}
+
+/** True when you have growers, but can't hire another yet. */
+export function growersFull(s: GameState): boolean {
+  return hired(s).filter((h) => person(h.id)?.role === 'grower').length >= growerLimit(s);
 }
 
 export function person(id: string): Person | undefined {
@@ -96,6 +112,7 @@ export function hire(s: GameState, id: string, place: string): string {
     log(s, msg);
     return msg;
   }
+  if (p.role === 'grower' && growersFull(s)) return STAFF.growerLimit.full;
   s.staff.push({ id, place, daysWorked: 0 });
   const msg = `You hire ${p.name} as a ${STAFF.roles[p.role].name.toLowerCase()} at ${where}, for $${wageFor(s, { id, place })} a day (more as you build more racks and rooms there). They start tomorrow morning. ${STAFF.roles[p.role].does}`;
   log(s, msg);

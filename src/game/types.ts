@@ -128,7 +128,7 @@ export interface ShopItem {
   requires?: string; // id of an item you must own before you can buy this one
   hideUntilRequired?: boolean; // stays off the shelf until then, instead of showing as locked (crops from the lab)
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
-  afterGrowers?: boolean; // only shops it once you can hire growers
+  afterGrowers?: boolean; // only shops it once your first made-up mushroom is picked
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
   addOnFor?: string; // set by the game on those add-ons: the space (room id) it fits the gear to
   // Gear that does a care job by itself: keeps the meter this far above the species' good line.
@@ -219,7 +219,7 @@ export interface GameState {
   demand?: Record<string, { day: number; left: Record<string, number> }>; // grams each market still buys at full price, as of 'day'
   surge?: { day: number; market: 'port_bellows' | 'saltmere' | 'fernhollow' | 'hollisbend' | 'cinderridge'; speciesId: string; factor: number }; // today's demand spike, if any
   catchUpSeen?: Record<string, number>; // each town's catch-up price at the last morning report, so a change is announced once
-  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean; menu?: MenuState } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
+  towns?: { saltmere?: { trial?: boolean; permit?: boolean; weeklyDue?: number; weeklyDone?: number }; fernhollow?: { letter?: boolean; member?: boolean; standing?: number }; hollisbend?: { booked?: number; certified?: boolean; contract?: GrocerContract; contractOffer?: ContractOffer; contractOffered?: boolean; contractStreak?: number; contractsDone?: number; audit?: Audit }; cinderridge?: { asked?: boolean; supplier?: boolean; audit?: Audit; licence?: Licence; mineLease?: boolean; menu?: MenuState } }; // fernhollow: Wren's letter, co-op membership, standing (co-op rank points, fading daily). weeklyDue: day Tess's chestnut order is due; weeklyDone: how many filled
   // The old cannery (see src/game/cannery.ts). Optional so older saves still load.
   cannery?: { batches: Record<string, { recipeId: string; grade: Grade; readyDay: number; damp?: boolean }> }; // per station id
   pantry?: { recipeId: string; grade: Grade; count: number }[]; // finished products waiting to be sold
@@ -417,6 +417,12 @@ export interface TruffleState {
 }
 
 /** Gus's weekly contract at the Hollis Bend grocer: so many crates of one mushroom by Saturday. */
+/** What Gus offers before you've picked: any one of these mushrooms, by the crate. */
+export interface ContractOffer {
+  speciesIds: string[];
+  crates: number;
+}
+
 export interface GrocerContract {
   speciesId: string;
   crates: number;

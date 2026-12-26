@@ -317,7 +317,7 @@
     {
       "id": "certified",
       "name": "Certified",
-      "text": "Certified! Gus at the grocer will buy from you, and the Pruitts will sell you the barn.",
+      "text": "Certified! Gus has a contract for you at the grocer: pick a mushroom you already grow, and deliver it on time for full price. The Pruitts will sell you the barn now, too.",
       "point": "hollis-grocer",
       "gotIt": true
     },
@@ -331,7 +331,7 @@
     {
       "id": "contract",
       "name": "First grocer contract",
-      "text": "Gus wants {crates} crates of {species} by {due}. Contracts pay full price, and more for each one in a row.",
+      "text": "Gus's contracts pay full price, and more for each one in a row.",
       "point": "mycopedia",
       "gotIt": true
     },
@@ -359,7 +359,7 @@
     {
       "id": "lodge_supplier",
       "name": "Bea's supplier",
-      "text": "You're Bea's supplier! The lodge pays luxury prices for small amounts. Her next ask is grade A truffles, which grow under the trees below town. Keep mold away: her auditor visits every {audit_days} days.",
+      "text": "You're Bea's supplier! The lodge pays luxury prices for small amounts. You can also hire a grower for every place now. Bea's next ask is grade A truffles, which grow under the trees below town. Keep mold away: her auditor visits every {audit_days} days.",
       "point": "ridge-lodge",
       "gotIt": true
     },
@@ -474,7 +474,8 @@
       "gotIt": true
     },
     {"id": "ready_to_sail", "name": "Ready to sail", "text": "The farm can manage without you. {boat_line}", "point": "boat"},
-    {"id": "growers_open", "name": "Growers", "text": "Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones.", "point": "jobs"},
+    {"id": "growers_open", "name": "Growers", "text": "You've earned some help. Hire a grower at the job board for any one place. They clear old packs and start new ones, so choose the place you're most tired of replanting.", "point": "jobs"},
+    {"id": "growers_all", "name": "A grower everywhere", "text": "Your farm is big enough to run itself. Hire a grower for every place at the job board, and the shops will start to notice.", "point": "jobs"},
     {"id": "standing_order", "name": "Standing orders", "text": "Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run.", "point": "grower_place"},
     {"id": "driver_open", "name": "Shop shelves", "text": "Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns.", "point": "next_shop"},
     {"id": "driver_hire", "name": "A driver", "text": "The shops want your mushrooms every day. Hire a driver at the job board.", "point": "jobs"},

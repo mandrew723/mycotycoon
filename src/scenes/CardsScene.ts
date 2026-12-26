@@ -300,8 +300,8 @@ export class CardsScene extends Phaser.Scene {
 
   /** The Goals page: one row per track with its next target, a progress bar, its ribbon and a Collect button. */
   private drawGoals() {
-    // "Sail to the island": one checklist, from your first grower on (Q-81)
-    const sail = Land.growersOpen(this.s) && (Land.hasGrower(this.s) || !!this.s.land);
+    // "Sail to the island": one checklist, from your first made-up mushroom on (Q-81)
+    const sail = Land.farmOpen(this.s) && (Land.hasGrower(this.s) || !!this.s.land);
     if (sail && this.sailing) return this.drawSail();
     if (sail) {
       const done = Land.sailChecklist(this.s).filter((l) => l.done).length;

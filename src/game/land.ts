@@ -5,7 +5,7 @@ import staffData from '../data/staff.json';
 import { bookDeepClean, deepCleanOffer } from './deepClean';
 import { lotValue, splitForOrder } from './economy';
 import { ECON, ROOMS, addCompost, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
-import { STAFF, hired, person, places, shift, wageFor, pickPortobellos } from './staff';
+import { STAFF, growerLimit, hired, person, places, shift, wageFor, pickPortobellos } from './staff';
 import { buyerBanText, demandLeft, kg, lodgeSupplier, onlyBeaBuys, priceAtMarket, type MarketId } from './towns';
 import type { BasketLot, GameState, LandState } from './types';
 
@@ -15,16 +15,18 @@ export function land(s: GameState): LandState {
   return (s.land ??= { orders: {}, stocked: [], keep: [], days: 0, profits: [], missing: [] });
 }
 
-/** Growers can be hired once you've picked your first made-up mushroom in the deep chamber. */
-export const growersOpen = (s: GameState): boolean => s.stats?.firstFantasticalHarvest !== undefined;
+/** Can you hire a grower yet? (One after your first Gus contract, more later: see growerLimit in staff.ts.) */
+export const growersOpen = (s: GameState): boolean => growerLimit(s) > 0;
+/** The driver, the manager, and the farm that runs itself come after your first made-up mushroom from the deep chamber. */
+export const farmOpen = (s: GameState): boolean => s.stats?.firstFantasticalHarvest !== undefined;
 
 export const growerAt = (s: GameState, place: string) => hired(s).find((h) => h.place === place && person(h.id)?.role === 'grower');
 export const hasGrower = (s: GameState): boolean => hired(s).some((h) => person(h.id)?.role === 'grower');
 export const growerEverywhere = (s: GameState): boolean => places(s).every((p) => !!growerAt(s, p.id));
 
-/** Latches the moment every place has a grower: from then on the shops are watching. */
+/** Latches the moment every place has a grower (after your first made-up mushroom): from then on the shops are watching. */
 export function refreshLand(s: GameState) {
-  if (growersOpen(s) && !s.land?.driverOpen && growerEverywhere(s)) land(s).driverOpen = true;
+  if (farmOpen(s) && !s.land?.driverOpen && growerEverywhere(s)) land(s).driverOpen = true;
 }
 
 /** Which place (your land, the net loft...) a rack is in. */

@@ -211,7 +211,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   failed: inspectionFailed,
   certified,
   barn: (s) => own(s, 'barn_buy'),
-  contract: (s) => !!T.contract(s),
+  contract: () => false, // retired (26 Dec, Q-86): the 'certified' card now says it, since Gus's first offer comes the same morning
   // Cinder Ridge (21 Dec): the mountain road, Bea's tasting and the audits
   ridge_hint: (s) => T.contractsDone(s) >= 1 && !roadOpen(s, 'ridge'),
   ridge_open: (s) => !!s.roadsOpened?.includes('ridge'),
@@ -244,8 +244,9 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   cave_puzzle: (s) => !!puzzleWaiting(s) && !s.cave?.solved.length,
   cave_first: (s) => !!grownFirst(s),
   island_seen: (s) => !!s.islandSighted,
-  // The farm that runs itself (Q-81): each card waits for the one before it
-  growers_open: (s) => L.growersOpen(s) && has(s, 'cave_first'),
+  // Growers and the farm that runs itself (Q-81, Q-86): each card waits for the one before it
+  growers_open: (s) => L.growersOpen(s) && (has(s, 'ridge_hint') || roadOpen(s, 'ridge')),
+  growers_all: (s) => L.farmOpen(s) && has(s, 'cave_first') && !s.island && !L.growerEverywhere(s),
   standing_order: (s) => L.growersOpen(s) && L.hasGrower(s),
   driver_open: (s) => !!s.land?.driverOpen && !L.stockedEnough(s),
   driver_hire: (s) => !!s.land?.driverOpen && L.stockedEnough(s),
@@ -295,7 +296,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   valley_open: (s) => s.visited.includes('hollisbend') || has(s, 'read_valley'),
   booked: (s) => certified(s) || inspectionFailed(s),
   failed: (s) => certified(s) || !inspectionFailed(s),
-  certified: (s) => own(s, 'barn_buy') || !!T.contract(s),
+  certified: (s) => !!T.contract(s) || T.contractsDone(s) > 0,
   ridge_hint: (s) => roadOpen(s, 'ridge') || s.visited.includes('cinderridge'),
   ridge_open: (s) => s.visited.includes('cinderridge') || has(s, 'read_ridge'),
   lodge_ask: T.lodgeSupplier,
@@ -322,6 +323,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   cave_puzzle: (s) => !!s.cave?.solved.length,
   cave_first: (s) => !!s.islandSighted,
   growers_open: L.hasGrower,
+  growers_all: L.growerEverywhere,
   standing_order: (s) => Object.keys(s.land?.orders ?? {}).length > 0,
   driver_open: (s) => !!s.land?.driver || L.stockedEnough(s),
   driver_hire: (s) => !!s.land?.driver,
@@ -362,7 +364,6 @@ function fill(text: string, s: GameState, id: string): string | null {
     letter_ids: () => String(T.FERN.letter.selfIds),
     certificate: () => `$${T.HOLLIS.certificate.price}`,
     crate: () => `${T.HOLLIS.grocer.crateGrams / 1000} kg`,
-    due: () => T.HOLLIS.contract.dueWeekday,
     lodge: () => hoursOf(T.RIDGE.lodge),
     post: () => hoursOf(T.RIDGE.tradingPost),
     valley_towns: () => levelTowns('valley'),
@@ -392,7 +393,6 @@ function fill(text: string, s: GameState, id: string): string | null {
     grade: () => (id === 'tess_asks' ? T.SALT.cafe.trial.minGrade : id === 'first_order' ? activeOrder(s)?.cfg.minGrade : undefined),
     species: () => {
       if (id === 'first_order') { const c = activeOrder(s)?.cfg; return c ? species(c.speciesId).name.toLowerCase() : undefined; }
-      if (id === 'contract') { const k = T.contract(s); return k ? species(k.speciesId).name.toLowerCase() : undefined; }
       return undefined;
     },
     day: () => {
@@ -406,7 +406,6 @@ function fill(text: string, s: GameState, id: string): string | null {
     self_days: () => String(L.LAND.days),
     boat_line: () => (s.land?.boat ? 'Your boat is ready on the dock.' : 'Repair the old boat on the dock.'),
     coast_note: () => (roadOpen(s, 'coast') ? 'The bridge is fixed, so the road is open.' : 'Its bridge is out until Port Bellows reaches town level 2, and every sale in town helps.'),
-    crates: () => { const k = T.contract(s); return id === 'contract' && k ? String(k.crates) : undefined; },
   };
   let ok = true;
   const out = text.replace(/\{(\w+)\}/g, (_m, k: string) => {
