@@ -179,6 +179,11 @@ export class IslandScene extends Phaser.Scene {
     if (!this.isle.seen.includes('arrive')) {
       this.isle.seen.push('arrive');
       this.begin(() => this.afterNote(I.W('arriveTitle'), I.W('arrive'), () => this.teach(() => this.go())));
+    } else if (this.isle.home?.length && I.FINDS.length > (this.isle.finds?.length ?? 0) && !this.isle.seen.includes(this.backWith())) {
+      // Back with the mushroom the next knot was waiting for
+      this.isle.seen.push(this.backWith(), `brought${this.s.day}`);
+      const name = I.STARTERS[this.isle.home[this.isle.home.length - 1] as I.StarterId].name.toLowerCase();
+      this.begin(() => this.afterNote(I.W('backTitle', { name }), I.W('back', { name, n: I.ISLE.bringOver }), () => this.teach(() => this.go())));
     } else if (I.lessonDue(this.isle)) this.begin(() => this.teach(() => this.go()));
     else if (this.isle.home?.length && this.isle.broughtDay === this.s.day && !this.isle.seen.includes(`brought${this.s.day}`)) {
       this.isle.seen = [...this.isle.seen.filter((x) => !x.startsWith('brought')), `brought${this.s.day}`];
@@ -416,6 +421,8 @@ export class IslandScene extends Phaser.Scene {
     }
   }
 
+  private backWith() { return `back_${this.isle.home?.[this.isle.home.length - 1]}`; }
+
   /** One line that always says what to do next. */
   private nextHint(): string {
     const isle = this.isle;
@@ -438,7 +445,15 @@ export class IslandScene extends Phaser.Scene {
     if (I.packed(isle)) return I.W('hintHome', { list: I.packed(isle) });
     if (isle.day % 2 === 0 && I.hushTonight(isle).length) return I.W('hintHush');
     const k = I.nextKnot(isle)!;
+    const first = I.homeFirst(isle), knot = `${k.name[0].toUpperCase()}${k.name.slice(1)}`;
+    if (first) {
+      const name = I.findConfig(first).name.toLowerCase(), n = I.touching(isle, k);
+      if (first.home) return I.W('hintFarm', { name });
+      if (n >= k.sides) return I.W('hintAheadDone', { name, knot });
+      return I.W('hintAhead', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n, sides: k.sides });
+    }
     if (isle.woken.length === I.KNOTS.length - 1 && I.findsLeft(isle) && I.touching(isle, k) >= k.sides) return I.W('hintLast');
+    if (I.touching(isle, k) >= k.sides) return I.W('hintReady', { knot });
     const plant = isle.effort === I.ISLE.effort.perDay && I.kinds(isle).some((id) => I.count(isle, id) && I.plantSpots(isle, id).length);
     return I.W(plant ? 'hintPlant' : 'hintKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides });
   }
@@ -463,9 +478,11 @@ export class IslandScene extends Phaser.Scene {
     if (to) this.pointer.setScrollFactor(0).setPosition(to[0], to[1] - 30 - 5 * Math.sin(this.time.now / 180));
   }
 
-  /** While the next sleeping knot is off screen, a small sign at the edge says which way it is. */
+  /** While the next sleeping knot is off screen, a small sign at the edge says which way it is (or your boat, when it's time to go home). */
   private pointToKnot() {
-    const k = this.stopped() || !I.taught(this.isle, 'goal') ? undefined : I.nextKnot(this.isle);
+    const first = I.homeFirst(this.isle), goHome = !!first?.picked;
+    const k = this.stopped() || !I.taught(this.isle, 'goal') ? undefined
+      : goHome ? { at: I.ISLE.boat, name: I.W('boatSign') } : I.nextKnot(this.isle);
     const cam = this.cameras.main;
     const x = k ? (k.at[0] + 1) * TS - cam.scrollX : 0, y = k ? (k.at[1] + 1) * TS - cam.scrollY : 0;
     const off = !!k && (x < 10 || x > 950 || y < 60 || y > 540 - BAR_H - 10);
@@ -480,12 +497,13 @@ export class IslandScene extends Phaser.Scene {
 
   /** What the island is for, and how far along you are. */
   private showGoal() {
-    const isle = this.isle, finds = isle.finds ?? [], k = I.nextKnot(isle);
+    const isle = this.isle, finds = isle.finds ?? [], k = I.nextKnot(isle), first = I.homeFirst(isle);
     const got = finds.filter((f) => f.picked).length, home = finds.filter((f) => f.home).length, all = I.FINDS.length;
     const tick = (done: boolean) => (done ? '✔' : '☐');
     this.note(I.W('goalTitle'), I.W('goalBody', {
       a: tick(!k), b: tick(got === all), c: tick(home === all), n: isle.woken.length, of: I.KNOTS.length, m: got, h: home, ofm: all,
-      next: k ? I.W('goalKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides }) : I.W('hintDone'),
+      next: first ? I.W(first.home ? 'goalFarm' : first.picked ? 'goalHome' : 'goalRaise', { name: I.findConfig(first).name.toLowerCase() })
+        : k ? I.W('goalKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides }) : I.W('hintDone'),
     }));
   }
 
@@ -897,7 +915,7 @@ export class IslandScene extends Phaser.Scene {
   private pickHere() {
     const find = I.lift(this.isle, I.at(this.px, this.py));
     if (find) {
-      this.note(I.W('liftTitle', { name: find.name }), I.W(`lift_${find.id}` as 'lift_pink_oyster'));
+      this.note(I.W('liftTitle', { name: find.name }), I.homeFirst(this.isle) ? I.W('liftHome', { name: find.name.toLowerCase() }) : I.W(`lift_${find.id}` as 'lift_pink_oyster'));
       saveGame(this.s);
       this.refresh();
     }
@@ -979,8 +997,10 @@ export class IslandScene extends Phaser.Scene {
     else if (p.id === 'boat') this.openBoat();
     else {
       const k = I.KNOTS.find((q) => q.id === p.id)!;
+      const first = I.homeFirst(this.isle), n = I.touching(this.isle, k);
       if (this.isle.woken.includes(k.id)) this.note(k.title, k.page);
-      else this.say(I.W(I.findsLeft(this.isle) && this.isle.woken.length === I.KNOTS.length - 1 ? 'knotLast' : 'knotAsleep', { sides: k.sides, n: I.touching(this.isle, k) }));
+      else if (first) this.say(I.W('knotWaits', { name: I.findConfig(first).name.toLowerCase() }) + (n < k.sides ? ` ${I.W('knotWaitsToo', { sides: k.sides, n })}` : ''));
+      else this.say(I.W(I.findsLeft(this.isle) && this.isle.woken.length === I.KNOTS.length - 1 ? 'knotLast' : 'knotAsleep', { sides: k.sides, n }));
     }
   }
 
