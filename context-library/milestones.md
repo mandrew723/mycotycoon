@@ -196,6 +196,50 @@ The page lists below are the pages after the greeting, in the host's voice; word
 
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
+### 2i. Hush Island notes 🟡 (test start only, v0.58.0; words in `src/data/island.json`)
+The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). No mainland card points here yet: one for the boat comes with land automation (Q-81).
+
+| Note | Shows when |
+|---|---|
+| Hush Island | The first landing, once |
+| What you're here to do | Right after landing: the view glides to the nearest knot first |
+| Each mushroom eats its own ground | Morning of day 2. The other two starters appear |
+| The Hush | Morning of day 3. The Hush starts, and its count and the weather appear |
+| Your own two hands | Morning of day 4, or as soon as you have a new mushroom to settle. The Work button appears |
+| Your goal | You tap Knots in the top bar |
+| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. Says to row it home to Wren |
+| Your uncle's journal | You tap his camp: every page found so far, in order |
+| A knot wakes, with its journal page | The morning a knot wakes, once each |
+| A new mushroom | Right after the first and the second knot wake. Says where to settle it and that it only grows when looked after |
+| The shore is awake | All three knots awake. Nights taken and your badge |
+| Your boat | You use the boat, here or at the Port Bellows dock (it appears there after your first landing). Shows your pay, what's in your pack, and the next supply load |
+| Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
+
+The hint line shows the first of these that is true: the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, and how far the nearest knot is from waking.
+
+### 2j. The mushroom lab 🟡 (v0.63.0)
+| Card | Shows when | Closes when | Points to |
+|---|---|---|---|
+| `lab_open` | You bring a new mushroom home from the island | The study has started | The lab |
+| `lab_learn` | The morning the study is finished (the morning report says so, too) | You buy the growing notes | The lab |
+| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says pink starters now go to the island with you | You pay to find buyers | The lab |
+
+Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
+
+**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters.
+
+### 2k. Saltmere comes back to life 🟡 (v0.65.0)
+| Card | Shows when | Closes when | Points to |
+|---|---|---|---|
+| `harbour_plan` | You've delivered Tess's first pink plate | You read the harbour plan | The harbour board |
+| `harbour_lights` | The morning the lights are finished | The terrace is finished | Saltmere market |
+| `pink_night` | The morning the terrace is finished. Says when, where the wishes are, and what to bring | You host a Pink Night | The terrace |
+| `harbour_ferry` | The morning the lighthouse is lit. Also introduces the festival | A festival has its money and its pinks | The harbour board |
+
+The morning report says when a job is done, the day before Pink Night, on the day, if you missed it, and when a festival starts and ends.
+
+**Path:** Tess's first plate → `harbour_plan` → pay and bring pinks → sleep → `harbour_lights` → the same → `pink_night` → three Saturdays → pay and bring pinks → `harbour_ferry` → festivals.
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -285,3 +329,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
 - **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.
+- **25 Dec (v0.65.0, Q-84):** Saltmere comes back to life: `harbour_plan`, `harbour_lights`, `pink_night`, and `harbour_ferry` (2k).

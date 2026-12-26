@@ -18,6 +18,7 @@ import { noOrdersText, orderRows } from '../game/ordersBoard';
 import { auditNotices } from '../game/towns';
 import type { GameState } from '../game/types';
 import { showPopup } from './PopupScene';
+import * as Harbour from '../game/harbour';
 import { drawBadge, drawRibbon } from '../ui/goalArt';
 import { MOLD, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
 import menu from '../data/kitsMenu.json';
@@ -142,7 +143,7 @@ export class CardsScene extends Phaser.Scene {
   /** Tabs to flip between the Mycopedia's pages (the Catalog tab was folded into the Field guide, Andrew 20 Dec). */
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
-    const open = orderRows(this.s).length + (Sig.menuOrder(this.s) ? 1 : 0);
+    const open = orderRows(this.s).length + (Sig.menuOrder(this.s) ? 1 : 0) + (Harbour.bookings(this.s) ? 1 : 0);
     const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
     if (Fa.chamberOpen(this.s)) list.splice(1, 0, ['caveair', 'Cave air']);
     // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
@@ -338,6 +339,15 @@ export class CardsScene extends Phaser.Scene {
     this.add.text(x + 18, y + 90, "Hand it in at the lodge, under Bea's menu.", { fontFamily: SANS, fontSize: '12px', color: INK_SOFT });
   }
 
+  /** Pink Night on Tess's terrace: when it is, and a button that lists what the guests are hoping for. */
+  private pinkNightCard(x: number, y: number, w: number) {
+    const n = Harbour.HARBOUR.night, b = Harbour.bookings(this.s)!;
+    this.add.text(x + 18, y + 14, `${n.name} · Saltmere`, { fontFamily: SERIF, fontSize: '19px', color: INK });
+    this.add.text(x + w - 18, y + 16, `Pays up to $${n.love * b.guests.length + n.fullHouse}`, { fontFamily: SERIF, fontSize: '17px', color: '#6a3f1f' }).setOrigin(1, 0);
+    this.add.text(x + 18, y + 46, Harbour.terraceLine(this.s), { fontFamily: SANS, fontSize: '15px', color: INK, wordWrap: { width: w - 250 }, lineSpacing: 3 });
+    new Button(this, x + w - 208, y + 52, 190, 50, 'Read the wishes', () => showPopup(this, n.name, b.guests.map((g) => `${g.who}\n"${g.says}"`).join('\n\n'), 17), C.button, C.buttonEdge);
+  }
+
   /** The badge collection. */
   private drawBadges() {
     const cards = Goals.badgeCards(this.s);
@@ -361,7 +371,8 @@ export class CardsScene extends Phaser.Scene {
     const rows = orderRows(this.s);
     // Bea's tasting menu is a mix of three things, so it has a card of its own
     const bea = Sig.menuOrder(this.s);
-    const count = rows.length + (bea ? 1 : 0);
+    const night = Harbour.bookings(this.s); // Pink Night: guests with wishes, not an order for one mushroom
+    const count = rows.length + (bea ? 1 : 0) + (night ? 1 : 0);
     this.heading('Orders', count ? `${count} order${count === 1 ? '' : 's'} waiting. Mushrooms kept back for orders are never sold by accident.` : 'No orders right now.');
     if (!count) {
       this.add.text(480, 250, noOrdersText(this.s), { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), align: 'center', wordWrap: { width: 700 }, lineSpacing: 6 }).setOrigin(0.5);
@@ -369,11 +380,12 @@ export class CardsScene extends Phaser.Scene {
       return;
     }
     const W = 864, H = 120;
-    const shown = this.paged([...rows, ...(bea ? [null] : [])]);
+    const shown = this.paged([...rows, ...(bea ? ['bea' as const] : []), ...(night ? ['night' as const] : [])]);
     shown.forEach((r, i) => {
       const x = 48, y = 92 + i * (H + 2);
       framePanel(this, x, y, W, H, UI.paperPanel);
-      if (!r) return this.menuOrderCard(x, y, W);
+      if (r === 'bea') return this.menuOrderCard(x, y, W);
+      if (r === 'night') return this.pinkNightCard(x, y, W);
       this.add.text(x + 18, y + 14, `${r.from} · ${r.town}`, { fontFamily: SERIF, fontSize: '19px', color: INK });
       this.add.text(x + W - 18, y + 16, `Pays ${r.payText}`, { fontFamily: SERIF, fontSize: '17px', color: '#6a3f1f' }).setOrigin(1, 0);
       const urgent = r.daysLeft <= 1;

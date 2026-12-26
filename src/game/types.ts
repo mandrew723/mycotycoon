@@ -125,6 +125,7 @@ export interface ShopItem {
   addsSpots?: number; // shelf spots a 'slot' item adds
   alsoRooms?: string[]; // a 'slot' item that opens more than one rack adds 'addsSpots' to each of these too (the mine gallery)
   requires?: string; // id of an item you must own before you can buy this one
+  hideUntilRequired?: boolean; // stays off the shelf until then, instead of showing as locked (crops from the lab)
   alsoRequires?: string[]; // more items you must own first (climate systems need the shed fixed up, 20 Dec)
   perExtraRoom?: number; // automation covers only its own space; each other space in 'rooms' is an add-on at this price (20 Dec)
   addOnFor?: string; // set by the game on those add-ons: the space (room id) it fits the gear to
@@ -241,9 +242,79 @@ export interface GameState {
   cave?: CaveState; // clues, puzzles, and what grows in the deep chamber (src/game/fantastic.ts)
   islandSighted?: number; // the day all five made-up mushrooms had been grown, and the island appeared
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
+  harbour?: HarbourState; // Saltmere coming back to life (src/game/harbour.ts)
+  lab?: Record<string, LabProject>; // the mushroom lab's projects, by species (src/game/lab.ts)
+  island?: IslandState; // Hush Island, once you've rowed out there (src/game/island.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
   deepChamberOpen?: boolean; // Bea's signature menu broke through to the deep chamber (src/game/signature.ts)
   log: LogEntry[]; // newest first
+}
+
+/** Tess's harbour plan: the jobs you pay for, Pink Night, and the harbour festivals. */
+export interface HarbourState {
+  jobs: Partial<Record<string, { paid?: boolean; given?: number; doneDay?: number }>>; // given = grams of pinks so far; doneDay = the morning it's finished
+  nights: number; // Pink Nights hosted
+  full: number; // nights when every table loved it
+  lastNight?: number; // the day of the last one you hosted
+  book?: { day: number; guests: number[] }; // who has booked (places in the 'wishes' list in harbour.json)
+  festivals: number; // festivals paid for
+  festival?: { from: number; until: number }; // the latest one
+  festivalNights?: number; // Pink Nights hosted when it was paid for
+}
+
+/** One of Wren's projects: a new mushroom from the island on its way to being a crop. */
+export interface LabProject {
+  readyDay?: number; // the morning the study is (or was) finished
+  buyers?: boolean; // you've paid to launch it: Saltmere and the co-op buy it
+  plateDue?: number; // the day Tess's next plate is due
+  plateFrom?: number; // the first day she takes it (one plate a week, however much you grow)
+  plates?: number; // plates delivered
+  fresh?: number; // grams sold on the day they were picked
+}
+
+/** A mushroom growing in the island's ground. Squares are numbered along the rows of the map in island.json. */
+export interface IslandPatch {
+  id: string; // which starter
+  squares: number[]; // ground its threads hold, the planted square first
+  far: number[]; // how far each of those is from the planted square
+  eaten?: number; // squares it ate that the Hush has since taken
+}
+
+/** A new mushroom being raised on the island, to carry home to the lab. */
+export interface IslandFind {
+  id: string;
+  stage: number; // stages of care done
+  need: number; // stages it takes where it was settled
+  at?: number; // the square it's settled on (none: you're carrying it)
+  fed?: boolean; // it got what it asked for today
+  picked?: boolean; // fully grown and in your pack
+  home?: boolean; // carried back to the mainland
+}
+
+export interface IslandState {
+  here: boolean; // you're on the island now (the game opens there)
+  day: number;
+  x: number;
+  y: number;
+  starters: Record<string, number>;
+  live: number[]; // squares of living ground
+  safe: number[]; // living ground the Hush can't touch: what you had when a knot last woke
+  stones: number[]; // squares ringed with stones
+  ground: Record<number, string>; // squares whose ground has changed from the map's
+  effort: number; // work left in you today
+  watered: number[]; // squares of patches given water today
+  wokeDay: number; // the day a knot last woke (the Hush gathers from then)
+  patches: IslandPatch[];
+  fruit: { id: string; at: number; n: number }[]; // mushrooms waiting to be picked, and the starters each gives
+  woken: string[]; // knots awake
+  finds?: IslandFind[]; // new mushrooms, in the order the knots gave them to you
+  seen: string[]; // notes already shown ('arrive', 'camp')
+  away: number; // nights since you last left the mainland
+  crateDay: number; // the last day the supply boat came
+  home?: string[]; // starters you've learned to grow in the lab at home, so you can plant them here too
+  broughtDay?: number; // the mainland day you last rowed those over
+  load?: Record<string, number>; // the mix of starters you asked the supply boat for
+  nightsTaken?: number; // how many nights it took to wake the whole shore
 }
 
 /** Bea's signature menu (stage 3): see src/game/signature.ts. */

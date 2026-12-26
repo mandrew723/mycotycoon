@@ -470,6 +470,69 @@
       "ready": "Bright golden clusters, full-sized: ready to harvest! They spoil fast, so plan to sell them the same day."
     }
   },
+  "pink_oyster": {
+    "name": "Pink oyster",
+    "flavor": "Bright pink, crisp, and a little smoky when it is fried. It came from under the roots of Hush Island, and nobody else grows it.",
+    "kitName": "Pink oyster grow kit",
+    "needs": "Grows in any bag space except the log yard. Fast, and it loves the heat: picked on a day of 75°F or more it's 25% heavier. Sell it the day you pick it: the colour fades overnight, and most of the price goes with it.",
+    "notRooms": [
+      "logyard",
+      "logyard2",
+      "logyard3",
+      "logyard4",
+      "logyard5"
+    ],
+    "colonizeDays": 3,
+    "pinDays": 1,
+    "fruitDays": 2,
+    "restDays": 2,
+    "flushes": 2,
+    "baseYieldGrams": 260,
+    "flushYield": [
+      1,
+      0.6
+    ],
+    "humidity": {
+      "afterOpening": 80,
+      "nightlyDrop": 35,
+      "mistAmount": 10,
+      "goodMin": 70,
+      "tooWet": 100,
+      "hourlyDrop": 3
+    },
+    "freshAir": {
+      "afterOpening": 75,
+      "nightlyDrop": 40,
+      "goodMin": 50,
+      "fanHumidityCost": 4,
+      "fanAmount": 15,
+      "hourlyDrop": 4
+    },
+    "penalties": {
+      "dry": 20,
+      "wet": 10,
+      "stuffy": 15,
+      "qualityFloor": 20,
+      "hoursBeforeDamage": 3,
+      "hoursBeforeWetDamage": 2
+    },
+    "harvest": {
+      "earlyFactor": 0.5,
+      "gettingOldFactor": 0.75,
+      "overripeFactor": 0.5,
+      "gradeA": 85,
+      "gradeB": 65
+    },
+    "warmBonus": {
+      "minTempF": 75,
+      "yieldFactor": 1.25,
+      "text": "The heat made them big and blazing pink: 25% heavier than usual."
+    },
+    "stageText": {
+      "babies": "Tiny pink fans, bright as candy, are pushing out of the bag.",
+      "ready": "Blazing pink and full-sized: ready to harvest! The colour fades overnight, so sell them today."
+    }
+  },
   "enoki": {
     "name": "Enoki",
     "flavor": "Long white stems and tiny caps, crisp and sweet.",

@@ -4,10 +4,13 @@ import forageData from '../data/forage.json';
 import speciesData from '../data/species.json';
 import type { BasketLot, GameState } from './types';
 
-interface MeltConfig { freshHours: number; inkHours: number; lowestPrice: number; overnight?: boolean; goneText?: string; keeps?: boolean } // keeps: goes off over days (truffles), not melting into ink // overnight false: it doesn't all melt at bedtime (golden oysters)
+interface MeltConfig { freshHours: number; inkHours: number; lowestPrice: number; overnight?: boolean; goneText?: string; keeps?: boolean; fades?: number } // keeps: goes off over days (truffles), not melting into ink // overnight false: it doesn't all melt at bedtime (golden oysters)
 const MELT = (forageData as unknown as { melting?: Record<string, MeltConfig> }).melting ?? {};
 const NAMES = new Map((forageData.finds as { id: string; name: string }[]).map((f) => [f.id, f.name]));
 const nameOf = (id: string) => NAMES.get(id) ?? (speciesData as unknown as Record<string, { name?: string }>)[id]?.name ?? id;
+
+/** Mushrooms that only sell well the day they're picked (pink oysters): still today's? */
+export const fresh = (s: GameState, lot: BasketLot) => lot.day === s.day;
 
 export function melts(speciesId: string): MeltConfig | undefined {
   return MELT[speciesId];
@@ -24,6 +27,7 @@ export function meltText(speciesId: string, hours: number): string {
     const days = Math.ceil(hours / 24);
     return days <= 1 ? 'goes off today!' : `keeps ${days} days`;
   }
+  if (MELT[speciesId]?.fades) return 'best the day you pick it';
   return hours < 1 ? 'melting now!' : `melts in ${Math.floor(hours)} h`;
 }
 
@@ -58,7 +62,8 @@ export function meltCheck(s: GameState, overnight = false): string[] {
       return false;
     }
     const slide = hours <= m.freshHours ? 0 : (hours - m.freshHours) / (m.inkHours - m.freshHours);
-    lot.priceFactor = Math.round(Math.max(m.lowestPrice, 1 - (1 - m.lowestPrice) * slide) * 100) / 100;
+    // Pink oysters lose most of their price the first night, all at once
+    lot.priceFactor = m.fades && !fresh(s, lot) ? m.fades : Math.round(Math.max(m.lowestPrice, 1 - (1 - m.lowestPrice) * slide) * 100) / 100;
     return true;
   });
   return [...gone].map(([id, grams]) =>

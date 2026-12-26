@@ -1,5 +1,5 @@
 {
- "_readme": "Wandering townsfolk (Andrew, 18 Dec): one or two people stroll around each town during the day, and you can talk to them. Everything they say and every number about them lives here. 'hours': they're out from 'from' to 'until' (24-hour clock), and who is out is re-picked every 'shuffleHours'. 'perTown': the fewest and most people out in each town at once. 'stepSeconds': they wait this many seconds (a random time between the two) before each move, and 'standStillChance' is how often a move is just standing still. 'spawnRadius': how many tiles from the town's signpost they start. 'people': 'town' is the map area (town = Port Bellows, saltmere, fernhollow, hollisbend), each person's picture is their row in map-folk.png, in the same order as this list (so add new people at the end), 'likes' are the kinds of hint they like to give (they're more likely to pick these), 'story' are their own flavour lines. The first time you talk to someone each day they give a HINT: a line about something coming up, chosen from what is really happening in your game. After that (the same day) they give a STORY line. 'hints' lists each kind, how it is decided, and its lines. Placeholders: {weekday} {mushroom} {town} {who}. The words should never give a number, a game word (humidity, spawn, grade) or say 'you should'. Names are guesses and can be renamed.",
+ "_readme": "Wandering townsfolk (Andrew, 18 Dec): one or two people stroll around each town during the day, and you can talk to them. Everything they say and every number about them lives here. 'hours': they're out from 'from' to 'until' (24-hour clock), and who is out is re-picked every 'shuffleHours'. 'perTown': the fewest and most people out in each town at once. 'stepSeconds': they wait this many seconds (a random time between the two) before each move, and 'standStillChance' is how often a move is just standing still. 'spawnRadius': how many tiles from the town's signpost they start. 'people': 'town' is the map area (town = Port Bellows, saltmere, fernhollow, hollisbend), each person's picture is their row in map-folk.png, in the same order as this list (so add new people at the end), 'likes' are the kinds of hint they like to give (they're more likely to pick these), 'story' are their own flavour lines. The first time you talk to someone each day they give a HINT: a line about something coming up, chosen from what is really happening in your game. After that (the same day) they give a STORY line. 'hints' lists each kind, how it is decided, and its lines. Placeholders: {weekday} {mushroom} {town} {who}. The words should never give a number, a game word (humidity, spawn, grade) or say 'you should'. Names are guesses and can be renamed. SALTMERE'S VISITORS (25 Dec): people with 'needs' only come to Saltmere once that harbour job is done (harbour.json), on top of the people who live there; 'visitors' is the most at once, with the terrace and then with the ferry. The 'salt...' reactions fit how far Saltmere's harbour has come.",
  "hours": {
   "from": 8,
   "until": 19
@@ -271,6 +271,68 @@
     "People come up for the quiet and spend the first day complaining about it. Then they sleep like stones.",
     "Bea's the only chef I know who tastes a thing before she says hello to you. Respect.",
     "You can read the weather on the peaks if you're patient. Today the peaks say: keep your coat."
+   ]
+  },
+  {
+   "id": "pilar",
+   "name": "Pilar",
+   "town": "saltmere",
+   "needs": "terrace",
+   "likes": [
+    "surge"
+   ],
+   "story": [
+    "I came for one lunch. That was on Tuesday.",
+    "The guidebook says there's nothing here. I'm not going to correct it.",
+    "I've sent eleven postcards of the same boat. It's a very good boat.",
+    "Is that smell the sea, or the kitchen? Either way, I'm following it.",
+    "My sister said I'd be bored. I've been too busy sitting down."
+   ]
+  },
+  {
+   "id": "otto",
+   "name": "Otto",
+   "town": "saltmere",
+   "needs": "terrace",
+   "likes": [
+    "foggy"
+   ],
+   "story": [
+    "I photograph chairs. That terrace is the finest work of my career.",
+    "A gull stole my hat. We've reached an understanding.",
+    "In the city, nobody waves. Here I've waved so much my arm aches.",
+    "I asked for the quiet table. They said that's all of them.",
+    "Pink mushrooms! I thought the waiter was joking. I had three plates."
+   ]
+  },
+  {
+   "id": "mina",
+   "name": "Mina",
+   "town": "saltmere",
+   "needs": "lighthouse",
+   "likes": [
+    "rainSoon"
+   ],
+   "story": [
+    "The ferry blew its horn and the whole harbour waved. I nearly cried, and I'm not even from here.",
+    "I saw the light from the water. It felt like being called in for supper.",
+    "The captain says this stop is new. Tess says it's thirty years late.",
+    "I've missed two ferries home. On purpose, both times."
+   ]
+  },
+  {
+   "id": "bastian",
+   "name": "Bastian",
+   "town": "saltmere",
+   "needs": "lighthouse",
+   "likes": [
+    "surge"
+   ],
+   "story": [
+    "I climbed the lighthouse. Then I climbed down and lay on the ground for a while.",
+    "I brought one small bag and I'm leaving with four large jars.",
+    "They tell me this place was asleep. It must have been a lovely dream.",
+    "I write about harbours. This one wrote back."
    ]
   }
  ],
@@ -775,8 +837,57 @@
     "Early bird, are we? Good. Mushrooms like a gardener who shows up on time.",
     "Mornings are the best time to see what changed overnight."
    ]
+  },
+  "saltLights": {
+   "rule": "Saltmere's harbour lights are on, and the terrace isn't built yet.",
+   "lines": [],
+   "byTown": {
+    "saltmere": [
+     "Two boats came back when the lamps went up. Two! I counted them twice.",
+     "I walked home by lamplight last night. I took the long way.",
+     "The market's open after supper now. My wallet has concerns."
+    ],
+    "town": [
+     "You can see Saltmere glowing from the headland now. I thought it was the moon, having a rest."
+    ]
+   }
+  },
+  "saltTerrace": {
+   "rule": "Tess's terrace is open, and the lighthouse is still dark.",
+   "lines": [],
+   "byTown": {
+    "saltmere": [
+     "Strangers! In Saltmere! One of them asked me the way, and I got to point.",
+     "Tess hums now. She says she doesn't. She does.",
+     "I can't get a table on Saturdays. I've never been so happy to be turned away."
+    ],
+    "town": [
+     "My cousin's going to Saltmere for the weekend. On purpose!"
+    ]
+   }
+  },
+  "saltFerry": {
+   "rule": "The lighthouse is lit and the ferry has come back.",
+   "lines": [],
+   "byTown": {
+    "saltmere": [
+     "My gran used to tell me about that light. Now I tell her about it.",
+     "The ferry's horn rattles my windows every morning. Nobody dares complain. We'd miss it.",
+     "I had to learn a new word this week. It was 'parking'."
+    ],
+    "town": [
+     "The ferry goes right past us to Saltmere now. We wave. We're only a little jealous."
+    ],
+    "fernhollow": [
+     "They say you can see the Saltmere light from the top of the mill, if you lean. Bram leans."
+    ]
+   }
   }
  },
  "_readme2": "Reactions (added 20 Dec): lines in 'story' pools that match how your game is going right now. 'lines' = anyone can say it, 'byTown' = only that town's people, 'people' = only that person (voice lines). Reaction lines count 'reactWeight' times over in the story pool, so progress is noticed. The rule for each kind is in src/game/townsfolk.ts (reactionApplies). Never put a number or a game word in a line. CINDER RIDGE (22 Dec: Bea's asks changed, Q-80) (21 Dec, step 1): two new people (Old Hank, Wilda) stroll the mountain town (their pictures are the last two rows of map-folk.png: stand-in colours until art arrives). New hint kinds: 'lodge' (you can reach Cinder Ridge but aren't Bea's supplier yet), 'audit' (an auditor is due within days, or a buyer has stopped buying), 'ridgeLore' (once the road is open: the old mine, the truffles under the trees, pigs on the Pruitt farm; 'byTown' picks the lines for the town you're in, 'lines' for everywhere else) and a new 'nextGate' step (the rockslide: deliver Gus's contracts) that follows the certificate. Words stay free of numbers and game words.",
- "reactWeight": 3
+ "reactWeight": 3,
+ "visitors": [
+  2,
+  4
+ ]
 }

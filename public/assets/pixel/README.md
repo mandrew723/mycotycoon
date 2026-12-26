@@ -62,6 +62,13 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-coop-ranks.png | 96x24 | 4 frames of 24x24: Member, Bronze, Silver, Gold | Co-op standing line at the Fernhollow co-op market (art request #69) |
 | ui-supplies.png | 192x48 | 4 frames of 48x48: straw bundle, straw bag, rich compost, compost heap | Your Kits menu supply cards (art request #65) |
 | ui-pointer.png | 72x24 | 3 frames of 24x24: arrow pointing right, brighter arrow, sparkle ring | The guide's direction arrow (art request #67; acorn and leaves removed by Andrew, 20 Dec) |
+| island-tiles.png | 480x24 | 20 of 24x24, asleep: dry leaves x3, hard ground x3, fallen log, bare tree, rock, sand, sea x2; alive: grass, flowers, long grass, fir, mossy rock, sand, sea x2 | Hush Island's ground (art #116) |
+| island-knots.png | 144x48 | 3 of 48x48: asleep, awake, the mother root | The island's great stumps (art #115) |
+| island-tent.png, island-boat.png | 48x48, 72x36 | one picture each | The uncle's tent, and the rowing boat on the island and at the dock (art #117) |
+| island-bird.png, island-finds.png | 32x16 | 2 of 16x16: wings up, wings down; pink oyster, king oyster | Birds on awake stumps, and the new mushrooms (art #117) |
+| map-lab.png | 48x48 | one picture | Wren's mushroom lab in Port Bellows (art #119) |
+| mush-pink-oyster.png, mush-king-oyster.png | 48x48 | one picture each | Cards (art #118; the king oyster isn't a crop yet). The pink pictures had holes where their pink matched the clear colour; filled when fitted |
+| pink-oyster-stages.png | 240x60 | 4 of 60x60: pins, babies, ready, too late | Growing pink oysters (art #118) |
 | ui-arrows.png | 32x16 | 2 frames of 16x16: arrow left, arrow right | Any plain ◀ ▶ button (Mycopedia tab scroll, page buttons) shows these automatically (art request #68) |
 | item-field-guide.png | 48x48 | the Pocket Field Guide book | Store Guides tab (economy.json 'art') and the Field guide tab before you own it (art request #70) |
 | fieldguide-page.png | 480x270 | the open book, full background | Behind an open field guide page, shown 2x to fill the screen; the picture sits in the frame on the left page (art request #71) |
@@ -94,3 +101,6 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | cave-chamber.png | 480x270 | ledge tops at y=170, middles at x=49, 123, 197, 271, 345; tunnel mouth at x=430 | the deep chamber (art #110) |
 | doorbell-doug / captain-pinchworth / grumpus / puffball-mcgee / old-mother-mossy -stages.png | 180x60 | 3 frames of 60x60: tiny, half grown, full size and awake | growing in the deep chamber (art #111) |
 | product-oil.png | 48x48 | | truffle oil at the cannery and lodge (art #109) |
+| map-lamp.png 24x48, map-terrace.png 72x48, map-ferry.png 96x48, map-bunting.png 96x24 | | stand-ins (#121, #122) | map: Saltmere's harbour |
+| map-lighthouse.png / map-lighthouse-lit.png | 48x96 | dark, then lit; stand-ins (#123) | map: Saltmere |
+| map-folk.png rows 13 to 16 | 12 frames of 24x32 each | Pilar, Otto, Mina, Bastian: recoloured stand-ins (#124) | map: Saltmere's visitors |

@@ -5,10 +5,12 @@ import stallData from '../data/stall.json';
 import townsData from '../data/towns.json';
 import { ECON, clockText, growableSpecies, log, onMorning, room, roomOf, species, speciesLock } from './growLogic';
 import { findConfig, speciesName } from './forage';
+import { melts } from './melt';
 import { TRUFFLES, isTruffle } from './truffles';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
 import { LEVELS, addTownXp, demandScale, grocerBonus, townLevel } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
+import { extraDemand, marketClose, priceBoost } from './harbour';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
 import type { Audit, BasketLot, GameState, Grade, GrocerContract, Licence, OrderConfig } from './types';
 
@@ -18,7 +20,7 @@ interface Hours { openHour: number; closeHour: number }
 interface TownsConfig {
   overflowFactor: number;
   surges?: { chancePerDay: number; priceFactor: number; bigChance?: number; bigFactor?: number; species: string[]; notice: string };
-  demand: Record<MarketId, Record<string, { max: number; perDay: number }>>;
+  demand: Record<MarketId, Record<string, { max: number; perDay: number; needs?: 'buyers' }>>; // needs buyers: nobody here wants it until the lab launches it
   saltmere: {
     market: Hours & { name: string; vendorLines: string[] };
     permit: { name: string; price: number };
@@ -80,8 +82,9 @@ export const AUDITS = TOWNS.audits;
 
 // ---------- Opening hours ----------
 
-export function marketHours(m: MarketId): Hours & { name: string; vendorLines: string[] } {
-  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
+export function marketHours(m: MarketId, s: GameState): Hours & { name: string; vendorLines: string[] } {
+  // Saltmere's market stays open into the evening once the harbour lights are on
+  return m === 'saltmere' ? { ...SALT.market, closeHour: marketClose(s, SALT.market.closeHour) } : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
 }
 
 export function isOpenAt(h: Hours, minutes: number) {
@@ -108,13 +111,17 @@ function signDemand(s: GameState, m: MarketId, speciesId: string): number {
   return Math.max(0, Math.round(max * extra) - (s.stall.signSold?.[speciesId] ?? 0));
 }
 
+/** A lab mushroom this market hasn't heard of yet (the lab's 'find buyers' step fixes that). */
+const unknownHere = (s: GameState, base: { needs?: 'buyers' }, id: string) => base.needs === 'buyers' && !s.lab?.[id]?.buyers;
+
 function usualDemandLeft(s: GameState, m: MarketId, speciesId: string): number | undefined {
   // The lodge takes the same small amount of every kind at its luxury price
   const base = m === 'cinderridge' ? { max: RIDGE.lodge.market.fullGrams, perDay: RIDGE.lodge.market.perDay } : TOWNS.demand[m]?.[speciesId];
   if (!base) return undefined;
+  if (unknownHere(s, base, speciesId)) return 0;
   // A bigger town (town level) takes more at full price
   // Co-op rank (Q-67): Otis takes more from members in good standing
-  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : 0);
+  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : m === 'saltmere' ? extraDemand(s) : 0);
   const cfg = { max: Math.round(base.max * k), perDay: Math.round(base.perDay * k) };
   const d = s.demand?.[m];
   if (!d || d.left[speciesId] === undefined) return cfg.max;
@@ -201,7 +208,7 @@ export function kg(grams: number) {
 /** One line: how much of each grown mushroom this market takes at full price today. */
 export function demandLine(s: GameState, m: MarketId): string {
   const parts = Object.keys(TOWNS.demand[m] ?? {})
-    .filter((id) => ECON.prices[id])
+    .filter((id) => ECON.prices[id] && !unknownHere(s, TOWNS.demand[m][id], id) && !(melts(id)?.fades && speciesLock(s, id))) // (lab crops stay a surprise)
     .map((id) => `${speciesName(id).toLowerCase()} ${kg(demandLeft(s, m, id) ?? 0)}`);
   return `Full price today for up to: ${parts.join(', ')}. Past that, ${Math.round(TOWNS.overflowFactor * 100)}% of the price. Wants grow back each morning.`;
 }
@@ -223,7 +230,7 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) * (m === 'cinderridge' ? lodgeFactor(lot) : 1) : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * surgeFactor(s, m, lot.speciesId) * (m === 'cinderridge' ? lodgeFactor(lot) : m === 'saltmere' ? priceBoost(s, lot) : 1) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);
@@ -285,7 +292,8 @@ export function buyPermit(s: GameState): string {
   const town = saltmere(s);
   if (town.permit) return 'You already have a stall here.';
   if (!town.trial) return 'The harbour master shakes his head. "Somebody local needs to vouch for you first. Try Tess at the café."';
-  if (!isOpenAt(SALT.market, s.minutes)) return `The market office is closed. It's open ${hoursOf(SALT.market)}.`;
+  const hours = marketHours('saltmere', s);
+  if (!isOpenAt(hours, s.minutes)) return `The market office is closed. It's open ${hoursOf(hours)}.`;
   if (s.money < p.price) return `You need $${p.price - s.money} more for the permit.`;
   s.money -= p.price;
   town.permit = true;
@@ -549,7 +557,7 @@ export function contractText(s: GameState): string {
 /** Which mushroom Gus asks for: cremini once you own the barn, otherwise one you have the growing guide for. */
 function contractSpecies(s: GameState): string | undefined {
   if (s.owned.includes('barn_buy') && ECON.prices.cremini) return 'cremini';
-  const kinds = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('barn') && !species(id).rooms?.includes('mine'));
+  const kinds = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('barn') && !species(id).rooms?.includes('mine') && !melts(id)?.fades);
   return kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : undefined;
 }
 
