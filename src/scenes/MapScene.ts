@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
 import * as E from '../game/economy';
 import { ClockTicker } from '../game/clockTicker';
@@ -2371,7 +2372,7 @@ export class MapScene extends Phaser.Scene {
           for (let k = 0; k < l.n; k++) {
             const msg = E.buy(s, l.item.id, o.where ?? 'store');
             if (!msg.startsWith('You buy') && !msg.includes('done!')) { extras.push(msg); break; }
-            if (!repeatable(l.item) && !G.isAutomation(l.item)) extras.push(msg);
+            if (!repeatable(l.item) && !G.needsInstall(l.item)) extras.push(msg);
             done.push(l.item.name.toLowerCase());
           }
         }
@@ -2379,7 +2380,7 @@ export class MapScene extends Phaser.Scene {
         saveGame(s);
         this.refreshHud();
         close();
-        if ((s.boxed?.length ?? 0) > boxedBefore) extras.push('New automation comes in a box: go into its room to install it.');
+        if ((s.boxed?.length ?? 0) > boxedBefore) extras.push('New gear comes boxed: go where it belongs to install it.');
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
       }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
@@ -2556,6 +2557,18 @@ export class MapScene extends Phaser.Scene {
   /** The old cannery on the dock: buy it and its gear, then go inside to make dried packs and teas. */
   private openCannery(tab = 0, page = 0, message = '') {
     const s = this.s;
+    // A boxed dehumidifier waits here until you put it in (Andrew, 26 Dec)
+    const boxed = Can.owns(s) ? G.ECON.shop.filter((i) => i.id === 'cannery_dehumidifier' && s.boxed?.includes(i.id)) : [];
+    if (boxed.length && !this.overlay) {
+      this.cameras.main.stopFollow(); // the panel sits still; the cannery menu picks the camera up again
+      this.overlay = installPanel(this, 'The old cannery', boxed, () => {
+        this.overlay = undefined;
+        s.boxed = s.boxed!.filter((id) => id !== 'cannery_dehumidifier');
+        saveGame(s);
+        this.openCannery(tab, page, 'Dehumidifier installed. Damp days no longer spoil your drying.');
+      });
+      return;
+    }
     // The infusion bench only shows once you've had a truffle to put in it
     const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery' && (i.id !== 'cannery_infuser' || (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0 || s.owned.includes(i.id)));
     this.shopPanel({

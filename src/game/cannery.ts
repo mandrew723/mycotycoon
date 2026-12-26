@@ -154,7 +154,7 @@ export function previewGrade(s: GameState, r: Recipe): Grade | undefined {
 
 /** Today is damp enough to spoil drying (rain or fog), and there's no dehumidifier. */
 export function dampRisk(s: GameState): boolean {
-  return CAN.dampWeather.includes(today(s).type) && !s.owned.includes('cannery_dehumidifier');
+  return CAN.dampWeather.includes(today(s).type) && (!s.owned.includes('cannery_dehumidifier') || !!s.boxed?.includes('cannery_dehumidifier'));
 }
 
 /** Can this recipe go in this station right now? Returns why not, or undefined if it can. */

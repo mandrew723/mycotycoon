@@ -31,6 +31,7 @@ const SCREENS = {
   // New automation waiting in its box, the same rooms once it's installed, and the trading post's truffle rake
   installShed: { ...grow('shed', 'shed'), set: 'boxed' }, installTent: { ...grow('tent'), set: 'boxed' }, installCabin: { ...grow('shelf'), set: 'boxed' },
   gearShed: { ...grow('shed', 'shed'), set: 'gear' }, gearBarn: { ...grow('barn', 'barn'), set: 'gear' }, gearCabin: { ...grow('shelf'), set: 'gear' },
+  installCannery: { ...menu('openCannery()'), set: 'boxed' }, installBarn: { ...grow('barn', 'barn'), set: 'boxed' },
   tradingPost: menu('openTradingPost()'), tradingPostGear: menu('openTradingPost(3)'), shedStore: menu('openStore(3)'),
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
   coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
@@ -184,7 +185,7 @@ const ONLY = process.env.ONLY?.split(',');
         s.room = sc.room ?? 'shelf'; s.inside = sc.inside ?? 'cabin';
         const pig = (id, name, place, trained) => ({ id, name, place, arrivesDay: 1, trained, fedDay: 1 });
         const bea = (extra) => { s.towns = { hollisbend: { certified: true }, cinderridge: { asked: true, ...extra } }; };
-        const gadgets = ['humidifier', 'timer_fan', 'shed_humidifier', 'shed_fan', 'climate_controller', 'barn_mister', 'barn_fans'];
+        const gadgets = ['humidifier', 'timer_fan', 'shed_humidifier', 'shed_fan', 'climate_controller', 'barn_mister', 'barn_fans', 'humidity_tent', 'compost_big', 'shed_cleanroom', 'barn_scrubber', 'cannery_dehumidifier', 'cannery_buy'];
         if (sc.set === 'boxed' || sc.set === 'gear') s.owned.push(...gadgets);
         if (sc.set === 'boxed') s.boxed = [...gadgets];
         if (sc.set === 'lodge1') bea({});

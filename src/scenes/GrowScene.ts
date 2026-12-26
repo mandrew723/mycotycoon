@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
 import { ClockTicker } from '../game/clockTicker';
 import { saveGame } from '../game/save';
@@ -703,7 +704,7 @@ export class GrowScene extends Phaser.Scene {
     // The climate box hangs on the wall, right of the bags
     this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId.startsWith('tent') ? 862 : 860, roomId.startsWith('tent') ? 160 : 170);
     this.rackLetter.setVisible(inRack).setText(`Rack ${roomId.match(/\d+$/)?.[0] ?? 1}`).setPosition(124, 432);
-    if (roomId.startsWith('shed') && this.s.owned.includes('shed_cleanroom')) {
+    if ((roomId.startsWith('shed') && G.installed(this.s, 'shed_cleanroom')) || (roomId.startsWith('barn') && G.installed(this.s, 'barn_scrubber'))) {
       // The air filter: a pale vent box (drawn, no pixel art yet) by the window
       const fx = 70, fy = 160;
       a.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 44, 34);
@@ -848,37 +849,21 @@ export class GrowScene extends Phaser.Scene {
   }
 
   /**
-   * New automation waiting in its box (Andrew, 26 Dec: "so you know you have it"): one panel, one tap to put
+   * New gear waiting in its box (Andrew, 26 Dec: "so you know you have it"): one panel, one tap to put
    * everything for this space in place, and it drops into the room.
    */
   private offerInstall() {
     const roomId = G.currentRoom(this.s);
     const items = G.boxedGear(this.s, roomId);
     if (!items.length || this.overlay) return;
-    const c = this.add.container(0, 0).setDepth(10);
-    this.overlay = c;
-    const h = 170 + items.length * 84;
-    const top = (540 - h) / 2;
-    c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 220, top, 520, h)]);
-    c.add(this.add.text(480, top + 18, 'New gear to install', { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0));
-    c.add(this.add.text(480, top + 54, G.room(roomId).name, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0));
-    items.forEach((item, k) => {
-      const y = top + 90 + k * 84;
-      const art = item.autoHumidity && item.autoFreshAir ? 'gear-climate' : item.autoHumidity ? 'gear-humidifier' : 'gear-fan';
-      c.add(this.add.image(284, y + 36, art).setDisplaySize(art === 'gear-humidifier' ? 54 : 72, 72));
-      c.add(this.add.text(336, y + 10, item.name.replace(/:.*/, ''), { fontFamily: SERIF, fontSize: '19px', color: hex(C.cream), wordWrap: { width: 384 }, maxLines: 1 }));
-      const does = item.autoHumidity && item.autoFreshAir ? 'Mists and airs out for you.' : item.autoHumidity ? 'Mists for you.' : 'Airs out for you.';
-      c.add(this.add.text(336, y + 40, does, { fontFamily: SANS, fontSize: '16px', color: hex(C.amber) }));
-    });
-    c.add(new Button(this, 360, top + h - 68, 240, 52, items.length > 1 ? 'Install them' : 'Install', () => {
-      c.destroy();
+    this.overlay = installPanel(this, G.room(roomId).name, items, () => {
       this.overlay = undefined;
       const msg = G.installGear(this.s, roomId);
       saveGame(this.s);
       this.refresh();
       this.setFeedback(msg);
       this.dropIn();
-    }, C.activity, C.activityEdge));
+    });
   }
 
   /** The newly installed gear drops into place. */
