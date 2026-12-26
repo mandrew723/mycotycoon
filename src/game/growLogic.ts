@@ -111,6 +111,7 @@ export function speciesLock(s: GameState, id: string): string | undefined {
   if (!kit?.requires || s.owned.includes(kit.requires)) return undefined;
   const guide = ECON.shop.find((i) => i.id === kit.requires);
   if (!guide) return undefined;
+  if (guide.soldAt === 'lab') return 'Nobody knows how to grow this yet.';
   const before = guide.requires && !s.owned.includes(guide.requires) ? ECON.shop.find((i) => i.id === guide.requires) : undefined;
   return `Buy the ${guide.name.toLowerCase()} at the general store ($${guide.price})${before ? `, after the ${before.name.toLowerCase()} ($${before.price})` : ''}.`;
 }
@@ -888,7 +889,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day); // (an audit heads-up or result stops a long sleep so you see it)
+  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day && s.harbour?.book?.day !== s.day); // (an audit heads-up or result stops a long sleep so you see it, and so does Pink Night)
   return { nights, report };
 }
 

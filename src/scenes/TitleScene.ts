@@ -117,7 +117,7 @@ export class TitleScene extends Phaser.Scene {
     const s = buildStart(t.id);
     setActiveSlot(1);
     saveGame(s);
-    this.scene.start('Map', { state: s, at: t.at });
+    this.scene.start(s.island?.here ? 'Island' : 'Map', { state: s, at: t.at });
   }
 
   private slotSummary(s: GameState) {
@@ -156,7 +156,7 @@ export class TitleScene extends Phaser.Scene {
 
   private play(slot: number, s: GameState) {
     setActiveSlot(slot);
-    this.scene.start('Grow', { state: s });
+    this.scene.start(s.island?.here ? 'Island' : 'Grow', { state: s });
   }
 
   /**

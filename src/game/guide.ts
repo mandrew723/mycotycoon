@@ -14,6 +14,8 @@ import { clockText } from './growLogic';
 import * as Fa from './fantastic';
 import { speciesName } from './forage';
 import { activeOrder } from './orders';
+import * as Harbour from './harbour';
+import { labOpen, onBench, stage } from './lab';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
 import { STAFF, hired, unlocked as staffUnlocked } from './staff';
@@ -226,6 +228,15 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   pig_first: (s) => (s.truffles?.pigFinds ?? 0) > 0,
   mine_ready: (s) => !!s.towns?.cinderridge?.mineLease && !own(s, 'mine_lease'),
   mine_open: (s) => own(s, 'mine_lease'),
+  // The island's mushrooms come home (Q-84)
+  lab_open: labOpen,
+  lab_learn: (s) => labAt(s) === 'learn',
+  lab_grown: (s) => labAt(s) === 'buyers',
+  // Saltmere comes back to life (25 Dec): Tess's plan, then what each finished job lets you do
+  harbour_plan: Harbour.planUp,
+  harbour_lights: (s) => Harbour.built(s, 'lights'),
+  pink_night: (s) => Harbour.built(s, 'terrace'),
+  harbour_ferry: (s) => Harbour.built(s, 'lighthouse'),
   menu_ask: (s) => Sig.menuAsked(s) && own(s, 'mine_lease'),
   menu_order: (s) => !!Sig.menuOrder(s),
   // The deep chamber (Q-80): the clues, the first puzzle, the first harvest, and the island
@@ -244,6 +255,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
 
+const labAt = (s: GameState) => stage(s, onBench(s));
 const puzzleWaiting = (s: GameState) => Fa.CAVE_IDS.find((id) => Fa.puzzleReady(s, id));
 const grownFirst = (s: GameState) => Fa.CAVE_IDS.find((id) => (s.cave?.harvested[id] ?? 0) > 0);
 const trainedPig = (s: GameState) => Tr.pigs(s).find(Tr.trained);
@@ -296,6 +308,13 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   audit_failed: (s) => T.banDay(s, 'gus') === undefined && T.banDay(s, 'bea') === undefined,
   mine_ready: (s) => own(s, 'mine_lease'),
   mine_open: (s) => spotsIn(s, 'mine').some((i) => s.grows[i]),
+  lab_open: (s) => !['away', 'study'].includes(labAt(s)),
+  lab_learn: (s) => !['away', 'study', 'studying', 'learn'].includes(labAt(s)),
+  lab_grown: (s) => ['deliver', 'done'].includes(labAt(s)),
+  harbour_plan: (s) => has(s, 'read_harbour'),
+  harbour_lights: (s) => Harbour.built(s, 'terrace'),
+  pink_night: (s) => (s.harbour?.nights ?? 0) > 0,
+  harbour_ferry: (s) => (s.harbour?.festivals ?? 0) > 0,
   menu_ask: Sig.onTheMenu,
   menu_order: (s) => !Sig.menuOrder(s),
   cave_air: (s) => Fa.totalClues(s) > 0,
@@ -325,10 +344,16 @@ function fill(text: string, s: GameState, id: string): string | null {
     bag_cost: () => `$${bagCost(s)}`,
     money: () => `$${s.money}`,
     own_bags: () => String(ECON.storeKitsAfterHomemade ?? 0),
-    saltmere_market: () => hoursOf(T.SALT.market),
+    saltmere_market: () => hoursOf(T.marketHours('saltmere', s)),
     cafe: () => hoursOf(T.SALT.cafe),
     coop: () => hoursOf(T.FERN.market),
     grocer: () => hoursOf(T.HOLLIS.grocer),
+    evening_from: () => clockText(Harbour.HARBOUR.lights.eveningHour * 60),
+    evening_more: () => `${Math.round((Harbour.HARBOUR.lights.eveningFactor - 1) * 100)}%`,
+    night_day: () => Harbour.HARBOUR.night.weekday,
+    night_from: () => clockText(Harbour.HARBOUR.night.fromHour * 60),
+    night_grams: () => `${Harbour.HARBOUR.night.grams} g`,
+    ferry_more: () => `${Math.round(Harbour.HARBOUR.lighthouse.demand * 100)}%`,
     permit: () => `$${T.SALT.permit.price}`,
     loft: () => { const p = ECON.shop.find((i) => i.id === 'loft_buy')?.price; return p === undefined ? undefined : `$${p}`; },
     membership: () => `$${T.FERN.membership.price}`,

@@ -8,6 +8,7 @@ import { auditsPassed, contractStreak, lodgeSupplier, speciesFound } from './tow
 import { townLevel } from './townLevels';
 import { CAVE_IDS } from './fantastic';
 import { celebrate, marketRunNow, stats } from './stats';
+import { built, type JobId } from './harbour';
 import type { GameState } from './types';
 
 interface Reward { money?: number; kits?: Record<string, number>; spawn?: Record<string, number>; straw?: number; badge?: string }
@@ -199,6 +200,10 @@ function badgeEarned(s: GameState, b: BadgeConfig): boolean {
   if (w.allFantastic) return CAVE_IDS.every((id) => (s.cave?.harvested[id] ?? 0) > 0);
   if (w.island) return !!s.islandSighted;
   if (w.contractStreak !== undefined) return contractStreak(s) >= Number(w.contractStreak);
+  if (w.pinkFresh !== undefined) return (s.lab?.pink_oyster?.fresh ?? 0) >= Number(w.pinkFresh);
+  if (w.harbour !== undefined) return built(s, String(w.harbour) as JobId);
+  if (w.fullHouse !== undefined) return (s.harbour?.full ?? 0) >= Number(w.fullHouse);
+  if (w.festivals !== undefined) return (s.harbour?.festivals ?? 0) >= Number(w.festivals);
   if (w.townLevel !== undefined) return (['port_bellows', 'saltmere', 'fernhollow', 'hollisbend', 'cinderridge'] as const).some((t) => townLevel(s, t) >= Number(w.townLevel));
   return false; // { goal: ... } badges come only from goal rewards
 }

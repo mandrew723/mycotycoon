@@ -98,11 +98,11 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   /** Show a picture from any sprite sheet beside the words (e.g. the Flip it icon, ui-flip). */
-  setIconArt(key: string, frame?: number) {
+  setIconArt(key: string, frame?: number, scale: number = ART_SCALE) {
     if (!this.scene.textures.exists(key)) return this;
     this.scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.icon?.destroy();
-    this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(ART_SCALE).setOrigin(0, 0.5);
+    this.icon = this.scene.add.image(0, this.bh / 2, key, frame).setScale(scale).setOrigin(0, 0.5);
     this.addAt(this.icon, this.getIndex(this.hit));
     // A button with no words shows its picture in the middle.
     if (!this.label.text) {

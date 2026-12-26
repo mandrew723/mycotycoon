@@ -34,6 +34,10 @@ import * as Goals from '../game/goals';
 import * as Oak from '../game/oak';
 import * as Id from '../game/idpuzzle';
 import * as Tr from '../game/truffles';
+import * as Isle from '../game/island';
+import * as Lab from '../game/lab';
+import * as Harbour from '../game/harbour';
+import { openHarbour, openTerrace } from './harbourUI';
 import { meltText } from '../game/melt';
 import * as Ui from './truffleUI';
 
@@ -57,9 +61,13 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab' | 'harbour' | 'terrace';
   label: string;
-  show?: 'plot' | 'homebarn' | 'penspot' | 'pen'; // only there once truffles say so
+  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'boat' | 'lab' | 'nolab' | 'harbour' | 'terrace' | 'lights' | 'dark' | 'lighthouse' | 'festival'; // only there once truffles say so (the boat: once you've been to the island; the lab takes over a cottage once you bring something home)
+  over?: boolean; // hangs above the street, so you can walk under it
+  glow?: [number, number, number]; // shines after dark: where in its picture, and how far (in art pixels)
+  festivals?: number; // the festival flags: hung from this festival on, so each one looks bigger
+  beam?: boolean; // a lighthouse's turning light
   grove?: Tr.GroveId; // which grove a pen belongs to
   note?: string; // what tapping a building with no door says
   prompt?: string; // the button that appears at its door, e.g. "Use the town sign"
@@ -97,13 +105,13 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen'];
+const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
 const SELLS_IN: Record<string, TownId> = {
   market: 'port_bellows', apothecary: 'port_bellows', saltmarket: 'saltmere', cafe: 'saltmere',
-  coop: 'fernhollow', grocer: 'hollisbend', lodge: 'cinderridge',
+  coop: 'fernhollow', grocer: 'hollisbend', lodge: 'cinderridge', terrace: 'saltmere',
 };
 /** The town a town sign stands in, from its picture's name (map-townsign-<town>). */
 const signTown = (sprite: string): TownId | undefined =>
@@ -129,6 +137,7 @@ export class MapScene extends Phaser.Scene {
   private penPigs: Phaser.GameObjects.Sprite[] = [];
   private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
+  private arriving?: string; // a line to say as you arrive (home from the island)
 
   private player!: Phaser.GameObjects.Sprite;
   private tx = 0;
@@ -171,6 +180,7 @@ export class MapScene extends Phaser.Scene {
   private folkTiles = new Set<number>(); // tiles the townsfolk may stroll on: walkable, inside a town, never a door or signpost
   private pathFolk?: Folk;
   private night!: Phaser.GameObjects.Rectangle;
+  private glows: Phaser.GameObjects.Container[] = []; // lamps and the lighthouse, brighter as it gets dark
   private townSigns: Phaser.GameObjects.Image[] = []; // lit from 6 PM to 6 AM
   private levelTags: { town: TownId; base: string; text: Phaser.GameObjects.Text }[] = []; // town level on signs and selling places
   private fog: Phaser.GameObjects.Ellipse[] = [];
@@ -186,7 +196,8 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
-  init(data: { state: GameState; at?: string }) {
+  init(data: { state: GameState; at?: string; say?: string }) {
+    this.arriving = data.say;
     this.s = data.state;
     this.at = data.at ?? 'cabin';
   }
@@ -262,6 +273,7 @@ export class MapScene extends Phaser.Scene {
 
     // Buildings and signs
     this.townSigns = [];
+    this.glows = [];
     this.levelTags = [];
     this.hoursBadges = [];
     this.objectParts.clear();
@@ -360,11 +372,13 @@ export class MapScene extends Phaser.Scene {
     this.hunt = undefined;
     this.scratches = undefined;
     this.penPigs = [];
+    this.time.addEvent({ delay: 2200, loop: true, callback: () => this.fireworks() });
     this.refreshTruffles();
     this.refreshHud();
     this.refreshHoursBadges();
     this.checkTown();
     this.checkGrove();
+    if (this.arriving) this.say(this.arriving);
     Guide.wentOutside(this.s);
     showGuide(this, this.s, 'map');
     // Sent here by a "Take me there" button in the cabin
@@ -380,6 +394,13 @@ export class MapScene extends Phaser.Scene {
       case 'homebarn': return Tr.barnLevel(s) > 0;
       case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
       case 'pen': return Tr.hasPen(s, o.grove!);
+      case 'boat': return !!s.island;
+      case 'lab': return Lab.labOpen(s);
+      case 'nolab': return !Lab.labOpen(s);
+      case 'harbour': return Harbour.planUp(s);
+      case 'lights': case 'terrace': case 'lighthouse': return Harbour.built(s, o.show);
+      case 'dark': return !Harbour.built(s, 'lighthouse');
+      case 'festival': return Harbour.festivalOn(s) && Harbour.harbour(s).festivals >= (o.festivals ?? 1);
       default: return true;
     }
   }
@@ -392,6 +413,8 @@ export class MapScene extends Phaser.Scene {
       if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
       const parts: Phaser.GameObjects.GameObject[] = [img];
       if (o.show) this.objectParts.set(o.id, parts);
+      if (o.glow) this.addGlow(o, o.glow, parts);
+      if (o.over) { img.setDepth(4.7); return; }
       if (this.hoursFor(o)) {
         const text = this.add.text(o.x * TS + (o.w * TS) / 2, (o.y + o.h) * TS - 6, '', {
           fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#8a2f2fe6', padding: { x: 6, y: 3 },
@@ -412,6 +435,38 @@ export class MapScene extends Phaser.Scene {
         // A town sign shows just the level; a selling place shows its name, then the level
         if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
       }
+  }
+
+  /** A warm light that comes up as the evening darkens (and a lighthouse's slow turning beam). */
+  private addGlow(o: MapObject, [gx, gy, far]: [number, number, number], parts: Phaser.GameObjects.GameObject[]) {
+    const x = o.x * TS + gx * PX, y = o.y * TS + gy * PX;
+    const light = this.add.container(x, y).setDepth(7.1);
+    if (o.beam) {
+      const beam = this.add.graphics();
+      for (const dir of [1, -1]) for (const [wide, a] of [[70, 0.1], [40, 0.12]]) beam.fillStyle(0xffe9a8, a).fillTriangle(0, 0, dir * 620, -wide, dir * 620, wide);
+      light.add(beam);
+      const turn = this.tweens.add({ targets: beam, angle: 360, duration: 24000, repeat: -1 });
+      beam.once('destroy', () => turn.remove());
+    }
+    for (const [size, a] of [[1, 0.08], [0.65, 0.1], [0.35, 0.16], [0.12, 0.5]]) light.add(this.add.circle(0, 0, far * PX * size * 0.5, 0xffd98a, a));
+    parts.push(light);
+    this.glows.push(light);
+    light.once('destroy', () => { this.glows = this.glows.filter((g) => g !== light); });
+  }
+
+  /** Festival nights in Saltmere: fireworks over the harbour, more of them at each festival. */
+  private fireworks() {
+    const s = this.s, [x0, y0] = MAP.places.saltmere.tile;
+    if (this.overlay || s.minutes < 19 * 60 || !Harbour.festivalOn(s) || this.area().id !== 'saltmere') return;
+    for (let n = 0; n < Math.min(4, Harbour.harbour(s).festivals); n++) {
+      const x = (x0 + Phaser.Math.Between(0, 18)) * TS, y = (y0 + Phaser.Math.Between(-3, 5)) * TS;
+      const color = Phaser.Utils.Array.GetRandom([0xe27a8c, 0xffd98a, 0x7fd0d8, 0xf0eadc]);
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2, far = i % 2 ? 84 : 52;
+        const spark = this.add.rectangle(x, y, 6, 6, color).setDepth(7.2).setAlpha(0);
+        this.tweens.add({ targets: spark, x: x + Math.cos(a) * far, y: y + Math.sin(a) * far + 14, alpha: { from: 1, to: 0 }, duration: 1100, delay: n * 450, ease: 'Quad.easeOut', onComplete: () => spark.destroy() });
+      }
+    }
   }
 
   /** Puts up or takes down the barn plot, barn and pens, the pigs in their pens, and the rakers' scratch marks. */
@@ -673,6 +728,7 @@ export class MapScene extends Phaser.Scene {
     // Evening tint: none until 6 PM, deepest from 9 PM
     const m = this.s.minutes;
     this.night.setAlpha(Phaser.Math.Clamp((m - 18 * 60) / 180, 0, 1) * 0.45);
+    for (const g of this.glows) g.setAlpha(Phaser.Math.Clamp((m - 17.5 * 60) / 90, 0, 1));
     for (const t of this.levelTags) t.text.setText(`${t.base}${t.base ? 'Level' : 'Town level'} ${townLevel(this.s, t.town)}`);
     // The town signs light up in the evening
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
@@ -1293,7 +1349,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Every frame the clock runs: change who is out when a new block of hours starts, and let people take a slow step now and then. */
   private updateFolk(delta: number) {
-    const key = `${this.s.day}:${Tf.blockOf(this.s.minutes)}`;
+    const key = `${this.s.day}:${Tf.blockOf(this.s.minutes)}:${this.s.minutes >= Tf.FOLK.hours.until * 60}`;
     if (key !== this.folkKey) {
       this.folkKey = key;
       this.spawnFolk();
@@ -1436,7 +1492,7 @@ export class MapScene extends Phaser.Scene {
     switch (o.action) {
       case 'market': return G.ECON.market;
       case 'store': return G.ECON.store;
-      case 'saltmarket': return T.SALT.market;
+      case 'saltmarket': return T.marketHours('saltmere', this.s);
       case 'cafe': return T.SALT.cafe;
       case 'coop': return T.FERN.market;
       case 'inspector': return T.HOLLIS.office;
@@ -1622,6 +1678,14 @@ export class MapScene extends Phaser.Scene {
         return Ui.openFarm(this);
       case 'barn':
         return this.openBarn();
+      case 'boat':
+        return this.openBoat();
+      case 'lab':
+        return this.openLab();
+      case 'harbour':
+        return openHarbour(this);
+      case 'terrace':
+        return openTerrace(this);
       case 'loft':
         return this.openLoft();
       case 'store':
@@ -1774,12 +1838,48 @@ export class MapScene extends Phaser.Scene {
     this.button(c, 560, bottom, 200, 56, 'Leave', close);
   }
 
-  private goToBed(reason: string) {
+  goToBed(reason: string) {
     // You sleep in the cabin, so wake up looking at it
     if (!this.s.room || !G.isCabinRoom(this.s.room)) this.s.room = 'shelf';
     this.s.inside = 'cabin';
     saveGame(this.s);
     this.scene.start('Grow', { state: this.s, sleepReason: reason });
+  }
+
+  // ---------- The boat to the island ----------
+
+  private openBoat() {
+    const { c, close, top } = this.modal(Isle.W('sailOutTitle'), '', 340);
+    this.text(c, 190, top + 74, Isle.W('sailOut', { per: Isle.ISLE.mainland.perNight, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
+    this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(this.s); this.scene.start('Island', { state: this.s }); }, C.button, C.buttonEdge);
+    this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
+  }
+
+  // ---------- The mushroom lab ----------
+
+  /** Wren's lab: the mushroom on her bench, its three steps, and the one thing to do next. */
+  openLab(message = '') {
+    const s = this.s;
+    const p = Lab.onBench(s), bench = Lab.benchText(s, p), act = Lab.nextAction(s, p);
+    const { c, close, top } = this.modal(Lab.LAB.title, Lab.LAB.hello, 500);
+    c.add(this.add.image(240, top + 148, artFor(p.id)!).setScale(2));
+    this.text(c, 176, top + 202, F.speciesName(p.id), 18, C.cream, 140).setX(240).setOrigin(0.5, 0);
+    bench.steps.forEach((st, i) => {
+      const now = !st.done && (i === 0 || bench.steps[i - 1].done);
+      this.text(c, 326, top + 92 + i * 46, `${st.done ? '✔' : '☐'} ${i + 1}. ${st.text}`, 17, st.done ? C.dim : now ? C.cream : C.tan, 450).fitLines(2, 15);
+    });
+    this.text(c, 190, top + 242, message || bench.says, 17, message ? C.amber : C.tan, 580);
+    this.text(c, 190, top + 376, act?.missing && !message ? act.missing : Lab.nextUp(s), 15, act?.missing && !message ? C.amber : C.dim, 580);
+    const y = top + 500 - 76;
+    if (!act) { this.button(c, 350, y, 260, 56, 'Leave', close); return; }
+    this.button(c, 190, y, 340, 56, act.label, () => {
+      const said = act.go();
+      saveGame(s);
+      this.refreshHud();
+      close();
+      this.openLab(said);
+    }, C.button, C.buttonEdge).setEnabled(!act.missing);
+    this.button(c, 570, y, 200, 56, 'Leave', close);
   }
 
   // ---------- Menus ----------
@@ -1830,7 +1930,7 @@ export class MapScene extends Phaser.Scene {
    * (Andrew, 16 Dec). Marge asks for orders at the Port Bellows market; you hand them in at her cottage (openMarge).
    */
   openMarket(m: T.MarketId, page = 0, chosen: Record<string, number> = {}, message = '') {
-    const h = T.marketHours(m);
+    const h = T.marketHours(m, this.s);
     const home = m === 'port_bellows';
     const ban = T.buyerBanText(this.s, m); // a failed audit: this buyer has stopped buying for a week
     const open = T.isOpenAt(h, this.s.minutes) && !ban;
@@ -1886,7 +1986,8 @@ export class MapScene extends Phaser.Scene {
       const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'wild find, no limit' : `full price for ${T.kg(left)} here today`;
       const melt = g.meltsIn === undefined ? '' : meltText(g.speciesId, g.meltsIn);
       const surge = T.surgeFactor(this.s, m, g.speciesId);
-      const hot = surge > 1 ? `in demand, ${surge}x today!` : '';
+      const crowd = m === 'saltmere' ? Harbour.priceBoost(this.s, g.lots[0]) : 1; // the festival and the evening crowd
+      const hot = surge > 1 ? `in demand, ${surge}x today!` : crowd > 1 ? `pays ${Math.round((crowd - 1) * 100)}% more ${Harbour.festivalOn(this.s) ? 'today' : 'this evening'}!` : '';
       this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 270);
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
       // "Full" = the most the market pays full price for today (what's left of its demand), never more than you have
@@ -2723,8 +2824,9 @@ export class MapScene extends Phaser.Scene {
   private openPermitOffice() {
     const t = T.saltmere(this.s);
     const p = T.SALT.permit;
-    const open = T.isOpenAt(T.SALT.market, this.s.minutes);
-    const { c, close, top } = this.modal(T.SALT.market.name, open ? 'The harbour master looks you over. "New face. Selling?"' : `Closed right now. Open ${T.hoursOf(T.SALT.market)}.`, 420);
+    const hours = T.marketHours('saltmere', this.s);
+    const open = T.isOpenAt(hours, this.s.minutes);
+    const { c, close, top } = this.modal(T.SALT.market.name, open ? 'The harbour master looks you over. "New face. Selling?"' : `Closed right now. Open ${T.hoursOf(hours)}.`, 420);
     this.text(c, 190, top + 96, `Stalls here go to growers a local will vouch for.\n\n${this.saltmereSteps()}`, 16, C.tan, 580);
     const result = this.text(c, 190, top + 250, '', 15, C.amber, 580);
     const bottom = top + 420 - 76;
@@ -2761,23 +2863,36 @@ export class MapScene extends Phaser.Scene {
     }
     if (t.trial) {
       // Once you grow chestnuts, Tess orders them every week
-      const news = T.cafeCheck(this.s);
+      const news = [T.cafeCheck(this.s), Lab.plateCheck(this.s)].filter(Boolean).join(' ') || undefined;
       if (news) saveGame(this.s);
       const line = news ?? cafe.after[(this.s.day + Math.floor(this.s.minutes / 120)) % cafe.after.length];
       const permit = t.permit ? '' : '\n\nTess: "Have you got your permit at the market yet? Tell the harbour master I sent you."';
       this.text(c, 190, top + 96, line + permit, 16, C.tan, 580);
-      const order = this.text(c, 190, top + 200, T.weeklyText(this.s), 15, C.cream, 580);
       const w = T.weeklyOrder(this.s);
+      const pink = Lab.plate(this.s);
+      const order = this.text(c, 190, top + (pink ? 176 : 200), T.weeklyText(this.s), 15, C.cream, 580);
+      if (pink) {
+        // The lab's mushroom of the week, beside her chestnuts
+        const line = this.text(c, 190, top + (w ? 246 : 200), Lab.plateText(this.s), 15, C.cream, 580);
+        const give = this.button(c, 376, bottom, 190, 56, `Deliver ${F.speciesName(pink.p.id).toLowerCase()}`, () => {
+          line.setText(Lab.deliverPlate(this.s)).setColor(hex(C.amber));
+          this.refreshTruffles(); // Tess pins up her harbour plan after the first plate
+          saveGame(this.s);
+          this.refreshHud();
+          give.setEnabled(false);
+        }, C.activity, C.activityEdge);
+        give.setEnabled(Lab.plateGrams(this.s, pink.cfg) >= pink.cfg.grams);
+      }
       if (w) {
-        const deliver = this.button(c, 200, bottom, 300, 56, 'Deliver chestnuts', () => {
+        const deliver = this.button(c, pink ? 176 : 200, bottom, pink ? 190 : 300, 56, 'Deliver chestnuts', () => {
           order.setText(T.deliverWeekly(this.s)).setColor(hex(C.amber));
           saveGame(this.s);
           this.refreshHud();
           deliver.setEnabled(false);
         }, C.activity, C.activityEdge);
         deliver.setEnabled(O.gramsReady(this.s, w.cfg) >= w.cfg.grams);
-        this.button(c, 560, bottom, 200, 56, 'Leave', close);
-      } else this.button(c, 350, bottom, 260, 56, 'Leave', close);
+        this.button(c, pink ? 576 : 560, bottom, pink ? 190 : 200, 56, 'Leave', close);
+      } else this.button(c, pink ? 576 : 350, bottom, pink ? 190 : 260, 56, 'Leave', close);
       return;
     }
     const have = T.trialGramsReady(this.s);

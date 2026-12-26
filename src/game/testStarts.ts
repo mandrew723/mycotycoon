@@ -11,6 +11,7 @@ import { checkOpenings } from './roads';
 import { LEVELS, type TownId } from './townLevels';
 import { AUDITS, RIDGE } from './towns';
 import { stats } from './stats';
+import { arrive, skipAhead } from './island';
 import { updateForecast } from './weather';
 import type { GameState, Grade, Stage } from './types';
 
@@ -41,6 +42,12 @@ export interface TestStart {
   tasting?: boolean; // fill the basket with what Bea's delivery asks for
   truffles?: GameState['truffles']; // groves, barn, pigs and pens
   mold?: boolean; // a couple of bags have mold to clean
+  island?: boolean; // you've just landed on Hush Island
+  islandWoken?: string[]; // you're back home from there, with these knots awake
+  islandHome?: string[]; // and these new mushrooms carried home
+  lab?: GameState['lab']; // how far the lab has got
+  harbour?: GameState['harbour']; // how far Tess's harbour plan in Saltmere has got
+  loftCrop?: string; // grows this in the net loft instead
   rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
   licenceIn?: number; // licence inspections are booked, the first this many days away
   deepChamberOpen?: boolean; // Bea's crew has broken through the back wall of the mine
@@ -101,9 +108,10 @@ function give(s: GameState, id: string) {
 }
 
 /** Puts bags in some of your spots, a few at each stage, leaving a couple empty. */
-function plant(s: GameState) {
+function plant(s: GameState, loftCrop?: string) {
   for (const r of roomsOwned(s)) {
-    const crops = FILE.crops[r.replace(/\d+$/, '')];
+    const kind = r.replace(/\d+$/, '');
+    const crops = loftCrop && kind === 'loft' ? [loftCrop] : FILE.crops[kind];
     if (!crops) throw new Error(`Test start: no crop listed for ${room(r).name}`);
     spotsIn(s, r).forEach((i, k) => {
       const stage = STAGES[k % STAGES.length];
@@ -168,7 +176,7 @@ export function buildStart(id: string): GameState {
     s.journal[sp] = { timesHarvested: 3, bestGrade: 'A' };
     s.harvests.push({ day: s.day - 1, speciesId: sp, grams: 300, grade: 'A' });
   }
-  plant(s);
+  plant(s, t.loftCrop);
   if (t.deepChamberOpen) chamber(s, t);
   if (t.mold) s.grows.filter((g) => g && g.stage !== 'colonizing').slice(0, 2).forEach((g) => { g!.contamination = { type: Object.keys(CONTAM.contaminants)[0], spottedDay: s.day }; });
   s.kitStock = { ...t.kitStock };
@@ -205,6 +213,10 @@ export function buildStart(id: string): GameState {
     s.grows = s.grows.map((g, i) => (i === 0 && g ? { ...g, stage: 'colonizing' as const, daysInStage: 0 } : null));
   }
   updateForecast(s);
+  if (t.lab) s.lab = structuredClone(t.lab);
+  if (t.harbour) s.harbour = structuredClone(t.harbour);
+  if (t.islandWoken) skipAhead(s, t.islandWoken, t.islandHome ?? []);
+  if (t.island) arrive(s);
   if (t.rained) s.yesterdayWeather = 'rainy';
   return s;
 }

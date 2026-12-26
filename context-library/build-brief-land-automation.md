@@ -70,7 +70,7 @@ One card per step, each naming the very next thing to do, each with Take me ther
 - A rack that stays empty or a grower who runs out of money is a morning-report line, not a new card.
 - Follow `milestones.md`: add these to section 2, walk their paths, and check they don't collide with the cave cards. Add test starts for "Growers just opened", "Manager just chosen", and "Ready to sail".
 
-## Built: part 1 (v0.65.0, 25 Dec) 🟡
+## Built: part 1 (v0.66.0, 25 Dec) 🟡
 Growers, the driver, the manager, the self-run day count, the cards, and the Goals checklist. Code: `src/game/land.ts`; numbers: `src/data/staff.json` (`land`). Test starts: "Growers just opened", "Manager just chosen", and "One day to go".
 
 Choices Claude made where the brief didn't say (all 🟡, ask Andrew):

@@ -56,6 +56,12 @@ export function recordSale(s: GameState, amount: number) {
   st.bestDay = Math.max(st.bestDay, st.soldToday.amount);
 }
 
+/** Grams of a lab mushroom sold on the day it was picked. */
+export function recordFresh(s: GameState, speciesId: string, grams: number) {
+  const l = ((s.lab ??= {})[speciesId] ??= {});
+  l.fresh = (l.fresh ?? 0) + grams;
+}
+
 /** The market-day streak as it stands today (a run ends once a whole day passes with no sale). */
 export function marketRunNow(s: GameState): number {
   const m = stats(s).market;

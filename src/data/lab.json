@@ -1,0 +1,47 @@
+{
+  "_readme": "THE MUSHROOM LAB in Port Bellows (Andrew, 23 and 24 Dec): new mushrooms raised on Hush Island come home here and become new crops. All its words and numbers; every number is a guess until Andrew has played it. Each project goes: 'study' (cash, plus mushrooms you grew, then a night's wait), 'learn' (the growing notes, a shop item in economy.json, plus free kits, then one grade A harvest), and 'buyers' (cash for a launch, then the first plate for Tess). 'kinds' are the mushrooms that count towards the study. 'plate' is Tess's weekly order: only mushrooms picked that same day count. 'freshGoal' is the grams to sell on the day they're picked for the badge (the rule is in goals.json). 'soon' marks a project that isn't built yet. How fast pinks fade is in forage.json under 'melting'; what each market takes is in towns.json.",
+  "title": "The mushroom lab",
+  "hello": "Wren has filled the old cottage with jars, lamps, and labels.",
+  "projects": [
+    {
+      "id": "pink_oyster",
+      "study": { "cost": 1000, "grams": 3000, "kinds": [ "pearl_oyster", "blue_oyster", "golden_oyster" ], "kindsText": "oysters you grew" },
+      "learn": { "item": "guide_pink_oyster", "kits": 4 },
+      "buyers": { "cost": 1500 },
+      "freshGoal": 5000,
+      "plate": {
+        "speciesId": "pink_oyster", "requires": "guide_pink_oyster", "grams": 500, "minGrade": "B", "dueWeekday": "Tuesday", "minDays": 4, "payFactor": 1.8,
+        "ask": "Tess: \"A pink one? Bring me 500 g by {day}, picked that same day. They'll queue round the harbour.\"",
+        "thanks": "Tess holds one up to the window and laughs. \"Look at that colour! Same again next week?\"",
+        "missed": "Tess: \"No pinks last week? The chalkboard looked sad without them.\""
+      }
+    },
+    { "id": "king_oyster", "soon": true }
+  ],
+  "words": {
+    "studyStep": "Study it: ${cost} and {kg} of {kinds}",
+    "learnStep": "Learn to grow it: ${cost}, then pick one at grade A",
+    "buyersStep": "Find buyers: ${cost}, then a first plate for Tess",
+    "study": "Wren: \"Bright pink! I've never seen one. Give me {kg} of {kinds} to test beside it, and I'll find out what it eats.\"\n\nYou have {have} with you.",
+    "studying": "Wren waves you off without looking up. \"Come back tomorrow. It's telling me things.\"",
+    "learn": "Wren: \"It's an oyster, but it lives fast. I can write you growing notes and start you off with {kits} kits.\"",
+    "grow": "You have the notes. Grow a pink oyster in any bag space except the log yard, and pick it at grade A. More kits and spawn are at the general store and the co-op.",
+    "buyers": "Wren: \"You did it! Now folks need to taste one. A stand at the harbour, a sign at the co-op, and Tess will want the first plate.\"",
+    "deliver": "Saltmere and the co-op buy pinks now. Take Tess 500 g at her café, picked that same day.",
+    "done": "The pink oyster is yours. Sell it the day you pick it, take Tess her plate every {day}, and row some back to Hush Island.",
+    "goal": "Sold fresh so far: {n} of {of}",
+    "goalDone": "Sold fresh so far: {n}. You earned the Tickled pink badge!",
+    "studyGo": "Start the study",
+    "learnGo": "Buy the notes (${cost})",
+    "buyersGo": "Find buyers (${cost})",
+    "studied": "Wren takes the mushrooms and the money, and pulls down the lamp. \"Come back in the morning.\"",
+    "learned": "Wren hands you a page of notes, and {kits} pink oyster kits. Start them in any bag space except the log yard.",
+    "launched": "The word is out! Saltmere and the co-op now buy pink oysters. Tess wants 500 g by {day}, picked that same day.",
+    "morning": "Wren has finished studying the pink oyster. See her at the lab in Port Bellows.",
+    "short": "You need {need}.",
+    "next": "Next on the bench: the {name}. This part of the lab isn't built yet.",
+    "nextAway": "Another knot on Hush Island may hide another mushroom.",
+    "plate": "🍽 Tess's pink plate: {text}.\nYou have {n} g picked today.",
+    "plateShort": "Tess's pink plate needs {grams} g, picked today. You have {n} g."
+  }
+}

@@ -21,6 +21,7 @@ const SIZES = { computer: { width: 960, height: 540 }, phone: { width: 844, heig
 const grow = (room, inside = 'cabin') => ({ scene: 'Grow', room, inside });
 const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
+const isle = (island, set = 'island') => ({ scene: 'Island', island, set });
 const SCREENS = {
   activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
   worker: { ...grow('shelf'), call: 'showWorker(m.s.staff.map((p) => p.id), 0)', set: 'staff' },
@@ -53,6 +54,25 @@ const SCREENS = {
   cannery: { ...menu('openCannery()'), set: 'menuReady' }, dryingRoom: { ...menu('openDryingRoom()'), set: 'menuReady' },
   infuser: { ...menu('openRecipes("infuse1", "infuse")'), set: 'menuReady' }, apothecaryOil: { ...menu('openApothecary()'), set: 'menuReady' },
   dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
+  // Hush Island: just landed, then raising a new mushroom, then the whole shore awake with every page found
+  island: isle(), islandPlant: isle('choose("wine_cap"); m.lookAt(I.plantSpots(m.isle, "wine_cap")[0])'), islandAhead: isle('showAhead()'),
+  islandWork: isle('startWork(true); m.lookAtWork(m.isle.live.find((i) => I.jobsAt(m.isle, i).length > 1))', 'islandFind'),
+  islandTend: isle('tapAt(m.isle.finds[0].at)', 'islandFind'), islandFindNote: isle('note("A new mushroom: king oyster", I.W("found", { page: I.FINDS[1].page, ground: I.FINDS[1].ground }))', 'islandFind'),
+  islandMorning: isle('say(["The Hush took 3. 11 squares came alive.", I.W("uprooted", { name: "king oyster" }), I.W("grew", { name: "pink oyster", stage: 2, need: 5 }), I.W("crate", { list: "2 pearl oyster, 1 wine cap, and 1 shaggy mane" })].join("\\n"))', 'islandFind'),
+  islandEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { of: 6, ...I.ISLE.effort }), 17)'),
+  islandCamp: isle('openCamp()', 'islandDone'), islandBoat: isle('openBoat()', 'islandDone'), islandBoatSmall: isle('openBoat()', 'islandNoFarm'),
+  islandLessons1: isle('note(I.ISLE.lessons[0].title, I.ISLE.lessons[0].text, 18)'), islandLessons2: isle('note(I.ISLE.lessons[1].title, I.ISLE.lessons[1].text, 18)'),
+  islandLessons3: isle('note(I.ISLE.lessons[2].title, I.ISLE.lessons[2].text, 18)'), islandLessons4: isle('note(I.ISLE.lessons[3].title, I.ISLE.lessons[3].text, 18)'),
+  islandFirstDay: isle('choose("wine_cap")', 'islandNew'), islandGoal: isle('showGoal()', 'islandFind'), islandPink: isle('choose("pink_oyster")', 'islandPink'),
+  // The mushroom lab, at each step, and Tess's pink plate beside her chestnuts
+  labStudy: { ...menu('openLab()'), set: 'lab0' }, labLearn: { ...menu('openLab()'), set: 'lab1' }, labBuyers: { ...menu('openLab()'), set: 'lab2' }, labDone: { ...menu('openLab()'), set: 'lab3' },
+  // Saltmere's comeback: the plan at each stage, and Pink Night before, during, and after dinner ('hb' calls src/scenes/harbourUI.ts)
+  harbourPlan: { ...menu(), set: 'salt0', hb: 'openHarbour(m)' }, harbourPaid: { ...menu(), set: 'saltPaid', hb: 'openHarbour(m)' }, harbourFestival: { ...menu(), set: 'saltAll', hb: 'openHarbour(m)' },
+  terraceEarly: { ...menu(), set: 'saltAll', hb: 'openTerrace(m)' }, terraceNight: { ...menu(), set: 'saltNight', hb: 'openTerrace(m, ["pink_oyster", "lions_mane"])' },
+  terracePick: { ...menu(), set: 'saltNight', hb: 'pickDish(m, ["pink_oyster"], 1)' }, terraceServed: { ...menu(), set: 'saltNight', hb: 'showServed(m, H.serve(m.s, ["pink_oyster", "lions_mane", "chestnut", "pioppino", undefined, "shiitake"]))', wait: 3500 },
+  nightOrders: { ...page('orders'), set: 'saltAll' }, nightMarket: { ...menu('openMarket("saltmere")'), set: 'saltNight' },
+  labCafe: { ...menu('openCafe()'), set: 'lab3' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
+  islandDock: { ...menu('openBoat()'), set: 'islandDone' },
   // The deep chamber: its page, its puzzles, and the places that lead to it
   deepChamber: { scene: 'Cave', set: 'cave' }, cavePlant: { scene: 'Cave', set: 'cave', call: 'choose(4)' }, cavePuzzles: { scene: 'Cave', set: 'cave', call: 'choose()' },
   ...Object.fromEntries(['doorbell_doug', 'captain_pinchworth', 'grumpus', 'puffball_mcgee', 'old_mother_mossy'].flatMap((id) => [
@@ -185,6 +205,19 @@ const ONLY = process.env.ONLY?.split(',');
           const on = (id, ripeDay, more) => ({ id, planted: 30, ripeDay, quality: 100, peeks: 0, ...more });
           c.spots = [on('doorbell_doug', 45, { knock: { signal: 'fan', until: 41 } }), on('captain_pinchworth', 40), on('grumpus', 44), on('puffball_mcgee', 40, { wakeHour: 7 }), null, null];
         }
+        if (sc.set?.startsWith('salt')) {
+          // Every mushroom Pink Night takes, grown before; two long wishes booked first, so the tightest fit is tested
+          const { HARBOUR } = await import('/src/game/harbour.ts');
+          const kinds = Object.keys(HARBOUR.tastes), done = { paid: true, doneDay: 1 }, all = sc.set !== 'salt0' && sc.set !== 'saltPaid';
+          for (const id of kinds) s.journal[id] = { timesHarvested: 2, bestGrade: 'A' };
+          s.day = sc.set === 'saltNight' ? 48 : 45; s.minutes = sc.set === 'saltNight' ? 17 * 60 : 600; s.money = 30000;
+          s.basket = kinds.map((id) => ({ day: s.day, speciesId: id, grams: 600, grade: 'A' }));
+          s.towns = { saltmere: { trial: true, permit: true } };
+          s.lab = { pink_oyster: { readyDay: 1, buyers: true, plates: 2, plateDue: 50 } };
+          s.harbour = { jobs: all ? { lights: done, terrace: done, lighthouse: done } : { lights: sc.set === 'saltPaid' ? { paid: true, given: 100 } : {} }, nights: all ? 12 : 0, full: 1, festivals: all ? 3 : 0 };
+          const long = HARBOUR.wishes.map((w, i) => [w.who.length + w.says.length, i]).sort((x, y) => y[0] - x[0]).slice(0, 6).map((x) => x[1]);
+          if (all) s.harbour.book = { day: 48, guests: long };
+        }
         if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];
         if (sc.set?.startsWith('land')) {
           s.stats = undefined; (await import('/src/game/stats.ts')).stats(s).firstFantasticalHarvest = 1;
@@ -196,6 +229,28 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.set === 'barn') s.truffles = { seen: true, barn: 1 };
         if (sc.set === 'pigs') s.truffles = { seen: true, barn: 2, feed: 9, pens: ['firpasture', 'orchard'], trough: { firpasture: 4 }, pigs: [pig(1, 'Clementine', 'firpasture', 5), pig(2, 'Biscuit', 'barn', 5), pig(3, 'Truffles', 'barn', 2), pig(4, 'Waffles', 'orchard', 5)] };
         if (sc.set?.startsWith('lodge') || sc.set === 'booked') s.basket.push(...['oregon_white_truffle', 'oregon_black_truffle', 'white_truffle'].map((id) => ({ day: 1, speciesId: id, grams: 300, grade: 'A', wild: true })));
+        const I = await import('/src/game/island.ts');
+        if (sc.set?.startsWith('island')) { I.arrive(s); s.island.seen = ['arrive', ...(sc.set === 'islandNew' ? ['goal'] : I.ISLE.lessons.map((l) => l.id))]; }
+        if (sc.set === 'islandPink') { s.island.home = ['pink_oyster']; s.island.starters.pink_oyster = 3; }
+        if (sc.set?.startsWith('lab')) {
+          const n = Number(sc.set.slice(3));
+          I.skipAhead(s, ['west'], ['pink_oyster', ...(n ? ['king_oyster'] : [])]);
+          s.money = n ? 5000 : 200;
+          if (n) s.lab = { pink_oyster: { readyDay: s.day, ...(n > 2 ? { buyers: true, plateDue: s.day + 5, plates: 2, fresh: 2300 } : {}) } };
+          if (n > 1) { s.owned.push('guide_pink_oyster'); s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' }; }
+          if (n > 2) s.basket.push({ day: s.day, speciesId: 'pink_oyster', grams: 700, grade: 'A' }, { day: s.day - 1, speciesId: 'pink_oyster', grams: 300, grade: 'A', priceFactor: 0.35 });
+        }
+        if (sc.set === 'islandFind') {
+          const logs = [];
+          for (let q = 0; q < I.COLS * I.ROWS; q++) if (I.xy(q)[0] > 15 && (I.ground(s.island, q) === 'l' || I.ground(s.island, q) === 'o')) { s.island.live.push(q); if (I.ground(s.island, q) === 'o') logs.push(q); }
+          Object.assign(s.island, { day: 9, woken: ['west', 'east'], finds: [{ id: 'pink_oyster', stage: 1, need: 5, at: logs[4] }, { id: 'king_oyster', stage: 0, need: 5 }] });
+          s.island.ground[logs[9]] = 'h';
+        }
+        if (sc.set === 'islandDone') {
+          s.island.woken = I.KNOTS.map((k) => k.id); s.island.away = 9; s.island.finds = I.FINDS.map((f) => ({ id: f.id, stage: 5, need: 5, picked: true }));
+          s.grows = ['pearl_oyster', 'cremini', 'lions_mane'].flatMap((id) => Array.from({ length: 6 }, () => ({ ...s.grows[0], speciesId: id })));
+        }
+        if (sc.set === 'islandNoFarm') s.grows = [];
         const game = window.game;
         game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
         await new Promise((r) => setTimeout(r, 100));
@@ -211,10 +266,16 @@ const ONLY = process.env.ONLY?.split(',');
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
         }
+        if (sc.island) new Function('I', 'm', `m.${sc.island}`)(I, scene);
         if (sc.sig) {
           const Sg = await import('/src/scenes/signatureUI.ts');
           new Function('Sg', 'm', `Sg.${sc.sig}`)(Sg, scene);
           await new Promise((r) => setTimeout(r, sc.wait));
+        }
+        if (sc.hb) {
+          const Hu = await import('/src/scenes/harbourUI.ts'), H = await import('/src/game/harbour.ts');
+          new Function('Hu', 'H', 'm', `Hu.${sc.hb}`)(Hu, H, scene);
+          await new Promise((r) => setTimeout(r, sc.wait ?? 0));
         }
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');
