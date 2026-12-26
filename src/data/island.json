@@ -123,7 +123,7 @@
     {
       "id": "west",
       "name": "the west knot",
-      "at": [10, 15],
+      "at": [11, 15],
       "sides": 3,
       "title": "The west knot wakes",
       "page": "\"Day 9. The wine caps got there before I did. The moment their threads touched the knot, the whole hollow took a breath. I heard a wren. I had not heard a bird here in all these years.\n\nIt is one creature, all of it. The knots are where it sleeps.\""
@@ -131,7 +131,7 @@
     {
       "id": "east",
       "name": "the east knot",
-      "at": [30, 12],
+      "at": [31, 12],
       "sides": 4,
       "title": "The east knot wakes",
       "page": "\"Day 23. Through the logs at last. Oysters are slow, but they never complain.\n\nMy knees do. I am too old to row this crossing much longer. I keep thinking of the youngster in the city, wearing themselves out for somebody else. They always did stop to look at mushrooms.\""
@@ -180,6 +180,7 @@
     "campAgain": "Pages found: {n} of {total}",
     "boatTitle": "Your boat",
     "boat": "Sail home to Port Bellows? The island will stay just as you leave it. Your workers have put aside ${pay}.",
+    "boatRequest": "Request:",
     "boatNone": "Sail home to Port Bellows? The island will stay just as you leave it.",
     "sail": "Sail home",
     "stay": "Stay here",

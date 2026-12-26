@@ -661,8 +661,8 @@ export class IslandScene extends Phaser.Scene {
     saveGame(this.s);
     this.tiles[i].setFrame(this.frameFor(i));
     this.puff(i, job === 'water' ? 0x8fc7ea : 0xd8c4a0);
-    // Keep working while there's effort left
-    if (this.isle.effort) this.startWork(true);
+    // If Work is on, keep working while there's effort left
+    if (this.working && this.isle.effort) this.startWork(true);
     else this.choose(undefined);
   }
 
@@ -849,6 +849,7 @@ export class IslandScene extends Phaser.Scene {
     if (dir) {
       this.path = [];
       if (this.then) { this.then = undefined; this.choose(this.chosen); }
+      else if (this.spot !== undefined && !this.working && !this.chosen) this.choose(undefined);
       this.goal = undefined;
       const [dx, dy] = DIRS[dir];
       const nx = this.px + dx, ny = this.py + dy;
@@ -911,10 +912,18 @@ export class IslandScene extends Phaser.Scene {
     const f = I.findAt(this.isle, i);
     if (f && !I.ripe(f) && !this.chosen) {
       if (I.looked(this.isle, f)) this.say(this.findWords(f));
-      else { this.startWork(true); if (this.working) this.lookAtWork(i); }
+      else if (this.working) this.lookAtWork(i);
+      else {
+        this.choose(undefined);
+        this.toast.setVisible(false);
+        if (!this.isle.effort) this.say(I.W('tired'));
+        else this.lookAtWork(i);
+      }
       return;
     }
     if (this.working) { this.lookAtWork(i); return; }
+    // A card opened by tapping a mushroom closes when you tap somewhere else
+    if (this.spot !== undefined && !this.chosen) this.choose(undefined);
     if (this.chosen) {
       // With a starter in hand, a tap is about planting. Tapping anywhere else says why not.
       const cfg = I.STARTERS[this.chosen];
@@ -1002,11 +1011,12 @@ export class IslandScene extends Phaser.Scene {
     c.add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive());
     c.add(framePanel(this, 180, 66, 600, 408));
     c.add(this.add.text(480, 84, I.W('boatTitle'), { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0));
-    c.add(this.add.text(210, 130, body, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 540 }, lineSpacing: 5 }));
+    c.add(this.add.text(210, 130, body, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan), wordWrap: { width: 540 }, lineSpacing: 3 }));
     // The load: the same size whatever your farm, in the mix you ask for
     if (kinds.length > 1) {
+      c.add(this.add.text(214, 328, I.W('boatRequest'), { fontFamily: SANS, fontSize: '17px', color: hex(C.cream) }).setOrigin(0, 1));
       const bw = (532 - (kinds.length - 1) * 12) / kinds.length;
-      kinds.forEach((id, k) => c.add(new Button(this, 214 + k * (bw + 12), 326, bw, 50, `${I.STARTERS[id].short} x${load[id] ?? 0}`, () => {
+      kinds.forEach((id, k) => c.add(new Button(this, 214 + k * (bw + 12), 332, bw, 50, `${I.STARTERS[id].short} x${load[id] ?? 0}`, () => {
         I.askForMore(this.s, id);
         saveGame(this.s);
         this.openBoat();
