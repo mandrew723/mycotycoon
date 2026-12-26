@@ -155,8 +155,10 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private play(slot: number, s: GameState) {
-    setActiveSlot(slot);
-    this.scene.start(s.island?.here ? 'Island' : 'Grow', { state: s });
+    setActiveSlot(slot, s);
+    if (s.island?.here) this.scene.start('Island', { state: s });
+    else if (s.outside) this.scene.start('Map', { state: s, tile: s.outside });
+    else this.scene.start('Grow', { state: s });
   }
 
   /**

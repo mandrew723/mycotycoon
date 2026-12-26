@@ -196,7 +196,11 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
-  init(data: { state: GameState; at?: string; say?: string }) {
+  /** The square you were standing on when the game was last closed (Continue puts you back there). */
+  private resumeAt?: [number, number];
+
+  init(data: { state: GameState; at?: string; say?: string; tile?: [number, number] }) {
+    this.resumeAt = data.tile;
     this.arriving = data.say;
     this.s = data.state;
     this.at = data.at ?? 'cabin';
@@ -322,7 +326,7 @@ export class MapScene extends Phaser.Scene {
     }
 
     // The player
-    const start = MAP.start[this.at] ?? MAP.start.cabin;
+    const start = this.resumeAt ?? MAP.start[this.at] ?? MAP.start.cabin;
     [this.tx, this.ty] = start;
     this.facing = 'down';
     // The player is 24x32: feet on the tile, head poking up into the tile above
@@ -747,6 +751,7 @@ export class MapScene extends Phaser.Scene {
       saltmere: { stop: 'saltmere', label: 'The net loft in Saltmere' },
       fernhollow: { stop: 'fernhollow', label: 'The log yard in Fernhollow' },
       hollisbend: { stop: 'hollisbend', label: 'The barn in Hollis Bend' },
+      cinderridge: { stop: 'cinderridge', label: 'The old mine at Cinder Ridge' },
     };
     const groups = Object.keys(PLACE).map((town) => ({
       town, ...PLACE[town],
@@ -1094,6 +1099,7 @@ export class MapScene extends Phaser.Scene {
       if (!this.moving) this.nextStep();
       return;
     }
+    this.s.outside = [this.tx, this.ty]; // saved with the game, so closing it doesn't send you home
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');
