@@ -207,26 +207,27 @@ The island has no guide cards. It uses one hint line at the top of the screen, p
 | The Hush | Morning of day 3. The Hush starts, and its count and the weather appear |
 | Your own two hands | Morning of day 4, or as soon as you have a new mushroom to settle. The Work button appears |
 | Your goal | You tap Knots in the top bar |
-| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. Says to row it home to Wren |
+| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. The pink oyster's note says it's time to row home, and that the other knots won't wake until pink oysters grow on your farm (grade A) |
+| Back with pink oysters | Your first landing after picking a grade A pink oyster at home. Says the next knot can wake now, with another new mushroom under it |
 | Your uncle's journal | You tap his camp: every page found so far, in order |
 | A knot wakes, with its journal page | The morning a knot wakes, once each |
-| A new mushroom | Right after the first and the second knot wake. Says where to settle it and that it only grows when looked after |
+| A new mushroom | Right after the first knot wakes (first trip), and after the second knot wakes (second trip). One at a time (Andrew, 25 Dec). Says where to settle it and that it only grows when looked after |
 | The shore is awake | All three knots awake. Nights taken and your badge |
 | Your boat | You use the boat, here or at the Port Bellows dock (the old boat is always there). Shows your pay, what's in your pack, and the next supply load |
 | Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
 
-The hint line shows the first of these that is true: the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, and how far the nearest knot is from waking.
+The hint line shows the first of these that is true: day 1 planting, the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, a grown one to row home, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, a knot that's ready to wake tonight, and how far the nearest knot is from waking. Between finding the pink oyster and growing it at home, the line says to grow toward the next knot ready for your next trip, then to take the mushroom home, and (if you come back too early) to pick a grade A one on the farm first. The sign at the edge of the screen points to the boat when it's time to go home, and the boat's screen on the dock says the next knot is still waiting.
 
 ### 2j. The mushroom lab 🟡 (v0.63.0)
 | Card | Shows when | Closes when | Points to |
 |---|---|---|---|
 | `lab_open` | You bring a new mushroom home from the island | The study has started | The lab |
 | `lab_learn` | The morning the study is finished (the morning report says so, too) | You buy the growing notes | The lab |
-| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says pink starters now go to the island with you | You pay to find buyers | The lab |
+| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says to row back to the island: you'll bring pink starters, and the next knot can wake | You pay to find buyers | The lab |
 
 Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
 
-**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters.
+**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters, where the next knot can now wake (`island_back` test start).
 
 ### 2k. Saltmere comes back to life 🟡 (v0.65.0)
 | Card | Shows when | Closes when | Points to |
@@ -347,3 +348,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
 - **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.
 - **25 Dec (v0.65.0, Q-84):** Saltmere comes back to life: `harbour_plan`, `harbour_lights`, `pink_night`, and `harbour_ferry` (2k).
+- **26 Dec (one new island mushroom at a time, v0.68.0, Q-84):** no new cards. `lab_grown` now sends you back to the island. New island notes "Pink oyster, ready to go" (time to row home) and "Back with pink oysters". New test start "Back to the island".

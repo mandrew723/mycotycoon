@@ -1854,8 +1854,9 @@ export class MapScene extends Phaser.Scene {
     const price = Land.LAND.boatRepair;
     if (ready) {
       // What the farm will pay is fixed as you land, so say it before you go
+      const first = s.island && Isle.homeFirst(s.island), waits = first && s.journal[first.id]?.bestGrade !== 'A' ? first : undefined;
       const per = Land.nightlyPay(s) ?? Isle.ISLE.mainland.perNight;
-      this.text(c, 190, top + 74, Isle.W('sailOut', { per, max: Isle.ISLE.mainland.maxNights }), 18, C.tan, 580);
+      this.text(c, 190, top + 74, `${Isle.W('sailOut', { per, max: Isle.ISLE.mainland.maxNights })}${waits ? `\n\n${Isle.W('sailOutWait', { name: Isle.findConfig(waits).name.toLowerCase() })}` : ''}`, 18, C.tan, 580);
       this.button(c, 200, top + 268, 270, 52, Isle.W('sailOutGo'), () => { saveGame(s); this.scene.start('Island', { state: s }); }, C.button, C.buttonEdge);
       this.button(c, 490, top + 268, 270, 52, Isle.W('stay'), close);
       return;
