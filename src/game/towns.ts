@@ -10,6 +10,7 @@ import { TRUFFLES, isTruffle } from './truffles';
 import { countsForOrder, dueDayFor, gramsReady, orderPay, orderText, weekday, wildNote } from './orders';
 import { LEVELS, addTownXp, demandScale, grocerBonus, townLevel } from './townLevels';
 import { celebrate, recordOrder, recordSale } from './stats';
+import { extraDemand, marketClose, priceBoost } from './harbour';
 import { coopDemandBonus, coopPriceBonus } from './coopRank';
 import type { Audit, BasketLot, GameState, Grade, GrocerContract, Licence, OrderConfig } from './types';
 
@@ -81,8 +82,9 @@ export const AUDITS = TOWNS.audits;
 
 // ---------- Opening hours ----------
 
-export function marketHours(m: MarketId): Hours & { name: string; vendorLines: string[] } {
-  return m === 'saltmere' ? SALT.market : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
+export function marketHours(m: MarketId, s: GameState): Hours & { name: string; vendorLines: string[] } {
+  // Saltmere's market stays open into the evening once the harbour lights are on
+  return m === 'saltmere' ? { ...SALT.market, closeHour: marketClose(s, SALT.market.closeHour) } : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
 }
 
 export function isOpenAt(h: Hours, minutes: number) {
@@ -119,7 +121,7 @@ function usualDemandLeft(s: GameState, m: MarketId, speciesId: string): number |
   if (unknownHere(s, base, speciesId)) return 0;
   // A bigger town (town level) takes more at full price
   // Co-op rank (Q-67): Otis takes more from members in good standing
-  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : 0);
+  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : m === 'saltmere' ? extraDemand(s) : 0);
   const cfg = { max: Math.round(base.max * k), perDay: Math.round(base.perDay * k) };
   const d = s.demand?.[m];
   if (!d || d.left[speciesId] === undefined) return cfg.max;
@@ -229,7 +231,7 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? (value(lot) / lot.grams) * (shelf ? 1 : surgeFactor(s, m, lot.speciesId)) * (m === 'cinderridge' ? lodgeFactor(lot) : 1) : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * (shelf ? 1 : surgeFactor(s, m, lot.speciesId)) * (m === 'cinderridge' ? lodgeFactor(lot) : m === 'saltmere' ? priceBoost(s, lot) : 1) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);
@@ -291,7 +293,8 @@ export function buyPermit(s: GameState): string {
   const town = saltmere(s);
   if (town.permit) return 'You already have a stall here.';
   if (!town.trial) return 'The harbour master shakes his head. "Somebody local needs to vouch for you first. Try Tess at the café."';
-  if (!isOpenAt(SALT.market, s.minutes)) return `The market office is closed. It's open ${hoursOf(SALT.market)}.`;
+  const hours = marketHours('saltmere', s);
+  if (!isOpenAt(hours, s.minutes)) return `The market office is closed. It's open ${hoursOf(hours)}.`;
   if (s.money < p.price) return `You need $${p.price - s.money} more for the permit.`;
   s.money -= p.price;
   town.permit = true;

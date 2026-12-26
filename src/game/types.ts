@@ -245,6 +245,7 @@ export interface GameState {
   cave?: CaveState; // clues, puzzles, and what grows in the deep chamber (src/game/fantastic.ts)
   islandSighted?: number; // the day all five made-up mushrooms had been grown, and the island appeared
   truffles?: TruffleState; // the groves, the home barn and your truffle pigs (src/game/truffles.ts)
+  harbour?: HarbourState; // Saltmere coming back to life (src/game/harbour.ts)
   lab?: Record<string, LabProject>; // the mushroom lab's projects, by species (src/game/lab.ts)
   island?: IslandState; // Hush Island, once you've rowed out there (src/game/island.ts)
   mapRows?: number; // how tall the map was when forage spots were placed (the map grew north on 17 Dec)
@@ -267,6 +268,18 @@ export interface LandState {
   profits: number[]; // shop sales minus wages and supplies on the last few of those days
   missing: string[]; // why the last day didn't count
   boat?: boolean; // the old boat is repaired
+}
+
+/** Tess's harbour plan: the jobs you pay for, Pink Night, and the harbour festivals. */
+export interface HarbourState {
+  jobs: Partial<Record<string, { paid?: boolean; given?: number; doneDay?: number }>>; // given = grams of pinks so far; doneDay = the morning it's finished
+  nights: number; // Pink Nights hosted
+  full: number; // nights when every table loved it
+  lastNight?: number; // the day of the last one you hosted
+  book?: { day: number; guests: number[] }; // who has booked (places in the 'wishes' list in harbour.json)
+  festivals: number; // festivals paid for
+  festival?: { from: number; until: number }; // the latest one
+  festivalNights?: number; // Pink Nights hosted when it was paid for
 }
 
 /** One of Wren's projects: a new mushroom from the island on its way to being a crop. */

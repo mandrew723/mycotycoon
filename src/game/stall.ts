@@ -33,7 +33,7 @@ export function visitor(day: number): Stall {
 }
 
 export function stallOpen(s: GameState): boolean {
-  return isOpenAt(marketHours('port_bellows'), s.minutes);
+  return isOpenAt(marketHours('port_bellows', s), s.minutes);
 }
 
 /** What you've bought at the stall today (starts fresh each day). */

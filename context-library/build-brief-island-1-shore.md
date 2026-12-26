@@ -67,7 +67,7 @@ Bigger goals: Bea's island table (all five, grade A, in one week), all five sold
 ## Build order
 1. ✅ The shore, as a test start.
 2. After Andrew plays it: tune, then paint the art (requests below).
-3. ✅ The lab with the pink oyster (v0.63.0). Next: **Saltmere comes back to life**, then the king oyster with Cinder Ridge.
+3. ✅ The lab with the pink oyster (v0.63.0). ✅ **Saltmere comes back to life** (v0.65.0, `build-brief-saltmere.md`). Next: the king oyster with Cinder Ridge.
 4. The self-running land and the boat (`build-brief-land-automation.md`). This is what lets real players sail. The boat costs $25,000 (Q-83).
 5. The young forest (beech, reishi), the dark hollow (cordyceps; the five made-up mushrooms from the mine each get a job), and the heart.
 

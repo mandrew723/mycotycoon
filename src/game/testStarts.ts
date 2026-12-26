@@ -46,6 +46,7 @@ export interface TestStart {
   islandWoken?: string[]; // you're back home from there, with these knots awake
   islandHome?: string[]; // and these new mushrooms carried home
   lab?: GameState['lab']; // how far the lab has got
+  harbour?: GameState['harbour']; // how far Tess's harbour plan in Saltmere has got
   loftCrop?: string; // grows this in the net loft instead
   rained?: boolean; // it rained yesterday, so there are morels on the burned ridge
   licenceIn?: number; // licence inspections are booked, the first this many days away
@@ -214,6 +215,7 @@ export function buildStart(id: string): GameState {
   }
   updateForecast(s);
   if (t.lab) s.lab = structuredClone(t.lab);
+  if (t.harbour) s.harbour = structuredClone(t.harbour);
   if (t.islandWoken) skipAhead(s, t.islandWoken, t.islandHome ?? []);
   if (t.island) arrive(s);
   if (t.rained) s.yesterdayWeather = 'rainy';

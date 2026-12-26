@@ -889,7 +889,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day); // (an audit heads-up or result stops a long sleep so you see it)
+  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day && s.harbour?.book?.day !== s.day); // (an audit heads-up or result stops a long sleep so you see it, and so does Pink Night)
   return { nights, report };
 }
 
