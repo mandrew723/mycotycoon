@@ -1,5 +1,5 @@
 {
-  "_readme": "Truffles and truffle pigs at Cinder Ridge (built 22 Dec, Q-80: every number is a first guess; change them here, no coding needed). GROVES: two boxes of trees below town. Each has 'spots' hidden truffle spots; each morning an empty spot has 'growChance' of growing a ripe truffle, which rots after 'rotDays' days in the ground. 'species' gives the odds inside each grove. RAKE: the rake (economy.json 'truffle_rake') finds a truffle on your tile or next to it with 'chance', takes 'minutes', and 'unripeChance' of raked ones are grade C (the rest grade B, never A). BARN: built on your land ('price'); level 2 adds stalls and needs the Cinder Ridge town level. PIGS: a piglet from the Pruitts, 'trainDays' days of short training (one a day), eats one scoop of feed each morning. No feed means it won't hunt that day, nothing worse. PENS: built once at each grove. TRAILER: moves a pig by the next morning, and brings up to 'trailerScoops' of feed from your bin. HUNT: the pig notices a ripe truffle within 'smell' tiles; next to it you have 'digSeconds' to tap Dig (grade A early, B in the last 'lateShare' of the timer), or the pig eats it and that spot grows nothing for 'dugDays' days. It tires after 'findsPerDay' finds. RESTED (Andrew, 22 Dec): a pig that has slept a night in the home barn finds 'finds' a day, instead of 'findsPerDay', for 'days' days, counted from the day she is at a pen. A bonus only: nothing happens if she stays in the pen. BEA ONLY: mushrooms listed in 'beaOnly' are bought only at the lodge, even before you're her supplier.",
+  "_readme": "Truffles and truffle pigs at Cinder Ridge (built 22 Dec, Q-80: every number is a first guess; change them here, no coding needed). GROVES: two boxes of trees below town. Each has 'spots' hidden truffle spots; each morning an empty spot has 'growChance' of growing a ripe truffle, which rots after 'rotDays' days in the ground. 'species' gives the odds inside each grove. RAKE: nothing shows on the ground (Andrew, 25 Dec), so raking is a guess. The rake (economy.json 'truffle_rake') works on any grove tile, and finds a ripe truffle that happens to be on your tile or next to it with 'chance', takes 'minutes', and 'unripeChance' of raked ones are grade C (the rest grade B, never A). BARN: built on your land ('price'); level 2 adds stalls and needs the Cinder Ridge town level. PIGS: a piglet from the Pruitts, 'trainDays' days of short training (one a day), eats one scoop of feed each morning. No feed means it won't hunt that day, nothing worse. PENS: built once at each grove. TRAILER: moves a pig by the next morning, and brings up to 'trailerScoops' of feed from your bin. HUNT: the pig notices a ripe truffle within 'smell' tiles; next to it you have 'digSeconds' to tap Dig (grade A early, B in the last 'lateShare' of the timer), or the pig eats it and that spot grows nothing for 'dugDays' days. It tires after 'findsPerDay' finds. RESTED (Andrew, 22 Dec): a pig that has slept a night in the home barn finds 'finds' a day, instead of 'findsPerDay', for 'days' days, counted from the day she is at a pen. A bonus only: nothing happens if she stays in the pen. BEA ONLY: mushrooms listed in 'beaOnly' are bought only at the lodge, even before you're her supplier.",
   "groveNames": { "firpasture": "Fir pasture", "orchard": "The old truffle orchard" },
   "groves": {
     "firpasture": { "fromX": 113, "toX": 125, "fromY": 11, "toY": 16, "species": { "oregon_white_truffle": 55, "oregon_black_truffle": 45 } },
@@ -16,7 +16,7 @@
     "white_truffle": [30, 150]
   },
   "beaOnly": ["white_truffle"],
-  "rake": { "item": "truffle_rake", "chance": 0.35, "minutes": 30, "unripeChance": 0.5 },
+  "rake": { "item": "truffle_rake", "chance": 0.75, "minutes": 30, "unripeChance": 0.5 },
   "barn": { "price": 1200, "stalls": 2, "level2Price": 1500, "level2Stalls": 4, "level2TownLevel": 2 },
   "pig": {
     "price": 250,
@@ -64,7 +64,7 @@
     "eaten": "Gulp! {name} ate the truffle. That spot is dug up for a while.",
     "tired": "{name} is tired out and trots back to her pen.",
     "huntEnd": "{name} goes back to her pen.",
-    "rakeNothing": "You rake the soil. Nothing here this time.",
+    "rakeNothing": "You rake the soil. Nothing this time. Try another spot.",
     "rakeFind": "Your rake turns up {species}: {grams} g, grade {grade}.",
     "toWren": " Something new: take it to Wren in Port Bellows to identify it.",
     "noRake": "Truffles hide under these trees. A truffle rake would help you find them."

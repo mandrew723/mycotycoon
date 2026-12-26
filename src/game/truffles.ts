@@ -102,12 +102,6 @@ export function ripeNear(s: GameState, grove: GroveId, x: number, y: number, rea
     .sort((a, b) => near(a.x, a.y, x, y) - near(b.x, b.y, x, y))[0];
 }
 
-/** Every ripe truffle (rakers can see scratch marks near them). */
-export function ripeSpots(s: GameState): TruffleSpot[] {
-  if (!s.truffles?.seen) return [];
-  return GROVE_IDS.flatMap((id) => spotsOf(s, id).filter((p) => p.species));
-}
-
 function rollGrams(sp: string): number {
   const [lo, hi] = TRUFFLES.grams[sp];
   return Math.round((lo + Math.random() * (hi - lo)) / 5) * 5;

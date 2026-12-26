@@ -379,7 +379,7 @@
     {
       "id": "grove_first",
       "name": "Truffle groves",
-      "text": "Truffles grow under these trees! Start with a truffle rake from the trading post or general store ({rake}), and look for scratch marks. Later, a pig finds far more.",
+      "text": "Truffles hide under these trees, and nothing shows on top. Get a truffle rake at the trading post or general store ({rake}), then tap Rake here anywhere among the trees and try different spots. Later, a pig can sniff them out.",
       "point": "ridge-post",
       "gotIt": true
     },
