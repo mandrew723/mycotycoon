@@ -301,7 +301,7 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 
 ## Changelog
 - **25 Dec (boat and island pay, v0.67.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
-- **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2i); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
+- **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2l); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
 - **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.
 - **25 Dec (Slippery Doug, boat weight notes, v0.62.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed. Doug's three town clues now describe how he slides.
