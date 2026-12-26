@@ -207,7 +207,7 @@
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! Harvests are smaller than at the cabin, but shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}). It comes boxed, so go into the shed to install it.",
+      "text": "The shed is open for growing! Harvests are smaller than at the cabin, but shed gear can mist and fan for you. Buy it at the general store (open {store}). It comes boxed, so go into the shed to install it.",
       "point": "store",
       "gotIt": true
     },
