@@ -113,7 +113,7 @@ A second tour, after Marge's: the player makes their first grow bag one step at 
 | `failed` | Inspection failed | Inspection failed (she returns in a week) | Not this time. Clean up the mold; the inspector will be back on day {day}, no charge. | – | You pass, or the retry is tomorrow |
 | `certified` | Certified | Inspection passed | Certified! Gus has a contract for you at the grocer: pick a mushroom you already grow, and deliver it on time for full price. The Pruitts will sell you the barn now, too. | Grocer | You pick a contract |
 | `barn` | The big red barn | Barn bought | The barn grows cremini in trays. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more. | Big red barn | Only Got it |
-| `contract` | First grocer contract | Never (retired 26 Dec, Q-86): `certified` says it, because Gus's first offer comes the same morning | – | – | – |
+| `contract` | First grocer contract | Never (retired 26 Dec, Q-86): `certified` says it, because Gus's first offer comes the same morning | Gus's contracts pay full price, and more for each one in a row. (Kept only so older saves can reread it in the Journey tab) | – | – |
 
 ### 2g. Town welcomes (multi-page; the arrow shows each place)
 ✅ **Led by the town's key person** (Andrew, 20 Dec): each welcome opens with a greeting page from them, every page is their words with their name under it, and the arrow still shows each place. Hosts (`hosts` in `milestones.json`, keyed by town): Port Bellows **Marge**, Saltmere **Tess**, Fernhollow **Otis**, Hollis Bend **Gus**, Cinder Ridge **Bea**. A new town needs a host and a greeting.
@@ -247,7 +247,7 @@ The cards come in this order, each after its step is reached. All have Got it an
 | Id | Name | Shows when | Says | Take me there | Closes when |
 |---|---|---|---|---|---|
 | `growers_open` | Growers | You've delivered your first Gus contract, after `ridge_hint` (or once the ridge road is open) | You've earned some help. Hire a grower at the job board for any one place. They clear old packs and start new ones, so choose the place you're most tired of replanting. | `jobs` | A grower is hired |
-| `growers_all` | A grower everywhere | You've picked a made-up mushroom, after `cave_first`, and a place still has no grower | Your farm is big enough to run itself. Hire a grower for every place at the job board, and the shops will start to notice. | `jobs` | Every place has a grower |
+| `growers_all` | A grower everywhere | You've picked a made-up mushroom, after `cave_first`, a place still has no grower, and you haven't reached the island | Your farm is big enough to run itself. Hire a grower for every place at the job board, and the shops will start to notice. | `jobs` | Every place has a grower |
 | `standing_order` | Standing orders | Your first grower is hired | Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run. | That grower's building | One standing order is set |
 | `driver_open` | Shop shelves | Every place you own has a grower | Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns. | The next town's shop not stocked yet | All three towns are stocked |
 | `driver_hire` | A driver | Three towns are stocked | The shops want your mushrooms every day. Hire a driver at the job board. | `jobs` | A driver is hired |
