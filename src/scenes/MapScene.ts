@@ -105,7 +105,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting'];
+const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting', 'map-boat-old', 'map-fishingboat'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -173,6 +173,7 @@ export class MapScene extends Phaser.Scene {
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Phaser.GameObjects.Text;
+  private boatImg?: Phaser.GameObjects.Image; // the old boat on the dock, repainted once it's mended
   private near?: MapObject; // the building or sign you're standing at, if any
   private nearF?: Folk; // the person you could talk to, if any
   private folk: Folk[] = [];
@@ -407,9 +408,10 @@ export class MapScene extends Phaser.Scene {
   private addObject(o: MapObject) {
       // The old shed looks run-down until its roof and door are fixed
       const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
-      const sprite = o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
+      const sprite = o.action === 'boat' && this.s.land?.boat ? 'island-boat' : o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
       const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
       if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
+      if (o.action === 'boat') this.boatImg = img;
       const parts: Phaser.GameObjects.GameObject[] = [img];
       if (o.show) this.objectParts.set(o.id, parts);
       if (o.glow) this.addGlow(o, o.glow, parts);
@@ -1872,6 +1874,7 @@ export class MapScene extends Phaser.Scene {
     if (late && !s.land?.boat) {
       this.button(c, 200, top + 268, 270, 52, Isle.W('boatRepair', { price: price.toLocaleString('en-US') }), () => {
         const msg = Land.repairBoat(s);
+        if (s.land?.boat) this.boatImg?.setTexture('island-boat');
         saveGame(s);
         close();
         this.openBoat(msg);
@@ -2443,7 +2446,7 @@ export class MapScene extends Phaser.Scene {
     const s = this.s;
     const places = Staff.places(s);
     const wages = Staff.wagesPerDay(s);
-    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning, and grow with the racks and rooms someone looks after. Can\'t pay? They take the day off.', 520);
+    const { c, close, top } = this.modal('Hire help', 'Wages come out each morning. More racks, more pay. Can\'t pay? Day off.', 520);
     const reopen = (msg: string, t = tab, pg = page) => { saveGame(s); close(); this.openStaff(msg, t, pg); };
     // Tabs: each kind of help, with how many of each are hired. Four people show at a time; the Page button flips to the rest.
     // Growers join the board once you've picked a made-up mushroom; the driver and manager once the shops ask.

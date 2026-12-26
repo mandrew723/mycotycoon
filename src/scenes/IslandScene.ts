@@ -63,6 +63,7 @@ export class IslandScene extends Phaser.Scene {
   private working = false; // Work is picked: taps are jobs to do by hand
   private then?: () => void; // what to do once you've walked there
   private spot?: number; // the square being looked at before planting
+  private sprouts: Phaser.GameObjects.Image[] = []; // the mushrooms standing where you planted
   private busy = false; // the night scene is playing
   private overlay?: Phaser.GameObjects.Container;
 
@@ -97,12 +98,13 @@ export class IslandScene extends Phaser.Scene {
     this.load.spritesheet('island-finds', 'assets/pixel/island-finds.png', { frameWidth: 16, frameHeight: 16 });
     this.load.image('island-tent', 'assets/pixel/island-tent.png');
     this.load.image('island-boat', 'assets/pixel/island-boat.png');
+    this.load.spritesheet('island-sprouts', 'assets/pixel/island-sprouts.png', { frameWidth: 24, frameHeight: 24 });
     if (!this.textures.exists('map-player')) this.load.spritesheet('map-player', 'assets/pixel/map-player.png', { frameWidth: 24, frameHeight: 32 });
     for (const id of I.STARTER_IDS) if (!this.textures.exists(artFor(id)!)) this.load.image(artFor(id)!, `assets/pixel/${artFor(id)}.png`);
   }
 
   create() {
-    crisp(this, ['island-tiles', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'map-player', 'ui-kit', 'ui-icons', 'ui-pointer', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
+    crisp(this, ['island-tiles', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'island-sprouts', 'map-player', 'ui-kit', 'ui-icons', 'ui-pointer', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
     this.isle = I.arrive(this.s);
     this.live = new Set(this.isle.live);
     this.path = [];
@@ -110,6 +112,7 @@ export class IslandScene extends Phaser.Scene {
     this.moving = this.busy = this.working = false;
     this.then = undefined;
     this.chosen = this.spot = this.overlay = this.plantCard = undefined;
+    this.sprouts = [];
     this.knotPics.clear();
     this.fruitPics.clear();
     this.findPics = [];
@@ -260,12 +263,12 @@ export class IslandScene extends Phaser.Scene {
       }
     }
     if (only) return;
-    for (const p of this.isle.patches) {
+    // The mushrooms you planted (island-sprouts.png: one frame per starter, in STARTER_IDS order)
+    for (const pic of this.sprouts) pic.destroy();
+    this.sprouts = this.isle.patches.map((p) => {
       const [x, y] = I.xy(p.squares[0]);
-      const glow = num(I.STARTERS[p.id as I.StarterId].glow);
-      this.threads.fillStyle(0x2c1e1c, 1).fillCircle(x * TS + 24, y * TS + 20, 9).fillRect(x * TS + 20, y * TS + 20, 8, 14);
-      this.threads.fillStyle(glow, 1).fillCircle(x * TS + 24, y * TS + 20, 7).fillRect(x * TS + 22, y * TS + 22, 4, 10);
-    }
+      return this.add.image(x * TS + TS / 2, y * TS + TS / 2, 'island-sprouts', I.STARTER_IDS.indexOf(p.id as I.StarterId)).setScale(ART_SCALE).setDepth(2.5);
+    });
   }
 
   /** Mushrooms waiting to be picked: the painted picture, bobbing, with how many starters it gives. */

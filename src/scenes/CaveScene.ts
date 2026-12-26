@@ -10,11 +10,12 @@ import type { CaveGrow, GameState } from '../game/types';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
 import { showGoalNews } from '../ui/goalArt';
-import { ART_SCALE as PX, ICON, UI, framePanel } from '../ui/pixel';
+import { ART_SCALE as PX, ICON, UI, framePanel, crisp } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { showCards } from './CardsScene';
 import { popupOpen } from './PopupScene';
 import { openKnock, openPuzzle } from './cavePuzzles';
+import { PUZZLE_SHEETS } from './puzzleArt';
 
 // The deep chamber: five stone shelves and Mother Mossy's nook, where only the made-up mushrooms grow.
 // The rules are in src/game/fantastic.ts, the words in src/data/fantastic.json, the puzzles in cavePuzzles.ts.
@@ -47,6 +48,7 @@ export class CaveScene extends Phaser.Scene {
 
   preload() {
     if (!this.textures.exists('cave-chamber')) this.load.image('cave-chamber', 'assets/pixel/cave-chamber.png');
+    for (const [k, w, h] of PUZZLE_SHEETS) if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: w, frameHeight: h });
     for (const k of Fa.CAVE_IDS.map(stagesArt)) if (!this.textures.exists(k)) this.load.spritesheet(k, `assets/pixel/${k}.png`, { frameWidth: 60, frameHeight: 60 });
     if (!this.textures.exists('map-pig')) this.load.spritesheet('map-pig', 'assets/pixel/map-pig.png', { frameWidth: 24, frameHeight: 24 });
     for (const id of [...Fa.CAVE_IDS, 'cremini']) {
@@ -58,6 +60,7 @@ export class CaveScene extends Phaser.Scene {
   create() {
     const s = this.s;
     this.overlay = undefined;
+    crisp(this, PUZZLE_SHEETS.map(([k]) => k));
     this.clock.reset();
     s.inside = 'mine';
     for (const id of [...Fa.CAVE_IDS, 'cremini']) {

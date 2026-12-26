@@ -1,5 +1,5 @@
-// Little drawings for the deep chamber puzzles: Doug's wet floor, crates, gears, and Mother Mossy's marks.
-// All flat stand-ins drawn by code; nothing about the rules here (those are in src/game/puzzleRules.ts).
+// Pictures for the deep chamber puzzles: Doug's wet floor, crates, gears, and fortune pictures are painted art;
+// the back scratcher, turn arrows, and Mother Mossy's marks are drawn by code. No rules here (see src/game/puzzleRules.ts).
 import Phaser from 'phaser';
 import { artFor } from '../game/catalog';
 import type { Fortune } from '../game/puzzleRules';
@@ -8,58 +8,40 @@ import { C } from '../ui/theme';
 type G = Phaser.GameObjects.Graphics;
 const INK = 0x3a2416;
 
-/** One square of Doug's floor: wet stone with a shine on it, or a rock standing in the way. */
-export function drawFloor(g: G, x: number, y: number, size: number, rock: boolean, dark: boolean) {
-  const a = size / 2;
-  g.fillStyle(dark ? 0x245468 : 0x2b6078, 1).fillRect(x - a, y - a, size, size);
-  g.lineStyle(2, 0x8fd4e8, 0.35).lineBetween(x - a * 0.6, y - a * 0.2, x - a * 0.2, y - a * 0.6).lineBetween(x + a * 0.1, y + a * 0.6, x + a * 0.6, y + a * 0.1);
-  if (!rock) return;
-  g.fillStyle(INK, 1).fillEllipse(x, y + 2, size * 0.92, size * 0.8).fillStyle(0x8d8d88, 1).fillEllipse(x, y + 1, size * 0.8, size * 0.68);
-  g.fillStyle(0xffffff, 0.3).fillEllipse(x - a * 0.3, y - a * 0.3, size * 0.3, size * 0.15);
+/** The painted pieces (art requests #127 to #130): [file, frame width, frame height]. */
+export const PUZZLE_SHEETS: [string, number, number][] = [['puzzle-doug', 30, 30], ['puzzle-gears', 36, 36], ['puzzle-boat', 336, 90], ['puzzle-crate', 40, 40], ['puzzle-fortunes', 32, 32]];
+
+type Pic = Phaser.GameObjects.Image;
+const piece = (h: Phaser.Scene, x: number, y: number, sheet: string, frame: number, size: number): Pic =>
+  h.add.image(x, y, sheet, frame).setDisplaySize(size, size);
+
+/** One square of Doug's floor: wet stone, darker on every other square, with a rock if one stands in the way. */
+export function drawFloor(h: Phaser.Scene, x: number, y: number, size: number, rock: boolean, dark: boolean): Pic[] {
+  const floor = piece(h, x, y, 'puzzle-doug', dark ? 1 : 0, size);
+  return rock ? [floor, piece(h, x, y, 'puzzle-doug', 2, size)] : [floor];
 }
 /** A stout wooden peg. */
-export function drawPeg(h: Phaser.Scene, x: number, y: number, size: number): G {
-  const g = h.add.graphics({ x, y }).setScale(size / 52);
-  g.fillStyle(INK, 1).fillRoundedRect(-11, -14, 22, 36, 5).fillEllipse(0, -13, 32, 18);
-  g.fillStyle(0xc08a50, 1).fillRoundedRect(-8, -12, 16, 31, 4).fillStyle(0xe8bd84, 1).fillEllipse(0, -13, 26, 12);
-  return g;
+export function drawPeg(h: Phaser.Scene, x: number, y: number, size: number): Pic {
+  return piece(h, x, y, 'puzzle-doug', 3, size);
 }
 /** Doug's jar, lying open and waiting. */
-export function drawJar(h: Phaser.Scene, x: number, y: number, size: number): G {
-  const g = h.add.graphics({ x, y }).setScale(size / 52);
-  g.fillStyle(C.gold, 0.35).fillCircle(0, 0, 25);
-  g.fillStyle(INK, 1).fillRoundedRect(-17, -14, 34, 36, 8).fillRoundedRect(-14, -22, 28, 11, 3);
-  g.fillStyle(0xbfe8ee, 1).fillRoundedRect(-14, -11, 28, 30, 6).fillStyle(C.gold, 1).fillRoundedRect(-11, -19, 22, 6, 2);
-  g.fillStyle(0xffffff, 0.8).fillRect(-9, -6, 4, 16);
-  return g;
+export function drawJar(h: Phaser.Scene, x: number, y: number, size: number): Pic {
+  return piece(h, x, y, 'puzzle-doug', 4, size);
 }
 
 /** A crate standing on (x, y), with its letter. */
 export function drawCrate(h: Phaser.Scene, x: number, y: number, size: number, letter: string): Phaser.GameObjects.Container {
-  const g = h.add.graphics(), s = size;
-  g.fillStyle(INK, 1).fillRect(-s / 2, -s, s, s).fillStyle(0xc08a50, 1).fillRect(-s / 2 + 3, -s + 3, s - 6, s - 6);
-  g.lineStyle(4, 0x8a5e34, 1).lineBetween(-s / 2 + 5, -s + 5, s / 2 - 5, -5).lineBetween(s / 2 - 5, -s + 5, -s / 2 + 5, -5).strokeRect(-s / 2 + 5, -s + 5, s - 10, s - 10);
-  const t = h.add.text(0, -s / 2, letter, { fontFamily: 'Georgia, serif', fontSize: '22px', color: '#fff6e2', stroke: '#3a2416', strokeThickness: 5 }).setOrigin(0.5);
-  return h.add.container(x, y, [g, t]);
+  const t = h.add.text(0, -size / 2, letter, { fontFamily: 'Georgia, serif', fontSize: '22px', color: '#fff6e2', stroke: '#3a2416', strokeThickness: 5 }).setOrigin(0.5);
+  return h.add.container(x, y, [piece(h, 0, -size / 2, 'puzzle-crate', 0, size), t]);
 }
 
-export function drawGear(h: Phaser.Scene, x: number, y: number, col: number): G {
-  const g = h.add.graphics({ x, y }), teeth = 10, pts: Phaser.Geom.Point[] = [];
-  for (let i = 0; i < teeth; i++) for (const [k, r] of [[-0.3, 27], [-0.16, 35], [0.16, 35], [0.3, 27]]) {
-    const a = ((i + k) / teeth) * Math.PI * 2;
-    pts.push(new Phaser.Geom.Point(Math.cos(a) * r, Math.sin(a) * r));
-  }
-  const dark = Phaser.Display.Color.IntegerToColor(col).darken(35).color;
-  g.fillStyle(col, 1).fillPoints(pts, true).lineStyle(2, dark, 1).strokePoints(pts, true, true);
-  g.lineStyle(3, dark, 1).strokeCircle(0, 0, 18);
-  for (let i = 0; i < 4; i++) g.fillStyle(dark, 1).fillCircle(Math.cos(i * 1.571 + 0.4) * 12, Math.sin(i * 1.571 + 0.4) * 12, 3.5);
-  g.fillStyle(0xf3e2b8, 1).fillCircle(0, -23, 3).fillStyle(INK, 1).fillCircle(0, 0, 4);
-  return g;
+/** Frames in puzzle-gears.png. */
+export const GEAR = { wood: 0, mill: 1, green: 2, red: 3, peg: 4, rock: 5, fan: 6 };
+export function drawGear(h: Phaser.Scene, x: number, y: number, frame: number): Pic {
+  return piece(h, x, y, 'puzzle-gears', frame, 72);
 }
-export function drawFan(h: Phaser.Scene, x: number, y: number): G {
-  const g = h.add.graphics({ x, y });
-  for (let i = 0; i < 3; i++) { const a = i * 2.094; g.fillStyle(0xe8f2f2, 1).fillTriangle(0, 0, Math.cos(a) * 22, Math.sin(a) * 22, Math.cos(a + 0.75) * 19, Math.sin(a + 0.75) * 19); }
-  return g.fillStyle(INK, 1).fillCircle(0, 0, 5);
+export function drawFan(h: Phaser.Scene, x: number, y: number): Pic {
+  return drawGear(h, x, y, GEAR.fan).setDisplaySize(56, 56); // small enough that the gear under it still shows
 }
 /** A little wooden hand on a stick. */
 export function drawScratcher(h: Phaser.Scene, x: number, y: number): G {
@@ -109,35 +91,11 @@ export function drawMark(h: Phaser.Scene, x: number, y: number, shape: number, d
 }
 
 /** Small pictures by name: when0 day, when1 night, who0 pig, who1 miner, who2 crow, luck0 finds, luck1 loses, what0 lamp, what1 coin, what2 cap. */
-export function picture(h: Phaser.Scene, x: number, y: number, name: string, size: number): Phaser.GameObjects.GameObject {
-  if (name === 'who0' && h.textures.exists('map-pig')) return h.add.image(x, y, 'map-pig', 4).setScale((size / 24) * 1.35);
-  if (name === 'what2' && h.textures.exists(artFor('cremini')!)) return h.add.image(x, y, artFor('cremini')!).setScale((size / 48) * 1.25);
-  const g = h.add.graphics({ x, y }).setScale(size / 32);
-  if (name === 'when0') {
-    g.lineStyle(3, 0xd8902c, 1);
-    for (let i = 0; i < 8; i++) g.lineBetween(Math.cos(i * 0.785) * 11, Math.sin(i * 0.785) * 11, Math.cos(i * 0.785) * 15, Math.sin(i * 0.785) * 15);
-    g.fillStyle(0xf6c23c, 1).fillCircle(0, 0, 9);
-  } else if (name === 'when1') {
-    g.fillStyle(0x24345c, 1).fillCircle(0, 0, 15).fillStyle(0xf6ecc0, 1).fillCircle(0, 0, 10).fillStyle(0x24345c, 1).fillCircle(5, -3, 9);
-  } else if (name === 'who1') {
-    g.fillStyle(INK, 1).fillRoundedRect(-10, -2, 20, 18, 4).fillStyle(0x4c6a9a, 1).fillRoundedRect(-8, 1, 16, 14, 3);
-    g.fillStyle(INK, 1).fillCircle(0, -7, 9).fillStyle(0xe8b88a, 1).fillCircle(0, -6, 7).fillStyle(0xd8a02c, 1).fillRect(-9, -13, 18, 5).fillEllipse(0, -13, 14, 9).fillStyle(0xfff6c0, 1).fillCircle(0, -13, 3.5);
-    g.fillStyle(INK, 1).fillCircle(3, -5, 1.5);
-  } else if (name === 'who2') {
-    g.fillStyle(0x23232e, 1).fillEllipse(-1, 3, 24, 16).fillCircle(9, -6, 7).fillTriangle(-10, 2, -17, 12, -5, 9).fillStyle(0xe0a030, 1).fillTriangle(15, -8, 15, -3, 22, -4);
-    g.fillStyle(0xffffff, 1).fillCircle(11, -7, 2).lineStyle(2, 0xe0a030, 1).lineBetween(-2, 10, -2, 15).lineBetween(4, 10, 4, 15);
-  } else if (name === 'luck0') {
-    g.fillStyle(0xf6c23c, 1).lineStyle(2, 0x8a5a10, 1);
-    for (const [dx, dy, r] of [[-7, 3, 8], [8, -6, 6], [8, 8, 4]]) { const p = [[0, -r], [r * 0.3, -r * 0.3], [r, 0], [r * 0.3, r * 0.3], [0, r], [-r * 0.3, r * 0.3], [-r, 0], [-r * 0.3, -r * 0.3]].map(([a, b]) => new Phaser.Geom.Point(dx + a, dy + b)); g.fillPoints(p, true).strokePoints(p, true, true); }
-  } else if (name === 'luck1') {
-    g.fillStyle(0x1a1210, 1).fillEllipse(0, 9, 30, 11).lineStyle(4, 0x9a3020, 1).lineBetween(0, -14, 0, 3).fillStyle(0x9a3020, 1).fillTriangle(-7, 0, 7, 0, 0, 9);
-  } else if (name === 'what0') {
-    g.lineStyle(3, INK, 1).beginPath().arc(0, -8, 7, Math.PI, 0).strokePath();
-    g.fillStyle(INK, 1).fillRect(-9, -8, 18, 4).fillRect(-10, 11, 20, 4).fillStyle(0xffe27a, 1).fillRect(-7, -4, 14, 15).fillStyle(0xf08a2c, 1).fillTriangle(-3, 9, 3, 9, 0, -1).lineStyle(2, INK, 1).strokeRect(-7, -4, 14, 15);
-  } else {
-    g.fillStyle(INK, 1).fillCircle(0, 0, 13).fillStyle(0xf2bc3c, 1).fillCircle(0, 0, 11).lineStyle(2, 0xb07818, 1).strokeCircle(0, 0, 7).fillStyle(0xb07818, 1).fillRect(-1.5, -4, 3, 8);
-  }
-  return g;
+export function picture(h: Phaser.Scene, x: number, y: number, name: string, size: number): Pic {
+  if (name === 'who0') return h.add.image(x, y, 'map-pig', 4).setScale((size / 24) * 1.35);
+  if (name === 'what2') return h.add.image(x, y, artFor('cremini')!).setScale((size / 48) * 1.25);
+  const frames = ['when0', 'when1', 'who1', 'who2', 'luck0', 'luck1', 'what0', 'what1']; // puzzle-fortunes.png, in order
+  return piece(h, x, y, 'puzzle-fortunes', frames.indexOf(name), size);
 }
 
 /** What came true: day or night, who it was, and the thing they found (shining) or lost (down a hole). */
