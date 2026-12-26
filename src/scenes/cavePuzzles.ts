@@ -16,7 +16,7 @@ import { ART_SCALE as PX, CARE_ICON, ICON, UI, framePanel } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import type { CaveScene } from './CaveScene';
 import { showPopup } from './PopupScene';
-import { drawCarving, drawCrate, drawFan, drawGear, drawMark, drawScratcher, drawFloor, drawJar, drawPeg, drawTurnArrow, picture } from './puzzleArt';
+import { drawCarving, drawCrate, drawFan, drawGear, drawMark, drawScratcher, drawFloor, drawJar, drawPeg, drawTurnArrow, picture, GEAR } from './puzzleArt';
 
 const P = Fa.CAVE.puzzles;
 const W = Fa.CAVE.words;
@@ -153,10 +153,8 @@ function slippery(h: CaveScene) {
   const rows = g.rows.length, cols = g.rows[0].length, size = Math.min(60, Math.floor(312 / rows));
   const x0 = 470 - ((cols - 1) * size) / 2, y0 = 248 - ((rows - 1) * size) / 2;
   const at = (spot: number): [number, number] => [x0 + (spot % 100) * size, y0 + Math.floor(spot / 100) * size];
-  const floor = h.add.graphics();
-  g.rows.forEach((row, r) => [...row].forEach((ch, c) => drawFloor(floor, x0 + c * size, y0 + r * size, size, ch === '#', (r + c) % 2 > 0)));
-  floor.lineStyle(6, 0x6a5a4a, 1).strokeRect(x0 - size / 2 - 3, y0 - size / 2 - 3, cols * size + 6, rows * size + 6);
-  f.c.add(floor);
+  g.rows.forEach((row, r) => [...row].forEach((ch, c) => f.c.add(drawFloor(h, x0 + c * size, y0 + r * size, size, ch === '#', (r + c) % 2 > 0))));
+  f.c.add(h.add.graphics().lineStyle(6, 0x6a5a4a, 1).strokeRect(x0 - size / 2 - 3, y0 - size / 2 - 3, cols * size + 6, rows * size + 6));
   const parts = h.add.container(0, 0);
   const doug = h.add.image(...at(start), artFor(id)!);
   doug.setScale((size - 6) / Math.max(doug.width, doug.height));
@@ -275,13 +273,9 @@ function boat(h: CaveScene) {
   f.c.add(g);
   const marker = h.add.triangle(cx, 96, 0, 0, 20, 0, 10, 16, C.amber).setOrigin(0.5, 0.5);
   f.c.add(marker);
-  // The boat, which leans about its middle
+  // The boat, which leans about its middle. Its flat deck is 58 rows down the picture; the game's deck line is y -6.
   const hull = h.add.container(cx, deck);
-  const wood = h.add.graphics();
-  wood.fillStyle(0x5a3a24, 1).fillPoints([[-330, 0], [330, 0], [280, 56], [-270, 56]].map(([x, y]) => new Phaser.Geom.Point(x, y)), true);
-  wood.fillStyle(0x7a5232, 1).fillRect(-336, -6, 672, 14).fillStyle(0x4a2f1c, 1).fillRect(-300, 26, 580, 4);
-  wood.fillStyle(0x8a6a48, 1).fillRect(-5, -120, 10, 116).fillStyle(0xe8dcc0, 1).fillTriangle(8, -118, 8, -66, 44, -72);
-  hull.add(wood);
+  hull.add(h.add.image(0, -6, 'puzzle-boat').setOrigin(0.5, 58 / 90).setScale(PX));
   f.c.add(hull);
   hull.add(h.add.image(-3 * gap, -4, artFor(id)!).setOrigin(0.5, 1).setScale(PX * 0.85));
   const cargo = h.add.container(0, 0);
@@ -400,7 +394,7 @@ function gearbox(h: CaveScene, id: Fa.CaveId) {
   f.c.add(h.add.image(834, 178, artFor(id)!).setScale(PX * 1.2));
   const parts = h.add.container(0, 0);
   f.c.add(parts);
-  let turning: Phaser.GameObjects.Graphics[] = [];
+  let turning: (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image)[] = [];
   const stop = () => { h.tweens.killTweensOf(turning); turning = []; };
   f.c.once('destroy', stop);
 
@@ -441,12 +435,12 @@ function gearbox(h: CaveScene, id: Fa.CaveId) {
     const hint = Fa.hintsHad(h.s, id) >= 3 ? g.answer[0] : -1;
     g.rows.forEach((row, r) => [...row].forEach((ch, c) => {
       const peg = R.pegId(r, c), [x, y] = at(peg);
-      if (ch === '#') { parts.add(h.add.ellipse(x, y + 4, 46, 36, 0x3a4644)); parts.add(h.add.ellipse(x - 5, y - 3, 28, 18, 0x4c5a57)); return; }
+      if (ch === '#') { parts.add(drawGear(h, x, y, GEAR.rock)); return; }
       const on = ch !== '.' || placed.includes(peg), dir = ran?.dirs.get(peg);
-      if (!on) parts.add([h.add.circle(x, y, 7, 0x8a6a48), h.add.circle(x, y, 3, 0x4a2f1c)]);
+      if (!on) parts.add(drawGear(h, x, y, GEAR.peg));
       else {
         const want = wants.find((k) => k[1] === peg), bad = ran && !ran.jam && want && dir !== undefined && dir !== want[2];
-        const gear = drawGear(h, x, y, bad ? 0xb8523c : ch === 'W' ? 0x4c8aa0 : ch === '.' ? 0xa87a48 : 0x5f8f6a);
+        const gear = drawGear(h, x, y, bad ? GEAR.red : ch === 'W' ? GEAR.mill : ch === '.' ? GEAR.wood : GEAR.green);
         parts.add(gear);
         const top = ch === 'F' ? drawFan(h, x, y) : ch === 'S' ? drawScratcher(h, x, y) : undefined;
         if (top) parts.add(top);
@@ -463,9 +457,9 @@ function gearbox(h: CaveScene, id: Fa.CaveId) {
     parts.add(drawTurnArrow(h, ...at(start), 1, 0xbfe6f2));
     for (const [, peg, want] of wants) parts.add(drawTurnArrow(h, ...at(peg), want, C.gold));
     // What's what, beside the board
-    const key = (y: number, pic: Phaser.GameObjects.Graphics, text: string) => { parts.add(pic); parts.add(h.add.text(88, y, text, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 122 } }).setOrigin(0, 0.5)); };
-    key(208, drawGear(h, 60, 208, 0x4c8aa0).setScale(0.6), 'Mill wheel');
-    key(258, drawFan(h, 60, 258), 'His fan');
+    const key = (y: number, pic: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image, text: string) => { parts.add(pic); parts.add(h.add.text(88, y, text, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), wordWrap: { width: 122 } }).setOrigin(0, 0.5)); };
+    key(208, drawGear(h, 60, 208, GEAR.mill).setDisplaySize(44, 44), 'Mill wheel');
+    key(258, drawFan(h, 60, 258).setDisplaySize(44, 44), 'His fan');
     if (g.scratcher) key(308, drawScratcher(h, 60, 308), 'Back scratcher');
   };
   draw();

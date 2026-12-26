@@ -1,5 +1,5 @@
 {
-  "_readme": "THE ISLAND (Andrew, 23 Dec: context-library/build-brief-island-1-shore.md). All its numbers, words, and the map. The map ('rows') uses one letter per square: ~ sea, b sand, # rock, T tree (dead until living ground is near), . living ground from the start, l dry leaves, o fallen logs, h hard ground, K a sleeping knot (2x2), R the mother root (2x2). Every row must be the same length. 'starters' are the mushrooms you plant: 'eats' is the ground letter it lives on, 'steps' how many squares its threads grow each night, 'range' how far from the planted square it can ever reach, 'meal' how many squares it must eat to give one starter back, 'most' the most one patch gives back, and 'feeders' the mainland mushrooms that make the supply boat bring more of it. 'effort' is what you can do in a day: 'perDay' in all, and what each job costs (plant, ring with stones, carry water, haul a log, dig hard ground); 'waterSteps' is the extra growth from water. 'hush': 'tide' is how many squares the grey can take each night, in order, starting over at the end and whenever a knot wakes; 'sides' is how many grey sides make a square weak enough to take. 'medals' are for how few nights the shore took, best first. 'rain' is the nightly weather, repeated ('rainSteps' extra squares of growth). 'supplyBoat' comes every 'everyDays' mornings with starters from home: 'load' of them in all, whatever the size of your farm. A kind is on offer once 'packsToOffer' packs of its feeders are growing in your mainland racks, and the player picks the mix at the boat. It always brings one of any kind you've run out of, and 'lateStarters' of each once 'lateNights' have passed without a knot waking, so nobody gets stuck. 'mainland' pays 'perNight' for each night away that grew something (so resting over and over earns nothing), up to 'maxNights' a trip. A knot wakes when 'sides' squares of joined-up living ground touch it. 'waking' is what that does: squares around it that turn green, and starters it gives you. 'finds' are the new mushrooms, given in order as the first knots wake: 'likes' is the ground letter each settles on, and 'asks' is what it wants at each stage ('water', which rain does for free, or the id of a starter to feed it). 'finding' is how many stages one takes on new ground ('stages') and on ground that's already yours for good ('stagesSafe'). A night it didn't get what it asked for, it waits. If the Hush takes its square it goes back in your pack one stage smaller. The last knot only wakes once every new mushroom has been grown.",
+  "_readme": "THE ISLAND (Andrew, 23 Dec: context-library/build-brief-island-1-shore.md). All its numbers, words, and the map. The map ('rows') uses one letter per square: ~ sea, b sand, # rock, T tree (dead until living ground is near), . living ground from the start, l dry leaves, o fallen logs, h hard ground, K a sleeping knot (2x2), R the mother root (2x2). Every row must be the same length. 'starters' are the mushrooms you plant: 'eats' is the ground letter it lives on, 'steps' how many squares its threads grow each night, 'range' how far from the planted square it can ever reach, 'meal' how many squares it must eat to give one starter back, 'most' the most one patch gives back, and 'feeders' the mainland mushrooms that make the supply boat bring more of it. 'effort' is what you can do in a day: 'perDay' in all, and what each job costs (plant, ring with stones, carry water, haul a log, dig hard ground); 'waterSteps' is the extra growth from water. 'hush': 'tide' is how many squares the grey can take each night, in order, starting over at the end and whenever a knot wakes; 'sides' is how many grey sides make a square weak enough to take. 'medals' are for how few nights the shore took, best first. 'rain' is the nightly weather, repeated ('rainSteps' extra squares of growth). 'supplyBoat' comes every 'everyDays' mornings with starters from home: 'load' of them in all, whatever the size of your farm. A kind is on offer once 'packsToOffer' packs of its feeders are growing in your mainland racks, and the player picks the mix at the boat. It always brings one of any kind you've run out of, and 'lateStarters' of each once 'lateNights' have passed without a knot waking, so nobody gets stuck. 'mainland' pays 'perNight' (only until the farm has days that ran themselves: then it pays their average profit, staff.json 'land') for each night away that grew something (so resting over and over earns nothing), up to 'maxNights' a trip. A knot wakes when 'sides' squares of joined-up living ground touch it. 'waking' is what that does: squares around it that turn green, and starters it gives you. 'finds' are the new mushrooms, given in order as the first knots wake: 'likes' is the ground letter each settles on, and 'asks' is what it wants at each stage ('water', which rain does for free, or the id of a starter to feed it). 'finding' is how many stages one takes on new ground ('stages') and on ground that's already yours for good ('stagesSafe'). A night it didn't get what it asked for, it waits. If the Hush takes its square it goes back in your pack one stage smaller. One new mushroom at a time: a knot that hides the next one won't wake until the last one found has been grown at grade A on the farm (only for mushrooms with 'home' in 'starters'). The last knot only wakes once every new mushroom has been grown.",
   "name": "Hush Island",
   "part": "The shore",
   "start": {
@@ -82,7 +82,7 @@
   },
   "bringOver": 3,
   "lessons": [
-    { "id": "goal", "day": 1, "title": "What you're here to do", "text": "See the grey knot out there? It's asleep. Spread green ground until it touches the knot, and the knot wakes. There are three to wake.\n\nWaking them turns up mushrooms nobody has ever grown. Raise one, carry it home, and it becomes a new crop for your farm.\n\nNothing is bought or sold here. You plant mushrooms, and the ground behind them turns green." },
+    { "id": "goal", "day": 1, "title": "What you're here to do", "text": "See the grey knot out there? It's asleep. Spread green ground until it touches the knot, and the knot wakes. There are three to wake.\n\nThe first one hides a mushroom nobody has ever grown. Raise it, carry it home, and learn to grow it on your farm. Then row back to wake the next.\n\nNothing is bought or sold here. You plant mushrooms, and the ground behind them turns green." },
     { "id": "foods", "day": 2, "title": "Each mushroom eats its own ground", "text": "Look how far they spread! You have two more kinds to plant now.\n\nWine caps eat dry leaves.\nPearl oysters eat fallen logs.\nShaggy manes eat hard ground.\n\nWhen a patch has eaten all it can reach, a mushroom pops up. Tap it to walk over and get starters back." },
     { "id": "hush", "day": 3, "title": "The Hush", "text": "The grey fights back. Your uncle called it the Hush. From tonight, it takes a few green squares every night.\n\nViolet squares are the ones it will take, so you always know. It goes for thin lines and edges first, so grow wide patches.\n\nPale green ground is new and can be lost. Deep green is yours for good. Waking a knot turns everything joined to it deep green." },
     { "id": "hands", "day": 4, "title": "Your own two hands", "text": "Now you can work, too. Tap Work, then tap a square.\n\nRing a violet square with stones, and the Hush can't take it.\nCarry water to a patch, and it grows further tonight.\nHaul off a log or break hard ground, and it becomes leaves for wine caps.\n\nPlanting and work both use effort. You get {of} a day, fresh every morning." }
@@ -90,11 +90,11 @@
   "medals": [
     {
       "name": "Gold",
-      "nights": 19
+      "nights": 23
     },
     {
       "name": "Silver",
-      "nights": 25
+      "nights": 30
     },
     {
       "name": "Bronze",
@@ -123,7 +123,7 @@
     {
       "id": "west",
       "name": "the west knot",
-      "at": [10, 15],
+      "at": [11, 15],
       "sides": 3,
       "title": "The west knot wakes",
       "page": "\"Day 9. The wine caps got there before I did. The moment their threads touched the knot, the whole hollow took a breath. I heard a wren. I had not heard a bird here in all these years.\n\nIt is one creature, all of it. The knots are where it sleeps.\""
@@ -131,7 +131,7 @@
     {
       "id": "east",
       "name": "the east knot",
-      "at": [30, 12],
+      "at": [31, 12],
       "sides": 4,
       "title": "The east knot wakes",
       "page": "\"Day 23. Through the logs at last. Oysters are slow, but they never complain.\n\nMy knees do. I am too old to row this crossing much longer. I keep thinking of the youngster in the city, wearing themselves out for somebody else. They always did stop to look at mushrooms.\""
@@ -180,11 +180,16 @@
     "campAgain": "Pages found: {n} of {total}",
     "boatTitle": "Your boat",
     "boat": "Sail home to Port Bellows? The island will stay just as you leave it. Your workers have put aside ${pay}.",
+    "boatRequest": "Request:",
     "boatNone": "Sail home to Port Bellows? The island will stay just as you leave it.",
     "sail": "Sail home",
     "stay": "Stay here",
     "home": "You row home to Port Bellows. Your workers put aside ${pay} while you were away.",
     "homeNone": "You row home to Port Bellows. Everything is just as you left it.",
+    "boatOldTitle": "An old boat",
+    "boatOld": "An old boat rests by the dock, grey and leaky. It isn't going anywhere like this.",
+    "boatRepair": "Repair it  ·  ${price}",
+    "boatNeeds": "To cross to the island you still need:",
     "sailOutTitle": "Your boat",
     "sailOut": "Row out to Hush Island? Nothing on the mainland moves on while you're there: orders, audits, and mushrooms all wait for you. Your workers put aside ${per} for each night something grows out there, up to {max} nights a trip.",
     "sailOutGo": "Row to the island",
@@ -246,6 +251,20 @@
     "liftTitle": "{name}, ready to go",
     "lift_pink_oyster": "This is what you came for. Take it home to Wren in your boat whenever you like: the island waits just as you leave it.\n\nOnce you can grow it at home, it comes back here with you as a starter that eats both leaves and logs.",
     "lift_king_oyster": "As thick as your wrist, and heavier than it looks. Take this one home to Wren, too, in your boat.",
+    "liftHome": "This is what you came for, and it's time to row home. The other knots won't wake until {name}s grow on your own farm.\n\n1. Take this one to Wren in your boat.\n2. Learn to grow it, and pick one at grade A.\n3. Row back with {name} starters.\n\nThe island waits just as you leave it.",
+    "backTitle": "Back with {name}s",
+    "back": "You brought {n} {name} starters from home. They eat both leaves and logs.\n\nThe next knot can wake now, and another new mushroom is hiding under it. The Hush has ebbed while you were away, so it starts small again.",
+    "goalRaise": "Next: raise the {name}. Look after it each day until it's fully grown, then pick it up.",
+    "goalHome": "Next: row home. The other knots won't wake until {name}s grow on your own farm. Take this one to Wren, and she'll help you.",
+    "goalFarm": "Next: pick a {name} at grade A on your own farm, then row back. The other knots won't wake until then. Wren's lab in Port Bellows can help.",
+    "hintFarm": "The knots are waiting. Pick a grade A {name} on your own farm first",
+    "hintReady": "{knot} is ready. Rest, and it will wake tonight",
+    "hintAhead": "Grow toward {knot}, {where}, ready for your next trip ({n} of {sides})",
+    "hintAheadDone": "{knot} is ready for your next trip. Keep the {name} safe",
+    "knotWaits": "It stirs, then settles again. It won't wake until {name}s grow on your own farm.",
+    "knotWaitsToo": "It also needs {sides} squares of joined-up living ground touching it. Now: {n}.",
+    "sailOutWait": "The next knot won't wake until you've picked a {name} at grade A here on the farm. Wren's lab can help.",
+    "boatSign": "Your boat",
     "hintPlant": "Pick a mushroom, and plant toward {knot}, {where} ({n} of {sides} squares touching)",
     "hintHome": "Your boat is on the beach. Take the {list} home to Wren",
     "broughtOver": "You brought {n} pink oyster starters from home. They eat both leaves and logs.",

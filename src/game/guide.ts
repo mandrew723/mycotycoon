@@ -18,7 +18,8 @@ import * as Harbour from './harbour';
 import { labOpen, onBench, stage } from './lab';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
-import { unlocked as staffUnlocked } from './staff';
+import { STAFF, hired, unlocked as staffUnlocked } from './staff';
+import * as L from './land';
 import type { GameState } from './types';
 
 export type GuidePlace = 'cabin' | 'map';
@@ -243,6 +244,14 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   cave_puzzle: (s) => !!puzzleWaiting(s) && !s.cave?.solved.length,
   cave_first: (s) => !!grownFirst(s),
   island_seen: (s) => !!s.islandSighted,
+  // The farm that runs itself (Q-81): each card waits for the one before it
+  growers_open: (s) => L.growersOpen(s) && has(s, 'cave_first'),
+  standing_order: (s) => L.growersOpen(s) && L.hasGrower(s),
+  driver_open: (s) => !!s.land?.driverOpen && !L.stockedEnough(s),
+  driver_hire: (s) => !!s.land?.driverOpen && L.stockedEnough(s),
+  manager_open: (s) => !!s.land?.delivered,
+  runs_itself: L.managing,
+  ready_to_sail: (s) => (s.land?.days ?? 0) >= L.LAND.days && !!s.islandSighted && !s.island,
   audit_soon: auditWarned,
   audit_failed: (s) => T.banDay(s, 'gus') !== undefined || T.banDay(s, 'bea') !== undefined,
 };
@@ -312,6 +321,13 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   cave_air: (s) => Fa.totalClues(s) > 0,
   cave_puzzle: (s) => !!s.cave?.solved.length,
   cave_first: (s) => !!s.islandSighted,
+  growers_open: L.hasGrower,
+  standing_order: (s) => Object.keys(s.land?.orders ?? {}).length > 0,
+  driver_open: (s) => !!s.land?.driver || L.stockedEnough(s),
+  driver_hire: (s) => !!s.land?.driver,
+  manager_open: L.managing,
+  runs_itself: (s) => (s.land?.days ?? 0) >= L.LAND.days,
+  ready_to_sail: (s) => !!s.island,
 };
 
 /** Call when the player goes to bed: after the Mist and Fan tip, one night's sleep finishes the daily-routine tip. */
@@ -384,6 +400,11 @@ function fill(text: string, s: GameState, id: string): string | null {
       if (id === 'failed') { const b = booked(s); return b === undefined ? undefined : String(b); }
       return undefined;
     },
+    stock: () => T.kg(L.LAND.stock.grams),
+    stock_kinds: () => String(L.LAND.stock.kinds),
+    stock_towns: () => String(L.LAND.stock.towns),
+    self_days: () => String(L.LAND.days),
+    boat_line: () => (s.land?.boat ? 'Your boat is ready on the dock.' : 'Repair the old boat on the dock.'),
     coast_note: () => (roadOpen(s, 'coast') ? 'The bridge is fixed, so the road is open.' : 'Its bridge is out until Port Bellows reaches town level 2, and every sale in town helps.'),
     crates: () => { const k = T.contract(s); return id === 'contract' && k ? String(k.crates) : undefined; },
   };
@@ -400,14 +421,26 @@ function textFor(e: GuideEntry, place: GuidePlace | 'any'): string | undefined {
   return place === 'any' ? e.text ?? e.cabin ?? e.map : e[place] ?? e.text;
 }
 
+// Cards whose Take me there depends on where things stand: your grower's place, or the next shop to win over
+const GROW_DOORS: Record<string, string> = { home: 'cabin', saltmere: 'salt-loft', fernhollow: 'fern-logyard', hollisbend: 'hollis-barn', cinderridge: 'ridge-mine' };
+function pointOf(e: GuideEntry, s: GameState): string | undefined {
+  if (e.point === 'grower_place') {
+    const g = hired(s).find((h) => L.growerAt(s, h.place)?.id === h.id && STAFF.places[h.place]);
+    return g ? GROW_DOORS[g.place] : undefined;
+  }
+  if (e.point === 'next_shop') return L.SHOPS.find((x) => x.open(s) && !s.land?.stocked.includes(x.id))?.point;
+  return e.point;
+}
+
 function toTip(e: GuideEntry, s: GameState, place: GuidePlace | 'any'): Tip | null {
   const raw = textFor(e, place);
   let text = raw ? fill(raw, s, e.id) : null;
   // Until you've walked to a town, its cards ask you to walk there; Take me there comes after (Andrew, 22 Dec)
-  const town = unvisitedTown(s, e.point);
+  const point = pointOf(e, s);
+  const town = unvisitedTown(s, point);
   if (text && town) text += ' ' + GUIDE_TEXT.walkThereNote.replace('{place}', town);
   // Every card has a Got it button that dismisses it (Andrew, 20 Dec); the Journey tab still keeps it
-  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point: e.point, walk: isPlace(e.point) && !town } : null;
+  return text ? { id: e.id, kind: e.tip ? 'tip' : 'milestone', text, gotIt: true, point, walk: isPlace(point) && !town } : null;
 }
 
 const dueHere = (e: GuideEntry, s: GameState, place: GuidePlace | 'any') =>
@@ -462,6 +495,7 @@ export function shown(s: GameState, id: string) {
 
 /** A mold tip that was never dismissed counts as learned once the mold is cleaned up. Milestones whose next step is done close by themselves. */
 export function tidy(s: GameState) {
+  L.refreshLand(s);
   if (!s.guide) return;
   if (has(s, 'mold_seen') && !s.grows.some((x) => x?.contamination)) mark(s, 'mold');
   if (s.grows.some((x) => x?.contamination)) mark(s, 'mold_seen');

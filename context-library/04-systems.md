@@ -75,21 +75,21 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 **First gear, built for playtesting (game v0.8.0, live: merged 2 Dec).** Prices in `src/data/economy.json` (🟡 guesses):
   - **Humidifier, $40:** keeps humidity at least 10 points above the bottom of the good range, so no misting needed.
   - **Timer fan, $30:** keeps fresh air at least 15 points above the bottom of the good range; each run dries the air 4%.
-  - **Shelving rack, $60:** +2 spots (4 in total). Needs the second shelf spot first.
+  - **Shelving rack, $40 (was $60, v0.64.0):** +2 spots (4 in total). Needs the second shelf spot first.
 - 🟡 **Build order:** shelf rack + humidifier + timer fan first, then foraging walk and journal, then locked species cards + blue oyster + Marge's order, then the grow tent tier, then the old shed.
 - 🟡 **Built 14 Dec for playtesting (PRs #10, #11, #12; merge in that order).** All prices are guesses, in `src/data/economy.json` and `src/data/rooms.json`.
   - **New species unlock with money:** a one-time **growing guide** at the store teaches each new mushroom and makes its kits available. Blue oyster guide $15 (kits $12). Lion's mane guide $30, after the humidifier (kits $25). Locked kits show a 🔒 and what they need; the journal lists every growable species with its lock.
   - **Blue oyster:** likes it wetter and airier than pearl. Picked on a cool day (60°F or less), caps come out extra blue and sell for 25% more.
   - **Lion's mane:** wants very damp air but bruises when misted by hand (each mist costs 4 quality), so the humidifier does the work. Needs little fresh air. Slow (about 18 days, two flushes), $16 per 100 g.
-  - **Grow tent (tier 3), $150 after the shelving rack:** 8 more bags in the spare room, dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
+  - **Grow tent (tier 3), $100 (was $150, v0.64.0) after the shelving rack:** 8 more bags in the spare room, harvests 1.5 times bigger than the shed's (✅ Andrew, 23 Dec; the cabin and kitchen shelves are 2.5 times bigger, 🟡 numbers), dries 40% slower than the open shelf. **Climate controller, $120:** misting and fanning for the whole tent. Tabs switch between Shelf and Tent.
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
 ## 4.4a More racks, kept in step with town growth (built 19 Dec, game v0.33.0; all numbers 🟡)
 ✅ Decided (Andrew, 19 Dec, Q-61): "If the towns grow with more sales in the markets, we need a few extra expansions for every grow room. And the cannery needs a few more too." Built as `build-brief-expansions.md`.
 - **The rule:** an expansion can only be bought once the town its building is in has reached a set town level (`townLevel` on the shop item in `economy.json`; towns come from `rooms.json`; the cannery is in Port Bellows). A locked item reads "Needs Saltmere town level 3 (you're level 2)". Things you already own stay owned. So when a town grows and its market takes 25% more, you can add a rack to supply it.
-- **Home (Port Bellows):** kitchen shelf $120 (4 kits, a new "Kitchen" tab, level 2), second grow tent $300 (level 2), old shed lean-to $600 (level 2), shed loft rack $1,000 (level 3), back room $1,600 (level 4). The shed has five levels in all.
-- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $1,100 (3), $1,700 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $3,500 (town level 3), level 7 the hay barn $5,000 (level 4).
+- **Home (Port Bellows):** kitchen shelf $120 (4 kits, a new "Kitchen" tab, level 2), second grow tent $300 (level 2), old shed lean-to $600 (level 2), shed loft rack $700 (level 3), back room $800 (level 4). The shed has five levels in all.
+- **Net loft (Saltmere):** racks 3 to 5, $700 (level 2), $800 (3), $900 (4). **Log yard (Fernhollow):** racks 3 to 5, same prices and levels. **Barn (Hollis Bend):** level 6 the silo room $2,000 (town level 3), level 7 the hay barn $2,500 (level 4). Level 5 is $1,900. (Last racks cut to about half, v0.63.2, Q-83.)
 - Each new rack needs the one before it. Every building screen shows "level N of M". Gear that says it covers every rack (humidifiers, fans, climate systems, air filters, misting lines, scrubbers), the species room lists and staff places all include the new racks. Bigger rooms spread mold more widely, so risk grows with reward.
 - The kitchen shelf is its own space (not extra spots on the cabin shelf) so the picture and the bag layout stay simple. The cabin humidifier and fan cover it.
 - Home can now show up to nine place buttons stacked down the left edge of the grow screen (cabin, kitchen, tent, tent 2, shed 1 to 5).
@@ -135,9 +135,9 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 - **Basket:** harvests go in the basket with their grade. ✅ Harvests never spoil (Andrew, 2 Dec).
 - **Selling:** at the Port Bellows farmers' market, ✅ open every day (Andrew, 2 Dec), 8 AM to 4 PM. Pearl oysters $8 per 100 g at grade A; B gets 75%, C 50%. One perfect kit earns about $38 (about 3x its $10 cost).
 - **Kits cost money:** a new pearl oyster kit is $10 at the general store (open 8 AM to 6 PM). A lost or spent kit is no longer replaced for free.
-- ✅ **Starting shelf (Andrew, 20 Dec):** a new game starts with **2 shelf spots** and one starter kit (4 was too many). The "Second shelf spot" item never shows (you already have it); the shelving rack ($60) adds 2 more, for 4. Old saves keep the spots they have.
+- ✅ **Starting shelf (Andrew, 20 Dec):** a new game starts with **2 shelf spots** and one starter kit (4 was too many). The "Second shelf spot" item never shows (you already have it); the shelving rack ($40) adds 2 more, for 4. Old saves keep the spots they have.
 - **Shop (live, game v0.8.0):** the general store now also sells the humidifier, timer fan and shelving rack (see 4.4), shown on store pages.
-- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $35 (grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
+- **First upgrades:** humidity tent $20 (air dries 40% slower), second shelf spot $20 (was $35; grow two kits at once; tap a kit to pick which one the buttons act on). Clean wipes the whole shelf.
 - **Safety net:** a job board in town offers one 4-hour odd job a day for $3 to $5, so a player who loses everything can always earn back a kit.
 - ✅ **Balance rule (Andrew, 2 Dec):** mushrooms must clearly out-earn odd jobs. Before this fix, unlimited odd jobs paid $15 to $20 a day against about $1.30 a day of profit per kit.
 - First market has no entry barrier yet. Market barriers (permits, reputation) come with later markets.
@@ -165,7 +165,7 @@ Andrew: the Kits chip was all text, then "the pictures are there, but now the te
 ## 4.5c Coast towns and market demand (built 16 Dec, game v0.16.0 🟡)
 ✅ Decided (Andrew, 16 Dec): Saltmere as the first new town, with daily market limits. Numbers are 🟡 guesses in `src/data/towns.json`.
 - **The coast road:** a Coast Road sign at the east edge of Port Bellows explains what's up the coast and what it takes. Walking from Port Bellows square to Saltmere takes about 40 in-game minutes. Walking into Saltmere the first time unlocks its town sign; fast travel to or from Saltmere takes 45 minutes.
-- **Market demand:** each market pays full price for only so much of each grown mushroom. 🟡 Port Bellows takes up to 1.5 kg pearl, 1.2 kg blue, 0.9 kg lion's mane; Saltmere up to 1.2 kg pearl, 1.5 kg blue, 1.2 kg lion's mane. About a third of that comes back each morning. Past it, mushrooms sell at half price. Wild finds and orders don't count. The market screen shows what's left and warns before you sell.
+- **Market demand:** each market pays full price for only so much of each grown mushroom. 🟡 Port Bellows takes up to 1.5 kg pearl, 1.2 kg blue, 0.9 kg lion's mane; Saltmere up to 1.2 kg pearl, 1.5 kg blue, 1.2 kg lion's mane. About a third of that comes back each morning. Past it, mushrooms sell at half price. ✅ Wild finds have a limit too (Andrew, 23 Dec, Q-83): 🟡 200 g of each kind at full price per market, 100 g back each morning. Orders don't count. The market screen shows what's left and warns before you sell.
 - **Saltmere's gate:** (1) Tess's trial order at her café: 500 g of grade A mushrooms you grew, paid at 1.5x; (2) a $250 stall permit at the harbour market (open 9 AM to 5 PM). The café is open 7 AM to 7 PM.
 - Marge's orders are still handed in at Port Bellows; selling in Saltmere keeps the order's share back.
 - **The net loft (step 2, built 16 Dec, game v0.17.0 🟡):** bought and fitted out at the loft itself on Saltmere harbour. Buy it $500 (rack of 8 bags), second rack $350, loft timer fan $45, loft climate system $150. Sea air keeps bags damp (they dry half as fast). Mold spreads along a rack, like the shed.
@@ -247,7 +247,7 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
 
 ### 4.8c Hush Island ✅ idea (Andrew, 23 Dec, Q-84; shore built v0.58.0 as a test start, 🟡 numbers)
-Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day, while the Hush takes back thin ground each night. Two new mushrooms are raised there and carried home to Wren's lab in Port Bellows (pink oyster built v0.63.0, king oyster planned), where they become crops. ✅ Andrew, 24 Dec: the island guides the player through its mechanics and goal, and its mushrooms bring the towns the player knows back to life, one town each, Saltmere first (built v0.65.0: harbour lights, Tess's terrace with a weekly Pink Night, the old lighthouse, and a harbour festival to pay for again and again; `build-brief-saltmere.md`). Rules, the lab's costs, and the build order: `build-brief-island-1-shore.md`.
+Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day, while the Hush takes back thin ground each night. Two new mushrooms are raised there, one at a time (✅ Andrew, 25 Dec: the next knot waits until the last find grows at grade A on your farm), and carried home to Wren's lab in Port Bellows (pink oyster built v0.63.0, king oyster planned), where they become crops. ✅ Andrew, 24 Dec: the island guides the player through its mechanics and goal, and its mushrooms bring the towns the player knows back to life, one town each, Saltmere first (built v0.65.0: harbour lights, Tess's terrace with a weekly Pink Night, the old lighthouse, and a harbour festival to pay for again and again; `build-brief-saltmere.md`). Rules, the lab's costs, and the build order: `build-brief-island-1-shore.md`.
 
 ### 4.8b Feedback from testers ✅ (Andrew, 24 Dec 2026, Q-85; game v0.60.0, 🟡 details)
 - ✅ A small beetle in the top bar, just left of the weather (moved there from the right side, Andrew, 24 Dec), easy to avoid but visible enough to notice. On the home screen it sits in the top right corner, and on Hush Island between the weather and the knots. ✅ It stays on top of every menu, so what's on the menu can be reported too; on tall menus it moves a little right, clear of the title and tabs. It opens one form with four choices: bug, question, comment, or suggestion.
@@ -325,7 +325,7 @@ The road to each next town is blocked just past its signpost until you have its 
 - Not yet: mine tunnel, morels, porcini, enoki, nameko (step 2); truffles, pigs, barn, oil (step 3).
 
 ## 4.5m Cinder Ridge: Bea's trust, truffles, and pigs ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
-- **Bea's trust** is three stages shown at the lodge. Stage 1: restaurant licence ($1,200; inspections 3, 6, and 9 days after booking; each announced 2 days ahead; any mold fails, rebook free after 7 days) plus one delivery of 5 grade A kinds, 1 kg each, one kind wild. Stage 2: 500 g grade A truffles, 2 kinds. Stage 3: listed, not built.
+- **Bea's trust** is three stages shown at the lodge. Stage 1: restaurant licence ($1,200; inspections 3, 6, and 9 days after booking; each announced 2 days ahead; any mold fails, rebook free after 7 days) plus one delivery of 5 grade A kinds, 1 kg each, one kind wild. Stage 2: 300 g grade A truffles, 2 kinds (was 500 g; ✅ Andrew, 23 Dec, Q-83). Stage 3: listed, not built.
 - **Groves:** fir pasture (Oregon white and black) and truffle orchard (black, rare white). 8 spots each, about 15% a day to ripen, rot after 7 days.
 - **Rake** ($40): 30 minutes, 35% chance, half come up unripe; never better than grade B.
 - **Home barn** ($1,200, 2 stalls; $1,500 for 4). **Piglet** $250 from the Pruitts, 5 training days, name picked from a list. **Feed** $3 a scoop at the general store. No feed only means no hunting.
@@ -340,7 +340,7 @@ The road to each next town is blocked just past its signpost until you have its 
 ## 4.5n Cinder Ridge: the old mine and the ridge's wild finds ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
 - **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation.
 - **Climate:** always 50°F, and the weather never changes how fast bottles dry or go stale. Mold spreads along a rack (25%).
-- **Enoki** (mine only): 10 + 3 + 4 days, 2 harvests of 400 g, $10 per 100 g. Notes $90, bottle $14. **Nameko:** 8 + 2 + 3 days, 3 harvests of 350 g, $14 per 100 g. Notes $110, bottle $16. Sold at stores.
+- **Enoki** (mine only): 10 + 3 + 4 days, 2 harvests of 400 g, $18 per 100 g. Notes $90, bottle $14. **Nameko:** 8 + 2 + 3 days, 3 harvests of 350 g, $18 per 100 g. ✅ Nothing else grows in the mine (Andrew, 23 Dec, Q-83). Notes $110, bottle $16. Sold at stores.
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.
 - **Wild:** morels ($45 per 100 g) and the poisonous false morel on the burned ridge, only the morning after a rainy day; porcini ($30), hedgehogs, and chanterelles in the snow under the pines.
 - **Made-up mushrooms:** Captain Pinchworth (Saltmere) and Old Mother Mossy (burned ridge), journal pieces for now. **Fair luck:** each of the five is guaranteed by the 15th pick in its patch until you've found it.
@@ -368,3 +368,7 @@ Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers)
 | Old Mother Mossy | **Mossy's Fortunes:** work out her marks from six old fortunes and their pictures, then read two new ones. A mark upside down means the opposite. | 14 days, 200 g, $150 | Tells a fortune at each harvest, in turn: 4 free kits, a ripe white truffle, or Bea paying 25% more for 4 days. |
 
 - **The island:** the fifth different one you pick makes the fog lift. A card says so, and an island shows on the travel map. Sailing there is Q-81.
+- **No marks on the ground (✅ Andrew, 25 Dec; replaces the scratch clues):** raking is a guess on any grove tile, and finding the exact spot is the pig's job. 🟡 Rake chance raised from 35% to 75% (it applies only when a ripe truffle is on your tile or next to it): about 1 rake in 4 or 5 should find one.
+
+## The farm that runs itself (Q-81) · part 1 built 25 Dec, ✅ design (Andrew, 22 and 25 Dec), 🟡 numbers and words
+Growers keep racks planted from a standing order, a driver sells the morning's picking on shop shelves (they keep 15%), and a manager looks after it all. Three days that the team could have handled alone will unlock sailing. Full rules and what was built: `build-brief-land-automation.md`.

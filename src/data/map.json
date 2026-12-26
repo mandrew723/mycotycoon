@@ -440,7 +440,7 @@
     {"id": "lamp6", "sprite": "map-lamp", "x": 91, "y": 27, "w": 1, "h": 2, "label": "A harbour lamp", "show": "lights", "glow": [12, 9, 70]},
     {"id": "lamp7", "sprite": "map-lamp", "x": 103, "y": 28, "w": 1, "h": 2, "label": "A harbour lamp", "show": "lights", "glow": [12, 9, 70]},
     {"id": "moored1", "sprite": "island-boat", "x": 89, "y": 40, "w": 3, "h": 1, "label": "The Gannet", "show": "lights"},
-    {"id": "moored2", "sprite": "island-boat", "x": 96, "y": 41, "w": 3, "h": 1, "label": "A fishing boat", "show": "lights"},
+    {"id": "moored2", "sprite": "map-fishingboat", "x": 96, "y": 41, "w": 3, "h": 1, "label": "A fishing boat", "show": "lights"},
     {"id": "lighthouse-dark", "sprite": "map-lighthouse", "x": 106, "y": 33, "w": 2, "h": 4, "label": "The old lighthouse", "show": "dark", "note": "The door is stuck, and the lamp has been dark for thirty years."},
     {"id": "lighthouse", "sprite": "map-lighthouse-lit", "x": 106, "y": 33, "w": 2, "h": 4, "label": "Saltmere lighthouse", "show": "lighthouse", "note": "Lit again, and very pleased with itself.", "glow": [24, 14, 150], "beam": true},
     {"id": "ferry", "sprite": "map-ferry", "x": 104, "y": 40, "w": 4, "h": 2, "label": "The Saltmere ferry", "show": "lighthouse", "glow": [40, 16, 60]},
@@ -558,7 +558,7 @@
   },
   {
    "id": "boat",
-   "sprite": "island-boat",
+   "sprite": "map-boat-old",
    "x": 38,
    "y": 42,
    "w": 3,
@@ -568,8 +568,7 @@
     42
    ],
    "action": "boat",
-   "label": "Your boat",
-   "show": "boat"
+   "label": "Old boat"
   },
   {
    "id": "cannery",

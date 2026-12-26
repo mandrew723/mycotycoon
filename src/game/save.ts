@@ -85,6 +85,8 @@ function upgrade(raw: string | null): GameState | null {
       // Saves from before contamination existed
       g.cleanliness ??= 100;
       g.contamination ??= null;
+      // 23 Dec: a spot on a finished kit could never be cleaned, and failed audits
+      if (g.stage === 'spent') g.contamination = null;
     }
     // 18 Dec: each log rack has two shelves, so it holds 8 logs (it used to hold 4, leaving a shelf empty)
     for (const [item, room] of [['logyard_buy', 'logyard'], ['logyard_rack2', 'logyard2']] as const) {

@@ -3,6 +3,7 @@
   "scoopsPerSpentKit": 1,
   "heapMax": 6,
   "richMax": 6,
+  "bigHeapMax": 30,
   "strawPerBag": 1,
   "species": [
     "pearl_oyster",

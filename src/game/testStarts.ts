@@ -57,6 +57,7 @@ export interface TestStart {
   cave: { clued?: string[]; solved?: string[]; harvested?: string[]; growing?: { id: string; age: number; knock?: string }[] };
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
+  land?: Partial<NonNullable<GameState['land']>>; // growers' standing orders, the driver, and the manager (game/land.ts)
 }
 
 const FILE = data as unknown as {
@@ -132,6 +133,7 @@ function chamber(s: GameState, t: TestStart) {
     c.harvested[id] = 1;
     stats(s).firstFantasticalHarvest ??= s.day - 1;
   }
+  if (CAVE_IDS.every((id) => harvested.includes(id))) s.islandSighted ??= s.day - 1; // all five grown: the island is on the map
   for (const g of growing) {
     const planted = s.day - g.age;
     c.spots[freeSpot(s, g.id as CaveId)] = {
@@ -188,6 +190,7 @@ export function buildStart(id: string): GameState {
   s.basket = lots.map((l) => ({ ...l, day: s.day }));
   s.staff = t.staff.map((p) => ({ ...p, daysWorked: 20 }));
   s.pantry = t.pantry.map((p) => ({ ...p }));
+  if (t.land) s.land = { orders: {}, stocked: [], keep: [], days: 0, profits: [], missing: [], ...structuredClone(t.land) };
   s.nextOrderDay = s.day + 1;
 
   const st = stats(s);

@@ -1,11 +1,11 @@
 // Staff: named townsfolk you hire at the job board once you own a building in a second town.
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
-import { CONTAM, harvest, log, onMorning, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
+import { CONTAM, harvest, log, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
 import type { GameState, Grade } from './types';
 
-type Role = 'picker' | 'keeper';
-interface Person { id: string; frame: number; name: string; role: Role; wage: number; about: string }
+export type Role = 'picker' | 'keeper' | 'grower' | 'driver';
+interface Person { id: string; frame: number; tint?: string; name: string; role: Role; wage: number; about: string }
 interface StaffConfig {
   unlockedBy: string[]; // owning any one of these (a grow building in a second town) unlocks staff
   mistake: { start: number; perDay: number; floor: number };
@@ -88,6 +88,8 @@ export function hire(s: GameState, id: string, place: string): string {
   s.staff ??= [];
   const h = hiredAs(s, id);
   const where = STAFF.places[place].name;
+  const taken = p.role === 'grower' && hired(s).find((o) => o.id !== id && o.place === place && person(o.id)?.role === 'grower');
+  if (taken) return `${person(taken.id)!.name} already grows at ${where}. One grower is all a place needs.`;
   if (h) {
     h.place = place;
     const msg = `${p.name} will work at ${where} from tomorrow morning.`;
@@ -103,6 +105,7 @@ export function hire(s: GameState, id: string, place: string): string {
 export function letGo(s: GameState, id: string): string {
   const p = person(id);
   s.staff = hired(s).filter((h) => h.id !== id);
+  if (s.land?.manager === id) { s.land.manager = undefined; s.land.toured = false; }
   const msg = `You fired ${p?.name ?? 'them'}. No hard feelings: they'll be around town if you need them again.`;
   log(s, msg);
   return msg;
@@ -117,7 +120,7 @@ export function mistakeChance(daysWorked: number) {
 const worse = (g: Grade): Grade => (g === 'A' ? 'B' : 'C');
 
 /** One person's morning: get paid (or take the day off), then work their place. */
-function shift(s: GameState, h: { id: string; place: string; daysWorked: number; off?: boolean }): string | undefined {
+export function shift(s: GameState, h: { id: string; place: string; daysWorked: number; off?: boolean }): string | undefined {
   const p = person(h.id);
   const place = STAFF.places[h.place];
   if (!p || !place) return undefined;
@@ -140,6 +143,7 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
       harvest(s, i);
       const lot = s.basket[before];
       if (!lot) continue;
+      lot.team = s.day;
       bags++;
       grams += lot.grams;
       if (lot.grade !== 'C' && Math.random() < slip) {
@@ -172,6 +176,3 @@ function shift(s: GameState, h: { id: string; place: string; daysWorked: number;
   const oops = missed ? ` They missed ${missed === 1 ? 'a spot' : `${missed} spots`}: check the alerts.` : '';
   return `${who} ${did}.${oops} Paid $${wage}.`;
 }
-
-// Staff work each morning, after the night's growing, before you wake up.
-onMorning((s) => hired(s).map((h) => shift(s, h)).filter((l): l is string => !!l));

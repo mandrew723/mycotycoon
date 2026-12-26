@@ -200,14 +200,14 @@
     {
       "id": "tent",
       "name": "A grow tent",
-      "text": "Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
+      "text": "Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
       "point": "shed",
       "gotIt": true
     },
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
+      "text": "The shed is open for growing! Harvests are smaller than at the cabin, but shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },
@@ -379,7 +379,7 @@
     {
       "id": "grove_first",
       "name": "Truffle groves",
-      "text": "Truffles grow under these trees! Start with a truffle rake from the trading post or general store ({rake}), and look for scratch marks. Later, a pig finds far more.",
+      "text": "Truffles hide under these trees, and nothing shows on top. Get a truffle rake at the trading post or general store ({rake}), then tap Rake here anywhere among the trees and try different spots. Later, a pig can sniff them out.",
       "point": "ridge-post",
       "gotIt": true
     },
@@ -426,7 +426,7 @@
     { "id": "mine_open", "name": "The mine tunnel", "text": "The tunnel is yours: cold and dark all year, so the weather never matters in here. Buy the enoki or nameko growing notes at the trading post, then their kits.", "point": "ridge-post", "gotIt": true },
     { "id": "lab_open", "name": "Wren's mushroom lab", "text": "Wren met you at the dock, and couldn't believe her eyes. She's turned the empty cottage by the dock into a mushroom lab. The pink oyster is waiting for you there: find out how to grow it at home.", "point": "lab", "gotIt": true },
     { "id": "lab_learn", "name": "Wren has news", "text": "Wren has worked out the pink oyster. Go to the lab for her growing notes and your first kits.", "point": "lab", "gotIt": true },
-    { "id": "lab_grown", "name": "A crop nobody else has", "text": "You grew the first pink oyster on the mainland! Sell it the day you pick it. Wren can find you buyers now. And next time you row to Hush Island, you'll bring pink starters: they eat both leaves and logs.", "point": "lab", "gotIt": true },
+    { "id": "lab_grown", "name": "A crop nobody else has", "text": "You grew the first pink oyster on the mainland! Sell it the day you pick it. Wren can find you buyers now. And row back to Hush Island when you're ready: you'll bring pink starters, and the next knot can wake.", "point": "lab", "gotIt": true },
     {"id": "harbour_plan", "name": "Tess has a plan", "text": "All of Saltmere is talking about Tess's pink plate, and it's given her big ideas. Read her harbour plan, on the board by the café. It takes money and fresh pink oysters, and every job changes the town.", "point": "harbour-board", "gotIt": true},
     {"id": "harbour_lights", "name": "The harbour is lit", "text": "Saltmere's market stays open into the evening now. Pick your pinks and bring them the same day: from {evening_from}, they sell for {evening_more} more. Tess's next job is on the harbour board.", "point": "salt-market", "gotIt": true},
     {"id": "pink_night", "name": "Pink Night", "text": "Guests have booked Tess's terrace for {night_day}, from {night_from}. Read their wishes there now, or on your Orders page. Then bring {night_grams} of a different mushroom for each of them. Pinks must be picked that day.", "point": "terrace", "gotIt": true},
@@ -469,10 +469,17 @@
     {
       "id": "island_seen",
       "name": "The fog lifts",
-      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign.",
+      "text": "Out past the headland, the fog lifts for the first time anyone can remember. There's an island! To get there you'll need a boat, and a farm that runs without you.",
       "point": "sign-cinder",
       "gotIt": true
     },
+    {"id": "ready_to_sail", "name": "Ready to sail", "text": "The farm can manage without you. {boat_line}", "point": "boat"},
+    {"id": "growers_open", "name": "Growers", "text": "Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones.", "point": "jobs"},
+    {"id": "standing_order", "name": "Standing orders", "text": "Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run.", "point": "grower_place"},
+    {"id": "driver_open", "name": "Shop shelves", "text": "Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns.", "point": "next_shop"},
+    {"id": "driver_hire", "name": "A driver", "text": "The shops want your mushrooms every day. Hire a driver at the job board.", "point": "jobs"},
+    {"id": "manager_open", "name": "A manager", "text": "One of your team is ready to run things. Pick who at the job board, then go inside every place you own on the same day.", "point": "jobs"},
+    {"id": "runs_itself", "name": "Running itself", "text": "Now see if the farm can run itself for {self_days} days. Help out all you like. Goals shows what's still missing.", "point": "mycopedia"},
     {
       "id": "audit_soon",
       "name": "An auditor is coming",

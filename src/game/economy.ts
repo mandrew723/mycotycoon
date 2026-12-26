@@ -1,5 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
+import { noteSale } from './land';
 import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { fresh, hoursLeft, melts } from './melt';
@@ -118,7 +119,7 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   log(s, msg);
   const grew = addTownXp(s, m, value);
   const up = m === 'fernhollow' ? addStanding(s, value) : undefined;
-  return [msg, grew, up].filter(Boolean).join(' ');
+  return [msg, grew, up, noteSale(s, m, sell)].filter(Boolean).join(' ');
 }
 
 /** True when an item needs a building (shed, loft, log yard, cannery) you don't own yet, so shops keep it off the shelf. */
@@ -139,6 +140,7 @@ function needsUnownedBuilding(s: GameState, item: ShopItem): boolean {
 export function storeItems(s: GameState): ShopItem[] {
   const have = roomsOwned(s);
   const list = ECON.shop.filter((i) => !i.soldAt && !needsUnownedBuilding(s, i) && (i.kind !== 'feed' || feedOnSale(s)) && !(i.hideUntilRequired && missingRequirement(s, i)) && !(i.hideWhenOwned && s.owned.includes(i.id))
+    && !(i.afterGrowers && s.stats?.firstFantasticalHarvest === undefined)
     // An automation add-on only shows once you own both the gear and the space it fits it to
     && !(i.addOnFor && (!have.includes(i.addOnFor) || !s.owned.includes(i.requires ?? ''))));
   // The Pocket field guide leads the list until it's bought, then leaves the shop (Andrew, 20 Dec)
@@ -228,7 +230,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     msg = species(id).rooms
       ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack in ${room(species(id).rooms![0]).place ?? 'its building'}.`
       : species(id).notRooms
-      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. It grows in any bag space except the log yard: the barn runs hottest.`
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. It grows in any bag space except the log yard and the mine: the barn runs hottest.`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
   } else if (item.kind === 'spawn') {
     const id = item.speciesId ?? 'pearl_oyster';
@@ -423,5 +425,5 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
   log(s, msg);
   const grew = addTownXp(s, m, value);
   const up = m === 'fernhollow' ? addStanding(s, value) : undefined;
-  return [msg, grew, up].filter(Boolean).join(' ');
+  return [msg, grew, up, noteSale(s, m, lots)].filter(Boolean).join(' ');
 }

@@ -81,8 +81,8 @@ A second tour, after Marge's: the player makes their first grow bag one step at 
 | `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | You open the Mycopedia (or Got it) |
 | `two_kits` | Two kits growing | Two kits growing at once, before you own the shelving rack | Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). | General store | You buy the shelving rack (or Got it) |
 | `rack` | A shelving rack | ✅ You own the shelving rack, its new spots are filled, and you have no grow tent yet (Andrew, 21 Dec) | Your shelf is full again! For more room, the next step is a grow tent for the spare room, at the general store (open {store}). | General store | Grow tent bought |
-| `tent` | A grow tent | Grow tent bought | Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
-| `shed` | The shed is open | Shed roof and door fixed | The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}). | General store | You buy any shed humidifier, fan or climate system |
+| `tent` | A grow tent | Grow tent bought | Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
+| `shed` | The shed is open | Shed roof and door fixed | The shed is open for growing! Harvests are smaller than at the cabin, but shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}). | General store | You buy any shed humidifier, fan or climate system |
 | `shed_sealed` | Shed walls sealed | Shed walls sealed | Sealed walls! The old cannery on the Port Bellows dock is for sale. It turns mushrooms into teas and dried packs. | Old cannery | Cannery bought |
 | `town_level` | A town grows | A town other than Port Bellows reaches level 2 (Port Bellows level 2 is told by `coast_open`) | {town} is growing! Its market pays full price for more now, and new racks are on sale for the buildings there. If a town falls behind the others, its market pays more until it catches up. | – | Only Got it |
 | `road_closed` | A closed road | Retired (20 Dec): never shows. The sign panel already says what opens the road. | The road ahead is closed. The sign says what opens it, and the Journey tab keeps track. | – | Only Got it |
@@ -171,7 +171,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `audit_failed` | A failed audit | The first time a buyer stops buying after a failed audit | The auditor found mold, so that buyer won't buy for a week. Your certificate and contract streak are safe. The auditor looks again the day the week is up. Two days before, book a deep clean in a grow room's Activities. | – | The week is up |
 | `licence_booked` | Licence inspections | You book the three licence inspections | Inspections booked for {licence_days}. Each one needs every grow space free of mold. For a sure pass, book a deep clean up to two days before: go into any grow room and tap Activities. | – | Only Got it, or the visits end |
 | `licence_passed` | Restaurant licence | The third clean inspection | Licensed! Now bring Bea five mushrooms, all grade A, 1 kg each, at least one of them wild, all at once. | The lodge (`ridge-lodge`) | You become her supplier |
-| `grove_first` | Truffle groves | Your first walk into a truffle grove | Truffles grow under these trees! Start with a truffle rake from the trading post or general store ({rake}), and look for scratch marks. Later, a pig finds far more. | The trading post (`ridge-post`) | You own a rake or a barn |
+| `grove_first` | Truffle groves | Your first walk into a truffle grove | Truffles hide under these trees, and nothing shows on top. Get a truffle rake at the trading post or general store ({rake}), then tap Rake here anywhere among the trees and try different spots. Later, a pig can sniff them out. | The trading post (`ridge-post`) | You own a rake or a barn |
 | `raked_first` | Your first truffle | Your first raked truffle | A truffle! Show a new kind to Wren first. Raked ones are never better than grade B, and Bea wants grade A. That takes a pig: there's a flat spot for a barn by your cabin. | Flat spot by the cabin (`barn-plot`) | Your barn is built |
 | `barn_built` | Your pig barn | The home barn is built | Your barn is up. Buy a piglet at the Pruitt farm in Hollis Bend ({piglet}), and pig feed at the general store ({feed} a scoop). No feed just means no hunting. | The Pruitt farm (`hollis-farm`) | You own a piglet |
 | `pig_trained` | A trained pig | A pig finishes its 5 days of training | {pig} is trained! Build a pen at a truffle grove below Cinder Ridge, then have Dell's trailer drive {pig} there. A night in your barn rests a pig: {rested_finds} finds a day for {rested_days} days. | – | The pig is at a pen, or has found a truffle |
@@ -184,7 +184,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 | `cave_air` | The cave air is loose | Bea's crew has broken through (the deep chamber is open) | Whatever was in that air, it's loose now, and it can wake the strangest mushrooms you've met. People in each town know a little about them. Open the Cave air page in your Mycopedia to see who to ask. | Mycopedia button | You have your first clue |
 | `cave_puzzle` | Three clues | The first mushroom you've found wild and have all three clues for | You have all three clues for {ready_name}. Go to the old mine, step into the deep chamber, and tap Puzzles. | `ridge-mine` | Any puzzle is solved |
 | `cave_first` | Grown from cave air | You pick your first made-up mushroom | You grew {grown_name}! Only Bea buys mushrooms like this, at the lodge. Something out at sea stirs a little each time you grow a new one. There are five. | `ridge-lodge` | The island appears |
-| `island_seen` | The fog lifts | All five made-up mushrooms have been grown | Out past the headland, the fog lifts for the first time anyone can remember. There's an island! Look for it on the travel map at any town sign. | `sign-cinder` | Only Got it |
+| `island_seen` | The fog lifts | All five made-up mushrooms have been grown | Out past the headland, the fog lifts for the first time anyone can remember. There's an island! To get there you'll need a boat, and a farm that runs without you. | `sign-cinder` | Only Got it |
 
 **Cinder Ridge** (first walk into `cinderridge`, id `welcome_cinderridge`)
 1. **Cinder Ridge.** A cold mountain town on an old mining slope: pines, snow on the peaks, and a fire-scarred ridge. The end of the road, for now.
@@ -197,7 +197,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ### 2i. Hush Island notes 🟡 (test start only, v0.58.0; words in `src/data/island.json`)
-The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). No mainland card points here yet: one for the boat comes with land automation (Q-81).
+The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). The mainland card that points to the boat is `ready_to_sail` (section 2l).
 
 | Note | Shows when |
 |---|---|
@@ -207,26 +207,27 @@ The island has no guide cards. It uses one hint line at the top of the screen, p
 | The Hush | Morning of day 3. The Hush starts, and its count and the weather appear |
 | Your own two hands | Morning of day 4, or as soon as you have a new mushroom to settle. The Work button appears |
 | Your goal | You tap Knots in the top bar |
-| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. Says to row it home to Wren |
+| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. The pink oyster's note says it's time to row home, and that the other knots won't wake until pink oysters grow on your farm (grade A) |
+| Back with pink oysters | Your first landing after picking a grade A pink oyster at home. Says the next knot can wake now, with another new mushroom under it |
 | Your uncle's journal | You tap his camp: every page found so far, in order |
 | A knot wakes, with its journal page | The morning a knot wakes, once each |
-| A new mushroom | Right after the first and the second knot wake. Says where to settle it and that it only grows when looked after |
+| A new mushroom | Right after the first knot wakes (first trip), and after the second knot wakes (second trip). One at a time (Andrew, 25 Dec). Says where to settle it and that it only grows when looked after |
 | The shore is awake | All three knots awake. Nights taken and your badge |
-| Your boat | You use the boat, here or at the Port Bellows dock (it appears there after your first landing). Shows your pay, what's in your pack, and the next supply load |
+| Your boat | You use the boat, here or at the Port Bellows dock (the old boat is always there). Shows your pay, what's in your pack, and the next supply load |
 | Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
 
-The hint line shows the first of these that is true: the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, day 1 planting, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, and how far the nearest knot is from waking.
+The hint line shows the first of these that is true: day 1 planting, the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, a grown one to row home, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, a knot that's ready to wake tonight, and how far the nearest knot is from waking. Between finding the pink oyster and growing it at home, the line says to grow toward the next knot ready for your next trip, then to take the mushroom home, and (if you come back too early) to pick a grade A one on the farm first. The sign at the edge of the screen points to the boat when it's time to go home, and the boat's screen on the dock says the next knot is still waiting.
 
 ### 2j. The mushroom lab 🟡 (v0.63.0)
 | Card | Shows when | Closes when | Points to |
 |---|---|---|---|
 | `lab_open` | You bring a new mushroom home from the island | The study has started | The lab |
 | `lab_learn` | The morning the study is finished (the morning report says so, too) | You buy the growing notes | The lab |
-| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says pink starters now go to the island with you | You pay to find buyers | The lab |
+| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says to row back to the island: you'll bring pink starters, and the next knot can wake | You pay to find buyers | The lab |
 
 Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
 
-**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters.
+**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters, where the next knot can now wake (`island_back` test start).
 
 ### 2k. Saltmere comes back to life 🟡 (v0.65.0)
 | Card | Shows when | Closes when | Points to |
@@ -239,6 +240,21 @@ Tess asks for her pink plate herself, on the lab's last step and in her café, s
 The morning report says when a job is done, the day before Pink Night, on the day, if you missed it, and when a festival starts and ends.
 
 **Path:** Tess's first plate → `harbour_plan` → pay and bring pinks → sleep → `harbour_lights` → the same → `pink_night` → three Saturdays → pay and bring pinks → `harbour_ferry` → festivals.
+
+### 2l. The farm that runs itself (Q-81, v0.66.0, 🟡 words and unlock tasks)
+The cards come in this order, each after its step is reached. All have Got it and Skip tips.
+
+| Id | Name | Shows when | Says | Take me there | Closes when |
+|---|---|---|---|---|---|
+| `growers_open` | Growers | You've picked a made-up mushroom, after `cave_first` | Your farm is big enough to run itself. Hire a grower at the job board. They clear old packs and start new ones. | `jobs` | A grower is hired |
+| `standing_order` | Standing orders | Your first grower is hired | Tell your grower what to grow. Go inside, pick a rack, and tap the Order button. Racks you skip stay yours to run. | That grower's building | One standing order is set |
+| `driver_open` | Shop shelves | Every place you own has a grower | Shops will sell for you if they like what they see. Sell {stock} in {stock_kinds} kinds, all in one go, at the market in {stock_towns} towns. | The next town's shop not stocked yet | All three towns are stocked |
+| `driver_hire` | A driver | Three towns are stocked | The shops want your mushrooms every day. Hire a driver at the job board. | `jobs` | A driver is hired |
+| `manager_open` | A manager | The driver's first delivery | One of your team is ready to run things. Pick who at the job board, then go inside every place you own on the same day. | `jobs` | A manager is chosen and shown round |
+| `runs_itself` | Running itself | The manager has seen every place | Now see if the farm can run itself for {self_days} days. Help out all you like. Goals shows what's still missing. | Mycopedia glows | 3 days have counted |
+| `ready_to_sail` | Ready to sail | 3 days counted, the island has appeared, and you haven't sailed | The farm can manage without you. {boat_line} ("Repair the old boat on the dock." or "Your boat is ready on the dock.") | `boat` | You sail |
+
+Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. If the 3 days are done before all five made-up mushrooms are grown, `ready_to_sail` waits, and the checklist says what's missing. The old boat on the Port Bellows dock is there from the start; its screen lists what you still need.
 
 ## 3. Paths through the first days
 
@@ -285,6 +301,8 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
+- **25 Dec (boat and island pay, v0.67.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
+- **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2l); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
 - **25 Dec (clearer Doug, easier boat, v0.61.1):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle.
 - **25 Dec (Slippery Doug, boat weight notes, v0.62.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed. Doug's three town clues now describe how he slides.
@@ -329,4 +347,6 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **22 Dec (v0.53.0, Q-82):** ✅ new forced first-bag tour (straw, spawn, prep, plant) replaces the long `d2_straw` tip; `d2_jobs` moved to when you're short for your first bag, and the Job board page left Marge's tour (Andrew).
 - **22 Dec (v0.53.0):** ✅ misting and fanning is only taught once a bag pins, and only in the cabin (Andrew). `two_kits` no longer mentions it (that card shows while both bags are sealed), `daily` waits for an open bag, and new `pins_out` sends you back to the cabin if a bag pins while you're out.
 - **24 Dec (v0.60.0, Q-85):** the feedback beetle in the top bar, and Send feedback in the Menu. No new card: it isn't something the player needs to succeed. The form explains itself.
+- **25 Dec (no marks, Andrew):** the squirrel scratch marks are gone. `grove_first` now says nothing shows on top, and to tap Rake here anywhere among the trees.
 - **25 Dec (v0.65.0, Q-84):** Saltmere comes back to life: `harbour_plan`, `harbour_lights`, `pink_night`, and `harbour_ferry` (2k).
+- **26 Dec (one new island mushroom at a time, v0.68.0, Q-84):** no new cards. `lab_grown` now sends you back to the island. New island notes "Pink oyster, ready to go" (time to row home) and "Back with pink oysters". New test start "Back to the island".

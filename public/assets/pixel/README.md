@@ -41,7 +41,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | map-barn.png 96x72, map-grocer.png 96x72, map-office.png 48x48, map-elevator.png 48x72, map-farmhouse.png 72x72, map-oak.png 48x48, map-feedstore.png 72x48 | | | map: Hollis Bend farm valley |
 | map-folk.png | 12 rows x 12 frames of 24x32 (288x384) | one row per person, in townsfolk.json order (Old Fenwick, Junie, Mrs. Abernathy, Cal, Nell, Ray, Sky, Bram, June Pruitt, Ty, Old Hank, Wilda; Hank and Wilda are art #86); each row same order as map-player | map: wandering townsfolk |
 | products.png | 6 x 48x48 | dried pearl, dried blue, dried lion's mane, dried chestnut, lion's mane tea, oyster broth ('frame' in cannery.json) | cannery recipes and apothecary |
-| portraits-staff.png | 12 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87); Tess, Bram, Dot, Fenn are frames 8-11 (art #94)) | Hire help |
+| portraits-staff.png | 18 x 64x64 | Pip, Old Hal, Rosa, Moss ('frame' in staff.json; Juniper, Ansel, Cora, Wick are frames 4-7 (art #87); Tess, Bram, Dot, Fenn are frames 8-11 (art #94)); Hazel, Jonah, Mabel, Silas, Ivy, Teddy are frames 12-17 (art #120) | Hire help |
 | map-lodge.png | 96x72 | Cinder Ridge lodge | map |
 | map-tradingpost.png | 72x48 | Cinder Ridge trading post | map |
 | map-mine.png | 72x72 | old mine entrance | map |
@@ -101,6 +101,12 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | cave-chamber.png | 480x270 | ledge tops at y=170, middles at x=49, 123, 197, 271, 345; tunnel mouth at x=430 | the deep chamber (art #110) |
 | doorbell-doug / captain-pinchworth / grumpus / puffball-mcgee / old-mother-mossy -stages.png | 180x60 | 3 frames of 60x60: tiny, half grown, full size and awake | growing in the deep chamber (art #111) |
 | product-oil.png | 48x48 | | truffle oil at the cannery and lodge (art #109) |
-| map-lamp.png 24x48, map-terrace.png 72x48, map-ferry.png 96x48, map-bunting.png 96x24 | | stand-ins (#121, #122) | map: Saltmere's harbour |
-| map-lighthouse.png / map-lighthouse-lit.png | 48x96 | dark, then lit; stand-ins (#123) | map: Saltmere |
-| map-folk.png rows 13 to 16 | 12 frames of 24x32 each | Pilar, Otto, Mina, Bastian: recoloured stand-ins (#124) | map: Saltmere's visitors |
+| map-lamp.png 24x48, map-terrace.png 72x48, map-ferry.png 96x48, map-bunting.png 96x24 | | art requests #121, #122 | map: Saltmere's harbour |
+| map-lighthouse.png / map-lighthouse-lit.png | 48x96 | dark, then lit (art request #123) | map: Saltmere |
+| map-folk.png rows 13 to 16 | 12 frames of 24x32 each | Pilar, Otto, Mina, Bastian: art request #124 | map: Saltmere's visitors |
+| island-sprouts.png | 96x24 | 4 frames of 24x24: pearl oyster, wine cap, shaggy mane, pink oyster | the mushrooms you plant on Hush Island (art request #125) |
+| map-boat-old.png / map-fishingboat.png | 72x36 | | the leaky boat on the Port Bellows dock before it's mended; a fishing boat at Saltmere (art request #126) |
+| puzzle-doug.png | 150x30 | 5 frames of 30x30: floor, darker floor, rock, peg, jar | Doug's sliding puzzle (art request #127) |
+| puzzle-boat.png / puzzle-crate.png | 336x90 / 40x40 | deck line at row 58, mast in the middle | Captain Pinchworth's puzzle (art request #128) |
+| puzzle-gears.png | 252x36 | 7 frames of 36x36: wooden, mill, green, and red gears, peg, rock, fan | Grumpus's puzzle (art request #129) |
+| puzzle-fortunes.png | 256x32 | 8 frames of 32x32: sun, moon, miner, crow, finds, loses, lantern, coin | Mother Mossy's puzzle (art request #130) |

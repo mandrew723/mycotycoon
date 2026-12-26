@@ -69,3 +69,25 @@ One card per step, each naming the very next thing to do, each with Take me ther
 - The boat's screen says the nightly pay before you go, in one line.
 - A rack that stays empty or a grower who runs out of money is a morning-report line, not a new card.
 - Follow `milestones.md`: add these to section 2, walk their paths, and check they don't collide with the cave cards. Add test starts for "Growers just opened", "Manager just chosen", and "Ready to sail".
+
+## Built: part 1 (v0.66.0, 25 Dec) 🟡
+Growers, the driver, the manager, the self-run day count, the cards, and the Goals checklist. Code: `src/game/land.ts`; numbers: `src/data/staff.json` (`land`). Test starts: "Growers just opened", "Manager just chosen", and "One day to go".
+
+Choices Claude made where the brief didn't say (all 🟡, ask Andrew):
+- The driver only takes what the pickers picked that morning. What you pick yourself stays in your basket. You can also tell the driver to leave a kind for you.
+- The manager keeps their old job, and the $40 is on top of their wage.
+- "A delivery to a shop" is one sale at a town's market, co-op, or grocer, counted once every place has a grower. A second card, `driver_hire`, asks you to hire the driver.
+- Shop shelf sales count toward money earned, not town levels or co-op rank.
+- "Walking them round" means going inside a building in each place on the same day.
+- A day only counts while a manager is working.
+- A failed-day reason also says when a rack has no climate gear, because nothing else there gets watered.
+- Names and faces (five growers and Teddy the driver) are placeholders that reuse staff faces with a tint.
+
+Simulation (test farm, 132 spots, all climate gear, 80 nights): hands-off earned about $65 a day after everything, and 44 days counted.
+
+## Built: part 2 (v0.67.0, 25 Dec) 🟡
+The old boat (always on the dock), the $25,000 repair, island pay, `ready_to_sail`, the new `island_seen` words, and the "Ready to sail" test start. Built on top of Hush Island.
+- After your first crossing you can always go back; the three days and the repair are only needed once.
+- Pay is fixed each time you land, from the last 3 days that counted. With none yet (island test starts) it is $100 a night.
+- As Hush Island already did, a night only pays if something grew out there.
+- The repair button appears once growers can be hired.

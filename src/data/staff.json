@@ -6,7 +6,9 @@
   "mistake": { "start": 0.15, "perDay": 0.01, "floor": 0.02 },
   "roles": {
     "picker": { "name": "Picker", "does": "Picks every ready bag each morning. Cremini stay cremini unless pickers wait for portobellos." },
-    "keeper": { "name": "Cleaner", "does": "Cuts out mold spots and wipes down every bag each morning." }
+    "keeper": { "name": "Cleaner", "does": "Cuts out mold spots and wipes down every bag each morning." },
+    "grower": { "name": "Grower", "does": "Clears old packs, turns the compost heap, and starts new ones on racks with a standing order." },
+    "driver": { "name": "Driver", "does": "Takes what your pickers picked to shops in your towns. The shops keep 15%." }
   },
   "places": {
     "home": { "name": "your land", "short": "Your land", "rooms": ["shelf", "kitchen", "tent", "tent2", "shed", "shed2", "shed3", "shed4", "shed5"] },
@@ -27,6 +29,23 @@
     { "id": "juniper", "frame": 4, "name": "Juniper", "role": "picker", "wage": 15, "about": "Cinder Ridge guide's daughter. Climbs anything, picks gently." },
     { "id": "ansel", "frame": 5, "name": "Ansel", "role": "picker", "wage": 14, "about": "Spent his youth hauling ore. Steady hands, steady pace." },
     { "id": "cora", "frame": 6, "name": "Cora", "role": "keeper", "wage": 16, "about": "Cooks at the lodge on busy nights. Her kitchens are never dirty." },
-    { "id": "wick", "frame": 7, "name": "Wick", "role": "keeper", "wage": 14, "about": "Lamp-trimmer at the old mine. Notices a speck from across a room." }
-  ]
+    { "id": "wick", "frame": 7, "name": "Wick", "role": "keeper", "wage": 14, "about": "Lamp-trimmer at the old mine. Notices a speck from across a room." },
+    {"id": "hazel", "frame": 12, "name": "Hazel", "role": "grower", "wage": 18, "about": "Raised seedlings for the whole street. Labels everything."},
+    {"id": "jonah", "frame": 13, "name": "Jonah", "role": "grower", "wage": 18, "about": "Left the herring boats for something that stays put."},
+    {"id": "mabel", "frame": 14, "name": "Mabel", "role": "grower", "wage": 18, "about": "Kept Otis's logs for years. Talks to them."},
+    {"id": "silas", "frame": 15, "name": "Silas", "role": "grower", "wage": 18, "about": "Farmed the valley before the grocer came. Up before the sun."},
+    {"id": "ivy", "frame": 16, "name": "Ivy", "role": "grower", "wage": 18, "about": "Likes the cold and the quiet. The mine suits her."},
+    {"id": "teddy", "frame": 17, "name": "Teddy", "role": "driver", "wage": 25, "about": "Dell Pruitt's youngest, with their own wagon."}
+  ],
+  "land": {
+    "_readme": "THE FARM THAT RUNS ITSELF (Q-81, context-library/build-brief-land-automation.md). Every number is a guess. 'wagonMarkup': growers without a kit have one delivered at store price times this. 'shopCut': what a shop keeps of what the driver sells. 'stock': the delivery you make yourself to win a shop over ('grams' in at least 'kinds' kinds, in 'towns' towns). 'managerPay' is on top of the manager's usual wage. 'days': self-run days needed. 'boatRepair': fixing the old boat. 'minNightly': the least the farm pays per night you're away (it pays the average profit of your last counted days). 'racks': racks each building needs before a day can count.",
+    "wagonMarkup": 1.1,
+    "shopCut": 0.15,
+    "stock": { "grams": 3000, "kinds": 3, "towns": 3 },
+    "managerPay": 40,
+    "days": 3,
+    "racks": { "shed": 3, "loft": 3, "logyard": 3, "barn": 3 },
+    "boatRepair": 25000,
+    "minNightly": 50
+  }
 }
