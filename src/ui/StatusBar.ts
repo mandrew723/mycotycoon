@@ -41,7 +41,8 @@ export class StatusBar {
     const s = this.s;
     this.kits.setText(`Spare kits: ${kitsTotal(s)} ▾`); // kits not started yet
     const unknown = s.finds?.length ?? 0; // wild finds nobody has identified yet: not for sale, but you do have them
-    this.basket.setText(`Basket: ${basketGrams(s)} g${unknown ? ` + ${unknown} new` : ''} ▾`);
+    const grams = basketGrams(s);
+    this.basket.setText(`Basket: ${!grams && unknown ? `${unknown} new` : `${grams} g`} ▾`);
     this.money.setText(`$${s.money}`);
     const wx = Wx.today(s);
     this.weather.setText(`${Wx.label(wx).icon} ${wx.tempF}\u00b0F \u25BE`);

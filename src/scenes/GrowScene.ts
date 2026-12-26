@@ -469,7 +469,7 @@ export class GrowScene extends Phaser.Scene {
     if (!g) {
       const kits = G.kitsTotal(s);
       this.stageTitle.setText(`${name}${kits > 0 || H.canMakeAny(s) ? 'Empty spot. Tap + to start a kit.' : 'No kits left. Buy more at a store, or make one in Activities.'}`);
-    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
+    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}${label.title.endsWith('!') ? '' : '.'} ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {
       // The bars on the bag, in words (so colour isn't the only clue)

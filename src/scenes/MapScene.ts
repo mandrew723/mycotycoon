@@ -696,20 +696,23 @@ export class MapScene extends Phaser.Scene {
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
-  /** The place name in the top bar, shrunk to fit between the date and the beetle. */
+  /** The place name in the top bar: centred at 400 when there's room, else slid and shrunk into the gap between the date and the beetle. */
   private setPlace(name: string) {
     this.placeText.setText(name).setFontSize(18);
     let size = 18;
-    const room = Math.min(280, 2 * (this.status.left - 8 - this.placeText.x)); // it's centred, so both sides count
+    const from = this.dayText.x + this.dayText.width + 12, to = this.status.left - 8;
+    const room = Math.min(280, to - from);
     while (this.placeText.width > room && size > 13) this.placeText.setFontSize(--size);
+    const half = this.placeText.width / 2;
+    this.placeText.setX(Math.max(from + half, Math.min(400, to - half)));
   }
 
   refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
     this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.status.refresh(); // first: the place name fits itself into what the chips leave
     const grove = Tr.groveAt(this.tx, this.ty);
     this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
-    this.status.refresh();
     this.refreshAlerts();
     this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, this.s);

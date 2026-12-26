@@ -203,11 +203,11 @@ export class CardsScene extends Phaser.Scene {
     const s = this.s;
     const { next, rows } = Guide.journey(s);
     this.heading('Journey', 'Where you are, and where you\'ve been.', 660);
-    framePanel(this, 48, 88, 864, 90, UI.paperPanel);
-    this.add.text(70, 103, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
-    const nextT = this.add.text(70, 125, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
+    framePanel(this, 48, 88, 864, 106, UI.paperPanel);
+    this.add.text(70, 106, 'Next step', { fontFamily: SERIF, fontSize: '18px', color: '#8a4a10' });
+    const nextT = this.add.text(70, 130, next ?? Guide.GUIDE_TEXT.caughtUp, { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 828 }, lineSpacing: 2 });
     while (nextT.height > 42 && nextT.style.fontSize !== '12px') nextT.setFontSize(parseInt(String(nextT.style.fontSize), 10) - 1);
-    const PER = 3, ROW = 93;
+    const PER = 2, ROW = 134; // tall enough that the words sit inside the paper's border lines
     const pages = Math.max(1, Math.ceil(rows.length / PER));
     this.page = Math.min(this.page, pages - 1);
     if (pages > 1) {
@@ -216,15 +216,15 @@ export class CardsScene extends Phaser.Scene {
     }
     if (!rows.length) this.add.text(480, 300, 'Nothing yet. Milestones you pass will be listed here.', { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5);
     rows.slice(this.page * PER, (this.page + 1) * PER).forEach((r, i) => {
-      const y = 182 + i * ROW;
+      const y = 196 + i * ROW;
       framePanel(this, 48, y, 864, ROW - 4, UI.paperPanel);
-      this.add.text(70, y + 16, `Day ${r.day} · ${r.name}`, { fontFamily: SERIF, fontSize: '17px', color: INK });
+      this.add.text(70, y + 20, `Day ${r.day} · ${r.name}`, { fontFamily: SERIF, fontSize: '17px', color: INK });
       if (r.text) {
-        const t = this.add.text(70, y + 40, r.text, { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: 790 } });
-        while (t.height > 40 && parseInt(String(t.style.fontSize), 10) > 12) t.setFontSize(parseInt(String(t.style.fontSize), 10) - 1);
+        const t = this.add.text(70, y + 48, r.text, { fontFamily: SANS, fontSize: '16px', color: INK_SOFT, wordWrap: { width: 790 } });
+        while (t.height > 62 && parseInt(String(t.style.fontSize), 10) > 12) t.setFontSize(parseInt(String(t.style.fontSize), 10) - 1);
       }
       if (r.welcome) {
-        new Button(this, 912 - 168, y + 20, 144, 48, Guide.GUIDE_TEXT.welcomeButtons.readAgain, () => {
+        new Button(this, 912 - 168, y + 18, 144, 48, Guide.GUIDE_TEXT.welcomeButtons.readAgain, () => {
           // The clock is already stopped while this screen is open
           const w = Guide.welcomeById(s, r.id);
           if (w) showPopup(this, w.name, w.pages.map((p) => `${p.title}\n${p.text}`).join('\n\n'), 17);
