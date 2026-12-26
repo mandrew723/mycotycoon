@@ -230,7 +230,7 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
     msg = species(id).rooms
       ? `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on a rack in ${room(species(id).rooms![0]).place ?? 'its building'}.`
       : species(id).notRooms
-      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. It grows in any bag space except the log yard: the barn runs hottest.`
+      ? `You buy a ${item.name.toLowerCase()} for $${item.price}. It grows in any bag space except the log yard and the mine: the barn runs hottest.`
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. Start it on the shelf back at the cabin.`;
   } else if (item.kind === 'spawn') {
     const id = item.speciesId ?? 'pearl_oyster';

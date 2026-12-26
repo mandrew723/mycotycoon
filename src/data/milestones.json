@@ -200,14 +200,14 @@
     {
       "id": "tent",
       "name": "A grow tent",
-      "text": "Your tent is up. Bags share air in a tent, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
+      "text": "Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
       "point": "shed",
       "gotIt": true
     },
     {
       "id": "shed",
       "name": "The shed is open",
-      "text": "The shed is open for growing! Shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
+      "text": "The shed is open for growing! Harvests are smaller than at the cabin, but shed gear does the misting and fanning for you: a humidifier, a timer fan, or a climate system that does both. It's all at the general store (open {store}).",
       "point": "store",
       "gotIt": true
     },

@@ -152,6 +152,8 @@ export interface RoomConfig {
   cols: number;
   dryFactor: number;
   cleanMinutes: number;
+  harvestFactor?: number; // every harvest here is this many times bigger (the cabin shelves and tents; 1 = normal)
+  onlyGrows?: string[]; // the only mushrooms that will grow here (the mine: enoki and nameko)
   steadyF?: number; // weather never reaches this space: it stays this warm, and air and damp change at the everyday rate (the mine)
   warmthF?: number; // degrees F this space runs warmer than the weather outside (the barn), for heat bonuses
   spread?: { mode: 'neighbours' | 'room'; neighbourChance: number; fromRuinedChance: number; sealedFactor: number; warning: string };

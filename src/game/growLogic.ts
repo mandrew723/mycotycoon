@@ -70,10 +70,11 @@ export function species(id: string): SpeciesConfig {
   return SPECIES[id];
 }
 
-/** Can this mushroom grow in that grow space? (Chestnuts only in the net loft, golden oysters anywhere but the log yard.) */
+/** Can this mushroom grow in that grow space? (Chestnuts only in the net loft, golden oysters anywhere but the log yard; the mine takes only enoki and nameko.) */
 export function growsIn(id: string, roomId: string): boolean {
   const sp = SPECIES[id];
-  return (!sp.rooms || sp.rooms.includes(roomId)) && !sp.notRooms?.includes(roomId);
+  const only = room(roomId)?.onlyGrows;
+  return (!sp.rooms || sp.rooms.includes(roomId)) && !sp.notRooms?.includes(roomId) && (!only || only.includes(id));
 }
 
 /** What a mushroom is, if it only comes from another one left to grow up (portobello from cremini). */
@@ -123,7 +124,7 @@ export function kitsText(s: GameState): string {
 
 export function newGame(): GameState {
   // The cabin shelf starts with 2 spots and one starter kit (Andrew, 20 Dec: 4 was too many). The old "Second shelf
-  // spot" purchase counts as owned so it never shows in the shop; the shelving rack ($60) adds the other 2.
+  // spot" purchase counts as owned so it never shows in the shop; the shelving rack ($40) adds the other 2.
   const spots = room('shelf').baseSpots;
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
@@ -455,7 +456,8 @@ export function harvest(s: GameState, spot = s.selected): string {
 
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
   const richFactor = compostFactor(g); // your own rich compost mixed in
-  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
+  const roomFactor = room(roomOf(s, spot)).harvestFactor ?? 1; // hand-tended bags at the cabin grow bigger
+  const grams = Math.max(5, Math.round((sp.baseYieldGrams * flushFactor * timing * richFactor * roomFactor * yieldFactor * (g.quality / 100)) / 5) * 5);
   const grade: Grade = g.quality >= h.gradeA ? 'A' : g.quality >= h.gradeB ? 'B' : 'C';
   const quality = g.quality;
 
@@ -476,6 +478,7 @@ export function harvest(s: GameState, spot = s.selected): string {
   let next: string;
   if (g.flush >= sp.flushes) {
     g.stage = 'spent';
+    g.contamination = null; // a finished kit can't carry mold: nothing cleans it, so an auditor would fail you over it
     next = 'The kit is spent now. Compost it to free the shelf.';
   } else {
     g.stage = 'resting';

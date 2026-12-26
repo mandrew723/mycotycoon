@@ -4,8 +4,8 @@
   "startingKits": 1,
   "storeKitsAfterHomemade": 3,
   "prices": {
-    "enoki": { "perHundredGrams": 10 },
-    "nameko": { "perHundredGrams": 14 },
+    "enoki": { "perHundredGrams": 18 },
+    "nameko": { "perHundredGrams": 18 },
     "pearl_oyster": {
       "perHundredGrams": 11
     },
@@ -145,7 +145,7 @@
       "id": "second_spot",
       "hideWhenOwned": true,
       "name": "Second shelf spot",
-      "price": 35,
+      "price": 20,
       "kind": "slot",
       "description": "Clear space on the shelf for a second grow kit. Grow two at once.",
       "addsSpots": 1,
@@ -194,7 +194,7 @@
     {
       "id": "shelf_rack",
       "name": "Shelving rack",
-      "price": 60,
+      "price": 40,
       "kind": "slot",
       "addsSpots": 2,
       "requires": "second_spot",
@@ -215,7 +215,7 @@
     {
       "id": "grow_tent",
       "name": "Grow tent",
-      "price": 150,
+      "price": 100,
       "kind": "slot",
       "room": "tent",
       "addsSpots": 8,
@@ -370,7 +370,7 @@
     {
       "id": "shed_rack4",
       "name": "Shed loft rack",
-      "price": 1000,
+      "price": 700,
       "kind": "slot",
       "soldAt": "shed",
       "room": "shed4",
@@ -382,7 +382,7 @@
     {
       "id": "shed_rack5",
       "name": "Back room",
-      "price": 1600,
+      "price": 800,
       "kind": "slot",
       "soldAt": "shed",
       "room": "shed5",
@@ -519,7 +519,7 @@
     {
       "id": "loft_rack4",
       "name": "Loft rack 4",
-      "price": 1100,
+      "price": 800,
       "kind": "slot",
       "soldAt": "loft",
       "room": "loft4",
@@ -531,7 +531,7 @@
     {
       "id": "loft_rack5",
       "name": "Boathouse rack",
-      "price": 1700,
+      "price": 900,
       "kind": "slot",
       "soldAt": "loft",
       "room": "loft5",
@@ -576,7 +576,7 @@
     {
       "id": "logyard_rack4",
       "name": "Log rack 4",
-      "price": 1100,
+      "price": 800,
       "kind": "slot",
       "soldAt": "logyard",
       "room": "logyard4",
@@ -588,7 +588,7 @@
     {
       "id": "logyard_rack5",
       "name": "Creekside rack",
-      "price": 1700,
+      "price": 900,
       "kind": "slot",
       "soldAt": "logyard",
       "room": "logyard5",
@@ -853,7 +853,7 @@
     {
       "id": "barn_level5",
       "name": "Barn level 5: the milking parlour",
-      "price": 2500,
+      "price": 1900,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn5",
@@ -864,7 +864,7 @@
     {
       "id": "barn_level6",
       "name": "Barn level 6: the silo room",
-      "price": 3500,
+      "price": 2000,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn6",
@@ -876,7 +876,7 @@
     {
       "id": "barn_level7",
       "name": "Barn level 7: the hay barn",
-      "price": 5000,
+      "price": 2500,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn7",
