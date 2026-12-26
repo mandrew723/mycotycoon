@@ -28,6 +28,10 @@ const SCREENS = {
   chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' },
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
+  // New automation waiting in its box, the same rooms once it's installed, and the trading post's truffle rake
+  installShed: { ...grow('shed', 'shed'), set: 'boxed' }, installTent: { ...grow('tent'), set: 'boxed' }, installCabin: { ...grow('shelf'), set: 'boxed' },
+  gearShed: { ...grow('shed', 'shed'), set: 'gear' }, gearBarn: { ...grow('barn', 'barn'), set: 'gear' }, gearCabin: { ...grow('shelf'), set: 'gear' },
+  tradingPost: menu('openTradingPost()'), tradingPostGear: menu('openTradingPost(3)'), shedStore: menu('openStore(3)'),
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
   coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
   cafe: menu('openCafe()'), marge: menu('openMarge()'), travel: menu('openTravel()'),
@@ -180,6 +184,9 @@ const ONLY = process.env.ONLY?.split(',');
         s.room = sc.room ?? 'shelf'; s.inside = sc.inside ?? 'cabin';
         const pig = (id, name, place, trained) => ({ id, name, place, arrivesDay: 1, trained, fedDay: 1 });
         const bea = (extra) => { s.towns = { hollisbend: { certified: true }, cinderridge: { asked: true, ...extra } }; };
+        const gadgets = ['humidifier', 'timer_fan', 'shed_humidifier', 'shed_fan', 'climate_controller', 'barn_mister', 'barn_fans'];
+        if (sc.set === 'boxed' || sc.set === 'gear') s.owned.push(...gadgets);
+        if (sc.set === 'boxed') s.boxed = [...gadgets];
         if (sc.set === 'lodge1') bea({});
         if (sc.set === 'booked') bea({ licence: { paid: true, visits: [4, 7, 10] } });
         if (sc.set === 'lodge2') bea({ supplier: true });

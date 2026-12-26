@@ -266,9 +266,35 @@ function humidityDropFactor(s: GameState, roomId: string): number {
   return f;
 }
 
-/** Gear you own in a grow space that does a care job by itself (humidifier, timer fan, climate controller). */
+/** Automation is gear that does a care job by itself. Bought ones arrive boxed and need installing (Andrew, 26 Dec). */
+export const isAutomation = (i: { autoHumidity?: unknown; autoFreshAir?: unknown }) => !!(i.autoHumidity || i.autoFreshAir);
+
+/** Installed gear in a grow space (humidifier, timer fan, climate controller). */
 export function ownedGear(s: GameState, roomId: string) {
-  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
+  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && isAutomation(i) && !s.boxed?.includes(i.id));
+}
+
+/** Gear bought for a grow space and still in its box. */
+export function boxedGear(s: GameState, roomId: string) {
+  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.boxed?.includes(i.id));
+}
+
+/** Where to go to install something: "the cabin shelf", "the old shed, rack 2". */
+export function installPlace(roomId: string): string {
+  if (isCabinRoom(roomId) && !roomId.startsWith('tent')) return 'the cabin';
+  const name = room(roomId).name;
+  return /^the /i.test(name) ? `the${name.slice(3)}` : `the ${name[0].toLowerCase()}${name.slice(1)}`;
+}
+
+/** Puts everything boxed for this space in place. */
+export function installGear(s: GameState, roomId: string): string {
+  const items = boxedGear(s, roomId);
+  if (!items.length) return '';
+  s.boxed = s.boxed!.filter((id) => !items.some((i) => i.id === id));
+  const mists = items.some((i) => i.autoHumidity), airs = items.some((i) => i.autoFreshAir);
+  const msg = `Installed in ${installPlace(roomId)}! It ${mists && airs ? 'mists and airs out' : mists ? 'mists' : 'airs out'} your bags for you now.`;
+  log(s, msg);
+  return msg;
 }
 
 /** Which gear is helping in a grow space, for the screen: e.g. { humidity: 'humidifier on', air: 'timer fan on' }. */

@@ -2366,11 +2366,12 @@ export class MapScene extends Phaser.Scene {
       this.button(c, x, y, Math.min(200, 608 - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
         const done: string[] = [];
         const extras: string[] = [];
+        const boxedBefore = s.boxed?.length ?? 0;
         for (const l of cartLines()) {
           for (let k = 0; k < l.n; k++) {
             const msg = E.buy(s, l.item.id, o.where ?? 'store');
             if (!msg.startsWith('You buy') && !msg.includes('done!')) { extras.push(msg); break; }
-            if (!repeatable(l.item)) extras.push(msg);
+            if (!repeatable(l.item) && !G.isAutomation(l.item)) extras.push(msg);
             done.push(l.item.name.toLowerCase());
           }
         }
@@ -2378,6 +2379,7 @@ export class MapScene extends Phaser.Scene {
         saveGame(s);
         this.refreshHud();
         close();
+        if ((s.boxed?.length ?? 0) > boxedBefore) extras.push('New automation comes in a box: go into its room to install it.');
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
       }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
@@ -3091,7 +3093,8 @@ export class MapScene extends Phaser.Scene {
   private openTradingPost(tab = 0, page = 0, message = '') {
     const h = T.RIDGE.tradingPost;
     const open = T.isOpenAt(h, this.s.minutes);
-    const stock = E.storeItems(this.s);
+    // Its own things first (the truffle rake is only sold up here: Andrew, 26 Dec), then what every shop has
+    const stock = [...G.ECON.shop.filter((i) => i.soldAt === 'tradingpost'), ...E.storeItems(this.s)];
     const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
     this.shopPanel({
       title: h.name,
