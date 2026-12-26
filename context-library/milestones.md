@@ -257,7 +257,7 @@ The cards come in this order, each after its step is reached. All have Got it an
 Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the first grower), the manager's one-line morning report (with why a day didn't count), and the driver's and growers' morning lines. If the 3 days are done before all five made-up mushrooms are grown, `ready_to_sail` waits, and the checklist says what's missing. The old boat on the Port Bellows dock is there from the start; its screen lists what you still need.
 
 ### 2m. The next big goal ✅ (26 Dec; 🟡 words, `goals` in `milestones.json`; rules in `nextGoal`, `guide.ts`)
-`{next_goal}` in a card, and **Next step** on the Journey tab when no card is waiting, show the first of these that still applies, up to joining the Fernhollow co-op: grow Port Bellows to level 2 (money to go) → walk the Coast Road → ask Tess → buy the stall permit → get the field guide → name wild mushrooms yourself (how many so far) → visit Wren for the letter → walk the River Road → join the co-op. Later chapters have none yet.
+`{next_goal}` in a card, and **Next step** on the Journey tab when no card is waiting, show the first of these that still applies, from your first harvest (or your first visit to Saltmere) up to joining the Fernhollow co-op. When none applies, a card says "Happy growing!" in its place. In order: grow Port Bellows to level 2 (money to go) → walk the Coast Road → ask Tess → buy the stall permit → get the field guide → name wild mushrooms yourself (how many so far) → visit Wren for the letter → walk the River Road → join the co-op. Later chapters have none yet.
 
 When a card sends you to a town you haven't walked to, the arrow at the screen's edge now has the town's name under it.
 
@@ -306,7 +306,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
-- **26 Dec (where do I go next, first chapters):** `tess_asks` is back as "Find Tess's café"; `finale` and `permit` end with the next big goal; Journey's Next step shows it too; the edge arrow names the town.
+- **26 Dec (where do I go next, first chapters):** `tess_asks` is back as "Find Tess's café"; `finale` and `permit` end with the next big goal; Journey's Next step shows it too; the edge arrow names the town; new placeholder `{next_goal}`.
 - **25 Dec (boat and island pay, v0.67.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
 - **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2l); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
 - **24 Dec (new deep chamber puzzles, v0.61.0):** checked `cave_air`, `cave_puzzle`, and `cave_first`; no card changed, because none describes a puzzle. The clues in town and Wren's hints are new (`src/data/fantastic.json`).
