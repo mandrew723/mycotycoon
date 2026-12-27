@@ -12,7 +12,7 @@ const stamp = `${notes.entries[0].date}:${notes.entries.reduce((n, e) => n + e.l
 
 const PANEL = { x: 150, y: 24, w: 660, h: 492 };
 const TEXT_X = PANEL.x + 40, TEXT_W = PANEL.w - 80;
-const TOP = PANEL.y + 70, BOTTOM = PANEL.y + PANEL.h - 82;
+const TOP = PANEL.y + 70, BOTTOM = PANEL.y + PANEL.h - 104;
 
 /** True when there are notes this player hasn't opened. A first-time player has nothing to catch up on. */
 function unread(): boolean {
