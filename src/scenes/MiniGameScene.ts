@@ -99,7 +99,9 @@ export class MiniGameScene extends Phaser.Scene {
   private stepDone() {
     const last = this.stepIndex >= this.data_.steps.length - 1;
     if (last) this.finished = true;
-    this.input.enabled = !last; // nothing more to press once it's all done
+    // Nothing more to press once it's all done. A see-through cover catches the taps: switching this
+    // scene's input off instead would let them through to the buttons underneath, such as Go outside.
+    if (last) this.add.rectangle(0, 0, 960, 540, 0x000000, 0).setOrigin(0).setDepth(49).setInteractive();
     const cheer = this.add.text(480, AREA.y + AREA.h / 2, last ? 'All done!' : 'Nice!', {
       fontFamily: SERIF, fontSize: '44px', color: hex(C.cream), stroke: '#4a2814', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(50).setScale(0.6);
@@ -108,7 +110,6 @@ export class MiniGameScene extends Phaser.Scene {
       cheer.destroy();
       if (last) {
         const done = this.data_.onDone;
-        this.input.enabled = true;
         this.scene.stop();
         done();
         return;
