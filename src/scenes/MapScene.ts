@@ -196,7 +196,11 @@ export class MapScene extends Phaser.Scene {
     super('Map');
   }
 
-  init(data: { state: GameState; at?: string; say?: string }) {
+  /** The square you were standing on when the game was last closed (Continue puts you back there). */
+  private resumeAt?: [number, number];
+
+  init(data: { state: GameState; at?: string; say?: string; tile?: [number, number] }) {
+    this.resumeAt = data.tile;
     this.arriving = data.say;
     this.s = data.state;
     this.at = data.at ?? 'cabin';
@@ -322,7 +326,7 @@ export class MapScene extends Phaser.Scene {
     }
 
     // The player
-    const start = MAP.start[this.at] ?? MAP.start.cabin;
+    const start = this.resumeAt ?? MAP.start[this.at] ?? MAP.start.cabin;
     [this.tx, this.ty] = start;
     this.facing = 'down';
     // The player is 24x32: feet on the tile, head poking up into the tile above
@@ -692,20 +696,23 @@ export class MapScene extends Phaser.Scene {
     }).setOrigin(0.5, 0).setVisible(false));
   }
 
-  /** The place name in the top bar, shrunk to fit between the date and the beetle. */
+  /** The place name in the top bar: centred at 400 when there's room, else slid and shrunk into the gap between the date and the beetle. */
   private setPlace(name: string) {
     this.placeText.setText(name).setFontSize(18);
     let size = 18;
-    const room = Math.min(280, 2 * (this.status.left - 8 - this.placeText.x)); // it's centred, so both sides count
+    const from = this.dayText.x + this.dayText.width + 12, to = this.status.left - 8;
+    const room = Math.min(280, to - from);
     while (this.placeText.width > room && size > 13) this.placeText.setFontSize(--size);
+    const half = this.placeText.width / 2;
+    this.placeText.setX(Math.max(from + half, Math.min(400, to - half)));
   }
 
   refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
     this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.status.refresh(); // first: the place name fits itself into what the chips leave
     const grove = Tr.groveAt(this.tx, this.ty);
     this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
-    this.status.refresh();
     this.refreshAlerts();
     this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
     showGoalNews(this, this.s);
@@ -747,6 +754,7 @@ export class MapScene extends Phaser.Scene {
       saltmere: { stop: 'saltmere', label: 'The net loft in Saltmere' },
       fernhollow: { stop: 'fernhollow', label: 'The log yard in Fernhollow' },
       hollisbend: { stop: 'hollisbend', label: 'The barn in Hollis Bend' },
+      cinderridge: { stop: 'cinderridge', label: 'The old mine at Cinder Ridge' },
     };
     const groups = Object.keys(PLACE).map((town) => ({
       town, ...PLACE[town],
@@ -1094,6 +1102,7 @@ export class MapScene extends Phaser.Scene {
       if (!this.moving) this.nextStep();
       return;
     }
+    this.s.outside = [this.tx, this.ty]; // saved with the game, so closing it doesn't send you home
     const t = this.clock.tick(this.s, delta);
     if (t.bedtime) {
       this.goToBed('Midnight. You trudge home in the dark and fall into bed.');

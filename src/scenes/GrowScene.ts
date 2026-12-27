@@ -126,6 +126,7 @@ export class GrowScene extends Phaser.Scene {
 
   init(data: { state: GameState; sleepReason?: string; message?: string }) {
     this.s = data.state;
+    delete this.s.outside; // indoors: Continue opens this building
     this.startData = { sleepReason: data.sleepReason, message: data.message };
   }
 
@@ -468,7 +469,7 @@ export class GrowScene extends Phaser.Scene {
     if (!g) {
       const kits = G.kitsTotal(s);
       this.stageTitle.setText(`${name}${kits > 0 || H.canMakeAny(s) ? 'Empty spot. Tap + to start a kit.' : 'No kits left. Buy more at a store, or make one in Activities.'}`);
-    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
+    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}${label.title.endsWith('!') ? '' : '.'} ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {
       // The bars on the bag, in words (so colour isn't the only clue)
@@ -554,7 +555,7 @@ export class GrowScene extends Phaser.Scene {
       if (has && multi) {
         const sel = i === s.selected;
         // In two-row spaces the label sits between the Mist and Fan below it, so it stays short: the frame shows the pick
-        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
+        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotLabel(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }

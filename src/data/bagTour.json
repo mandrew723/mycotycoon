@@ -11,7 +11,7 @@
     "straw": {
       "walk": "First, straw. Dell Pruitt sells it at the farmers' market.",
       "door": "Here's the market. Tap the glowing button to go in.",
-      "shop": "This is where you sell. To buy something, tap Shop.",
+      "shop": "Selling can wait until your bag is made. To buy straw, tap Shop.",
       "hay": "Straw comes from Dell's hay cart. Tap Open.",
       "buy": "One bundle of straw makes one bag. Tap Buy 1."
     },

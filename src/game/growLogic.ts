@@ -213,8 +213,13 @@ export function addSpots(s: GameState, roomId: string, n: number) {
 export function spotName(s: GameState, i: number): string {
   const r = roomOf(s, i);
   const n = spotsIn(s, r).indexOf(i) + 1;
-  if (roomsOwned(s).length > 1) return `${room(r).short} ${n}`;
+  if (roomsOwned(s).length > 1) return `${room(r).short} spot ${n}`; // "Shed 2 spot 1", not "Shed 2 1"
   return s.grows.length > 1 ? `Kit ${n}` : 'Your kit';
+}
+
+/** The short name written under a spot on the grow screen: "Kit 2", or "Shed 2 · 1" once you have more than one space. */
+export function spotLabel(s: GameState, i: number): string {
+  return roomsOwned(s).length > 1 ? spotTag(s, i) : spotName(s, i);
 }
 
 /** A short corner tag for a spot's card: "Cabin · 1", "Shed 2 · 5" (the space's short name, then the spot's number in it). */
@@ -984,14 +989,17 @@ export function attentionList(s: GameState): Attention[] {
   s.grows.forEach((g, i) => {
     if (!g) return;
     const who = spotName(s, i);
+    // Where to go to look after it: "Head to the barn and mist it."
+    const r = roomOf(s, i);
+    const where = room(r).place ?? (r.startsWith('shed') ? 'the shed' : 'the cabin');
     if (g.contamination) out.push({ slot: i, key: 'spot', text: `${who} has a mold spot! Cut it out today or it spreads.`, short: `${who} has a mold spot` });
     if (g.stage === 'lost') out.push({ slot: i, key: 'lost', text: `${who} is ruined. Throw it out to free the spot.`, short: `${who} is ruined` });
     if (g.stage === 'spent') out.push({ slot: i, key: 'spent', text: `${who} is spent. Compost it to free the spot.`, short: `${who} is spent` });
     if (g.stage === 'ready') out.push({ slot: i, key: 'ready', text: `${who} is ready to harvest!`, short: `${who} is ready to pick` });
     if (needsCare(g)) {
       const sp = species(g.speciesId);
-      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to the cabin and mist it.`, short: `${who} needs misting` });
-      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to the cabin and fan it.`, short: `${who} needs fresh air` });
+      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to ${where} and mist it.`, short: `${who} needs misting` });
+      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to ${where} and fan it.`, short: `${who} needs fresh air` });
     }
   });
   return out;
