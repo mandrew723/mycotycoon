@@ -2380,9 +2380,11 @@ export class MapScene extends Phaser.Scene {
         saveGame(s);
         this.refreshHud();
         close();
-        if ((s.boxed?.length ?? 0) > boxedBefore) extras.push('New gear comes boxed: go where it belongs to install it.');
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
+        // Every gear purchase says clearly what to do next (Andrew, 26 Dec: "simple but clear")
+        const fresh = (s.boxed ?? []).slice(boxedBefore);
+        if (fresh.length) showPopup(this, 'Now install it', G.installTip(fresh));
       }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
     }
     if (o.extra) {

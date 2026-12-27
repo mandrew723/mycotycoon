@@ -302,6 +302,16 @@ export function installPlace(roomId: string): string {
   return /^the /i.test(name) ? `the${name.slice(3)}` : `the ${name[0].toLowerCase()}${name.slice(1)}`;
 }
 
+/** The reminder after buying gear: what to install, and where. */
+export function installTip(ids: string[]): string {
+  const at = new Map<string, string[]>();
+  for (const i of ECON.shop.filter((x) => ids.includes(x.id))) {
+    const place = installPlace(i.room ?? 'shelf');
+    at.set(place, [...(at.get(place) ?? []), i.name.replace(/:.*| \(cabin\)/, '')]);
+  }
+  return ['Your new gear is in a box. It does nothing until you install it.', ...[...at].map(([place, names]) => `Go into ${place} and tap Install: ${names.join(', ').toLowerCase()}.`)].join('\n\n');
+}
+
 /** Puts everything boxed for this space in place. */
 export function installGear(s: GameState, roomId: string): string {
   const items = boxedGear(s, roomId);
