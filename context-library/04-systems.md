@@ -275,7 +275,7 @@ Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day
   - *Home-made bag:* the "+" on an empty spot offers it next to store kits. Uses a straw bag and one spawn, so about $6 against a $10 kit, plus two chore hours. If you have rich compost, a scoop goes in automatically and every harvest is 20% bigger.
   - *Risk matches reward:* home-made bags get mold 1.5x as often as store kits, shown in the mold risk line ("home-made bag").
   - *Later ideas, not to build yet:* make your own spawn from a culture (pressure cooker, still-air box); rich compost unlocks white button mushrooms, which really grow on compost; selling your own kits as part of your brand.
-- ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour, so a day lasts about 3.3 real minutes.
+- ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour. ✅ Slowed another 20% (Andrew, 26 Dec, testers found it too fast): the clock runs at 80% of that speed, 13.75 real seconds per game hour, so a full day lasts about 4 real minutes.
 - 🟡 To decide: whether shops and markets have opening hours.
 
 ## Milestones, tips and town welcomes 🟡 (v0.35.0, 20 Dec)
