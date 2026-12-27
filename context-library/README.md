@@ -177,3 +177,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.68.0 (26 Dec 2026): one new island mushroom at a time (Q-84).** ✅ Andrew: one at a time. 🟡 The first trip gives the pink oyster and ends there. The next knot waits until you've picked a grade A one at home, then the king oyster is found on the second trip. Badges now Gold 23 and Silver 30 nights. New test start: Back to the island.
 - **25 Dec 2026 (no marks, merged in v0.69.0):** ✅ truffle spots no longer show on the ground; rake chance 35% → 75% (🟡). See `04-systems.md`.
 - **v0.70.1 (26 Dec 2026): slower clock.** ✅ Andrew: time went by too fast for the group playing. The running clock is at 80% speed (13.75 real seconds per game hour), so a full day lasts about 4 real minutes instead of 3.3.
+- **v0.72.0 (26 Dec 2026): fast forward.** ✅ Andrew: tap the time to speed the clock up in 5% steps. 🟡 Top speed 200%.

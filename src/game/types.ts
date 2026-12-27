@@ -183,6 +183,7 @@ export interface DayWeather {
 export interface GameState {
   version: 1;
   day: number;
+  clockSpeed?: number; // fast forward, percent of normal speed; unset = normal
   minutes: number; // time of day, minutes since midnight
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves

@@ -78,3 +78,13 @@ export class StatusBar {
     showCards(this.scene, 'kits', this.s);
   }
 }
+
+/** The place name in the top bar: at `centre` when there's room, else slid and shrunk into the gap between the date and the bar's chips. */
+export function fitPlace(place: Phaser.GameObjects.Text, date: Phaser.GameObjects.Text, status: StatusBar, centre: number, fontSize = 19) {
+  place.setFontSize(fontSize);
+  let size = fontSize;
+  const from = date.x + date.width + 10, to = status.left - 6;
+  while (place.width > to - from && size > 12) place.setFontSize(--size);
+  const half = place.width / 2;
+  place.setX(Math.max(from + half, Math.min(centre, to - half)));
+}

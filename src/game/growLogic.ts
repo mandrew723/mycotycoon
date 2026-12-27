@@ -62,7 +62,7 @@ export function supplies(s: GameState): NonNullable<GameState['supplies']> {
   return s.supplies;
 }
 
-export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number; sleepFromHour: number; tooEarly: string };
+export const TIME = timeData as { dayStartHour: number; bedtimeHour: number; realSecondsPerGameHour: number; displayStepMinutes: number; sleepAnimationSeconds: number; sleepFromHour: number; tooEarly: string; fastForward: { stepPercent: number; maxPercent: number; title: string; about: string; normal: string } };
 const DAY_START = TIME.dayStartHour * 60;
 const BEDTIME = TIME.bedtimeHour * 60;
 
