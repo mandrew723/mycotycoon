@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
 import * as E from '../game/economy';
 import { ClockTicker, clockLabel } from '../game/clockTicker';
@@ -2407,11 +2408,12 @@ export class MapScene extends Phaser.Scene {
       this.button(c, x, y, Math.min(200, 608 - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
         const done: string[] = [];
         const extras: string[] = [];
+        const boxedBefore = s.boxed?.length ?? 0;
         for (const l of cartLines()) {
           for (let k = 0; k < l.n; k++) {
             const msg = E.buy(s, l.item.id, o.where ?? 'store');
             if (!msg.startsWith('You buy') && !msg.includes('done!')) { extras.push(msg); break; }
-            if (!repeatable(l.item)) extras.push(msg);
+            if (!repeatable(l.item) && !G.needsInstall(l.item)) extras.push(msg);
             done.push(l.item.name.toLowerCase());
           }
         }
@@ -2421,13 +2423,81 @@ export class MapScene extends Phaser.Scene {
         close();
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
+        this.newGear.push(...(s.boxed ?? []).slice(boxedBefore)); // asked about on the way out
       }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); }).setData('tour', 'leave');
+    this.button(c, 620, y, 150, 52, 'Leave', () => {
+      this.cart = {};
+      close();
+      const bought = this.newGear.filter((id) => s.boxed?.includes(id));
+      this.newGear = [];
+      if (bought.length) this.askInstall(bought);
+    }).setData('tour', 'leave');
+  }
+
+  /** Gear bought on this visit to a shop, still to be mentioned when you walk out. */
+  private newGear: string[] = [];
+
+  /**
+   * Walking out of a shop with new gear (Andrew, 26 Dec): what's waiting, a button to go straight to where each
+   * piece belongs, and Close.
+   */
+  private askInstall(ids: string[]) {
+    const s = this.s;
+    // One row per building: its name, where the trip ends, and what goes there
+    const PLACES = [
+      { prefixes: ['shelf', 'kitchen', 'tent'], name: 'Your cabin', stop: 'cabin', inside: 'cabin' },
+      { prefixes: ['shed'], name: 'The old shed', stop: 'cabin', inside: 'shed' },
+      { prefixes: ['loft'], name: 'The net loft', stop: 'saltmere', inside: 'loft' },
+      { prefixes: ['logyard'], name: 'The log yard', stop: 'fernhollow', inside: 'logyard' },
+      { prefixes: ['barn'], name: 'The big red barn', stop: 'hollisbend', inside: 'barn' },
+      { prefixes: ['mine'], name: 'The old mine', stop: 'cinderridge', inside: 'mine' },
+      { prefixes: ['cannery'], name: 'The old cannery', stop: 'town', inside: '' },
+    ] as const;
+    const items = G.ECON.shop.filter((i) => ids.includes(i.id));
+    const rows = PLACES.map((p) => ({ ...p, items: items.filter((i) => p.prefixes.some((x) => (i.room ?? 'shelf').startsWith(x))) })).filter((p) => p.items.length);
+    if (!rows.length) return;
+    const row = Math.min(72, Math.floor(336 / rows.length));
+    const h = 164 + rows.length * row;
+    const { c, close, top } = this.modal('Install your new gear?', "It's still boxed, and does nothing until you install it.", h);
+    rows.forEach((p, k) => {
+      const y = top + 90 + k * row;
+      const mins = this.area().id === p.stop ? 0 : this.travelMinutes(p.stop);
+      this.text(c, 180, y, p.name, 19, C.cream, 360).fitLines(1, 14);
+      this.text(c, 180, y + 24, p.items.map((i) => i.name.replace(/:.*| \(cabin\)/, '')).join(', '), 14, C.tan, 370).fitLines(row < 60 ? 1 : 2, 12);
+      this.button(c, 570, y, 210, Math.min(50, row - 4), mins ? `Go there · ${mins} min` : 'Go there', () => {
+        close();
+        this.goInstall(p.stop, p.inside, p.items[0].room ?? 'shelf');
+      }, C.activity, C.activityEdge);
+    });
+    this.button(c, 380, top + h - 66, 200, 50, 'Close', close);
+  }
+
+  /** Takes you straight to where new gear goes, where its Install panel is waiting. */
+  private goInstall(stop: string, inside: string, room: string) {
+    const s = this.s;
+    const mins = this.area().id === stop ? 0 : this.travelMinutes(stop);
+    if (mins && G.advanceClock(s, mins)) return this.goToBed('Midnight. You fall asleep the moment you get home.');
+    if (!inside) {
+      // The cannery is a menu on the dock, not a grow space
+      const door = MAP.objects.find((o) => o.id === 'cannery')!.door!;
+      [this.tx, this.ty] = door;
+      this.path = [];
+      this.placePlayer();
+      this.cameras.main.centerOn(this.player.x, this.player.y);
+      saveGame(s);
+      this.refreshHud();
+      this.openCannery();
+      return;
+    }
+    s.room = room;
+    s.inside = inside as typeof s.inside;
+    saveGame(s);
+    this.scene.start('Grow', { state: s });
   }
 
   private openJobs() {
@@ -2597,6 +2667,18 @@ export class MapScene extends Phaser.Scene {
   /** The old cannery on the dock: buy it and its gear, then go inside to make dried packs and teas. */
   private openCannery(tab = 0, page = 0, message = '') {
     const s = this.s;
+    // A boxed dehumidifier waits here until you put it in (Andrew, 26 Dec)
+    const boxed = Can.owns(s) ? G.ECON.shop.filter((i) => i.id === 'cannery_dehumidifier' && s.boxed?.includes(i.id)) : [];
+    if (boxed.length && !this.overlay) {
+      this.cameras.main.stopFollow(); // the panel sits still; the cannery menu picks the camera up again
+      this.overlay = installPanel(this, 'The old cannery', boxed, () => {
+        this.overlay = undefined;
+        s.boxed = s.boxed!.filter((id) => id !== 'cannery_dehumidifier');
+        saveGame(s);
+        this.openCannery(tab, page, 'Dehumidifier installed. Damp days no longer spoil your drying.');
+      });
+      return;
+    }
     // The infusion bench only shows once you've had a truffle to put in it
     const items = G.ECON.shop.filter((i) => i.soldAt === 'cannery' && (i.id !== 'cannery_infuser' || (s.truffles?.raked ?? 0) + (s.truffles?.pigFinds ?? 0) > 0 || s.owned.includes(i.id)));
     this.shopPanel({
@@ -3134,7 +3216,8 @@ export class MapScene extends Phaser.Scene {
   private openTradingPost(tab = 0, page = 0, message = '') {
     const h = T.RIDGE.tradingPost;
     const open = T.isOpenAt(h, this.s.minutes);
-    const stock = E.storeItems(this.s);
+    // Its own things first (the truffle rake is only sold up here: Andrew, 26 Dec), then what every shop has
+    const stock = [...G.ECON.shop.filter((i) => i.soldAt === 'tradingpost'), ...E.storeItems(this.s)];
     const groups = STORE_TABS.map((g) => ({ label: g.label, items: stock.filter((i) => g.kinds.includes(i.kind)) })).filter((g) => g.items.length);
     this.shopPanel({
       title: h.name,

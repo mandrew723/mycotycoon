@@ -52,8 +52,8 @@ export const HOMEMADE = homemadeData as {
 };
 
 /** How many scoops the compost heap and its bin hold: more once you've bought the bigger heap. */
-export const heapMax = (s: GameState): number => (s.owned.includes('compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.heapMax);
-export const binMax = (s: GameState): number => (s.owned.includes('compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.richMax);
+export const heapMax = (s: GameState): number => (installed(s, 'compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.heapMax);
+export const binMax = (s: GameState): number => (installed(s, 'compost_big') ? HOMEMADE.bigHeapMax : HOMEMADE.richMax);
 
 /** Your straw, straw bags, compost and spawn (filled in for saves from before home-made bags). */
 export function supplies(s: GameState): NonNullable<GameState['supplies']> {
@@ -260,26 +260,67 @@ const inRoom = (roomId: string) => (i: { room?: string; rooms?: string[] }) => (
 /** Gear like the shed's air filter makes mold less likely in its spaces. */
 export function roomMoldFactor(s: GameState, roomId: string): number {
   let f = 1;
-  for (const item of ECON.shop.filter(inRoom(roomId))) if (s.owned.includes(item.id) && item.moldFactor) f *= item.moldFactor;
+  for (const item of ECON.shop.filter(inRoom(roomId))) if (installed(s, item.id) && item.moldFactor) f *= item.moldFactor;
   return f;
 }
 
 /** The humidity tent (and the grow tent itself) slow how fast the air dries out in their space. */
 function humidityDropFactor(s: GameState, roomId: string): number {
   let f = room(roomId).dryFactor;
-  for (const item of ECON.shop.filter(inRoom(roomId))) if (s.owned.includes(item.id) && item.humidityDropFactor) f *= item.humidityDropFactor;
+  for (const item of ECON.shop.filter(inRoom(roomId))) if (installed(s, item.id) && item.humidityDropFactor) f *= item.humidityDropFactor;
   return f;
 }
 
-/** Gear you own in a grow space that does a care job by itself (humidifier, timer fan, climate controller). */
+/** Everything on a shop's Gear tab arrives boxed and needs installing (Andrew, 26 Dec). Hand tools sold elsewhere (the rake) don't. */
+export const needsInstall = (i: { kind: string; soldAt?: string }) => i.kind === 'gear' && !i.soldAt;
+
+/** True once something is yours and in place (saves from before boxes have everything in place). */
+export const installed = (s: GameState, id: string): boolean => s.owned.includes(id) && !s.boxed?.includes(id);
+
+/** What a piece of gear does, in a few words. */
+export function gearEffect(i: { id: string; autoHumidity?: unknown; autoFreshAir?: unknown; moldFactor?: number; humidityDropFactor?: number }): string {
+  if (i.autoHumidity && i.autoFreshAir) return 'Mists and airs out for you.';
+  if (i.autoHumidity) return 'Mists for you.';
+  if (i.autoFreshAir) return 'Airs out for you.';
+  if (i.moldFactor) return 'Makes mold less likely.';
+  if (i.humidityDropFactor) return 'Holds the damp in, so you mist less.';
+  if (i.id === 'compost_big') return 'Holds more compost.';
+  if (i.id === 'cannery_dehumidifier') return 'Stops damp days spoiling your drying.';
+  return 'Ready to use.';
+}
+
+/** Installed gear in a grow space that does a care job by itself (humidifier, timer fan, climate controller). */
 export function ownedGear(s: GameState, roomId: string) {
-  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && (i.autoHumidity || i.autoFreshAir));
+  return ECON.shop.filter((i) => inRoom(roomId)(i) && installed(s, i.id) && (i.autoHumidity || i.autoFreshAir));
+}
+
+/** Gear bought for a grow space and still in its box. */
+export function boxedGear(s: GameState, roomId: string) {
+  return ECON.shop.filter((i) => inRoom(roomId)(i) && s.boxed?.includes(i.id));
+}
+
+/** Where to go to install something: "the cabin shelf", "the old shed, rack 2". */
+export function installPlace(roomId: string): string {
+  if (roomId === 'cannery') return 'the cannery';
+  if (isCabinRoom(roomId) && !roomId.startsWith('tent')) return 'the cabin';
+  const name = room(roomId).name;
+  return /^the /i.test(name) ? `the${name.slice(3)}` : `the ${name[0].toLowerCase()}${name.slice(1)}`;
+}
+
+/** Puts everything boxed for this space in place. */
+export function installGear(s: GameState, roomId: string): string {
+  const items = boxedGear(s, roomId);
+  if (!items.length) return '';
+  s.boxed = s.boxed!.filter((id) => !items.some((i) => i.id === id));
+  const msg = `Installed in ${installPlace(roomId)}! ${[...new Set(items.map(gearEffect))].join(' ')}`;
+  log(s, msg);
+  return msg;
 }
 
 /** Which gear is helping in a grow space, for the screen: e.g. { humidity: 'humidifier on', air: 'timer fan on' }. */
 export function gearRunning(s: GameState, roomId = 'shelf'): { humidity?: string; air?: string; tent: boolean; controller: boolean } {
   const gear = ownedGear(s, roomId);
-  const tent = ECON.shop.some((i) => inRoom(roomId)(i) && s.owned.includes(i.id) && i.humidityDropFactor);
+  const tent = ECON.shop.some((i) => inRoom(roomId)(i) && installed(s, i.id) && i.humidityDropFactor);
   const controller = gear.some((i) => i.autoHumidity && i.autoFreshAir);
   if (controller) return { humidity: 'controller on', air: 'controller on', tent, controller };
   const humid = gear.some((i) => i.autoHumidity);

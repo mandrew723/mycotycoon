@@ -67,6 +67,6 @@
     "rakeNothing": "You rake the soil. Nothing this time. Try another spot.",
     "rakeFind": "Your rake turns up {species}: {grams} g, grade {grade}.",
     "toWren": " Something new: take it to Wren in Port Bellows to identify it.",
-    "noRake": "Truffles hide under these trees. A truffle rake would help you find them."
+    "noRake": "Truffles hide under these trees. A truffle rake would help you find them. The trading post in Cinder Ridge sells one."
   }
 }

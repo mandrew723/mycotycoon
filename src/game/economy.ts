@@ -1,7 +1,7 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
 import { noteSale } from './land';
-import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies } from './growLogic';
+import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies, installPlace, needsInstall } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { fresh, hoursLeft, melts } from './melt';
 import { activeOrder, countsForOrder } from './orders';
@@ -256,9 +256,14 @@ export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store')
       : `You buy a ${item.name.toLowerCase()} for $${item.price}. ${item.description} Now you can grow ${s.grows.length} kits at once!`;
   } else {
     s.owned.push(item.id);
-    msg = item.soldAt
+    msg = item.soldAt && item.soldAt !== 'tradingpost'
       ? `${item.name} ($${item.price}): done! ${item.description}`
       : `You buy the ${item.name.toLowerCase()} for $${item.price}. ${item.description}`;
+    if (needsInstall(item)) {
+      // It arrives in a box: it does nothing until you install it in its room (Andrew, 26 Dec)
+      (s.boxed ??= []).push(item.id);
+      msg = `You buy the ${item.name.toLowerCase()} for $${item.price}. It's in a box: go into ${installPlace(item.room ?? 'shelf')} to install it.`;
+    }
   }
   log(s, msg);
   return msg;

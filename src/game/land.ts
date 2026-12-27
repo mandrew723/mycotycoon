@@ -4,7 +4,7 @@
 import staffData from '../data/staff.json';
 import { bookDeepClean, deepCleanOffer } from './deepClean';
 import { lotValue, splitForOrder } from './economy';
-import { ECON, ROOMS, addCompost, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
+import { ECON, ROOMS, addCompost, boxedGear, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
 import { STAFF, growerLimit, hired, person, places, shift, wageFor, pickPortobellos } from './staff';
 import { buyerBanText, demandLeft, kg, lodgeSupplier, onlyBeaBuys, priceAtMarket, type MarketId } from './towns';
 import type { BasketLot, GameState, LandState } from './types';
@@ -194,7 +194,7 @@ function missingToday(s: GameState, short: Set<string>, unpaid: string[], sales:
   if (unpaid.length) out.push(`${listAnd(unpaid)} couldn't be paid.`);
   if (sales < costs || sales <= 0) {
     const bare = owned.filter((r) => { const gear = gearRunning(s, r); return !ROOMS[r].steadyF && (!gear.humidity || !gear.air); });
-    const why = bare.length ? ` ${listAnd(bare.map((r) => room(r).short))} ${bare.length === 1 ? 'has' : 'have'} no climate gear, so little grows there.` : '';
+    const why = bare.length ? ` ${listAnd(bare.map((r) => room(r).short))} ${bare.length === 1 ? 'has' : 'have'} no ${bare.some((r) => boxedGear(s, r).length) ? 'installed ' : ''}climate gear, so little grows there.` : '';
     out.push(`Shop sales ($${sales}) didn't cover wages and supplies ($${costs}).${why}`);
   }
   return out;
@@ -269,6 +269,12 @@ function crewMorning(s: GameState): string[] {
     spent += did.supplies;
     const where = STAFF.places[h.place].name;
     lines.push(`${p.name} (grower, ${where}) ${did.planted ? `planted ${plural(did.planted, 'spot')}` : 'had nothing to plant'}. Paid $${wage}${did.supplies ? `, plus $${did.supplies} for delivered kits` : ''}.`);
+    // Boxed gear does nothing, so the bags would fail and the grower would keep buying more
+    const boxed = STAFF.places[h.place].rooms.some((r) => s.land?.orders[r] && boxedGear(s, r).some((i) => i.autoHumidity || i.autoFreshAir));
+    if (boxed) {
+      problems.push(`${p.name} says the gear at ${where} is still in its box. Go in and install it, or the bags may dry out.`);
+      lines.push(problems[problems.length - 1]);
+    }
     if (did.short) {
       short.add(h.place);
       problems.push(`${p.name} ran out of money for kits at ${where}.`);

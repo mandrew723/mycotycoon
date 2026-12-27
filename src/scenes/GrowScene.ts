@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
 import { ClockTicker, clockLabel } from '../game/clockTicker';
 import { saveGame } from '../game/save';
@@ -269,6 +270,7 @@ export class GrowScene extends Phaser.Scene {
     this.refresh();
     if (this.startData.message) this.setFeedback(this.startData.message);
     if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
+    this.offerInstall();
     showGuide(this, this.s, 'cabin');
     // Showing a new manager round: walking into a building counts it
     const seen = Land.visit(this.s, G.townOfRoom(G.currentRoom(this.s)));
@@ -523,7 +525,8 @@ export class GrowScene extends Phaser.Scene {
       const have = owned.length > 1 && owned.includes(id);
       const warn = G.spotsIn(s, id).some((i) => this.needsAttention(s.grows[i]));
       const on = id === roomId;
-      tab.setVisible(have).setText(`${on ? '▶ ' : ''}${G.room(id).short}${warn ? ' ⚠' : ''}`)
+      const box = G.boxedGear(s, id).length > 0; // a dot: new gear to install in there
+      tab.setVisible(have).setText(`${on ? '▶ ' : ''}${G.room(id).short}${warn ? ' ⚠' : ''}${box ? ' •' : ''}`)
         .setColor(hex(on ? C.cream : C.tan)).setBackgroundColor(hex(on ? C.button : C.panel));
       // Stacked down the left edge, so they never run into the details panel (Andrew, 17 Dec)
       if (have) { tab.setPosition(16, ty); ty += tab.height + 6; }
@@ -694,9 +697,11 @@ export class GrowScene extends Phaser.Scene {
     const gear = G.gearRunning(this.s, roomId);
     // Cabin gear stands on the floor
     const cabin = roomId === 'shelf' || roomId === 'kitchen';
-    const humidifier = cabin && !!gear.humidity && gear.humidity !== 'tent on';
-    this.humidifier.setVisible(humidifier);
-    this.fanArt.setVisible(cabin && !!gear.air).setX(humidifier ? 390 : 300);
+    const humidifier = !gear.controller && !!gear.humidity && gear.humidity !== 'tent on';
+    const fan = !gear.controller && !!gear.air;
+    // In the cabin it stands bottom left; in tents and racks it stands clear of the bags, bottom right
+    this.humidifier.setVisible(humidifier).setPosition(cabin ? 300 : 905, BAR_Y + (cabin ? 18 : 0));
+    this.fanArt.setVisible(fan).setPosition(cabin ? (humidifier ? 390 : 300) : 905, BAR_Y + (cabin ? 18 : humidifier ? -96 : 0));
     if (cabin && gear.tent) {
       // The humidity tent: a clear plastic cover over the whole shelf (placeholder until pixel art)
       a.fillStyle(0xeaf4f4, 0.1).fillRoundedRect(236, 170, 690, 176, { tl: 26, tr: 26, bl: 0, br: 0 });
@@ -705,7 +710,7 @@ export class GrowScene extends Phaser.Scene {
     // The climate box hangs on the wall, right of the bags
     this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId.startsWith('tent') ? 862 : 860, roomId.startsWith('tent') ? 160 : 170);
     this.rackLetter.setVisible(inRack).setText(`Rack ${roomId.match(/\d+$/)?.[0] ?? 1}`).setPosition(124, 432);
-    if (roomId.startsWith('shed') && this.s.owned.includes('shed_cleanroom')) {
+    if ((roomId.startsWith('shed') && G.installed(this.s, 'shed_cleanroom')) || (roomId.startsWith('barn') && G.installed(this.s, 'barn_scrubber'))) {
       // The air filter: a pale vent box (drawn, no pixel art yet) by the window
       const fx = 70, fy = 160;
       a.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 44, 34);
@@ -847,6 +852,35 @@ export class GrowScene extends Phaser.Scene {
     this.feedbackFull = '';
     saveGame(this.s);
     this.refresh();
+    this.offerInstall();
+  }
+
+  /**
+   * New gear waiting in its box (Andrew, 26 Dec: "so you know you have it"): one panel, one tap to put
+   * everything for this space in place, and it drops into the room.
+   */
+  private offerInstall() {
+    const roomId = G.currentRoom(this.s);
+    const items = G.boxedGear(this.s, roomId);
+    if (!items.length || this.overlay) return;
+    this.overlay = installPanel(this, G.room(roomId).name, items, () => {
+      this.overlay = undefined;
+      const msg = G.installGear(this.s, roomId);
+      saveGame(this.s);
+      this.refresh();
+      this.setFeedback(msg);
+      this.dropIn();
+    });
+  }
+
+  /** The newly installed gear drops into place. */
+  private dropIn() {
+    for (const o of [this.humidifier, this.fanArt, this.climateArt]) {
+      if (!o.visible) continue;
+      const y = o.y;
+      o.setY(y - 60).setAlpha(0);
+      this.tweens.add({ targets: o, y, alpha: 1, duration: 450, ease: 'Bounce.easeOut' });
+    }
   }
 
   /** "Take me there" from the cabin: step outside and the map walks you to the place. */
