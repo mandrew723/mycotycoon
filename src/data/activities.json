@@ -12,7 +12,7 @@
           "steps": [
             {
               "type": "tap",
-              "say": "Tap each straw bundle to chop it.",
+              "say": "Tap each straw bundle twice to chop it.",
               "item": "straw",
               "count": 4,
               "hits": 2
@@ -38,7 +38,7 @@
             },
             {
               "type": "tap",
-              "say": "Tap each soaked bundle to chop it fine.",
+              "say": "Tap each soaked bundle twice to chop it fine.",
               "item": "straw",
               "count": 3,
               "hits": 2

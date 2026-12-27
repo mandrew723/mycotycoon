@@ -18,8 +18,19 @@ const slotKey = (slot: number) => (TEST_MODE ? TEST_KEY : `mycotycoon-save-v1-sl
 // The slot being played. Every save during play goes here.
 let activeSlot = 1;
 
-export function setActiveSlot(slot: number) {
+// The game being played, so it can be saved the moment the page is closed or put away.
+let current: GameState | null = null;
+
+export function setActiveSlot(slot: number, s: GameState | null = null) {
   activeSlot = slot;
+  current = s;
+}
+
+// Closing the tab, reloading, or switching apps on a phone saves where you are, to the minute.
+if (typeof document !== 'undefined') {
+  const keep = () => { if (current) saveGame(current); };
+  window.addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
 }
 
 /** Move a save from before slots existed into slot 1 (only if slot 1 is still empty). */
@@ -111,6 +122,7 @@ function upgrade(raw: string | null): GameState | null {
 }
 
 export function saveGame(s: GameState) {
+  current = s;
   try {
     localStorage.setItem(slotKey(activeSlot), JSON.stringify(s));
   } catch {
@@ -120,6 +132,7 @@ export function saveGame(s: GameState) {
 
 /** Erase the game in one slot. */
 export function clearSlot(slot: number) {
+  if (slot === activeSlot) current = null;
   try {
     localStorage.removeItem(slotKey(slot));
   } catch {

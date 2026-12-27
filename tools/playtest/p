@@ -1,0 +1,4 @@
+#!/bin/sh
+# Send one command to a simulated player: sh tools/playtest/p <port> <command> [args...]
+port=$1; shift
+node -e 'const [p,...a]=process.argv.slice(1);fetch("http://localhost:"+p,{method:"POST",body:JSON.stringify(a)}).then(r=>r.text()).then(t=>process.stdout.write(t)).catch(e=>console.log("player not reachable: "+e.message))' "$port" "$@"

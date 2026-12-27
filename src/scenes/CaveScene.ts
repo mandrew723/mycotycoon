@@ -2,17 +2,18 @@ import Phaser from 'phaser';
 import * as Fa from '../game/fantastic';
 import * as G from '../game/growLogic';
 import { artFor } from '../game/catalog';
-import { ClockTicker } from '../game/clockTicker';
+import { ClockTicker, clockLabel } from '../game/clockTicker';
 import { speciesName } from '../game/forage';
 import { weekdayShort } from '../game/orders';
 import { saveGame } from '../game/save';
 import type { CaveGrow, GameState } from '../game/types';
 import { Button } from '../ui/Button';
-import { StatusBar } from '../ui/StatusBar';
+import { StatusBar, fitPlace } from '../ui/StatusBar';
 import { showGoalNews } from '../ui/goalArt';
 import { ART_SCALE as PX, ICON, UI, framePanel, crisp } from '../ui/pixel';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { showCards } from './CardsScene';
+import { timeTap } from './SpeedScene';
 import { popupOpen } from './PopupScene';
 import { openKnock, openPuzzle } from './cavePuzzles';
 import { PUZZLE_SHEETS } from './puzzleArt';
@@ -31,6 +32,7 @@ export class CaveScene extends Phaser.Scene {
   overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
   private dayText!: Phaser.GameObjects.Text;
+  private placeText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
   private message!: Phaser.GameObjects.Text;
   private parts!: Phaser.GameObjects.Container; // everything on the shelves, drawn again on each change
@@ -73,7 +75,8 @@ export class CaveScene extends Phaser.Scene {
 
     framePanel(this, -8, -8, 976, 62).setDepth(5);
     this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setDepth(6);
-    this.add.text(375, 15, Fa.CAVE.words.place, { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0).setDepth(6);
+    timeTap(this, this.s, () => !this.overlay, () => this.refreshClock());
+    this.placeText = this.add.text(375, 15, Fa.CAVE.words.place, { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0).setDepth(6);
     this.status = new StatusBar(this, s, () => !this.overlay);
     this.add.rectangle(150, 108, 660, 58, 0x10231f, 0.86).setOrigin(0).setStrokeStyle(2, 0x3f7a70, 0.9).setDepth(5);
     this.message = this.add.text(480, 137, '', { fontFamily: SANS, fontSize: '17px', color: hex(C.cream), align: 'center', wordWrap: { width: 630 } }).setOrigin(0.5).setDepth(6);
@@ -119,6 +122,7 @@ export class CaveScene extends Phaser.Scene {
     const s = this.s;
     this.refreshClock();
     this.status.refresh();
+    fitPlace(this.placeText, this.dayText, this.status, 375);
     this.puzzleBtn.setText(Fa.CAVE_IDS.some((id) => Fa.puzzleReady(s, id)) ? 'Puzzles •' : 'Puzzles');
     this.tweens.killTweensOf(this.parts.list);
     this.parts.removeAll(true);
@@ -127,7 +131,8 @@ export class CaveScene extends Phaser.Scene {
   }
 
   private refreshClock() {
-    this.dayText.setText(`${weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${G.clockText(this.s.minutes)}`);
+    this.dayText.setText(`${weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${clockLabel(this.s)}`);
+    fitPlace(this.placeText, this.dayText, this.status, 375);
   }
 
   private label(x: number, y: number, text: string, size: number, color: number, width = 142) {

@@ -4,6 +4,7 @@ import { TitleScene } from './scenes/TitleScene';
 import { GrowScene } from './scenes/GrowScene';
 import { MapScene } from './scenes/MapScene';
 import { PopupScene } from './scenes/PopupScene';
+import { SpeedScene } from './scenes/SpeedScene';
 import { MenuScene } from './scenes/MenuScene';
 import { CardsScene } from './scenes/CardsScene';
 import { GuideScene } from './scenes/GuideScene';
@@ -42,7 +43,7 @@ Promise.race([fontsReady, timeout]).then(() => {
       width: 960,
       height: 540,
     },
-    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, MenuScene],
+    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, SpeedScene, MenuScene],
   });
   startFeedback(game); // the Feedback button, and the last 30 seconds of play for bug reports
   // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning

@@ -39,8 +39,10 @@ export class StatusBar {
 
   refresh() {
     const s = this.s;
-    this.kits.setText(`Kits: ${kitsTotal(s)} ▾`);
-    this.basket.setText(`Basket: ${basketGrams(s)} g ▾`);
+    this.kits.setText(`Spare kits: ${kitsTotal(s)} ▾`); // kits not started yet
+    const unknown = s.finds?.length ?? 0; // wild finds nobody has identified yet: not for sale, but you do have them
+    const grams = basketGrams(s);
+    this.basket.setText(`Basket: ${!grams && unknown ? `${unknown} new` : `${grams} g`} ▾`);
     this.money.setText(`$${s.money}`);
     const wx = Wx.today(s);
     this.weather.setText(`${Wx.label(wx).icon} ${wx.tempF}\u00b0F \u25BE`);
@@ -75,4 +77,14 @@ export class StatusBar {
   private showKits() {
     showCards(this.scene, 'kits', this.s);
   }
+}
+
+/** The place name in the top bar: at `centre` when there's room, else slid and shrunk into the gap between the date and the bar's chips. */
+export function fitPlace(place: Phaser.GameObjects.Text, date: Phaser.GameObjects.Text, status: StatusBar, centre: number, fontSize = 19) {
+  place.setFontSize(fontSize);
+  let size = fontSize;
+  const from = date.x + date.width + 10, to = status.left - 6;
+  while (place.width > to - from && size > 12) place.setFontSize(--size);
+  const half = place.width / 2;
+  place.setX(Math.max(from + half, Math.min(centre, to - half)));
 }

@@ -5,6 +5,7 @@ import type { GameState } from '../game/types';
 import { TEST_MODE } from '../game/testMode';
 import { STARTS, TEST_TEXT, buildStart, type TestStart } from '../game/testStarts';
 import { Button } from '../ui/Button';
+import { newsButton, newsPanel } from '../ui/releaseNotes';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
 
@@ -13,6 +14,9 @@ let testPage = 0; // the page of test starts on screen (remembered when you come
 
 // Title screen: pixel art background and logo (made by ChatGPT, see art-direction/chatgpt-art-brief.md).
 export class TitleScene extends Phaser.Scene {
+  /** The open "What's new" panel (the feedback beetle looks for it under this name). */
+  overlay?: Phaser.GameObjects.Container;
+
   constructor() {
     super('Title');
   }
@@ -27,6 +31,7 @@ export class TitleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     crisp(this, ['title-bg', 'title-logo', 'ui-kit', 'ui-icons']);
     const cx = width / 2;
+    this.overlay = undefined;
 
     // The cabin at dawn in the foggy woods, with the logo in the sky
     this.add.image(0, 0, 'title-bg').setOrigin(0).setScale(ART_SCALE);
@@ -42,7 +47,10 @@ export class TitleScene extends Phaser.Scene {
     }
 
     if (TEST_MODE) this.testCards();
-    else this.slotCards();
+    else {
+      this.slotCards();
+      newsButton(this, cx, 224, () => this.showNews());
+    }
 
     if (!TEST_MODE) this.fullScreenOption();
 
@@ -53,6 +61,11 @@ export class TitleScene extends Phaser.Scene {
         color: hex(C.cream),
       })
       .setOrigin(1, 1);
+  }
+
+  /** Opens the release notes over the title screen. */
+  showNews() {
+    this.overlay ??= newsPanel(this, () => { this.overlay = undefined; });
   }
 
   /**
@@ -155,8 +168,10 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private play(slot: number, s: GameState) {
-    setActiveSlot(slot);
-    this.scene.start(s.island?.here ? 'Island' : 'Grow', { state: s });
+    setActiveSlot(slot, s);
+    if (s.island?.here) this.scene.start('Island', { state: s });
+    else if (s.outside) this.scene.start('Map', { state: s, tile: s.outside });
+    else this.scene.start('Grow', { state: s });
   }
 
   /**

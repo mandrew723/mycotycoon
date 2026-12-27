@@ -20,6 +20,7 @@ export class Button extends Phaser.GameObjects.Container {
   private bh: number;
   private tint?: number;
   private lastPress = -Infinity;
+  private pressed: () => void;
   /** A second press sooner than this (in milliseconds) is ignored. Mist and Fan lower it: tapping them repeatedly is normal. */
   repeatGapMs = 250;
   private hit: Phaser.GameObjects.Zone;
@@ -40,6 +41,7 @@ export class Button extends Phaser.GameObjects.Container {
   ) {
     super(scene, x, y);
     this.bw = w;
+    this.pressed = onPress;
     this.bh = h;
     // Warning buttons (like erasing a save) get a red-brown tint so they stand apart.
     if (color === C.danger) this.tint = 0xff8a7a;
@@ -84,6 +86,24 @@ export class Button extends Phaser.GameObjects.Container {
       else this.onDisabledPress?.();
     });
     scene.add.existing(this);
+  }
+
+  /** Holding the button down keeps pressing it (used by fast forward, so 100% to 200% isn't 20 taps). */
+  holdRepeat(delayMs = 400, everyMs = 110) {
+    let timer: Phaser.Time.TimerEvent | undefined;
+    const stop = () => timer?.remove();
+    this.hit.on('pointerdown', () => {
+      stop();
+      timer = this.scene.time.delayedCall(delayMs, () => {
+        timer = this.scene.time.addEvent({ delay: everyMs, loop: true, callback: () => {
+          this.lastPress = this.scene.time.now; // so letting go doesn't add one more step
+          if (this.enabledState) this.pressed();
+        } });
+      });
+    });
+    this.hit.on('pointerup', stop).on('pointerout', stop);
+    this.repeatGapMs = 80;
+    return this;
   }
 
   private draw(pressed: boolean) {
