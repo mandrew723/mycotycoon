@@ -23,6 +23,7 @@ const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
 const isle = (island, set = 'island') => ({ scene: 'Island', island, set });
 const SCREENS = {
+  title: { scene: 'Title' }, whatsNew: { scene: 'Title', call: 'showNews()' },
   activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
   worker: { ...grow('shelf'), call: 'showWorker(m.s.staff.map((p) => p.id), 0)', set: 'staff' },
   chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' },
