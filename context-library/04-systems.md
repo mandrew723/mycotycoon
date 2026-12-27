@@ -278,6 +278,7 @@ Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day
   - *Risk matches reward:* home-made bags get mold 1.5x as often as store kits, shown in the mold risk line ("home-made bag").
   - *Later ideas, not to build yet:* make your own spawn from a culture (pressure cooker, still-air box); rich compost unlocks white button mushrooms, which really grow on compost; selling your own kits as part of your brand.
 - ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour. ✅ Slowed another 20% (Andrew, 26 Dec, testers found it too fast): the clock runs at 80% of that speed, 13.75 real seconds per game hour, so a full day lasts about 4 real minutes.
+- ✅ **Fast forward** (Andrew, 26 Dec, v0.72.0): tap the time in the top-left corner to speed the clock up in 5% steps. 🟡 Up to 200% (Claude's pick), hold + or − to repeat, a "Normal speed" button, the speed shows beside the time, it is remembered with that save, and the clock is paused while the panel is open. Numbers in `src/data/time.json`.
 - 🟡 To decide: whether shops and markets have opening hours.
 
 ## Milestones, tips and town welcomes 🟡 (v0.35.0, 20 Dec)

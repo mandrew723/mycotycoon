@@ -178,3 +178,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **25 Dec 2026 (no marks, merged in v0.69.0):** ✅ truffle spots no longer show on the ground; rake chance 35% → 75% (🟡). See `04-systems.md`.
 - **v0.70.1 (26 Dec 2026): slower clock.** ✅ Andrew: time went by too fast for the group playing. The running clock is at 80% speed (13.75 real seconds per game hour), so a full day lasts about 4 real minutes instead of 3.3.
 - **v0.70.2 (26 Dec 2026): release notes on the title screen.** ✅ Andrew: start release notes on the home screen now that there is a big group playing. 🟡 How: a "What's new" button with a "New!" marker until opened, short notes newest date first, no late-game surprises. Words in `src/data/releaseNotes.json`; every player-facing pull request adds a line (rule in CLAUDE.md).
+- **v0.72.0 (26 Dec 2026): fast forward.** ✅ Andrew: tap the time to speed the clock up in 5% steps. 🟡 Top speed 200%.

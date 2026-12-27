@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import * as G from '../game/growLogic';
 import * as E from '../game/economy';
-import { ClockTicker } from '../game/clockTicker';
+import { ClockTicker, clockLabel } from '../game/clockTicker';
 import * as F from '../game/forage';
 import * as O from '../game/orders';
 import * as Wx from '../game/weather';
@@ -14,6 +14,7 @@ import marketBuy from '../data/marketBuy.json';
 import * as V from '../game/stall';
 import { Button } from '../ui/Button';
 import { StatusBar } from '../ui/StatusBar';
+import { timeTap } from './SpeedScene';
 import { popupOpen, showPopup } from './PopupScene';
 import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
@@ -664,6 +665,7 @@ export class MapScene extends Phaser.Scene {
     framePanel(this, -8, -8, 976, 62).setScrollFactor(0).setDepth(8);
     const fixed = (t: Phaser.GameObjects.Text) => t.setScrollFactor(0).setDepth(9);
     this.dayText = fixed(this.add.text(20, 14, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }));
+    timeTap(this, this.s, () => !this.overlay, () => this.refreshHud());
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
     this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
     // A warning chip that shows whenever a kit back home needs you; tap it for details
@@ -709,7 +711,7 @@ export class MapScene extends Phaser.Scene {
 
   refreshHud() {
     this.lastShownClock = G.clockText(this.s.minutes);
-    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${clockLabel(this.s)}`);
     this.status.refresh(); // first: the place name fits itself into what the chips leave
     const grove = Tr.groveAt(this.tx, this.ty);
     this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
