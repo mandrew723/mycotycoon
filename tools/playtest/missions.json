@@ -1,0 +1,10 @@
+{
+  "_readme": "One entry per simulated player, each watching one part of the game. 'start' is an id from src/data/testStarts.json (none = a first game with the starter kit grown and ready). 'goal' is what the player is told to do.",
+  "missions": [
+    {"id": "first_sale", "goal": "You are brand new. Your first grow kit looks ready. Harvest it, sell it at the farmers' market in Port Bellows, then work out what to do next and do it (buy something, grow something)."},
+    {"id": "saltmere_stall", "start": "saltmere", "goal": "You have just walked into Saltmere. Find out how to earn a stall there, and get as far as you can towards it."},
+    {"id": "mine_and_bea", "start": "lodge_ready", "goal": "You have what Bea asked for. Deliver it, then follow where the game points you: find truffles or lease the mine."},
+    {"id": "farm_and_boat", "start": "runs_itself", "goal": "Your farm has almost run itself long enough. Finish the three days, then repair the boat and sail to the island."},
+    {"id": "island_return", "start": "island_back", "goal": "You are going back to Hush Island for a second trip. Work out what there is to do, and do it: wake more ground, find the next mushroom, and get it home."}
+  ]
+}

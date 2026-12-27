@@ -151,7 +151,11 @@ export class GuideScene extends Phaser.Scene {
 
   private moved = false; // the cabin card moved to the right wall to keep its button in view
 
+  private toward?: string; // the town the card sends you to, if you haven't walked there yet
+  private towardName?: Phaser.GameObjects.Text;
+
   private clearCard() {
+    this.toward = undefined;
     this.moved = false;
     this.card?.destroy();
     this.card = undefined;
@@ -171,6 +175,7 @@ export class GuideScene extends Phaser.Scene {
     this.tipId = tip.id;
     this.tipText = tip.text;
     this.point = tip.point;
+    this.toward = tip.toward;
     // A place on the map gets a Take me there button; a button on this screen still gets the glowing frame
     this.walkable = tip.walk && !(this.place === 'cabin' && tip.point === 'cabin');
     Guide.shown(this.s, tip.id);
@@ -420,6 +425,7 @@ export class GuideScene extends Phaser.Scene {
     const e = this.edge.clear();
     this.ptr.setVisible(false);
     this.ring.setVisible(false);
+    this.towardName?.setVisible(false);
     if (!r) return;
     // Frame it only if most of it is on screen (not tucked under the top bar); otherwise point to it from the edge
     const screen = new Phaser.Geom.Rectangle(0, 56, 960, 484);
@@ -462,6 +468,16 @@ export class GuideScene extends Phaser.Scene {
     if (cb && px > cb.x - 24 && px < cb.right + 24 && py > cb.y - 24 && py < cb.bottom + 24) py = Math.min(515, cb.bottom + 40 + bob);
     // The painted arrow, turned to point the right way
     this.ptr.setFrame(Math.sin(this.time.now / 200) > 0.5 ? 1 : 0).setRotation(ang).setPosition(px, py).setVisible(true);
+    // Name the town under the arrow, so it's clear what the arrow is for
+    if (!this.toward) return;
+    if (!this.towardName?.active) {
+      this.towardName = this.add.text(0, 0, '', {
+        fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: '#22302bee', padding: { x: 8, y: 5 },
+      }).setOrigin(0.5, 0).setDepth(3);
+    }
+    this.towardName.setText(this.toward);
+    const half = this.towardName.width / 2;
+    this.towardName.setPosition(Phaser.Math.Clamp(px, half + 8, 952 - half), py + 30).setVisible(true);
   }
 }
 
