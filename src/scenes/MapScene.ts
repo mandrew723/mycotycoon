@@ -2382,16 +2382,81 @@ export class MapScene extends Phaser.Scene {
         close();
         const summary = done.length ? `You buy ${done.length} item${done.length === 1 ? '' : 's'}: ${[...new Set(done)].map((n) => `${done.filter((d) => d === n).length} × ${n}`).join(', ')}.` : '';
         o.reopen(tab, page, [summary, ...extras].filter(Boolean).join(' '));
-        // Every gear purchase says clearly what to do next (Andrew, 26 Dec: "simple but clear")
-        const fresh = (s.boxed ?? []).slice(boxedBefore);
-        if (fresh.length) showPopup(this, 'Now install it', G.installTip(fresh));
+        this.newGear.push(...(s.boxed ?? []).slice(boxedBefore)); // asked about on the way out
       }, C.activity, C.activityEdge).setEnabled(total > 0 && o.canBuy).setData('tour', 'checkout');
     }
     if (o.extra) {
       const e = o.extra;
       this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', () => { this.cart = {}; close(); }).setData('tour', 'leave');
+    this.button(c, 620, y, 150, 52, 'Leave', () => {
+      this.cart = {};
+      close();
+      const bought = this.newGear.filter((id) => s.boxed?.includes(id));
+      this.newGear = [];
+      if (bought.length) this.askInstall(bought);
+    }).setData('tour', 'leave');
+  }
+
+  /** Gear bought on this visit to a shop, still to be mentioned when you walk out. */
+  private newGear: string[] = [];
+
+  /**
+   * Walking out of a shop with new gear (Andrew, 26 Dec): what's waiting, a button to go straight to where each
+   * piece belongs, and Close.
+   */
+  private askInstall(ids: string[]) {
+    const s = this.s;
+    // One row per building: its name, where the trip ends, and what goes there
+    const PLACES = [
+      { prefixes: ['shelf', 'kitchen', 'tent'], name: 'Your cabin', stop: 'cabin', inside: 'cabin' },
+      { prefixes: ['shed'], name: 'The old shed', stop: 'cabin', inside: 'shed' },
+      { prefixes: ['loft'], name: 'The net loft', stop: 'saltmere', inside: 'loft' },
+      { prefixes: ['logyard'], name: 'The log yard', stop: 'fernhollow', inside: 'logyard' },
+      { prefixes: ['barn'], name: 'The big red barn', stop: 'hollisbend', inside: 'barn' },
+      { prefixes: ['mine'], name: 'The old mine', stop: 'cinderridge', inside: 'mine' },
+      { prefixes: ['cannery'], name: 'The old cannery', stop: 'town', inside: '' },
+    ] as const;
+    const items = G.ECON.shop.filter((i) => ids.includes(i.id));
+    const rows = PLACES.map((p) => ({ ...p, items: items.filter((i) => p.prefixes.some((x) => (i.room ?? 'shelf').startsWith(x))) })).filter((p) => p.items.length);
+    if (!rows.length) return;
+    const row = Math.min(72, Math.floor(336 / rows.length));
+    const h = 164 + rows.length * row;
+    const { c, close, top } = this.modal('Install your new gear?', "It's still boxed, and does nothing until you install it.", h);
+    rows.forEach((p, k) => {
+      const y = top + 90 + k * row;
+      const mins = this.area().id === p.stop ? 0 : this.travelMinutes(p.stop);
+      this.text(c, 180, y, p.name, 19, C.cream, 360).fitLines(1, 14);
+      this.text(c, 180, y + 24, p.items.map((i) => i.name.replace(/:.*| \(cabin\)/, '')).join(', '), 14, C.tan, 370).fitLines(row < 60 ? 1 : 2, 12);
+      this.button(c, 570, y, 210, Math.min(50, row - 4), mins ? `Go there · ${mins} min` : 'Go there', () => {
+        close();
+        this.goInstall(p.stop, p.inside, p.items[0].room ?? 'shelf');
+      }, C.activity, C.activityEdge);
+    });
+    this.button(c, 380, top + h - 66, 200, 50, 'Close', close);
+  }
+
+  /** Takes you straight to where new gear goes, where its Install panel is waiting. */
+  private goInstall(stop: string, inside: string, room: string) {
+    const s = this.s;
+    const mins = this.area().id === stop ? 0 : this.travelMinutes(stop);
+    if (mins && G.advanceClock(s, mins)) return this.goToBed('Midnight. You fall asleep the moment you get home.');
+    if (!inside) {
+      // The cannery is a menu on the dock, not a grow space
+      const door = MAP.objects.find((o) => o.id === 'cannery')!.door!;
+      [this.tx, this.ty] = door;
+      this.path = [];
+      this.placePlayer();
+      this.cameras.main.centerOn(this.player.x, this.player.y);
+      saveGame(s);
+      this.refreshHud();
+      this.openCannery();
+      return;
+    }
+    s.room = room;
+    s.inside = inside as typeof s.inside;
+    saveGame(s);
+    this.scene.start('Grow', { state: s });
   }
 
   private openJobs() {
