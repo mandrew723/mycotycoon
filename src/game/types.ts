@@ -183,11 +183,13 @@ export interface DayWeather {
 export interface GameState {
   version: 1;
   day: number;
+  clockSpeed?: number; // fast forward, percent of normal speed; unset = normal
   minutes: number; // time of day, minutes since midnight
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
   inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
+  outside?: [number, number]; // the map square you're standing on while you're out; unset indoors
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
   money: number;

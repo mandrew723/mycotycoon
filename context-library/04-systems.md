@@ -246,6 +246,8 @@ The opening activity, and an ongoing source of rare finds. ✅ Finding a rare mu
 ## 4.8 Saving, settings, accessibility 🟡
 Auto-save. ✅ **Four save slots** (Andrew, 17 Dec): up to four games at once, picked on the title screen. Any slot can be restarted at any time (two taps to confirm). A save from before slots moves into slot 1. Pause anytime. Colorblind-friendly signals for mold (don't rely only on color). Readable text sizes.
 
+✅ **Release notes** (Andrew, 26 Dec; built v0.70.2): the title screen has a "What's new" button that opens short notes on recent updates, with a "New!" marker until a returning player opens it. 🟡 Every word. Words in `src/data/releaseNotes.json`.
+
 ### 4.8c Hush Island ✅ idea (Andrew, 23 Dec, Q-84; shore built v0.58.0 as a test start, 🟡 numbers)
 Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day, while the Hush takes back thin ground each night. Two new mushrooms are raised there, one at a time (✅ Andrew, 25 Dec: the next knot waits until the last find grows at grade A on your farm), and carried home to Wren's lab in Port Bellows (pink oyster built v0.63.0, king oyster planned), where they become crops. ✅ Andrew, 24 Dec: the island guides the player through its mechanics and goal, and its mushrooms bring the towns the player knows back to life, one town each, Saltmere first (built v0.65.0: harbour lights, Tess's terrace with a weekly Pink Night, the old lighthouse, and a harbour festival to pay for again and again; `build-brief-saltmere.md`). Rules, the lab's costs, and the build order: `build-brief-island-1-shore.md`.
 
@@ -275,7 +277,8 @@ Mushrooms are planted in the ground to wake a sleeping island, on 6 effort a day
   - *Home-made bag:* the "+" on an empty spot offers it next to store kits. Uses a straw bag and one spawn, so about $6 against a $10 kit, plus two chore hours. If you have rich compost, a scoop goes in automatically and every harvest is 20% bigger.
   - *Risk matches reward:* home-made bags get mold 1.5x as often as store kits, shown in the mold risk line ("home-made bag").
   - *Later ideas, not to build yet:* make your own spawn from a culture (pressure cooker, still-air box); rich compost unlocks white button mushrooms, which really grow on compost; selling your own kits as part of your brand.
-- ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour, so a day lasts about 3.3 real minutes.
+- ✅ The day runs from 6 AM to midnight. ✅ Slowed 10% (Andrew, 17 Dec, after a friend said time moved a bit fast): 11 real seconds per game hour. ✅ Slowed another 20% (Andrew, 26 Dec, testers found it too fast): the clock runs at 80% of that speed, 13.75 real seconds per game hour, so a full day lasts about 4 real minutes.
+- ✅ **Fast forward** (Andrew, 26 Dec, v0.72.0): tap the time in the top-left corner to speed the clock up in 5% steps. 🟡 Up to 200% (Claude's pick), hold + or − to repeat, a "Normal speed" button, the speed shows beside the time, it is remembered with that save, and the clock is paused while the panel is open. Numbers in `src/data/time.json`.
 - 🟡 To decide: whether shops and markets have opening hours.
 
 ## Milestones, tips and town welcomes 🟡 (v0.35.0, 20 Dec)

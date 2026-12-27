@@ -23,9 +23,10 @@ const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
 const isle = (island, set = 'island') => ({ scene: 'Island', island, set });
 const SCREENS = {
+  title: { scene: 'Title' }, whatsNew: { scene: 'Title', call: 'showNews()' },
   activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
   worker: { ...grow('shelf'), call: 'showWorker(m.s.staff.map((p) => p.id), 0)', set: 'staff' },
-  chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' },
+  chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' }, fastForward: { scene: 'Map', over: 'Speed' },
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
@@ -278,7 +279,7 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s, sc.focus);
         if (sc.sail) { await new Promise((r) => setTimeout(r, 500)); const cards = game.scene.getScene('Cards'); cards.sailing = true; cards.draw(); }
         if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
-        if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
+        if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, done: () => {}, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
         if (sc.call) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
           if (typeof scene[fn] !== 'function') return false;

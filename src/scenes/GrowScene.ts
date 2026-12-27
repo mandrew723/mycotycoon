@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import * as G from '../game/growLogic';
-import { ClockTicker } from '../game/clockTicker';
+import { ClockTicker, clockLabel } from '../game/clockTicker';
 import { saveGame } from '../game/save';
 import type { GameState, Grow } from '../game/types';
 import { Button } from '../ui/Button';
-import { StatusBar } from '../ui/StatusBar';
+import { StatusBar, fitPlace } from '../ui/StatusBar';
+import { timeTap } from './SpeedScene';
 import { popupOpen, showPopup } from './PopupScene';
 import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
 import * as Guide from '../game/guide';
@@ -126,6 +127,7 @@ export class GrowScene extends Phaser.Scene {
 
   init(data: { state: GameState; sleepReason?: string; message?: string }) {
     this.s = data.state;
+    delete this.s.outside; // indoors: Continue opens this building
     this.startData = { sleepReason: data.sleepReason, message: data.message };
   }
 
@@ -197,6 +199,7 @@ export class GrowScene extends Phaser.Scene {
     // Top bar
     framePanel(this, -8, -8, 976, 62).setDepth(5);
     this.dayText = this.add.text(20, 12, '', { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setDepth(6);
+    timeTap(this, this.s, () => !this.overlay, () => this.refreshClock());
     this.placeText = this.add.text(360, 15, 'Your cabin', { fontFamily: SERIF, fontSize: '19px', color: hex(C.tan) }).setOrigin(0.5, 0).setDepth(6);
     this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
     // Tabs to switch between grow spaces, once you have more than one
@@ -461,6 +464,7 @@ export class GrowScene extends Phaser.Scene {
     const g = G.cur(s);
     this.refreshClock();
     this.status.refresh();
+    fitPlace(this.placeText, this.dayText, this.status, 360);
 
     const multi = s.grows.length > 1;
     const label = G.stageLabel(g);
@@ -468,7 +472,7 @@ export class GrowScene extends Phaser.Scene {
     if (!g) {
       const kits = G.kitsTotal(s);
       this.stageTitle.setText(`${name}${kits > 0 || H.canMakeAny(s) ? 'Empty spot. Tap + to start a kit.' : 'No kits left. Buy more at a store, or make one in Activities.'}`);
-    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}. ${label.detail}`);
+    } else this.stageTitle.setText(`${name}${g.homemade ? 'Home-made ' : ''}${g.homemade ? G.species(g.speciesId).name.toLowerCase() : G.species(g.speciesId).name}: ${label.title}${label.title.endsWith('!') ? '' : '.'} ${label.detail}`);
     this.setRiskText();
     if (g && G.needsCare(g)) {
       // The bars on the bag, in words (so colour isn't the only clue)
@@ -508,6 +512,8 @@ export class GrowScene extends Phaser.Scene {
     const inRack = isRack(roomId);
     const twoRows = roomId.startsWith('tent') || inRack;
     this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
+    this.status.refresh();
+    fitPlace(this.placeText, this.dayText, this.status, 360);
 
     // Tabs, once there's more than one grow space in this town
     const owned = G.roomsHere(s);
@@ -554,7 +560,7 @@ export class GrowScene extends Phaser.Scene {
       if (has && multi) {
         const sel = i === s.selected;
         // In two-row spaces the label sits between the Mist and Fan below it, so it stays short: the frame shows the pick
-        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotName(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
+        slot.label.setText(`${sel && !twoRows ? '▶ ' : ''}${twoRows ? k + 1 : G.spotLabel(s, i)}${this.needsAttention(g) ? ' ⚠' : ''}`)
           .setColor(hex(sel ? C.cream : C.tan))
           .setBackgroundColor(hex(sel ? C.button : C.panel));
       }
@@ -823,7 +829,8 @@ export class GrowScene extends Phaser.Scene {
 
   private refreshClock() {
     this.lastShownClock = G.clockText(this.s.minutes);
-    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${this.lastShownClock}`);
+    this.dayText.setText(`${O.weekdayShort(this.s.day)}, day ${this.s.day}  ·  ${clockLabel(this.s)}`);
+    fitPlace(this.placeText, this.dayText, this.status, 360);
   }
 
   private act(message: string) {
