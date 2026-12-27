@@ -239,6 +239,7 @@ export interface GameState {
   // Goals, badges, streaks and town levels (see src/game/stats.ts and src/game/goals.ts). Optional so older saves still load.
   stats?: Stats;
   homemadeStarted?: number; // home-made bags started so far; store kits open after a few (20 Dec). Missing in older saves = kits already open
+  boxed?: string[]; // automation bought but not installed yet (26 Dec): it does nothing until you tap Install in its room. Missing = all installed
   gearPerRoom?: boolean; // automation is bought per space (20 Dec); older saves get add-ons for the spaces they already had
   // Hen of the woods at the Hollis Bend oak (see src/game/oak.ts): the first 28-day cycle it can show up in, and the last cycle you picked it.
   oak?: { firstCycle?: number; pickedCycle?: number };

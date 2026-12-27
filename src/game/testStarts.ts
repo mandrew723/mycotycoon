@@ -23,6 +23,7 @@ export interface TestStart {
   name: string;
   blurb: string;
   from?: string;
+  boxed?: string[]; // automation bought but still in its box
   at: string; // where you appear: a key of 'start' in map.json
   day: number;
   minutes: number;
@@ -155,6 +156,7 @@ export function buildStart(id: string): GameState {
   s.homemadeStarted = ECON.storeKitsAfterHomemade ?? 0;
   s.log = [];
   t.buy.forEach((item) => give(s, item));
+  if (t.boxed) { t.boxed.forEach((item) => give(s, item)); s.boxed = [...t.boxed]; }
   s.visited.push(...t.visited);
   s.towns = structuredClone(t.towns);
   s.truffles = t.truffles ? structuredClone(t.truffles) : undefined;
