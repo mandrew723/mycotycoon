@@ -91,6 +91,7 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
 - 🟡 **The land board** by the cabin opens the land from above. Six pieces of woods, $250 to $4,500, each dearer than the last whichever you pick, with a small find in each.
 - 🟡 **Where it stands matters:** damp ground by the river dries racks 30% slower but adds 15% to the mold chance. Buildings that touch add 30% to it. A new rack needs clear ground at the side of the shed. No building can block a door or the road.
 - 🟡 **Times and prices:** in `src/data/yard.json`, and `buildDays` in `economy.json`. The $2,000 barn includes its second rack. The pig barn is bought at the board.
+- 🟡 **How it looks (v0.79.0):** each rack is its own room: crates, stove, glasshouse, loading porch, always in that order. Sheds B to D are green boards, red brick, and cream with a copper roof. The barn has five different sections, the net loft grows upward, and the log yard grows along the road, one building day per rack. A new Shed B to D takes two days: marked-out ground first, then scaffolding. A builder works from 7 AM to 6 PM, and flags hang on the morning it's finished.
 - **Older games** keep everything they paid for: buildings stand where they were, a shed with four or five racks gets the riverside free, and a one-rack barn gets its second rack free.
 - **Selling (Q-91):** ✅ a price bar shows today's exact prices. 🟡 Tap a mushroom to compare towns.
 

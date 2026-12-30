@@ -36,7 +36,7 @@ export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig>
       const itemId = i ? `${k.id}_rack${i + 1}` : k.id;
       ECON.shop.push({
         id: itemId, name: i ? `Rack ${i + 1}` : k.name, price: i ? k.rackPrices[i - 1] : k.price, kind: 'slot', soldAt: i ? k.id : 'yard', room: id, addsSpots: 8,
-        requires: before, buildDays: 1, grows: k.id, description: i ? `Another section on the side of ${k.name}, with a rack of 8 bags.` : 'One rack and sealed walls. Worth it when your markets want more than you can grow.',
+        requires: before, buildDays: i ? 1 : 2, grows: k.id, description: i ? `Another section on the side of ${k.name}, with a rack of 8 bags.` : 'One rack and sealed walls. Worth it when your markets want more than you can grow.',
       });
       before = itemId;
     });

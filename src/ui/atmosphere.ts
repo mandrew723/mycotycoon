@@ -66,9 +66,10 @@ export class Atmosphere {
   }
 
   /** The lit windows of a building, from its picture's name. */
-  addWindows(sprite: string, x: number, y: number, owner: Phaser.GameObjects.GameObject) {
+  /** 'flipW' is the picture's width when it's drawn mirrored. */
+  addWindows(sprite: string, x: number, y: number, owner: Phaser.GameObjects.GameObject, flipW = 0) {
     for (const [wx, wy] of (data.windows as unknown as Record<string, number[][]>)[sprite] ?? []) {
-      this.add({ x: x + wx * PX, y: y + wy * PX, size: data.windowGlow, tint: 0xffb45a, kind: 'window', owner }, 26);
+      this.add({ x: x + (flipW ? flipW - wx : wx) * PX, y: y + wy * PX, size: data.windowGlow, tint: 0xffb45a, kind: 'window', owner }, 26);
     }
   }
 

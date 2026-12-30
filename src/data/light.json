@@ -1,5 +1,5 @@
 {
-  "_readme": "How the light changes through the day on the walking map (Andrew, 30 Dec: foggy by day, lanterns by night). 'day' lists times (in hours, 24-hour clock) and the colour laid over everything: white changes nothing, darker colours darken. It blends smoothly from one to the next. 'weather' tints the whole day. 'windows' says where the lit windows are in each building's picture, in picture dots from the top left, and 'windowsOn'/'windowsOff' when they glow. 'fog' is how thick the mist is. 'threads' are the glowing lines in the ground after dark: 'start' of them on day one, one more for every 'perEarned' dollars earned. All numbers are guesses until Andrew has played it.",
+  "_readme": "How the light changes through the day on the walking map (Andrew, 30 Dec: foggy by day, lanterns by night). 'day' lists times (in hours, 24-hour clock) and the colour laid over everything: white changes nothing, darker colours darken. It blends smoothly from one to the next. 'weather' tints the whole day. 'windows' says where the lit windows are in each building's picture, in picture dots from the top left (a name ending in a number is one picture in a sheet: map-shed-wings-0 is the shed's first extra room), and 'windowsOn'/'windowsOff' when they glow. 'fog' is how thick the mist is. 'threads' are the glowing lines in the ground after dark: 'start' of them on day one, one more for every 'perEarned' dollars earned. All numbers are guesses until Andrew has played it.",
   "day": [
     [0, "#5a6496"], [5, "#66709e"], [6, "#d8b8b4"], [7.5, "#fbeee0"], [10, "#ffffff"], [15, "#ffffff"], [17, "#ffe6c4"],
     [18.5, "#e0a69a"], [20, "#8c82b0"], [21.5, "#646e9e"], [24, "#5a6496"]
@@ -30,8 +30,14 @@
     "map-mine": [[35,29]],
     "map-office": [[22,32]],
     "map-shed-fixed": [[24,17]],
-    "map-shed-wing": [[10,32]],
-    "map-barn-wing": [[10,52]],
+    "map-shed-wings-0": [[10,32]], "map-shed-wings-1": [[10,41]], "map-shed-wings-2": [[12,34]],
+    "map-shedb-wings-0": [[12,33]], "map-shedb-wings-1": [[10,42]], "map-shedb-wings-2": [[12,34]],
+    "map-shedc-wings-0": [[12,32]], "map-shedc-wings-1": [[12,42]], "map-shedc-wings-2": [[12,34]],
+    "map-shedd-wings-0": [[12,30]], "map-shedd-wings-1": [[10,41]], "map-shedd-wings-2": [[12,34]],
+    "map-shedb": [[24,17]], "map-shedc": [[24,18]], "map-shedd": [[24,20]],
+    "map-barn-wings-0": [[3,31]], "map-barn-wings-1": [[11,52]], "map-barn-wings-3": [[12,50]],
+    "map-netloft-1": [[21,69]], "map-netloft-2": [[15,58],[26,58]], "map-netloft-3": [[15,57],[26,57]],
+    "map-netloft-4": [[15,39],[26,39],[15,59],[26,59]], "map-netloft-5": [[20,13],[15,39],[26,39],[15,59],[26,59]],
     "map-store": [[22,20],[24,50],[47,20],[49,49],[72,20],[73,50]],
     "map-terrace": [[19,22],[36,23],[57,21]],
     "map-tradingpost": [[24,35],[47,28],[58,30]]

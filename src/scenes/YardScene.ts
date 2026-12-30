@@ -7,6 +7,7 @@ import { barnLevel } from '../game/truffles';
 import { saveGame } from '../game/save';
 import type { GameState, ShopItem } from '../game/types';
 import { Button } from '../ui/Button';
+import { BUILDING_ART, loadBuildings } from '../ui/buildingArt';
 import { crisp, framePanel, loadSharedArt } from '../ui/pixel';
 import { playSound, soundPlace } from '../ui/sound';
 import { C, SANS, SERIF, hex } from '../ui/theme';
@@ -52,13 +53,14 @@ export class YardScene extends Phaser.Scene {
   preload() {
     loadSharedArt(this);
     if (!this.textures.exists('map-tiles')) this.load.spritesheet('map-tiles', 'assets/pixel/map-tiles.png', { frameWidth: T, frameHeight: T });
-    for (const k of ['map-cabin', 'map-shed', 'map-shed-fixed', 'map-shed-wing', 'map-scaffold', 'map-scaffold-tall', 'map-homebarn', 'map-sign', 'map-board', 'map-lamp']) {
+    for (const k of ['map-cabin', 'map-shed', 'map-shed-fixed', 'map-homebarn', 'map-sign', 'map-board', 'map-lamp']) {
       if (!this.textures.exists(k)) this.load.image(k, `assets/pixel/${k}.png`);
     }
+    loadBuildings(this);
   }
 
   create() {
-    crisp(this, ['map-tiles', 'map-cabin', 'map-shed', 'map-shed-fixed', 'map-shed-wing', 'map-scaffold', 'map-scaffold-tall', 'map-homebarn', 'map-sign', 'map-board', 'map-lamp']);
+    crisp(this, [...BUILDING_ART, 'map-tiles', 'map-cabin', 'map-shed', 'map-shed-fixed', 'map-homebarn', 'map-sign', 'map-board', 'map-lamp']);
     this.cameras.main.setBackgroundColor('#22302b');
     soundPlace('map', this.s);
     this.ground = this.add.container(MX, MY);
@@ -105,7 +107,7 @@ export class YardScene extends Phaser.Scene {
       const base = o.x + (o.artDx ?? 0);
       for (const w of o.wings ?? []) {
         const before = w.dx < (o.artDx ?? 0), shift = before ? 4 : -4;
-        put(o.x + w.dx, o.y, w.sprite).setFlipX(before).setAlpha(moving ? 0.35 : w.crew ? 0.5 : 1).x += shift;
+        put(o.x + w.dx, o.y, w.sprite, w.frame).setFlipX(before).setAlpha(moving ? 0.35 : w.crew ? 0.5 : 1).x += shift;
         if (w.crew) put(o.x + w.dx, o.y, 'map-scaffold').x += shift;
       }
       put(base, o.y, o.sprite).setAlpha(moving ? 0.35 : 1);
@@ -148,11 +150,12 @@ export class YardScene extends Phaser.Scene {
       if (this.at) {
         const r = this.reading(this.at).rect;
         g.lineStyle(3, C.gold, 1).strokeRect(px(r.x) - 1, py(r.y) - 1, r.w * T + 2, r.h * T + 2);
-        const art = (x: number, key: string) => { const i = this.add.image(px(x), py(r.y), key).setOrigin(0); this.marks.add(i); return i; };
+        const look = Yard.shedArt(this.place);
+        const art = (x: number, key: string, frame?: number) => { const i = this.add.image(px(x), py(r.y), key, frame).setOrigin(0); this.marks.add(i); return i; };
         if (this.place === PIG) art(r.x, 'map-homebarn');
         else {
-          for (let i = 2; i < r.w; i++) art(r.x + i, 'map-shed-wing').x -= 4;
-          art(r.x, 'map-shed-fixed');
+          for (let i = 2; i < r.w; i++) art(r.x + i, look.wings, i - 2).x -= 4;
+          art(r.x, look.main);
         }
       }
     } else if (this.picked?.kind === 'building') {
