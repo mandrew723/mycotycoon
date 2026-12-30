@@ -130,7 +130,7 @@
   "TTTTTTTT..,.##......~~####.,..........##*...,..TT.,..o........####.......fggggggggggffwwwwwwwwwwwwwwwwwwf..TTTTT....##...####........##....###.....PPP",
   "TTTTTTTT.*u..,......~~.cc.*...,............*T..TTT....*.##....####...###.fggggggggggffwwwwwwwwwwwwwwwwwwfTTTTTTT....##...####...###..##....###.....PPP",
   "TTTTTTTT....*...,...bb....ccccccccccccccc##...*TTTT.....##....####.,.###.fffffffffffffwwwwwwwwwwwwwwwwwwfTTTTTTT.........####...###...*.....=.xxxxxxPP",
-  "TTTTTTTT....T..*...,~~....ccccccccccccccc##..#...............................o,..*..................fffff#............*.....................=*xrxxxxPP",
+  "TTTTTTTT....T..*...,~~....ccccccccccccccc##....#.............................o,..*..................fffff#............*.....................=*xrxxxxPP",
   "TTTTTTTT.........u*.~~,...ccccccccccccccc..==================================================================================================.xxyxxrTT",
   "TTTTTTTTT...........~~...,....=...u...*...,..TT.....*.....=.......................,.....o...........=.........................=.....*.........xxxrxxTT",
   "T,....mT,...,....mT,~~,TTTTTT,=....T,TTTTTT,TTTTTTo.......=.*.............................TTTT...fff=ffffTTTTTTT....*.........=............*..xxxxyxTT",
@@ -611,12 +611,12 @@
   {
    "id": "sign-valley",
    "sprite": "map-sign",
-   "x": 45,
+   "x": 47,
    "y": 7,
    "w": 1,
    "h": 1,
    "door": [
-    45,
+    47,
     8
    ],
    "action": "valleysign",

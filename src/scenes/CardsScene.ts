@@ -135,7 +135,7 @@ export class CardsScene extends Phaser.Scene {
     // The name of the book hangs over every one of its pages (Andrew, 30 Dec)
     if (this.mode !== 'basket' && this.mode !== 'kits') {
       framePanel(this, 376, -14, 208, 46);
-      this.add.text(480, 9, 'Mycopedia', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0.5);
+      this.add.text(480, 10, 'Mycopedia', { fontFamily: SERIF, fontSize: '19px', color: hex(C.cream) }).setOrigin(0.5);
     }
     if (book) return; // the book page has its own buttons along the bottom
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();

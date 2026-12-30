@@ -50,6 +50,7 @@ const dismissedOffers = new WeakSet<Find>();
 import * as FG from '../game/fieldguide';
 import * as Fa from '../game/fantastic';
 import { checkPages, companyLabel } from '../game/ledger';
+import { BUILDING_ART, loadBuildings } from '../ui/buildingArt';
 import { Atmosphere, inWildArea, roughEdges, scatterTrees, threadLight } from '../ui/atmosphere';
 import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { showGoalNews } from '../ui/goalArt';
@@ -70,7 +71,8 @@ interface MapObject {
   door?: number[];
   action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab' | 'harbour' | 'terrace' | 'lamp' | 'land';
   label: string;
-  wings?: { dx: number; sprite: string; crew?: boolean }[]; // sections added to a building, by how many squares from its left edge
+  frame?: number; site?: boolean; flags?: boolean; // see YardObject in game/yard.ts
+  wings?: Yard.Wing[]; // sections added to a building, by how many squares from its left edge
   artDx?: number; // how far right the main picture sits, when sections were added on its left
   crew?: boolean; // the whole building is still going up
   show?: 'homebarn' | 'penspot' | 'pen' | 'lab' | 'nolab' | 'harbour' | 'terrace' | 'lights' | 'dark' | 'lighthouse' | 'festival'; // only there once truffles say so (the lab takes over a cottage once you bring something home)
@@ -117,7 +119,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-shed-wing', 'map-barn-wing', 'map-scaffold', 'map-scaffold-tall', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting', 'map-boat-old', 'map-fishingboat'];
+const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting', 'map-boat-old', 'map-fishingboat'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -145,6 +147,7 @@ const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
 export class MapScene extends Phaser.Scene {
   s!: GameState;
   private objectParts = new Map<string, Phaser.GameObjects.GameObject[]>(); // what each truffle-dependent object drew
+  private builders: Phaser.GameObjects.Sprite[] = []; // the building crew at work
   private penPigs: Phaser.GameObjects.Sprite[] = [];
   private hunt?: { pig: Tr.Pig_; grove: Tr.GroveId; sprite: Phaser.GameObjects.Sprite; tile: [number, number]; chip: Phaser.GameObjects.Text; nose: Phaser.GameObjects.Text };
   private at = 'cabin';
@@ -226,6 +229,7 @@ export class MapScene extends Phaser.Scene {
     this.load.spritesheet('map-pig', 'assets/pixel/map-pig.png', { frameWidth: 24, frameHeight: 24 });
     this.load.spritesheet('map-folk', 'assets/pixel/map-folk.png', { frameWidth: 24, frameHeight: 32 });
     for (const key of SPRITES) this.load.image(key, `assets/pixel/${key}.png`);
+    loadBuildings(this);
     // Cannery products, staff faces and portraits
     this.load.spritesheet('products', 'assets/pixel/products.png', { frameWidth: 48, frameHeight: 48 });
     this.load.image('product-oil', 'assets/pixel/product-oil.png');
@@ -256,7 +260,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'ui-caution', 'ui-mycopedia', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...BUILDING_ART, ...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'ui-caution', 'ui-mycopedia', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -299,6 +303,7 @@ export class MapScene extends Phaser.Scene {
     this.levelTags = [];
     this.hoursBadges = [];
     this.objectParts.clear();
+    this.builders = [];
     this.makeDarkLamp();
     this.lampArt.clear();
     for (const o of MAP.objects) if (this.visible(o)) this.addObject(o);
@@ -425,27 +430,34 @@ export class MapScene extends Phaser.Scene {
 
   private addObject(o: MapObject) {
       // The old shed looks run-down until its roof and door are fixed
-      const fixedUp = (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
-      const sprite = o.action === 'boat' && this.s.land?.boat ? 'island-boat' : o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
+      const fixedUp = o.action === 'logyard' && this.s.owned.includes('logyard_buy');
+      const sprite = o.action === 'boat' && this.s.land?.boat ? 'island-boat' : o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? 'map-logyard-fixed' : o.sprite;
       // Sections go behind the main picture, tucked under its eaves; the crew's scaffolding goes in front
-      const left = (o.x + (o.artDx ?? 0)) * TS, crewArt: Phaser.GameObjects.Image[] = [];
+      const left = (o.x + (o.artDx ?? 0)) * TS, crewArt: Phaser.GameObjects.GameObject[] = [], ends: Phaser.GameObjects.GameObject[] = [], foot = (o.y + o.h) * TS;
+      const scaffold = (x: number) => crewArt.push(this.add.image(x, foot, o.h > 2 ? 'map-scaffold-tall' : 'map-scaffold').setOrigin(0, 1).setScale(PX));
       const wings = (o.wings ?? []).map((g) => {
         const before = g.dx < (o.artDx ?? 0), x = (o.x + g.dx) * TS + (before ? 8 : -8);
-        const wing = this.add.image(x, o.y * TS, g.sprite).setOrigin(0).setScale(PX).setFlipX(before).setAlpha(g.crew ? 0.45 : 1);
-        this.air.addWindows(g.sprite, x, o.y * TS, wing);
-        if (g.crew) crewArt.push(this.add.image(x, o.y * TS, o.h > 2 ? 'map-scaffold-tall' : 'map-scaffold').setOrigin(0).setScale(PX));
+        const wing = this.add.image(x, o.y * TS, g.sprite, g.frame).setOrigin(0).setScale(PX).setFlipX(before).setAlpha(g.crew ? 0.45 : 1);
+        // The outside wall gets a dark edge, like the rest of the building
+        if (g.end && !g.crew && o.action !== 'logyard') { const roof = o.h > 2 ? 21 : 10; ends.push(this.add.rectangle(before ? x : x + TS - PX, o.y * TS + roof * PX, PX, ((o.h > 2 ? 71 : 47) - roof) * PX, 0x2a1210).setOrigin(0)); }
+        if (g.crew) { scaffold(x); this.addBuilder(x + TS / 2, foot, crewArt); }
+        else this.air.addWindows(`${g.sprite}-${g.frame}`, x, o.y * TS, wing, before ? 24 : 0);
         return wing;
       });
-      const img = this.add.image(left, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      const img = this.add.image(left, foot, sprite, o.frame).setOrigin(0, 1).setScale(PX);
+      if (o.frame === undefined) img.setOrigin(0).setY(o.y * TS);
       if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
       if (o.action === 'boat') this.boatImg = img;
-      if (o.crew) for (let i = 0; i < o.w - wings.length; i++) crewArt.push(this.add.image(left + i * TS, o.y * TS, o.h > 2 ? 'map-scaffold-tall' : 'map-scaffold').setOrigin(0).setScale(PX));
-      const parts: Phaser.GameObjects.GameObject[] = [img, ...wings, ...crewArt];
+      if (o.crew) for (let i = 0; i < o.w - wings.length; i++) scaffold(left + i * TS);
+      if (o.crew || o.site) this.addBuilder(left + (o.w - wings.length - 0.5) * TS, foot, crewArt);
+      // Finished this morning: flags for the day
+      if (o.flags) crewArt.push(this.add.image((o.x + o.w / 2) * TS, foot - (o.h > 2 ? 100 : 72), 'map-bunting').setScale(PX));
+      const parts: Phaser.GameObjects.GameObject[] = [img, ...wings, ...ends, ...crewArt];
       for (const c of crewArt) this.children.bringToTop(c);
       if (o.show) this.objectParts.set(o.id, parts);
       if (o.action === 'lamp') this.lampArt.set(o.id, img.setTexture(Lamps.lampLit(this.s, o.id) ? 'map-lamp' : 'map-lamp-out'));
       if (o.glow && (o.action !== 'lamp' || Lamps.lampLit(this.s, o.id))) this.lightUp(o, img, parts);
-      this.air.addWindows(sprite, left, o.y * TS, img);
+      if (!o.site && !o.crew) this.air.addWindows(o.frame === undefined ? sprite : `${sprite}-${o.frame}`, left, foot - img.displayHeight, img);
       if (TOWN_SIGNS.includes(sprite)) this.air.addLamp((o.x + o.w / 2) * TS, (o.y + 1.6) * TS, 130, img);
       if (o.over) { img.setDepth(4.7); return; }
       if (this.hoursFor(o)) {
@@ -468,6 +480,14 @@ export class MapScene extends Phaser.Scene {
         // A town sign shows just the level; a selling place shows its name, then the level
         if (town) this.levelTags.push({ town, base: labelled ? `${o.label}  ·  ` : '', text });
       }
+  }
+
+  /** Someone from the building crew, hammering and sawing until the working day ends. */
+  private addBuilder(x: number, foot: number, parts: Phaser.GameObjects.GameObject[]) {
+    if (!this.anims.exists('builder')) this.anims.create({ key: 'builder', frames: this.anims.generateFrameNumbers('map-builder', { frames: [0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2, 3] }), frameRate: 4, repeat: -1 });
+    const b = this.add.sprite(x, foot + 4, 'map-builder', 0).setOrigin(0.5, 1).setScale(PX).play('builder');
+    this.builders.push(b);
+    parts.push(b);
   }
 
   /** A warm light that comes up as the evening darkens (and a lighthouse's slow turning beam). */
@@ -800,7 +820,7 @@ export class MapScene extends Phaser.Scene {
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
   }
 
-  /** Shows the caution sign, and pops a notice when something new needs attention. */
+  /** Shows the caution sign, which hops when something new needs attention. No message: tap the sign to read it (Andrew, 30 Dec). */
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
@@ -808,7 +828,7 @@ export class MapScene extends Phaser.Scene {
     const keys = new Set(list.map((a) => `${a.slot}:${a.key}`));
     const fresh = list.filter((a) => !this.knownAlerts.has(`${a.slot}:${a.key}`));
     this.knownAlerts = keys;
-    if (fresh.length) this.say(fresh.map((a) => a.text).join(' '));
+    if (fresh.length && this.alertChip.y === 86) this.tweens.add({ targets: this.alertChip, y: 74, duration: 160, yoyo: true, repeat: 2, ease: 'Sine.out' });
   }
 
   /**
@@ -1159,6 +1179,7 @@ export class MapScene extends Phaser.Scene {
       }
     }
     this.air.update(delta, this.player.x, this.player.y);
+    for (const b of this.builders) b.setVisible(this.s.minutes >= 7 * 60 && this.s.minutes < 18 * 60);
     this.refreshPrompt();
     if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
     // A town welcome holds the clock while you stand and read, but you can still walk with it open
@@ -3067,7 +3088,7 @@ export class MapScene extends Phaser.Scene {
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'loft_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
-      reopen: (t, p, m) => this.openLoft(t, p, m),
+      reopen: (t, p, m) => { if (m) this.scene.restart({ state: s, at: 'loft', say: m }); else this.openLoft(t, p); },
       extra: {
         label: 'Go inside', enabled: bought, onPress: () => {
           s.room = 'loft';
@@ -3421,7 +3442,7 @@ export class MapScene extends Phaser.Scene {
       groups, tab, page, message, canBuy: true,
       buyWord: (i) => (i.kind === 'slot' ? (i.id === 'logyard_buy' ? 'Buy' : 'Build') : 'Buy'),
       ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
-      reopen: (t, p, m) => this.openLogYard(t, p, m),
+      reopen: (t, p, m) => { if (m) this.scene.restart({ state: s, at: 'logyard', say: m }); else this.openLogYard(t, p); },
       extra: {
         label: 'Go in', enabled: bought, onPress: () => {
           s.room = 'logyard';

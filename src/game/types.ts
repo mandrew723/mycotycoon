@@ -183,7 +183,7 @@ export interface DayWeather {
 }
 
 /** Where a shed stands: the square of its left post, and how many racks were added on each side. */
-export interface ShedPlace { id: string; x: number; y: number; left: number; right: number }
+export interface ShedPlace { id: string; x: number; y: number; left: number; right: number; order?: ('left' | 'right')[] }
 /** A job for the building crew: a new building, one more rack, or a move. 'done' is the morning it's ready. */
 export interface YardWork { what: 'shed' | 'rack' | 'move'; id: string; item?: string; side?: 'left' | 'right'; x?: number; y?: number; done: number }
 
@@ -204,7 +204,7 @@ export interface GameState {
   owned: string[]; // shop upgrades bought (gear and shelf spots)
   visited: string[]; // places reached on foot at least once (unlocks fast travel)
   totalEarned: number;
-  yard?: { plots: string[]; sheds: ShedPlace[]; pigbarn?: { x: number; y: number }; work: YardWork[]; newsDay?: number }; // your land (game/yard.ts); unset in saves from before it
+  yard?: { plots: string[]; sheds: ShedPlace[]; pigbarn?: { x: number; y: number }; work: YardWork[]; newsDay?: number; opened?: string[] }; // your land (game/yard.ts); unset in saves from before it
   lamps?: string[]; // Port Bellows street lamps you've paid to fix (game/lamps.ts)
   company?: string; // the name of your business, chosen in the ledger (30 Dec)
   /** Your uncle's ledger: pages found, pages waiting to be read, and whether the opening is still to come (game/ledger.ts). */

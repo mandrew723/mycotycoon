@@ -13,6 +13,13 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | grow-tent-day.png / shed-rack.png | 480x270 | one scene (the game shows its left edge, a middle stretch of shelf and its right edge, side by side) | tent and shed racks (dimmed at night) |
 | gear-climate.png | 36x36 | | tent and shed, once a climate controller is owned |
 | map-shed.png / map-shed-fixed.png | 48x48 | | map (fixed once the roof is patched) |
+| map-shedb.png / map-shedc.png / map-shedd.png | 48x48 | | map: Sheds B, C, and D (art #132 to #134) |
+| map-shed-wings.png (and shedb, shedc, shedd) | 96x48 | 4 frames of 24x48: crates, stove, glasshouse, loading porch | map: racks 2 to 5; roof top at y=9, eave y=20, mirrored on the left side (art #131 to #134) |
+| map-barn-wings.png | 120x72 | 5 frames of 24x72: side door, vent, silo, glass bay, hay hoist | map: the Hollis Bend barn's extra racks (art #135; the game shows the glass bay before the silo, to match the room names) |
+| map-netloft.png | 288x96 | 6 frames of 48x96: run-down, then one to five racks | map: Saltmere's net loft (art #136) |
+| map-logyard-wings.png | 96x48 | 4 frames of 24x48 | map: log yard racks 2 to 5 (art #137) |
+| map-site.png 48x48, map-scaffold.png 24x48, map-scaffold-tall.png 24x72 | | | map: building work (art #138) |
+| map-builder.png | 96x32 | 4 frames of 24x32: hammer up, down, saw forward, back | map: the building crew (art #138) |
 | map-mill.png | 96x72 | | map: the Fernhollow river co-op (old water mill) |
 | logyard-rack.png | 480x270 | | log yard close-up background (Fernhollow) |
 | grow-logs.png | 324x60 | 6 frames of 54x60, same order as grow-bags | log yard logs |

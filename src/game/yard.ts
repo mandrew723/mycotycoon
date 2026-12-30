@@ -36,7 +36,9 @@ const PLANTS = new Set(['T', 'u', 'o', 'm']);
 
 export const yard = (s: GameState): NonNullable<GameState['yard']> => (s.yard ??= { plots: [], sheds: [], work: [] });
 export const shedOf = (s: GameState, id: string): ShedPlace | undefined => yard(s).sheds.find((k) => k.id === id);
-export const shedName = (id: string): string => YARD.moreSheds.find((k) => k.id === id)?.name ?? 'The old shed';
+/** The buildings in the towns that also grow, by the id their racks are sold under. */
+const TOWN_BUILDINGS: Record<string, string> = { barn: 'The big red barn', loft: 'The net loft', logyard: 'The log yard' };
+export const shedName = (id: string): string => TOWN_BUILDINGS[id] ?? YARD.moreSheds.find((k) => k.id === id)?.name ?? 'The old shed';
 /** The same in the middle of a sentence. */
 export const shedNameIn = (id: string): string => shedName(id).replace(/^The /, 'the ');
 /** Which shed a rack is in: "shed3" is in "shed", "shedb2" in "shedb". */
@@ -256,6 +258,7 @@ export function startWork(s: GameState, item: ShopItem, spot?: Spot): boolean {
   }
   const side = growSide(s, k);
   if (!side) return false;
+  k.order = [...sidesOf(k), side];
   k[side]++;
   y.work.push({ what: 'rack', id: k.id, item: item.id, side, done });
   return true;
@@ -292,7 +295,7 @@ export function moveBuilding(s: GameState, id: BuildingId, at: Spot): string {
 
 /** Hands over everything the crew has finished by this morning. */
 export function finishWork(s: GameState): string[] {
-  const y = yard(s), lines: string[] = [];
+  const y = yard(s), lines: string[] = [], opened: string[] = [];
   for (const w of y.work.filter((k) => s.day >= k.done)) {
     y.work.splice(y.work.indexOf(w), 1);
     const item = w.item ? ECON.shop.find((i) => i.id === w.item) : undefined;
@@ -306,12 +309,14 @@ export function finishWork(s: GameState): string[] {
       lines.push(w.what === 'move' ? W('doneMove', { name: 'Your pig barn' }) : W('donePig'));
     } else if (w.what === 'move') {
       const k = shedOf(s, w.id)!;
-      Object.assign(k, { x: w.x!, y: w.y!, left: 0, right: racksOf(k) - 1 });
+      Object.assign(k, { x: w.x!, y: w.y!, left: 0, right: racksOf(k) - 1, order: undefined });
       lines.push(W('doneMove', { name: shedName(w.id) }));
     } else if (w.item === 'barn_buy') lines.push(W('doneBarn'));
-    else lines.push(W(w.what === 'shed' ? 'doneShed' : 'doneRack', { name: w.what === 'shed' ? shedName(w.id) : w.id === 'barn' ? 'the big red barn' : shedNameIn(w.id) }));
+    else lines.push(W(w.what === 'shed' ? 'doneShed' : 'doneRack', { name: w.what === 'shed' ? shedName(w.id) : shedNameIn(w.id) }));
     y.newsDay = s.day;
+    if (w.what !== 'move') opened.push(w.id);
   }
+  y.opened = opened.length ? opened : undefined;
   return lines;
 }
 onMorning(finishWork, 'first');
@@ -329,32 +334,65 @@ export const pigBarnOffered = (s: GameState): boolean => !!s.truffles?.seen && !
 
 // ---------- The walking map ----------
 
-export interface YardObject extends Obj { wings?: { dx: number; sprite: string; crew?: boolean }[]; artDx?: number; crew?: boolean }
+/** One room added to a building: which picture, whether the crew is still on it, and whether it's the outside end. */
+export interface Wing { dx: number; sprite: string; frame: number; crew?: boolean; end?: boolean }
+/** 'crew' = scaffolding all over it, 'site' = still marked-out ground, 'flags' = finished this morning, 'frame' = which picture in its sheet. */
+export interface YardObject extends Obj { wings?: Wing[]; artDx?: number; crew?: boolean; site?: boolean; flags?: boolean; frame?: number }
+
+/** The pictures for one of your sheds: each has its own look, and four rooms to match. */
+export const shedArt = (id: string) => ({ main: id === 'shed' ? 'map-shed-fixed' : `map-${id}`, wings: `map-${id}-wings` });
+/** Which side each rack after the first went on, oldest first (right, then left, in saves from before the rooms had their own looks). */
+const sidesOf = (k: ShedPlace): ('left' | 'right')[] =>
+  k.order ?? [...Array<'right'>(k.right).fill('right'), ...Array<'left'>(k.left).fill('left')];
+/** The rooms on a shed. The second rack is always the crate room, the third the stove, and so on, whichever side they're on. */
+function shedWings(k: ShedPlace, building: boolean): Wing[] {
+  let l = 0, r = 0;
+  const sides = sidesOf(k), sprite = shedArt(k.id).wings;
+  return sides.map((side, i) => {
+    const dx = side === 'left' ? k.left - ++l : k.left + 2 + r++;
+    return { dx, sprite, frame: i, crew: building && i === sides.length - 1, end: dx === 0 || dx === 1 + k.left + k.right };
+  });
+}
+/** Rooms along the right side of a building in a town: the ones finished, and the one going up. */
+const rowWings = (from: number, sprite: string, done: number, building: boolean, order = [0, 1, 2, 3, 4]): Wing[] =>
+  Array.from({ length: done + (building ? 1 : 0) }, (_, i) => ({ dx: from + i, sprite, frame: order[i], crew: i >= done, end: i === done + (building ? 1 : 0) - 1 }));
+/** The barn's pictures in the order its rooms are sold: hayloft, stalls, milking parlour, silo room, hay barn. */
+const BARN_ROOMS = [0, 1, 3, 2, 4];
+/** How many squares tall the net loft is at each stage: run-down, then one to five racks. */
+const LOFT_TALL = [2, 2, 3, 3, 4, 4];
 
 /** The map's buildings and signs, with yours where you put them and as big as they've grown. */
 export function mapObjects<T extends Obj>(s: GameState, objects: T[]): (T & YardObject)[] {
   const y = yard(s), out: (T & YardObject)[] = [];
   const old = objects.find((o) => o.id === 'shed')!;
+  const opened = (id: string) => y.newsDay === s.day && !!y.opened?.includes(id);
+  const racks = (id: string, from: number, to: number) => { let n = 0; for (let k = from; k <= to; k++) if (s.owned.includes(`${id}${k}`)) n++; return n; };
   for (const o of objects) {
     if (o.id === 'shed') {
       if (!y.sheds.length) out.push(o);
       for (const k of y.sheds) {
         const r = shedRect(k), w = workOn(s, k.id);
-        const wings = Array.from({ length: r.w }, (_, dx) => dx).filter((dx) => dx < k.left || dx > k.left + 1)
-          .map((dx) => ({ dx, sprite: 'map-shed-wing', crew: w?.what === 'rack' && (w.side === 'left' ? dx === 0 : dx === r.w - 1) }));
+        // A brand-new shed is marked-out ground until its last day, then it stands behind scaffolding
+        const rebuilt = k.id === 'shed', up = w?.what === 'shed', site = up && !rebuilt && w.done - s.day > 1;
         out.push({
-          ...old, id: k.id, ...r, door: [k.x, k.y + 2], artDx: k.left, wings, crew: w?.what === 'shed',
-          sprite: s.owned.includes(k.id === 'shed' ? 'shed_roof' : k.id) ? 'map-shed-fixed' : 'map-shed',
+          ...old, id: k.id, ...r, door: [k.x, k.y + 2], artDx: k.left, wings: shedWings(k, w?.what === 'rack'), crew: up && !site, site, flags: opened(k.id),
+          sprite: site ? 'map-site' : rebuilt && !s.owned.includes('shed_roof') ? 'map-shed' : shedArt(k.id).main,
           label: k.id === 'shed' ? old.label : shedName(k.id), prompt: `${w?.what === 'shed' ? 'Look at' : 'Go into'} ${shedNameIn(k.id)}`,
         });
       }
     } else if (o.id === 'home-barn') {
       const at = y.pigbarn;
-      if (at) out.push({ ...o, x: at.x, y: at.y, door: [at.x + 1, at.y + PIG_SIZE], show: undefined, crew: workOn(s, PIG)?.what === 'shed' });
+      if (at) out.push({ ...o, x: at.x, y: at.y, door: [at.x + 1, at.y + PIG_SIZE], show: undefined, crew: workOn(s, PIG)?.what === 'shed', flags: opened(PIG) });
     } else if (o.id === 'hollis-barn') {
-      const n = [3, 4, 5, 6, 7].filter((k) => s.owned.includes(`barn_level${k}`)).length, w = workOn(s, 'barn');
-      const more = w && w.item !== 'barn_buy' ? 1 : 0;
-      out.push({ ...o, w: o.w + n + more, crew: w?.item === 'barn_buy', wings: Array.from({ length: n + more }, (_, i) => ({ dx: o.w + i, sprite: 'map-barn-wing', crew: i >= n })) });
+      const w = workOn(s, 'barn'), wings = rowWings(o.w, 'map-barn-wings', racks('barn_level', 3, 7), !!w && w.item !== 'barn_buy', BARN_ROOMS);
+      out.push({ ...o, w: o.w + wings.length, wings, crew: w?.item === 'barn_buy', flags: opened('barn') });
+    } else if (o.id === 'fern-logyard') {
+      const wings = rowWings(o.w, 'map-logyard-wings', racks('logyard_rack', 2, 5), !!workOn(s, 'logyard'));
+      out.push({ ...o, w: o.w + wings.length, wings, flags: opened('logyard') });
+    } else if (o.id === 'salt-loft') {
+      // The net loft grows upward: its feet stay put, and each stage has its own picture
+      const stage = s.owned.includes('loft_buy') ? 1 + racks('loft_rack', 2, 5) : 0, h = LOFT_TALL[stage];
+      out.push({ ...o, sprite: 'map-netloft', frame: stage, y: o.y + o.h - h, h, crew: !!workOn(s, 'loft'), flags: opened('loft') });
     } else out.push(o);
   }
   return out;
