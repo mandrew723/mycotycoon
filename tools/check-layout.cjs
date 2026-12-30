@@ -59,7 +59,7 @@ const SCREENS = {
   // Your land from above: looking, a plot, a building, choosing a spot, no room left, and the later sheds
   yard: land(''), yardOffers: land('', 'yardFull'), yardPlot: land("picked = { kind: 'plot', id: 'riverside' }"), yardShed: land("picked = { kind: 'building', id: 'shed' }", 'yardFull'),
   yardPlace: land("begin('shed')"), yardPlaceB: land("begin('shedb')", 'yardFull'), yardPigBarn: land("begin('pigbarn')", 'yardFull'), yardBuilding: { ...land('', 'yardBusy') }, yardPoor: land("begin('shed')", 'yardPoor'),
-  shedFull: { ...menu('openShed()'), set: 'yardFull' }, shedB: { ...menu('openShed("shedb")'), set: 'yardB' }, shedBInside: { ...grow('shedb', 'shedb'), set: 'yardB' }, hollisBarn: { ...menu('openBarn()'), set: 'yardFull' },
+  shedB: { ...menu('openShed("shedb")'), set: 'yardB' }, shedBInside: { ...grow('shedb', 'shedb'), set: 'yardB' }, hollisBarn: { ...menu('openBarn()'), set: 'yardFull' },
   pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },

@@ -261,9 +261,9 @@ export class GrowScene extends Phaser.Scene {
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
     // Clean moved into Activities (Andrew, 20 Dec: fewer buttons along the bottom)
     // One book for the notebook, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
-    this.goalsBtn = btn(12, 290, 'Mycopedia', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge, ICON.notebook);
-    this.activitiesBtn = btn(310, 290, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = btn(608, 196, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.goalsBtn = btn(12, 96, '', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge).setIconArt('ui-mycopedia'); // the open book (Andrew, 30 Dec)
+    this.activitiesBtn = btn(116, 340, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = btn(464, 340, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(812, 136, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
     this.sleepBtn.onDisabledPress = () => !this.overlay && this.setFeedback(G.tooEarlyText());
@@ -506,7 +506,7 @@ export class GrowScene extends Phaser.Scene {
     // A mold spot to cut out puts a dot on Activities, where Clean / Cut out lives now
     this.activitiesBtn.setText(this.cleanState().spot ? 'Activities •' : 'Activities');
     this.sleepBtn.setText(G.sleepLabel(s)).setEnabled(G.canSleepNow(s));
-    this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
+    this.goalsBtn.setDot(!!Goals.rewardsWaiting(s) || !!O.activeOrder(s));
     listenForSales(s);
     checkPages(s);
     showGoalNews(this, s);

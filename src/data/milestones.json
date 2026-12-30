@@ -80,7 +80,7 @@
       "id": "finale",
       "name": "The basics",
       "tip": true,
-      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}",
+      "cabin": "That's the basics! The Mycopedia (the open book) keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}",
       "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. {next_goal}",
       "gotIt": true
     }
@@ -164,7 +164,7 @@
     {
       "id": "goals",
       "name": "First goal",
-      "text": "You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward.",
+      "text": "You reached your first goal! Open the Mycopedia (the open book), tap the Goals tab, then Collect for the reward.",
       "point": "mycopedia",
       "gotIt": true
     },

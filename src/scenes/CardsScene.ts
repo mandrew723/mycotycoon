@@ -132,6 +132,11 @@ export class CardsScene extends Phaser.Scene {
     else if (this.mode === 'fieldguide') this.drawFieldGuide();
     else if (this.mode === 'caveair') this.drawCaveAir();
     else this.drawBasket();
+    // The name of the book hangs over every one of its pages (Andrew, 30 Dec)
+    if (this.mode !== 'basket' && this.mode !== 'kits') {
+      framePanel(this, 376, -14, 208, 46);
+      this.add.text(480, 9, 'Mycopedia', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0.5);
+    }
     if (book) return; // the book page has its own buttons along the bottom
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
@@ -170,7 +175,7 @@ export class CardsScene extends Phaser.Scene {
     strip.once('destroy', () => maskG.destroy());
     const inView = (i: number) => i * STEP - this.tabScroll >= -4 && i * STEP + TAB_W - this.tabScroll <= viewW + 4 + 2;
     list.forEach(([mode, label], i) => {
-      const b = new Button(this, i * STEP, 24, TAB_W, 40, label, () => {
+      const b = new Button(this, i * STEP, 31, TAB_W, 34, label, () => {
         if (dragged || !inView(i) && scrolls) return; // a swipe isn't a tap, and half-hidden tabs stay shut
         if (this.mode === mode) return;
         if (mode === 'ledger') { // your uncle's book is a screen of its own
@@ -191,8 +196,8 @@ export class CardsScene extends Phaser.Scene {
     });
     if (!scrolls) return;
     const move = (to: number) => { this.tabScroll = Phaser.Math.Clamp(to, 0, maxScroll); strip.x = viewX - this.tabScroll; refresh(); };
-    const left = new Button(this, FULL_X, 24, 36, 40, '◀', () => move(this.tabScroll - STEP * 2), C.plain, C.plainEdge);
-    const right = new Button(this, FULL_X + FULL_W - 36, 24, 36, 40, '▶', () => move(this.tabScroll + STEP * 2), C.plain, C.plainEdge);
+    const left = new Button(this, FULL_X, 31, 36, 34, '◀', () => move(this.tabScroll - STEP * 2), C.plain, C.plainEdge);
+    const right = new Button(this, FULL_X + FULL_W - 36, 31, 36, 34, '▶', () => move(this.tabScroll + STEP * 2), C.plain, C.plainEdge);
     const refresh = () => { left.setEnabled(this.tabScroll > 0); right.setEnabled(this.tabScroll < maxScroll); };
     refresh();
     this.tabDrag = { viewX, viewW, move, isDragged: () => dragged, clear: () => { dragged = false; }, setDragged: () => { dragged = true; }, scroll: () => this.tabScroll };
@@ -449,7 +454,7 @@ export class CardsScene extends Phaser.Scene {
   }
 
   private heading(title: string, sub: string, x = this.mode === 'basket' || this.mode === 'kits' ? 480 : 720) {
-    // The Mycopedia pages have no title (it ran under the page buttons); only the basket shows one
+    // The Mycopedia pages share one title, drawn in draw(); only the basket shows its own
     if (this.mode === 'basket') this.add.text(x, 30, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     this.add.text(480, 64, sub, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan) }).setOrigin(0.5, 0);
   }

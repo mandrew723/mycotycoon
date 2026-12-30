@@ -30,6 +30,9 @@ export function loadSharedArt(scene: Phaser.Scene) {
   scene.load.spritesheet('ui-care', 'assets/pixel/ui-care.png', { frameWidth: 20, frameHeight: 20 });
   // Page arrows for ◀ ▶ buttons: left, right (16x16 each)
   scene.load.spritesheet('ui-arrows', 'assets/pixel/ui-arrows.png', { frameWidth: 16, frameHeight: 16 });
+  // The open book that opens the Mycopedia, and the caution sign: yellow, or red when a bag is in trouble (Andrew, 30 Dec)
+  scene.load.image('ui-mycopedia', 'assets/pixel/ui-mycopedia.png');
+  scene.load.spritesheet('ui-caution', 'assets/pixel/ui-caution.png', { frameWidth: 25, frameHeight: 22 });
 }
 
 /**

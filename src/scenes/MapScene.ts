@@ -171,7 +171,7 @@ export class MapScene extends Phaser.Scene {
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private dayText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
-  private alertChip!: Phaser.GameObjects.Text;
+  private alertChip!: Phaser.GameObjects.Image;
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
@@ -183,7 +183,7 @@ export class MapScene extends Phaser.Scene {
   private offerTimer?: Phaser.Time.TimerEvent;
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
-  private catalogBtn!: Phaser.GameObjects.Text;
+  private catalogBtn!: Button;
   private lampArt = new Map<string, Phaser.GameObjects.Image>(); // Port Bellows' street lamps
   private boatImg?: Phaser.GameObjects.Image; // the old boat on the dock, repainted once it's mended
   private near?: MapObject; // the building or sign you're standing at, if any
@@ -256,7 +256,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'ui-caution', 'ui-mycopedia', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
@@ -673,7 +673,7 @@ export class MapScene extends Phaser.Scene {
   /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
   guideTarget(_tipId: string, point?: string): Phaser.Geom.Rectangle | undefined {
     if (!point) return undefined;
-    if (point === 'mycopedia') return this.catalogBtn.getBounds();
+    if (point === 'mycopedia') return this.catalogBtn.area();
     const o = MAP.objects.find((x) => x.id === point);
     if (!o) return undefined;
     const cam = this.cameras.main;
@@ -742,20 +742,17 @@ export class MapScene extends Phaser.Scene {
     timeTap(this, this.s, () => !this.overlay, () => this.refreshHud());
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
     this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
-    // A warning chip that shows whenever a kit back home needs you; tap it for details
-    this.alertChip = fixed(this.add.text(16, 58, '', {
-      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.danger), padding: { x: 10, y: 6 },
-    })).setInteractive({ useHandCursor: true }).setVisible(false);
+    // A pulsing caution sign that shows whenever a kit needs you; tap it for details (Andrew, 30 Dec)
+    this.alertChip = this.add.image(46, 86, 'ui-caution', 0).setScale(PX).setScrollFactor(0).setDepth(9)
+      .setInteractive({ hitArea: new Phaser.Geom.Rectangle(-4, -4, 33, 30), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true }).setVisible(false);
+    this.tweens.add({ targets: this.alertChip, scale: PX * 1.18, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.alertChip.on('pointerup', () => this.showAlerts());
     this.knownAlerts = new Set(G.attentionList(this.s).map((a) => `${a.slot}:${a.key}`));
     this.hint = fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
     // The catalog can be opened anywhere, not just in the cabin (Andrew, 17 Dec)
-    this.catalogBtn = fixed(this.add.text(12, 530, 'Mycopedia', {
-      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
-    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
-    this.catalogBtn.on('pointerup', () => this.openCatalog());
+    this.catalogBtn = new Button(this, 12, 474, 68, 56, '', () => this.openCatalog(), C.plain, C.plainEdge).setIconArt('ui-mycopedia').pin().setDepth(9);
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -790,7 +787,7 @@ export class MapScene extends Phaser.Scene {
     const grove = Tr.groveAt(this.tx, this.ty);
     this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
     this.refreshAlerts();
-    this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
+    this.catalogBtn?.setDot(!!Goals.rewardsWaiting(this.s) || !!O.activeOrder(this.s));
     listenForSales(this.s);
     checkPages(this.s);
     showGoalNews(this, this.s);
@@ -803,15 +800,11 @@ export class MapScene extends Phaser.Scene {
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
   }
 
-  /** Shows the warning chip, and pops a notice when something new needs attention. */
+  /** Shows the caution sign, and pops a notice when something new needs attention. */
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
-    const allHome = list.every((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === 'home');
-    const label = list.length === 1 ? list[0].short : `${list.length} things need you${allHome ? ' at home' : ''}`;
-    this.alertChip.setVisible(list.length > 0)
-      .setText(`${urgent ? '\u26A0' : '\u2605'} ${label}  (tap)`)
-      .setBackgroundColor(hex(urgent ? C.danger : C.button));
+    this.alertChip.setVisible(list.length > 0).setFrame(urgent ? 1 : 0); // red when a bag is in trouble, yellow when it can wait
     const keys = new Set(list.map((a) => `${a.slot}:${a.key}`));
     const fresh = list.filter((a) => !this.knownAlerts.has(`${a.slot}:${a.key}`));
     this.knownAlerts = keys;
