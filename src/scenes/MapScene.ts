@@ -820,7 +820,7 @@ export class MapScene extends Phaser.Scene {
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
   }
 
-  /** Shows the caution sign, and pops a notice when something new needs attention. */
+  /** Shows the caution sign, which hops when something new needs attention. No message: tap the sign to read it (Andrew, 30 Dec). */
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
@@ -828,7 +828,7 @@ export class MapScene extends Phaser.Scene {
     const keys = new Set(list.map((a) => `${a.slot}:${a.key}`));
     const fresh = list.filter((a) => !this.knownAlerts.has(`${a.slot}:${a.key}`));
     this.knownAlerts = keys;
-    if (fresh.length) this.say(fresh.map((a) => a.text).join(' '));
+    if (fresh.length && this.alertChip.y === 86) this.tweens.add({ targets: this.alertChip, y: 74, duration: 160, yoyo: true, repeat: 2, ease: 'Sine.out' });
   }
 
   /**
