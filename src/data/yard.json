@@ -1,0 +1,51 @@
+{
+  "_readme": "YOUR LAND (Andrew, 30 Dec, Q-90): you choose where buildings go, buy land, and every rack makes its building bigger. DECIDED: racks stay inside one building that grows, building takes time in the game, another shed can go up once one is full, and the barn starts with two racks. GUESSES: every number here. 'plots' are boxes of map squares (from the top left square to the bottom right one, both included); the clearing is yours from the start. 'prices' is what the next piece of land costs, whichever you choose. 'find' is what turns up when you buy a plot. 'days' is how long each job takes, in nights: 1 means it's ready tomorrow morning. (Rack and barn times are 'buildDays' on the items in economy.json.) 'damp': buildings whose middle is at or past 'fromX' stand on damp ground by the river, so racks dry out slower but mold is a little likelier. 'crowded': buildings that touch pass mold to each other. 'moreSheds' are the sheds you can add once the one before is full; each has five racks like the first. They are dear on purpose (30 Dec): in the money simulator, cheap ones let a player outgrow the markets, run out of wages, and lose the crop.",
+  "plots": [
+    { "id": "clearing", "name": "The clearing", "box": [1, 22, 12, 31], "about": "Your uncle's old clearing, around the cabin." },
+    { "id": "riverside", "name": "The riverside", "box": [13, 22, 19, 30], "about": "Right beside the clearing, down to the water. The river side is damp.", "find": { "text": "Clearing it turned up a stack of straw bundles, still dry.", "straw": 3 } },
+    { "id": "roadside", "name": "The roadside", "box": [14, 31, 19, 33], "about": "A narrow strip along the road to town. The river end is damp.", "find": { "text": "Clearing it turned up an old cash tin with $25 inside.", "money": 25 } },
+    { "id": "hollow", "name": "The fern hollow", "box": [1, 32, 11, 37], "about": "High, dry ground below the cabin.", "find": { "text": "Clearing it turned up a pit of old leaf mold: 6 scoops of rich compost.", "compost": 6 } },
+    { "id": "lowerbank", "name": "The lower bank", "box": [13, 35, 19, 38], "about": "Across the road from the clearing. The river side is damp.", "find": { "text": "Clearing it turned up a tin box with $60 inside, and a shopping list for lamp oil.", "money": 60 } },
+    { "id": "oldwood", "name": "The old wood", "box": [1, 38, 11, 43], "about": "The biggest piece, and the driest. A long way from the road.", "find": { "text": "Clearing it turned up a low stone wall, and $120 behind a loose stone.", "money": 120 } },
+    { "id": "riverbend", "name": "The river bend", "box": [13, 39, 19, 43], "about": "Quiet ground at the end of your land. The river side is damp.", "find": { "text": "Clearing it turned up a rowing boat's worth of old rope, sold for $150.", "money": 150 } }
+  ],
+  "prices": [250, 500, 900, 1600, 2800, 4500],
+  "days": { "shed": 1, "move": 1, "pigbarn": 2 },
+  "moveFee": { "shed": 40, "perRack": 20, "pigbarn": 60 },
+  "damp": { "fromX": 16, "dryFactor": 0.7, "moldFactor": 1.15 },
+  "crowded": { "moldFactor": 1.3 },
+  "moreSheds": [
+    { "id": "shedb", "name": "Shed B", "price": 4000, "rackPrices": [1500, 1800, 2100, 2400] },
+    { "id": "shedc", "name": "Shed C", "price": 7000, "rackPrices": [2500, 2800, 3100, 3400] },
+    { "id": "shedd", "name": "Shed D", "price": 11000, "rackPrices": [3500, 3800, 4100, 4400] }
+  ],
+  "words": {
+    "title": "Your land",
+    "hello": "Tap a building to move it, or a piece of woods to buy it.",
+    "placeHint": "Tap the ground to choose a spot. Only spots that fit light up.",
+    "here": "Build here",
+    "moveHere": "Move here",
+    "oldSpot": "This is where your uncle's old shed stands.",
+    "damp": "Damp ground: racks dry out slower, but mold is a little likelier.",
+    "dry": "Dry ground: no change to misting or mold.",
+    "crowded": "Touches another building: mold is likelier in its racks.",
+    "clear": "A gap all round, so no mold drifts in from next door.",
+    "room": "Room to grow: {n} more rack{s}.",
+    "noRoom": "No room to grow here. Move it later, or clear more land.",
+    "full": "Full: all five racks are in.",
+    "growBlocked": "No clear ground beside it. Move it, or buy more land, at the board by your cabin.",
+    "noSpot": "There's no space for this yet. Buy more land first.",
+    "crewShed": "The crew is putting up {name}. {when}",
+    "crewRack": "The crew is adding a rack to {name}. {when}",
+    "crewMove": "The crew is moving {name}. {when}",
+    "crewPig": "The crew is building your pig barn. {when}",
+    "crewBarn": "The crew is at work on the big red barn. {when}",
+    "tomorrow": "Ready tomorrow morning.",
+    "inDays": "Ready in {n} mornings.",
+    "doneShed": "{name} is finished. It's ready for its first bags.",
+    "doneRack": "A new rack is ready in {name}, with room for 8 more.",
+    "doneMove": "{name} stands in its new spot.",
+    "donePig": "Your pig barn is finished: two stalls, fresh straw, and a feed bin. The Pruitt farm in Hollis Bend sells piglets.",
+    "doneBarn": "The big red barn is ready, with two racks of 8 trays."
+  }
+}

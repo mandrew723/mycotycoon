@@ -9,6 +9,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { CardsScene } from './scenes/CardsScene';
 import { GuideScene } from './scenes/GuideScene';
 import { IslandScene } from './scenes/IslandScene';
+import { YardScene } from './scenes/YardScene';
 import { LedgerScene } from './scenes/LedgerScene';
 import { MiniGameScene } from './scenes/MiniGameScene';
 // Pixelify Sans: a free pixel font (SIL Open Font License), bundled with the game.
@@ -45,7 +46,7 @@ Promise.race([fontsReady, timeout]).then(() => {
       width: 960,
       height: 540,
     },
-    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, SpeedScene, MenuScene, LedgerScene],
+    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, SpeedScene, MenuScene, LedgerScene, YardScene],
   });
   startSound(game); // sea, birds, rain, music, and the till (src/ui/sound.ts)
   startFeedback(game); // the Feedback button, and the last 30 seconds of play for bug reports

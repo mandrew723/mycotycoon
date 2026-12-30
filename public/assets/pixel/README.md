@@ -77,6 +77,8 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | id-flipside.png | 1296x48 | 27 frames of 48x48: (0-9) shaggy mane, pearl oyster, jack-o'-lantern, Doorbell Doug, chanterelle, turkey tail, chicken of the woods, hen of the woods, hedgehog, lion's mane; (10-21, from id-flipside-inland) amethyst deceiver, lobster mushroom, bitter oyster, black trumpet, bleeding tooth, cauliflower mushroom, Grumpus, giant puffball, wine cap, phoenix oyster, devil's fingers, Puffball McGee; (22-26, from id-flipside-ridge, art #108) morel, false morel, porcini, Captain Pinchworth, Old Mother Mossy | ID puzzle Flip it view, shown 3x ('flipFrame' in idkey.json, art requests #74 and #79) |
 | mush-amethyst-deceiver.png / mush-lobster.png | 48x48 | | Saltmere wild finds: catalog, basket, field guide (art requests #76, #77) |
 | mush-bitter-oyster.png / mush-black-trumpet.png / mush-bleeding-tooth.png / mush-cauliflower.png / mush-grumpus.png / mush-giant-puffball.png / mush-wine-cap.png / mush-phoenix-oyster.png / mush-devils-fingers.png | 48x48 | | inland wild finds (Fernhollow, Hollis Bend): catalog, basket, field guide (art request #78) |
+| ui-mycopedia.png | 23x17 | open book | The Mycopedia button (made by Claude, 30 Dec) |
+| ui-caution.png | 2 x 25x22 | yellow, red | Caution sign on the map when mushrooms need you (made by Claude, 30 Dec) |
 | ui-flip.png | 16x16 | the Flip it icon | On the ID puzzle's Flip it button (art request #75) |
 | ui-beetle.png | 16x16 | a small copper beetle | The feedback button in the top bar (made by Claude) |
 | map-hen.png | 24x24 | | hen of the woods clump at the old oak's roots (art request #64) |

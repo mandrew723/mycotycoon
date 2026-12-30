@@ -85,6 +85,15 @@ Andrew's direction: everything comes at a cost. Barriers should be high both to 
   - **Old shed (tier 4):** on the map next to the cabin, fixed up in stages at the shed: roof and door $150 (rack A, 8 bags, drafty: dries 30% faster), climate system $150, sealed walls and rack B $200 (8 more bags, no more drafts), clean-room door and air filter $250. Up to 28 bags in all.
   - Gear works only in its own space. Picking, cleaning and cutting out mold stay by hand.
 
+## 4.4 Your land and buildings (built 30 Dec, game v0.76.0, Q-90)
+
+- ✅ (Andrew) You choose where the shed goes, buildings can be moved, and woods around the cabin can be bought. Racks stay inside one building, which gets bigger with each one. Building takes time in the game. Once a shed has all five racks, another can go up. The barn in Hollis Bend starts with two racks.
+- 🟡 **The land board** by the cabin opens the land from above. Six pieces of woods, $250 to $4,500, each dearer than the last whichever you pick, with a small find in each.
+- 🟡 **Where it stands matters:** damp ground by the river dries racks 30% slower but adds 15% to the mold chance. Buildings that touch add 30% to it. A new rack needs clear ground at the side of the shed. No building can block a door or the road.
+- 🟡 **Times and prices:** in `src/data/yard.json`, and `buildDays` in `economy.json`. The $2,000 barn includes its second rack. The pig barn is bought at the board.
+- **Older games** keep everything they paid for: buildings stand where they were, a shed with four or five racks gets the riverside free, and a one-rack barn gets its second rack free.
+- **Selling (Q-91):** ✅ a price bar shows today's exact prices. 🟡 Tap a mushroom to compare towns.
+
 ## 4.4a More racks, kept in step with town growth (built 19 Dec, game v0.33.0; all numbers 🟡)
 ✅ Decided (Andrew, 19 Dec, Q-61): "If the towns grow with more sales in the markets, we need a few extra expansions for every grow room. And the cannery needs a few more too." Built as `build-brief-expansions.md`.
 - **The rule:** an expansion can only be bought once the town its building is in has reached a set town level (`townLevel` on the shop item in `economy.json`; towns come from `rooms.json`; the cannery is in Port Bellows). A locked item reads "Needs Saltmere town level 3 (you're level 2)". Things you already own stay owned. So when a town grows and its market takes 25% more, you can add a rack to supply it.

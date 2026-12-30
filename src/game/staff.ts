@@ -1,7 +1,7 @@
 // Staff: named townsfolk you hire at the job board once you own a building in a second town.
 // Each works one place and does one job every morning. All numbers live in src/data/staff.json.
 import staffData from '../data/staff.json';
-import { CONTAM, harvest, log, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
+import { CONTAM, LATER_SHED_ROOMS, harvest, log, readyPhase, roomOf, roomsOwned, species, needsCare } from './growLogic';
 import type { GameState, Grade } from './types';
 
 export type Role = 'picker' | 'keeper' | 'grower' | 'driver';
@@ -17,6 +17,7 @@ interface StaffConfig {
 }
 
 export const STAFF = staffData as unknown as StaffConfig;
+STAFF.places.home.rooms.push(...LATER_SHED_ROOMS); // sheds added later are part of your land too
 
 export function unlocked(s: GameState): boolean {
   return STAFF.unlockedBy.some((id) => s.owned.includes(id));

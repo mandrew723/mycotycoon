@@ -12,6 +12,7 @@ import { StatusBar, fitPlace } from '../ui/StatusBar';
 import { timeTap } from './SpeedScene';
 import { popupOpen, showPopup } from './PopupScene';
 import { showGuide, TOUR_BUTTONS, overlaySpot, type TourSpot } from './GuideScene';
+import { buildingOf, shedName } from '../game/yard';
 import * as Guide from '../game/guide';
 import { TOUR_PLACE, tourOn, tourStep } from '../game/bagTour';
 import { playChore } from './MiniGameScene';
@@ -149,7 +150,7 @@ export class GrowScene extends Phaser.Scene {
     crisp(this, ['portraits-staff', ...allArt(), ...PIXEL_SPRITES, ...PIXEL_SHEETS.map(([k]) => k), 'ui-kit', 'ui-icons', 'ui-care']);
     // Older saves don't know which building you're in: work it out from the room on screen
     const r0 = this.s.room ?? 'shelf';
-    this.s.inside ??= r0.startsWith('shed') ? 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : r0.startsWith('mine') ? 'mine' : 'cabin';
+    this.s.inside ??= r0.startsWith('shed') ? buildingOf(r0) as 'shed' : r0.startsWith('loft') ? 'loft' : r0.startsWith('logyard') ? 'logyard' : r0.startsWith('barn') ? 'barn' : r0.startsWith('mine') ? 'mine' : 'cabin';
     // Only buildings in the town you walked into can be shown (Andrew, 17 Dec)
     if (G.townOfRoom(G.currentRoom(this.s)) !== G.townInside(this.s)) this.s.room = G.roomsHere(this.s)[0] ?? 'shelf';
     this.reveal = undefined;
@@ -260,9 +261,9 @@ export class GrowScene extends Phaser.Scene {
       new Button(this, x, by, w, bh, label, fn, color, edge, icon).setDepth(6);
     // Clean moved into Activities (Andrew, 20 Dec: fewer buttons along the bottom)
     // One book for the notebook, orders, goals and badges (Andrew, 19 Dec); a dot shows when something is waiting
-    this.goalsBtn = btn(12, 290, 'Mycopedia', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge, ICON.notebook);
-    this.activitiesBtn = btn(310, 290, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
-    this.outsideBtn = btn(608, 196, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
+    this.goalsBtn = btn(12, 96, '', () => !this.overlay && showMycopedia(this, this.s), C.plain, C.plainEdge).setIconArt('ui-mycopedia'); // the open book (Andrew, 30 Dec)
+    this.activitiesBtn = btn(116, 340, 'Activities', () => this.showActivities(), C.activity, C.activityEdge);
+    this.outsideBtn = btn(464, 340, 'Go outside', () => this.goOutside(), C.button, C.buttonEdge, ICON.map);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverAt(p));
     this.sleepBtn = btn(812, 136, 'Sleep', () => this.doSleep(), C.night, C.nightEdge, ICON.sleep);
     this.sleepBtn.onDisabledPress = () => !this.overlay && this.setFeedback(G.tooEarlyText());
@@ -505,7 +506,7 @@ export class GrowScene extends Phaser.Scene {
     // A mold spot to cut out puts a dot on Activities, where Clean / Cut out lives now
     this.activitiesBtn.setText(this.cleanState().spot ? 'Activities •' : 'Activities');
     this.sleepBtn.setText(G.sleepLabel(s)).setEnabled(G.canSleepNow(s));
-    this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
+    this.goalsBtn.setDot(!!Goals.rewardsWaiting(s) || !!O.activeOrder(s));
     listenForSales(s);
     checkPages(s);
     showGoalNews(this, s);
@@ -522,12 +523,18 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = isRack(roomId);
     const twoRows = roomId.startsWith('tent') || inRack;
-    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : companyLabel(s) || 'Your cabin');
+    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? shedName(buildingOf(roomId)) : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : companyLabel(s) || 'Your cabin');
     this.status.refresh();
     fitPlace(this.placeText, this.dayText, this.status, 360);
 
     // Tabs, once there's more than one grow space in this town
-    const owned = G.roomsHere(s);
+    let owned = G.roomsHere(s);
+    // Too many racks for one column: this building's, and a way into each of the others
+    if (owned.length > 9) {
+      const of = (r: string) => (G.isCabinRoom(r) ? 'cabin' : buildingOf(r));
+      const firsts = new Set<string>();
+      owned = owned.filter((r) => of(r) === of(roomId) || (!firsts.has(of(r)) && !!firsts.add(of(r))));
+    }
     let ty = 62;
     for (const tab of this.roomTabs) {
       const id = tab.getData('room') as string;
@@ -719,7 +726,7 @@ export class GrowScene extends Phaser.Scene {
     // The climate box hangs on the wall, right of the bags
     this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId.startsWith('tent') ? 862 : 860, roomId.startsWith('tent') ? 160 : 170);
     this.rackLetter.setVisible(inRack).setText(`Rack ${roomId.match(/\d+$/)?.[0] ?? 1}`).setPosition(124, 432);
-    if ((roomId.startsWith('shed') && G.installed(this.s, 'shed_cleanroom')) || (roomId.startsWith('barn') && G.installed(this.s, 'barn_scrubber'))) {
+    if ((roomId.startsWith('shed') && G.installed(this.s, `${buildingOf(roomId)}_cleanroom`)) || (roomId.startsWith('barn') && G.installed(this.s, 'barn_scrubber'))) {
       // The air filter: a pale vent box (drawn, no pixel art yet) by the window
       const fx = 70, fy = 160;
       a.fillStyle(0xd8dcd6, 1).fillRect(fx, fy, 44, 34);
@@ -911,7 +918,7 @@ export class GrowScene extends Phaser.Scene {
     // You leave through the door you came in, even after switching to another building's tab
     // (tending other buildings from afar doesn't move you there).
     const r = G.currentRoom(this.s);
-    const at = this.s.inside ?? (r.startsWith('shed') ? 'shed' : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : r.startsWith('mine') ? 'mine' : 'cabin');
+    const at = this.s.inside ?? (r.startsWith('shed') ? buildingOf(r) : r.startsWith('loft') ? 'loft' : r.startsWith('logyard') ? 'logyard' : r.startsWith('barn') ? 'barn' : r.startsWith('mine') ? 'mine' : 'cabin');
     this.scene.start('Map', { state: this.s, at });
   }
 

@@ -163,20 +163,19 @@ export function addFeed(s: GameState, n: number) {
   truffleState(s).feed = feedBin(s) + n;
 }
 
+/** Two more stalls in the pig barn. */
 export function buildBarn(s: GameState): string {
   const t = truffleState(s);
   const b = TRUFFLES.barn;
   const level = barnLevel(s);
-  if (level >= 2) return '';
-  const price = level ? b.level2Price : b.price;
-  if (level === 1) {
-    const have = townLevel(s, 'cinderridge');
-    if (have < b.level2TownLevel) return W('barnLevel2Lock', { level: b.level2TownLevel, have });
-  }
+  if (level !== 1) return ''; // the barn itself goes up at the land board (yard.ts)
+  const price = b.level2Price;
+  const have = townLevel(s, 'cinderridge');
+  if (have < b.level2TownLevel) return W('barnLevel2Lock', { level: b.level2TownLevel, have });
   if (s.money < price) return `You need $${price - s.money} more.`;
   s.money -= price;
   t.barn = level + 1;
-  const msg = level ? W('barnLevel2') : W('barnBuilt');
+  const msg = W('barnLevel2');
   log(s, msg);
   return msg;
 }

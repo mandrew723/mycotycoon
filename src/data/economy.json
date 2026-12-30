@@ -267,7 +267,9 @@
       "room": "shed",
       "addsSpots": 8,
       "requires": "grow_tent",
-      "description": "Your uncle's old shed, made weather-tight enough to use. One rack of 8 bags. Still drafty: bags dry out faster in here."
+      "description": "One rack of 8 bags, on the spot you choose. Still drafty: bags dry out faster.",
+      "buildDays": 1,
+      "grows": "shed"
     },
     {
       "id": "shed_humidifier",
@@ -353,11 +355,13 @@
       "addsSpots": 8,
       "requires": "shed_roof",
       "humidityDropFactor": 0.6,
-      "description": "Insulation and a second rack of 8 bags. The shed stops being drafty and holds its damp air."
+      "description": "Insulation, so the shed holds its damp air, and a new section with a second rack of 8 bags.",
+      "buildDays": 1,
+      "grows": "shed"
     },
     {
       "id": "shed_rack3",
-      "name": "Lean-to rack",
+      "name": "Third section",
       "price": 600,
       "kind": "slot",
       "soldAt": "shed",
@@ -365,11 +369,13 @@
       "addsSpots": 8,
       "requires": "shed_walls",
       "townLevel": 2,
-      "description": "Knock a lean-to onto the side of the shed and put up a third rack of 8 bags."
+      "description": "Another section on the side of the shed, with a third rack of 8 bags.",
+      "buildDays": 1,
+      "grows": "shed"
     },
     {
       "id": "shed_rack4",
-      "name": "Shed loft rack",
+      "name": "Fourth section",
       "price": 700,
       "kind": "slot",
       "soldAt": "shed",
@@ -377,11 +383,13 @@
       "addsSpots": 8,
       "requires": "shed_rack3",
       "townLevel": 3,
-      "description": "Floor the rafters and hang a fourth rack of 8 bags up in the shed loft."
+      "description": "The shed gets longer again: a fourth rack of 8 bags.",
+      "buildDays": 1,
+      "grows": "shed"
     },
     {
       "id": "shed_rack5",
-      "name": "Back room",
+      "name": "Fifth section",
       "price": 800,
       "kind": "slot",
       "soldAt": "shed",
@@ -389,7 +397,9 @@
       "addsSpots": 8,
       "requires": "shed_rack4",
       "townLevel": 4,
-      "description": "Dig out the old back room and fit a fifth rack of 8 bags."
+      "description": "The last section this roof can carry, with a fifth rack of 8 bags.",
+      "buildDays": 1,
+      "grows": "shed"
     },
     {
       "id": "shed_cleanroom",
@@ -810,60 +820,56 @@
     {
       "id": "barn_buy",
       "name": "Big red barn",
-      "price": 1500,
+      "price": 2000,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn",
       "addsSpots": 8,
-      "description": "The Pruitts sell you the barn outright: one rack of 8 compost trays. A hot, dry valley, so the air dries out fast. Cremini and portobello grow here, and only here."
-    },
-    {
-      "id": "barn_level2",
-      "name": "Barn level 2: second rack",
-      "price": 800,
-      "kind": "slot",
-      "soldAt": "barn",
-      "room": "barn2",
-      "addsSpots": 8,
-      "requires": "barn_buy",
-      "description": "Sweep out the second bay and build another rack: 8 more trays."
+      "description": "The Pruitts sell you the barn outright, and a crew fits two racks of 8 compost trays. A hot, dry valley, so the air dries out fast. Cremini and portobello grow here, and only here.",
+      "buildDays": 3,
+      "alsoRooms": [
+        "barn2"
+      ]
     },
     {
       "id": "barn_level3",
-      "name": "Barn level 3: hayloft rack",
+      "name": "Barn level 2: the hayloft wing",
       "price": 1200,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn3",
       "addsSpots": 8,
-      "requires": "barn_level2",
-      "description": "Clear the hayloft and put up a rack of 8 trays among the rafters."
+      "requires": "barn_buy",
+      "description": "A new wing off the side of the barn, with a rack of 8 trays.",
+      "buildDays": 2
     },
     {
       "id": "barn_level4",
-      "name": "Barn level 4: the old stalls",
+      "name": "Barn level 3: the stall wing",
       "price": 1800,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn4",
       "addsSpots": 8,
       "requires": "barn_level3",
-      "description": "Pull out the old cow stalls and fit a rack of 8 trays."
+      "description": "Another wing where the old cow stalls stood: a rack of 8 trays.",
+      "buildDays": 2
     },
     {
       "id": "barn_level5",
-      "name": "Barn level 5: the milking parlour",
+      "name": "Barn level 4: the milking parlour",
       "price": 1900,
       "kind": "slot",
       "soldAt": "barn",
       "room": "barn5",
       "addsSpots": 8,
       "requires": "barn_level4",
-      "description": "The tiled milking parlour, scrubbed and racked: 8 more trays."
+      "description": "The tiled milking parlour, scrubbed and racked: 8 more trays.",
+      "buildDays": 2
     },
     {
       "id": "barn_level6",
-      "name": "Barn level 6: the silo room",
+      "name": "Barn level 5: the silo room",
       "price": 2000,
       "kind": "slot",
       "soldAt": "barn",
@@ -871,11 +877,12 @@
       "addsSpots": 8,
       "requires": "barn_level5",
       "townLevel": 3,
-      "description": "Fit out the base of the old silo: a rack of 8 trays in the cool round room."
+      "description": "Fit out the base of the old silo: a rack of 8 trays in the cool round room.",
+      "buildDays": 2
     },
     {
       "id": "barn_level7",
-      "name": "Barn level 7: the hay barn",
+      "name": "Barn level 6: the hay barn",
       "price": 2500,
       "kind": "slot",
       "soldAt": "barn",
@@ -883,7 +890,8 @@
       "addsSpots": 8,
       "requires": "barn_level6",
       "townLevel": 4,
-      "description": "The big hay barn across the yard, cleared and racked: 8 more trays."
+      "description": "The old hay barn, joined on and racked: 8 more trays.",
+      "buildDays": 2
     },
     {
       "id": "guide_cremini",

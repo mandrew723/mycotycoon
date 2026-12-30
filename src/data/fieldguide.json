@@ -2,7 +2,7 @@
   "_readme": "The Pocket Field Guide (built 20 Dec, Andrew: reading pages first, the ID-it-yourself puzzle comes later). A book you buy at the general store ('book' is its shop id in economy.json). Once you own it, the Mycopedia gets a Field guide tab with a page for every wild mushroom, even ones you haven't found yet, so you learn where to look. Pages are listed in book order. Each page: 'id' (from forage.json), 'latin' (real scientific name, shown small under the name), 'kind' (Edible, Poisonous, or Collection only), 'where' (a few words for the list card), and the four sections on the page: 'look' (how to know it), 'find' (where and when to look: keep this true to forage.json!), 'lookalikes', 'grow'. A page with 'rumour': true (the funny made-up mushrooms) shows only its 'rumourText' and a shadow picture until you've found one, so it stays a surprise. Words can be changed freely; keep each section to about two short lines so it fits at 16px on a phone. Prices are not shown here: the catalog has them.",
   "book": "field_guide",
   "title": "Pocket Field Guide",
-  "intro": "Every wild mushroom around Port Bellows, Saltmere and beyond. Tap a page to read it.",
+  "intro": "Every wild mushroom in these parts. Tap a page to read it.",
   "locked": {
     "title": "Buy the Pocket Field Guide",
     "text": "The Pocket Field Guide tells you how to know each wild mushroom, where to look for it, and which look-alikes to watch out for.\n\nBuy it at the general store in Port Bellows for ${price}."

@@ -53,6 +53,7 @@ import { checkPages, companyLabel } from '../game/ledger';
 import { Atmosphere, inWildArea, roughEdges, scatterTrees, threadLight } from '../ui/atmosphere';
 import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { showGoalNews } from '../ui/goalArt';
+import * as Yard from '../game/yard';
 import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
 
@@ -67,9 +68,12 @@ interface MapObject {
   w: number;
   h: number;
   door?: number[];
-  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab' | 'harbour' | 'terrace' | 'lamp';
+  action?: 'cabin' | 'market' | 'store' | 'jobs' | 'travel' | 'expert' | 'shed' | 'roadsign' | 'saltmarket' | 'cafe' | 'loft' | 'coop' | 'riversign' | 'logyard' | 'cannery' | 'apothecary' | 'valleysign' | 'inspector' | 'grocer' | 'feedstore' | 'barn' | 'marge' | 'ridgesign' | 'lodge' | 'tradingpost' | 'mine' | 'homebarn' | 'pen' | 'farm' | 'wick' | 'boat' | 'lab' | 'harbour' | 'terrace' | 'lamp' | 'land';
   label: string;
-  show?: 'plot' | 'homebarn' | 'penspot' | 'pen' | 'lab' | 'nolab' | 'harbour' | 'terrace' | 'lights' | 'dark' | 'lighthouse' | 'festival'; // only there once truffles say so (the lab takes over a cottage once you bring something home)
+  wings?: { dx: number; sprite: string; crew?: boolean }[]; // sections added to a building, by how many squares from its left edge
+  artDx?: number; // how far right the main picture sits, when sections were added on its left
+  crew?: boolean; // the whole building is still going up
+  show?: 'homebarn' | 'penspot' | 'pen' | 'lab' | 'nolab' | 'harbour' | 'terrace' | 'lights' | 'dark' | 'lighthouse' | 'festival'; // only there once truffles say so (the lab takes over a cottage once you bring something home)
   over?: boolean; // hangs above the street, so you can walk under it
   glow?: [number, number, number]; // shines after dark: where in its picture, and how far (in art pixels)
   festivals?: number; // the festival flags: hung from this festival on, so each one looks bigger
@@ -94,7 +98,9 @@ interface MapData {
 /** A stretch of the map. With 'toX' it's a box (the headland, the river road), checked before the strips. */
 interface Area { id: string; fromX: number; name: string; toX?: number; fromY?: number; toY?: number }
 
-const MAP = mapData as unknown as MapData;
+const BASE_MAP = mapData as unknown as MapData;
+/** The map as it is in this game: your own buildings and cleared land are laid over the map file each time it opens. */
+const MAP: MapData = { ...BASE_MAP };
 
 function inBox(a: Area, x: number, y: number) {
   return a.toX !== undefined && x >= a.fromX && x <= a.toX && y >= (a.fromY ?? 0) && y <= (a.toY ?? Infinity);
@@ -111,7 +117,7 @@ const TILE_FRAME: Record<string, number> = {
 const FOLK_GROUND = new Set(['.', ',', '*', '=', 'c', 'g']); // where townsfolk stroll: grass, paths and cobbles
 const WALKABLE = new Set(['.', ',', '*', '=', 'c', 'b', 'd', 's', 'w', 'g', 'x', 'n']);
 const TOWN_SIGNS = ['map-townsign-portbellows', 'map-townsign-saltmere', 'map-townsign-fernhollow', 'map-townsign-hollisbend', 'map-townsign-cinderridge'];
-const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting', 'map-boat-old', 'map-fishingboat'];
+const SPRITES = ['map-cabin', 'map-lab', 'map-store', 'map-market', 'map-house', 'map-house-blue', 'map-board', 'map-sign', 'map-shed', 'map-shed-fixed', 'map-shed-wing', 'map-barn-wing', 'map-scaffold', 'map-scaffold-tall', 'map-mill', 'map-logyard', 'map-logyard-fixed', 'map-cannery', 'map-cannery-fixed', 'map-apothecary', 'map-office', 'map-grocer', 'map-barn', 'map-elevator', 'map-farmhouse', 'map-oak', 'map-feedstore', 'map-lodge', 'map-tradingpost', 'map-mine', 'map-homebarn', 'map-pen', 'island-boat', 'map-terrace', 'map-lamp', 'map-lighthouse', 'map-lighthouse-lit', 'map-ferry', 'map-bunting', 'map-boat-old', 'map-fishingboat'];
 const PORTRAITS = ['portrait-ida', 'portrait-wren', 'portrait-bea'];
 /** The general store's tabs: which kinds of item go under each. */
 /** Which town each selling place helps grow, so its sign on the map can show that town's level (Andrew, 21 Dec). */
@@ -165,7 +171,7 @@ export class MapScene extends Phaser.Scene {
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
   private dayText!: Phaser.GameObjects.Text;
   private status!: StatusBar;
-  private alertChip!: Phaser.GameObjects.Text;
+  private alertChip!: Phaser.GameObjects.Image;
   private knownAlerts = new Set<string>();
   private placeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
@@ -177,7 +183,7 @@ export class MapScene extends Phaser.Scene {
   private offerTimer?: Phaser.Time.TimerEvent;
   private hint!: Phaser.GameObjects.Text;
   private actBtn!: Phaser.GameObjects.Text;
-  private catalogBtn!: Phaser.GameObjects.Text;
+  private catalogBtn!: Button;
   private lampArt = new Map<string, Phaser.GameObjects.Image>(); // Port Bellows' street lamps
   private boatImg?: Phaser.GameObjects.Image; // the old boat on the dock, repainted once it's mended
   private near?: MapObject; // the building or sign you're standing at, if any
@@ -250,11 +256,14 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
-    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
+    crisp(this, [...TOWN_SIGNS, 'id-undersides', 'id-habitat', 'id-flipside', 'ui-flip', 'ui-caution', 'ui-mycopedia', 'item-field-guide', 'map-hen', 'map-pig', 'map-bridge-out', 'map-tollgate', 'map-farmgate', 'map-rockslide', 'map-rockslide', 'ui-ribbons', 'ui-coop-ranks', 'map-tiles', 'map-player', 'map-folk', 'ui-kit', 'ui-icons', 'products', 'product-oil', 'portraits-staff', 'ui-stall', 'portraits-stall', ...PORTRAITS, ...SPRITES, ...allArt()]);
     this.overlay = undefined;
     this.path = [];
     this.moving = false;
     this.clock.reset();
+
+    MAP.rows = Yard.groundRows(this.s);
+    MAP.objects = Yard.mapObjects(this.s, BASE_MAP.objects);
 
     // Ground: one picture per tile. Water alternates two pictures so it doesn't look tiled.
     this.blocked = [];
@@ -319,6 +328,7 @@ export class MapScene extends Phaser.Scene {
       this.s.mapRows = ROWS;
     }
     F.refreshSpots(this.s, this.forageTiles(), this.boxTiles('headland'), this.boxTiles('mosswood'), this.zoneTiles());
+    F.moveBuriedSpots(this.s, (x, y) => this.isFree(x, y), COLS);
     this.sparkles = new Map();
     for (const [x, y] of F.allSpots(this.s)) this.addSparkle(x, y);
     // Hen of the woods at the old oak's roots, every 28 days
@@ -337,7 +347,8 @@ export class MapScene extends Phaser.Scene {
     }
 
     // The player
-    const start = this.resumeAt ?? MAP.start[this.at] ?? MAP.start.cabin;
+    let start = this.resumeAt ?? Yard.shedDoor(this.s, this.at) ?? MAP.start[this.at] ?? MAP.start.cabin;
+    if (this.blocked[start[1]]?.[start[0]]) start = MAP.start.cabin; // something was built where you stood
     [this.tx, this.ty] = start;
     this.facing = 'down';
     // The player is 24x32: feet on the tile, head poking up into the tile above
@@ -399,7 +410,6 @@ export class MapScene extends Phaser.Scene {
   private visible(o: MapObject): boolean {
     const s = this.s;
     switch (o.show) {
-      case 'plot': return !!s.truffles?.seen && !Tr.barnLevel(s);
       case 'homebarn': return Tr.barnLevel(s) > 0;
       case 'penspot': return !!s.truffles?.seen && !Tr.hasPen(s, o.grove!);
       case 'pen': return Tr.hasPen(s, o.grove!);
@@ -415,16 +425,27 @@ export class MapScene extends Phaser.Scene {
 
   private addObject(o: MapObject) {
       // The old shed looks run-down until its roof and door are fixed
-      const fixedUp = (o.action === 'shed' && this.s.owned.includes('shed_roof')) || (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
+      const fixedUp = (o.action === 'loft' && this.s.owned.includes('loft_buy')) || (o.action === 'logyard' && this.s.owned.includes('logyard_buy'));
       const sprite = o.action === 'boat' && this.s.land?.boat ? 'island-boat' : o.action === 'cannery' ? (Can.owns(this.s) ? 'map-cannery-fixed' : o.sprite) : fixedUp ? (o.action === 'logyard' ? 'map-logyard-fixed' : 'map-shed-fixed') : o.sprite;
-      const img = this.add.image(o.x * TS, o.y * TS, sprite).setOrigin(0).setScale(PX);
+      // Sections go behind the main picture, tucked under its eaves; the crew's scaffolding goes in front
+      const left = (o.x + (o.artDx ?? 0)) * TS, crewArt: Phaser.GameObjects.Image[] = [];
+      const wings = (o.wings ?? []).map((g) => {
+        const before = g.dx < (o.artDx ?? 0), x = (o.x + g.dx) * TS + (before ? 8 : -8);
+        const wing = this.add.image(x, o.y * TS, g.sprite).setOrigin(0).setScale(PX).setFlipX(before).setAlpha(g.crew ? 0.45 : 1);
+        this.air.addWindows(g.sprite, x, o.y * TS, wing);
+        if (g.crew) crewArt.push(this.add.image(x, o.y * TS, o.h > 2 ? 'map-scaffold-tall' : 'map-scaffold').setOrigin(0).setScale(PX));
+        return wing;
+      });
+      const img = this.add.image(left, o.y * TS, sprite).setOrigin(0).setScale(PX);
       if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
       if (o.action === 'boat') this.boatImg = img;
-      const parts: Phaser.GameObjects.GameObject[] = [img];
+      if (o.crew) for (let i = 0; i < o.w - wings.length; i++) crewArt.push(this.add.image(left + i * TS, o.y * TS, o.h > 2 ? 'map-scaffold-tall' : 'map-scaffold').setOrigin(0).setScale(PX));
+      const parts: Phaser.GameObjects.GameObject[] = [img, ...wings, ...crewArt];
+      for (const c of crewArt) this.children.bringToTop(c);
       if (o.show) this.objectParts.set(o.id, parts);
       if (o.action === 'lamp') this.lampArt.set(o.id, img.setTexture(Lamps.lampLit(this.s, o.id) ? 'map-lamp' : 'map-lamp-out'));
       if (o.glow && (o.action !== 'lamp' || Lamps.lampLit(this.s, o.id))) this.lightUp(o, img, parts);
-      this.air.addWindows(sprite, o.x * TS, o.y * TS, img);
+      this.air.addWindows(sprite, left, o.y * TS, img);
       if (TOWN_SIGNS.includes(sprite)) this.air.addLamp((o.x + o.w / 2) * TS, (o.y + 1.6) * TS, 130, img);
       if (o.over) { img.setDepth(4.7); return; }
       if (this.hoursFor(o)) {
@@ -652,7 +673,7 @@ export class MapScene extends Phaser.Scene {
   /** For the guide: where a building, sign or button is on screen (it can be off screen: the guide then points to the edge). */
   guideTarget(_tipId: string, point?: string): Phaser.Geom.Rectangle | undefined {
     if (!point) return undefined;
-    if (point === 'mycopedia') return this.catalogBtn.getBounds();
+    if (point === 'mycopedia') return this.catalogBtn.area();
     const o = MAP.objects.find((x) => x.id === point);
     if (!o) return undefined;
     const cam = this.cameras.main;
@@ -721,20 +742,17 @@ export class MapScene extends Phaser.Scene {
     timeTap(this, this.s, () => !this.overlay, () => this.refreshHud());
     this.placeText = fixed(this.add.text(400, 18, '', { fontFamily: SERIF, fontSize: '18px', color: hex(C.tan) }).setOrigin(0.5, 0));
     this.status = new StatusBar(this, this.s, () => !this.overlay); // the Menu sits at the end of the top bar (Andrew, 20 Dec)
-    // A warning chip that shows whenever a kit back home needs you; tap it for details
-    this.alertChip = fixed(this.add.text(16, 58, '', {
-      fontFamily: SANS, fontSize: '17px', color: hex(C.cream), backgroundColor: hex(C.danger), padding: { x: 10, y: 6 },
-    })).setInteractive({ useHandCursor: true }).setVisible(false);
+    // A pulsing caution sign that shows whenever a kit needs you; tap it for details (Andrew, 30 Dec)
+    this.alertChip = this.add.image(46, 86, 'ui-caution', 0).setScale(PX).setScrollFactor(0).setDepth(9)
+      .setInteractive({ hitArea: new Phaser.Geom.Rectangle(-4, -4, 33, 30), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true }).setVisible(false);
+    this.tweens.add({ targets: this.alertChip, scale: PX * 1.18, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.alertChip.on('pointerup', () => this.showAlerts());
     this.knownAlerts = new Set(G.attentionList(this.s).map((a) => `${a.slot}:${a.key}`));
     this.hint = fixed(this.add.text(480, 530, 'Tap where you want to walk  ·  arrow keys or WASD on a keyboard', {
       fontFamily: SANS, fontSize: '16px', color: hex(C.cream), backgroundColor: '#22302bb0', padding: { x: 8, y: 3 },
     }).setOrigin(0.5, 1));
     // The catalog can be opened anywhere, not just in the cabin (Andrew, 17 Dec)
-    this.catalogBtn = fixed(this.add.text(12, 530, 'Mycopedia', {
-      fontFamily: SANS, fontSize: '18px', color: hex(C.cream), backgroundColor: hex(C.plain), padding: { x: 12, y: 10 },
-    }).setOrigin(0, 1)).setInteractive({ useHandCursor: true });
-    this.catalogBtn.on('pointerup', () => this.openCatalog());
+    this.catalogBtn = new Button(this, 12, 474, 68, 56, '', () => this.openCatalog(), C.plain, C.plainEdge).setIconArt('ui-mycopedia').pin().setDepth(9);
     const onClosed = () => this.refreshHud();
     this.game.events.on('cards-closed', onClosed);
     this.events.once('shutdown', () => this.game.events.off('cards-closed', onClosed));
@@ -769,7 +787,7 @@ export class MapScene extends Phaser.Scene {
     const grove = Tr.groveAt(this.tx, this.ty);
     this.setPlace(grove ? Tr.TRUFFLES.groveNames[grove] : this.area().name);
     this.refreshAlerts();
-    this.catalogBtn?.setText(Goals.rewardsWaiting(this.s) || O.activeOrder(this.s) ? 'Mycopedia •' : 'Mycopedia');
+    this.catalogBtn?.setDot(!!Goals.rewardsWaiting(this.s) || !!O.activeOrder(this.s));
     listenForSales(this.s);
     checkPages(this.s);
     showGoalNews(this, this.s);
@@ -782,15 +800,11 @@ export class MapScene extends Phaser.Scene {
     for (const t of this.townSigns) t.setFrame(m >= 18 * 60 || m < 6 * 60 ? 1 : 0);
   }
 
-  /** Shows the warning chip, and pops a notice when something new needs attention. */
+  /** Shows the caution sign, and pops a notice when something new needs attention. */
   private refreshAlerts() {
     const list = G.attentionList(this.s);
     const urgent = list.some((a) => a.key === 'spot' || a.key === 'dry' || a.key === 'stuffy');
-    const allHome = list.every((a) => G.townOfRoom(G.roomOf(this.s, a.slot)) === 'home');
-    const label = list.length === 1 ? list[0].short : `${list.length} things need you${allHome ? ' at home' : ''}`;
-    this.alertChip.setVisible(list.length > 0)
-      .setText(`${urgent ? '\u26A0' : '\u2605'} ${label}  (tap)`)
-      .setBackgroundColor(hex(urgent ? C.danger : C.button));
+    this.alertChip.setVisible(list.length > 0).setFrame(urgent ? 1 : 0); // red when a bag is in trouble, yellow when it can wait
     const keys = new Set(list.map((a) => `${a.slot}:${a.key}`));
     const fresh = list.filter((a) => !this.knownAlerts.has(`${a.slot}:${a.key}`));
     this.knownAlerts = keys;
@@ -1719,7 +1733,10 @@ export class MapScene extends Phaser.Scene {
         return this.openMine();
       case 'wick':
         return this.openWick();
+      case 'land':
+        return this.openLand();
       case 'homebarn':
+        if (Yard.workOn(this.s, 'pigbarn')?.what === 'shed') return this.say(Yard.workText(this.s, Yard.workOn(this.s, 'pigbarn')!));
         return Ui.openHomeBarn(this);
       case 'pen':
         return Ui.openPen(this, o.grove!);
@@ -1748,7 +1765,7 @@ export class MapScene extends Phaser.Scene {
       case 'marge':
         return this.openMarge();
       case 'shed':
-        return this.openShed();
+        return this.openShed(o.id);
       case 'cannery':
         return this.openCannery();
       case 'apothecary':
@@ -2057,21 +2074,24 @@ export class MapScene extends Phaser.Scene {
       c.add(this.add.rectangle(176, y - 4, 608, 60, 0x000000, 0.18).setOrigin(0));
       const art = artFor(g.speciesId);
       if (art && this.textures.exists(art)) c.add(this.add.image(206, y + 26, art).setScale(1));
+      c.add(this.add.zone(176, y - 4, 330, 60).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerup', () => this.showPrices(g, m)));
       const left = T.demandLeft(this.s, m, g.speciesId);
-      this.text(c, 240, y, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 270);
+      this.text(c, 240, y - 4, `${g.name} · grade ${g.gradeText ?? g.grade}`, 17, C.cream, 270).fitLines(1, 13);
       const crates = crate ? Math.floor(g.grams / crate) : 0;
       const maxPick = crate ? crates * crate : g.grams;
-      const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : left === undefined ? 'no limit today' : `full price for ${T.kg(left)} today`;
+      const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : '';
       const melt = g.meltsIn === undefined ? '' : meltText(g.speciesId, g.meltsIn);
       const surge = T.surgeFactor(this.s, m, g.speciesId);
       const crowd = m === 'saltmere' ? Harbour.priceBoost(this.s, g.lots[0]) : 1; // the festival and the evening crowd
       const hot = surge > 1 ? `in demand, ${surge}x today!` : crowd > 1 ? `pays ${Math.round((crowd - 1) * 100)}% more ${Harbour.festivalOn(this.s) ? 'today' : 'this evening'}!` : '';
-      this.text(c, 240, y + 24, `You have ${T.kg(g.grams)} · ${hot || melt || limit}`, 13, hot || melt ? C.amber : C.dim, 270);
+      this.text(c, 240, y + 38, [`You have ${T.kg(g.grams)}`, hot || melt || limit].filter(Boolean).join(' · '), 13, hot || melt ? C.amber : C.tan, 270).fitLines(1, 11);
+      this.priceBar(c, 240, y + 18, 262, g.grams, left === undefined || crate ? g.grams : Math.min(left, g.grams), pick, E.priceTag(this.s, m, g.lots[0]));
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
       // "Full" = the most the market pays full price for today (what's left of its demand), never more than you have
       const fullPick = crate || left === undefined ? maxPick : Math.min(maxPick, Math.floor(left));
       this.button(c, 514, y + 4, 44, 44, '−', () => set(pick - STEP)).setEnabled(open && pick > 0);
-      c.add(this.add.text(584, y + 26, crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
+      if (pick) c.add(this.add.text(584, y + 38, `$${E.priceChoice(this.s, m, [g], { [g.key]: pick }).value}`, { fontFamily: SANS, fontSize: '17px', color: hex(C.gold) }).setOrigin(0.5));
+      c.add(this.add.text(584, y + (pick ? 16 : 26), crate ? `${pick / crate} crate${pick / crate === 1 ? '' : 's'}` : T.kg(pick), { fontFamily: SANS, fontSize: crate ? '13px' : '17px', color: hex(pick ? C.cream : C.dim) }).setOrigin(0.5));
       // Steps of 100 g, but the last step takes whatever is left (so 250 g can all be sold)
       this.button(c, 612, y + 4, 44, 44, '+', () => set(pick + STEP > maxPick ? maxPick : pick + STEP)).setEnabled(open && pick < maxPick);
       this.button(c, 662, y + 4, 56, 44, 'Full', () => set(fullPick)).setEnabled(open && fullPick > 0 && pick !== fullPick);
@@ -2144,6 +2164,41 @@ export class MapScene extends Phaser.Scene {
     }
     if (m === 'cinderridge') this.button(c, 404, bottom, 216, 54, Sig.onTheMenu(this.s) ? "Bea's menu" : "Bea's trust", () => { close(); Ui.openLodgeDesk(this); }, C.activity, C.activityEdge);
     this.button(c, 628, bottom, 156, 54, 'Leave', close).setData('tour', 'leave');
+  }
+
+  /**
+   * The price bar (Andrew, 30 Dec: show exactly what a market pays). The whole bar is what you have of a mushroom. The gold part
+   * sells at today's full price, and the rust part is more than this market wants today, at the lower price. It fills as you pick.
+   */
+  private priceBar(c: Phaser.GameObjects.Container, x: number, y: number, w: number, have: number, full: number, pick: number, tag: { full: number; plenty: number }) {
+    const h = 19, least = 58; // each part stays wide enough for its price
+    const fullW = full <= 0 ? 0 : full >= have ? w : Phaser.Math.Clamp(Math.round((w * full) / have), least + 44, w - least);
+    const g = this.add.graphics();
+    c.add(g);
+    const part = (px: number, pw: number, share: number, dull: number, bright: number, words: string) => {
+      if (pw <= 0) return;
+      g.fillStyle(dull, 1).fillRect(px, y, pw, h);
+      g.fillStyle(bright, 1).fillRect(px, y, Math.round(pw * share), h);
+      c.add(this.add.text(px + pw / 2, y + h / 2, words, { fontFamily: SANS, fontSize: '14px', color: '#ffffff', stroke: '#1c1208', strokeThickness: 3 }).setOrigin(0.5));
+    };
+    part(x, fullW, full > 0 ? Math.min(1, pick / full) : 0, 0x5c4a1c, 0xc08a1e, `${E.priceText(tag.full)} per 100 g`);
+    part(x + fullW, w - fullW, have > full ? Phaser.Math.Clamp((pick - full) / (have - full), 0, 1) : 0, 0x47241a, 0xa8452a, fullW ? E.priceText(tag.plenty) : `${E.priceText(tag.plenty)} per 100 g`);
+    g.lineStyle(1, C.cream, 0.55).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    if (fullW && fullW < w) g.fillStyle(C.cream, 1).fillRect(x + fullW - 1, y - 2, 2, h + 4);
+  }
+
+  /** Tapping a mushroom at a market: what every market you can sell at pays for it today. */
+  private showPrices(g: E.SellGroup, here: T.MarketId) {
+    const s = this.s, lot = g.lots[0];
+    const can: T.MarketId[] = ['port_bellows', ...(T.saltmere(s).permit ? ['saltmere' as const] : []), ...(T.fernhollow(s).member ? ['fernhollow' as const] : []),
+      ...(T.hollisbend(s).certified ? ['hollisbend' as const] : []), ...(T.lodgeSupplier(s) && s.towns?.cinderridge?.mineLease ? ['cinderridge' as const] : [])];
+    const lines = can.filter((m) => E.sellGroups(s, m).some((k) => k.speciesId === g.speciesId)).map((m) => {
+      const tag = E.priceTag(s, m, lot), left = m === 'hollisbend' ? undefined : T.demandLeft(s, m, g.speciesId);
+      const pay = left === undefined ? `${E.priceText(tag.full)}, ${m === 'hollisbend' ? 'whole crates, ' : ''}no limit`
+        : left > 0 ? `${E.priceText(tag.full)} for the first ${T.kgFine(left)}, then ${E.priceText(tag.plenty)}` : `${E.priceText(tag.plenty)}, because it's had plenty`;
+      return `${LEVELS.names[m]}${m === here ? ' (here)' : ''}: ${pay}`;
+    });
+    showPopup(this, `${g.name}, grade ${g.grade}`, `Today's prices for 100 g:\n${lines.join('\n')}\n\nA market wants only so much of each mushroom. Past that, it pays half. It wants more again each morning, so spread your sales around, or grow more kinds.`);
   }
 
   /** The co-op standing line (rank, points, next rank). Tap it to see what each rank gives. */
@@ -2293,27 +2348,37 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /** The old shed on your land: fix it up in stages, buy gear for it, then go inside to grow. */
-  private openShed(tab = 0, page = 0, message = '') {
-    const s = this.s;
-    const fixed = s.owned.includes('shed_roof');
-    const items = G.ECON.shop.filter((i) => i.soldAt === 'shed');
-    const groups = [{ label: 'Repairs and upgrades', items }];
-    const level = items.filter((i) => s.owned.includes(i.id)).length;
+  /** One of your sheds: rebuild the old one, add racks (each makes the shed longer), or go inside to grow. */
+  private openShed(id = 'shed', tab = 0, page = 0, message = '') {
+    const s = this.s, first = id === 'shed', name = Yard.shedName(id);
+    const work = Yard.workOn(s, id);
+    if (work?.what === 'shed') return this.say(Yard.workText(s, work));
+    const open = s.owned.includes(first ? 'shed_roof' : id);
+    const items = G.ECON.shop.filter((i) => i.soldAt === id);
+    const at = Yard.shedState(s, id);
+    const ground = !open ? '' : at.crowded ? ' It touches another building, so mold is likelier.' : at.damp ? ' Damp ground: less misting, a little more mold.' : '';
     this.shopPanel({
-      title: fixed ? `The old shed · level ${level} of ${items.length}` : 'The old shed',
-      subtitle: (fixed ? 'Your uncle\'s shed, fixed up and growing.' : 'Your uncle\'s old shed. The roof sags, but the bones are good.') + ' Humidifiers, fans, and filters are sold at the general store and the co-op.',
-      groups, tab, page, message, canBuy: true, buyWord: (i) => (i.kind === 'slot' ? 'Fix' : 'Buy'), ownedWord: (i) => (i.kind === 'slot' ? 'Done' : 'Owned'),
-      reopen: (t, p, m) => this.openShed(t, p, m),
+      title: open ? `${name} · ${Yard.racksDone(s, id)} of ${Yard.MAX_RACKS} racks` : name,
+      subtitle: work ? Yard.workText(s, work) : !open ? 'Your uncle\'s old shed. The roof sags, but the bones are good.' : `Every rack makes it longer. Gear is sold at the general store.${ground}`,
+      groups: [{ label: 'Repairs and racks', items }], tab, page, message, canBuy: true, buyWord: () => 'Build', ownedWord: () => 'Done',
+      reopen: (t, p, m) => { if (m) this.scene.restart({ state: s, at: id, say: m }); else this.openShed(id, t, p); },
+      // The first shed: you choose where it goes
+      onBuy: (item) => { if (item.id !== 'shed_roof') return false; this.openLand('shed'); return true; },
       extra: {
-        label: 'Go inside', enabled: fixed, onPress: () => {
-          s.room = 'shed';
-          s.inside = 'shed';
+        label: 'Go inside', enabled: open, onPress: () => {
+          s.room = id;
+          s.inside = id as typeof s.inside;
           saveGame(s);
           this.scene.start('Grow', { state: s });
         },
       },
     });
+  }
+
+  /** The board by your cabin: your land from above, to place buildings, move them, and buy more woods. */
+  private openLand(place?: string) {
+    saveGame(this.s);
+    this.scene.start('Yard', { state: this.s, place });
   }
 
   /**
@@ -2327,6 +2392,7 @@ export class MapScene extends Phaser.Scene {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
     canBuy: boolean; buyWord: (item: ShopItem) => string; ownedWord: (item: ShopItem) => string; reopen: (tab: number, page: number, message?: string) => void;
     extra?: { label: string; enabled: boolean; onPress: () => void }; where?: 'store' | 'coop'; cart?: boolean;
+    onBuy?: (item: ShopItem) => boolean; // true = this screen handles buying it (choosing where a shed goes)
   }) {
     const s = this.s;
     // Nothing left to buy or build here? Skip the menu and just go in (Andrew, 19 Dec).
@@ -2373,7 +2439,8 @@ export class MapScene extends Phaser.Scene {
       const needCert = !needItem && !owned && E.needsCertificate(s, item);
       const townLock = !needItem && !needCert && !owned ? E.townLevelLock(s, item) : undefined;
       const kitLock = !needItem && !needCert && !townLock ? E.kitLock(s, item) : undefined;
-      const need = needItem || needCert || townLock || kitLock; // something is still missing: an item to own first, the certificate, a bigger town, or your own bags first
+      const space = !needItem && !townLock && !owned ? Yard.growLock(s, item) : undefined; // no ground beside the shed, or the crew is busy
+      const need = needItem || needCert || townLock || kitLock || space; // something is still missing: an item to own first, the certificate, a bigger town, or your own bags first
       // Kits show the mushroom's picture beside the words (Andrew, 19 Dec)
       const art = item.speciesId ? artFor(item.speciesId) : item.art; // or the item's own picture (the field guide book)
       const pic = art && this.textures.exists(art);
@@ -2389,7 +2456,7 @@ export class MapScene extends Phaser.Scene {
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
       this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
-      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
+      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item, s)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : space ? space : item.buildDays ? `${item.description} Takes ${item.buildDays} day${item.buildDays === 1 ? '' : 's'} to build.` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
       if (o.cart && !owned && !need) {
         const full = !repeatable(item) && inCart > 0;
         const ab = this.button(c, 620, y + 8, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {
@@ -2402,6 +2469,7 @@ export class MapScene extends Phaser.Scene {
         return;
       }
       const b = this.button(c, 620, y + 8, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
+        if (o.onBuy?.(item)) return;
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
         this.refreshHud();
@@ -2475,15 +2543,15 @@ export class MapScene extends Phaser.Scene {
     // One row per building: its name, where the trip ends, and what goes there
     const PLACES = [
       { prefixes: ['shelf', 'kitchen', 'tent'], name: 'Your cabin', stop: 'cabin', inside: 'cabin' },
-      { prefixes: ['shed'], name: 'The old shed', stop: 'cabin', inside: 'shed' },
+      ...['shedd', 'shedc', 'shedb', 'shed'].map((id) => ({ prefixes: [id], name: Yard.shedName(id), stop: 'cabin', inside: id })),
       { prefixes: ['loft'], name: 'The net loft', stop: 'saltmere', inside: 'loft' },
       { prefixes: ['logyard'], name: 'The log yard', stop: 'fernhollow', inside: 'logyard' },
       { prefixes: ['barn'], name: 'The big red barn', stop: 'hollisbend', inside: 'barn' },
       { prefixes: ['mine'], name: 'The old mine', stop: 'cinderridge', inside: 'mine' },
       { prefixes: ['cannery'], name: 'The old cannery', stop: 'town', inside: '' },
-    ] as const;
+    ];
     const items = G.ECON.shop.filter((i) => ids.includes(i.id));
-    const rows = PLACES.map((p) => ({ ...p, items: items.filter((i) => p.prefixes.some((x) => (i.room ?? 'shelf').startsWith(x))) })).filter((p) => p.items.length);
+    const rows = PLACES.map((p) => ({ ...p, items: items.filter((i) => p.prefixes.some((x) => (x.startsWith('shed') ? Yard.buildingOf(i.room ?? 'shelf') === x : (i.room ?? 'shelf').startsWith(x)))) })).filter((p) => p.items.length);
     if (!rows.length) return;
     const row = Math.min(72, Math.floor(336 / rows.length));
     const h = 164 + rows.length * row;
@@ -3197,15 +3265,16 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const bought = s.owned.includes('barn_buy');
+    const work = Yard.workOn(s, 'barn');
     const items = G.ECON.shop.filter((i) => i.soldAt === 'barn');
     const level = items.filter((i) => s.owned.includes(i.id)).length;
     this.shopPanel({
       title: bought ? `The big red barn · level ${level} of ${items.length}` : 'The big red barn',
-      subtitle: (bought ? 'Your barn, hot and dry.' : 'For sale by the Pruitts.') + ' Trays and gear are sold at the stores.',
+      subtitle: work ? Yard.workText(s, work) : (bought ? 'Your barn, hot and dry. Every rack makes it bigger.' : 'For sale by the Pruitts, with two racks.') + ' Trays and gear are sold at the stores.',
       groups: [{ label: 'Barn upgrades', items }], tab, page, message, canBuy: true,
       buyWord: (i) => (i.id === 'barn_buy' ? 'Buy' : 'Build'),
       ownedWord: () => 'Done',
-      reopen: (t, p, m) => this.openBarn(t, p, m),
+      reopen: (t, p, m) => { if (m) this.scene.restart({ state: s, at: 'barn', say: m }); else this.openBarn(t, p); },
       extra: {
         label: 'Go in', enabled: bought, onPress: () => {
           s.room = 'barn';

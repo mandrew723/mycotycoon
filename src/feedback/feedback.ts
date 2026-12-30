@@ -55,6 +55,7 @@ function menuTop(g: Phaser.Game): number | undefined {
  */
 function beetleSpot(g: Phaser.Game): [number, number] {
   if (g.scene.isActive('Title')) return TEST_MODE ? [48, 46] : [932, 32]; // no top bar there
+  if (g.scene.isActive('Yard')) return [932, 32]; // the corner of its panel
   if ((menuTop(g) ?? 540) < 30) return [708, 28];
   return [(g.registry.get('beetleX') as number | undefined) ?? 540, 28];
 }

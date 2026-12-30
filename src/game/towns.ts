@@ -207,12 +207,27 @@ export function kg(grams: number) {
   return grams >= 1000 ? `${(grams / 1000).toFixed(1)} kg` : `${Math.round(grams)} g`;
 }
 
+/** The same to the nearest 10 g, for limits you sell right up to: "1.35 kg". */
+export const kgFine = (grams: number): string => (grams >= 1000 ? `${Number((grams / 1000).toFixed(2))} kg` : `${Math.round(grams)} g`);
+
 /** One line: how much of each grown mushroom this market takes at full price today. */
 export function demandLine(s: GameState, m: MarketId): string {
   const parts = Object.keys(TOWNS.demand[m] ?? {})
     .filter((id) => ECON.prices[id] && !unknownHere(s, TOWNS.demand[m][id], id) && !(melts(id)?.fades && speciesLock(s, id))) // (lab crops stay a surprise)
     .map((id) => `${speciesName(id).toLowerCase()} ${kg(demandLeft(s, m, id) ?? 0)}`);
   return `Full price today for up to: ${parts.join(', ')}. Past that, ${Math.round(TOWNS.overflowFactor * 100)}% of the price. Wants grow back each morning.`;
+}
+
+/** Everything that lifts or lowers a mushroom's price at this market right now, before any "had plenty" cut. */
+export function payFactor(s: GameState, m: MarketId, lot: BasketLot, shelf = false): number {
+  if (m === 'hollisbend') return grocerFactor(s);
+  let k = shelf ? 1 : surgeFactor(s, m, lot.speciesId);
+  if (m === 'cinderridge') k *= lodgeFactor(lot) * guestFactor(s); // (guest: one of Mother Mossy's fortunes, a famous guest at the lodge)
+  if (m === 'saltmere') k *= priceBoost(s, lot);
+  // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
+  if (m === 'fernhollow') k *= 1 + coopPriceBonus(s);
+  // Catch-up price: a town that's behind pays a little more until it has caught up
+  return k * (1 + catchUpBonus(s, m));
 }
 
 /**
@@ -233,17 +248,11 @@ export function priceAtMarket(s: GameState, m: MarketId, lots: BasketLot[], valu
     const room = left.get(lot.speciesId)!;
     const full = Math.min(room, lot.grams);
     left.set(lot.speciesId, room - full);
-    const perGram = lot.grams ? (value(lot) / lot.grams) * (shelf ? 1 : surgeFactor(s, m, lot.speciesId)) * (m === 'cinderridge' ? lodgeFactor(lot) : m === 'saltmere' ? priceBoost(s, lot) : 1) : 0;
+    const perGram = lot.grams ? (value(lot) / lot.grams) * payFactor(s, m, lot, shelf) : 0;
     total += perGram * full + perGram * (lot.grams - full) * TOWNS.overflowFactor;
     cheapGrams += lot.grams - full;
     if (commit && Number.isFinite(room)) useDemand(s, m, lot.speciesId, lot.grams);
   }
-  // Co-op rank (Q-67): ranked members get a little more for everything sold at the co-op
-  if (m === 'fernhollow') total *= 1 + coopPriceBonus(s);
-  // One of Mother Mossy's fortunes: a famous guest at the lodge
-  if (m === 'cinderridge') total *= guestFactor(s);
-  // Catch-up price: a town that's behind pays a little more until it has caught up
-  total *= 1 + catchUpBonus(s, m);
   return { value: Math.round(total), cheapGrams };
 }
 

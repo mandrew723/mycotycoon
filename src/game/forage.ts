@@ -112,6 +112,18 @@ export function allSpots(s: GameState): [number, number][] {
   return [...f.spots, ...f.headSpots!, ...f.mossSpots!, ...Object.values(f.zoneSpots!).flat()];
 }
 
+/** Something was built over a mushroom's spot: it comes up on the nearest open ground instead. */
+export function moveBuriedSpots(s: GameState, free: (x: number, y: number) => boolean, cols: number) {
+  const f = forageState(s);
+  f.spots = f.spots.map(([x, y]) => {
+    if (free(x, y)) return [x, y];
+    for (let r = 1; r < cols; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === r && free(x + dx, y + dy) && !spotAt(s, x + dx, y + dy)) return [x + dx, y + dy];
+    }
+    return [x, y];
+  });
+}
+
 export function spotAt(s: GameState, x: number, y: number): boolean {
   return allSpots(s).some(([sx, sy]) => sx === x && sy === y);
 }
