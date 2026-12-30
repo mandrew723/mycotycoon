@@ -39,8 +39,8 @@ export function tourOwed(s: GameState): boolean {
 /** Every step still to come can be done right now: shops open, enough money, enough of the day left, an empty spot. */
 export function canFinish(s: GameState): boolean {
   return s.money >= bagCost(s)
-    && (hasStraw(s) || isOpen('market', s.minutes))
-    && (hasSpawn(s) || isOpen('store', s.minutes))
+    && (hasStraw(s) || isOpen('market', s))
+    && (hasSpawn(s) || isOpen('store', s))
     && ((s.supplies?.strawBags ?? 0) > 0 || hoursLeftToday(s) >= PREP_HOURS)
     && spotsIn(s, 'shelf').some((i) => !s.grows[i]);
 }
@@ -71,9 +71,9 @@ export function releaseIfStuck(s: GameState): boolean {
   return true;
 }
 
-function fill(text: string): string {
+function fill(text: string, s: GameState): string {
   return text
-    .replace('{market}', hoursText('market')).replace('{store}', hoursText('store'))
+    .replace('{market}', hoursText('market', s)).replace('{store}', hoursText('store', s))
     .replace('{bags}', String(ECON.storeKitsAfterHomemade ?? 0))
     .replace('{days}', String(species(HOMEMADE.species[0]).colonizeDays));
 }
@@ -84,10 +84,10 @@ export function tourTitle(step: TourStep): string {
 }
 
 /** The words for this step at this moment ('walk', 'door', or the button to tap). */
-export function tourWords(step: TourStep, moment: string): string {
-  if (step === 'intro' || step === 'done') return fill(TOUR[step]);
-  return fill((TOUR.steps[step] as Record<string, string>)[moment] ?? TOUR.walking);
+export function tourWords(s: GameState, step: TourStep, moment: string): string {
+  if (step === 'intro' || step === 'done') return fill(TOUR[step], s);
+  return fill((TOUR.steps[step] as Record<string, string>)[moment] ?? TOUR.walking, s);
 }
 
 /** What the Journey tab keeps, so the steps can be looked up again. */
-export const tourRecap = (): string => fill(TOUR.recap);
+export const tourRecap = (s: GameState): string => fill(TOUR.recap, s);

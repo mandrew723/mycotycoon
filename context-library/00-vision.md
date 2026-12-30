@@ -4,7 +4,7 @@
 ✅ **DECIDED (genre):** *Oregon Trail meets idle/tycoon games*, with a cozy feeling.
 🟡 **GUESS (wording):** *MycoTycoon is a cozy mushroom farming game where you start by foraging in the woods, learn to grow your favorite mushrooms at home, and slowly turn a kitchen hobby into a thriving mushroom business.*
 
-**Setting ✅:** a burnt-out worker inherits a cabin on land near the quaint town of **Port Bellows** and starts over.
+**Setting ✅:** your uncle sold mushrooms for thirty years, wrote down a fortune, and left you his cabin, one grow kit, his ledger, and $5. You move to the quaint town of **Port Bellows** to do better, and to find out where the money went. (Andrew, 30 Dec: lead with the ledger. The burnt-out job is now one line.)
 
 ## The pillars
 Every feature should support at least one of these. If it supports none, cut it.

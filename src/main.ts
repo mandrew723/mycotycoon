@@ -9,6 +9,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { CardsScene } from './scenes/CardsScene';
 import { GuideScene } from './scenes/GuideScene';
 import { IslandScene } from './scenes/IslandScene';
+import { LedgerScene } from './scenes/LedgerScene';
 import { MiniGameScene } from './scenes/MiniGameScene';
 // Pixelify Sans: a free pixel font (SIL Open Font License), bundled with the game.
 import '@fontsource/pixelify-sans/400.css';
@@ -16,6 +17,7 @@ import '@fontsource/pixelify-sans/600.css';
 import './ui/digits.css';
 import './ui/nineSliceFix'; // stops buttons being drawn with pieces missing
 import { prepareFeedback, startFeedback } from './feedback/feedback';
+import { startSound } from './ui/sound';
 import './ui/fitText'; // adds text.fitLines(): shrink or trim words so no menu text is cut off
 
 prepareFeedback(); // notes any errors from here on, for bug reports
@@ -43,8 +45,9 @@ Promise.race([fontsReady, timeout]).then(() => {
       width: 960,
       height: 540,
     },
-    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, SpeedScene, MenuScene],
+    scene: [TitleScene, GrowScene, MapScene, CaveScene, IslandScene, GuideScene, CardsScene, MiniGameScene, PopupScene, SpeedScene, MenuScene, LedgerScene],
   });
+  startSound(game); // sea, birds, rain, music, and the till (src/ui/sound.ts)
   startFeedback(game); // the Feedback button, and the last 30 seconds of play for bug reports
   // Phone browsers grow and shrink the visible area as their bars slide in and out (and on turning
   // the phone): measure again each time, so the game never runs under a bar.

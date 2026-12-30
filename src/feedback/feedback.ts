@@ -39,6 +39,7 @@ for (const ev of ['mousedown', 'mouseup', 'touchstart', 'touchend', 'touchcancel
 /** How far down the open menu's frame starts, or undefined with no menu open. */
 function menuTop(g: Phaser.Game): number | undefined {
   const frame = (list: Phaser.GameObjects.GameObject[]) => (list.find((o) => o.type === 'NineSlice') as Phaser.GameObjects.NineSlice | undefined)?.y ?? 0;
+  if (g.scene.isActive('Ledger')) return 0; // an open book fills the screen
   for (const key of ['Popup', 'MiniGame', 'Cards']) if (g.scene.isActive(key)) return frame(g.scene.getScene(key).children.list);
   for (const sc of g.scene.getScenes(true)) {
     const menu = (sc as unknown as { overlay?: Phaser.GameObjects.Container }).overlay;

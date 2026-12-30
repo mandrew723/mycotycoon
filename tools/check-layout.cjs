@@ -26,6 +26,9 @@ const SCREENS = {
   title: { scene: 'Title' }, whatsNew: { scene: 'Title', call: 'showNews()' },
   activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
   worker: { ...grow('shelf'), call: 'showWorker(m.s.staff.map((p) => p.id), 0)', set: 'staff' },
+  // Your uncle's ledger: the opening, naming the business, the longest page, and reading back through it
+  ledgerOpening: { ...grow('shelf'), ledger: ['opening', 0] }, ledgerName: { ...grow('shelf'), ledger: ['opening', 1] }, ledgerPage: { ...grow('shelf'), ledger: ['page', 0, 'first_order'] },
+  ledgerBrowse: { ...grow('shelf'), ledger: ['browse', 0] }, ledgerLast: { ...grow('shelf'), ledger: ['browse', 8] }, streetLamp: menu('openLamp({ id: "pb-lamp1" })'), ledgerRename: { ...grow('shelf'), ledger: ['browse', -1] },
   chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' }, fastForward: { scene: 'Map', over: 'Speed' },
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
@@ -180,6 +183,7 @@ const ONLY = process.env.ONLY?.split(',');
       const ok = await p.evaluate(async (sc) => {
         const G = await import('/src/game/growLogic.ts');
         const s = G.newGame();
+        s.company = 'Wammmushroom Merchants'; // wide letters, so the tightest fit is tested
         s.money = 5000; s.minutes = 600; s.guide = { done: [], log: [], off: true };
         if (sc.save !== 'bare') s.owned.push('shed_roof', 'shed_walls', 'shelf_rack', 'grow_tent', 'loft_buy', 'logyard_buy', 'barn_buy');
         for (const [room, n] of [['shelf', 2], ['tent', 8], ['shed', 8], ['loft', 8], ['logyard', 8], ['barn', 8]]) G.addSpots(s, room, n);
@@ -286,6 +290,13 @@ const ONLY = process.env.ONLY?.split(',');
         await new Promise((r) => setTimeout(r, 900));
         const scene = game.scene.getScene(sc.scene);
         if (sc.page) (await import('/src/scenes/CardsScene.ts')).showCards(scene, sc.page, s, sc.focus);
+        if (sc.ledger) {
+          const L = await import('/src/game/ledger.ts'), [mode, at, id] = sc.ledger;
+          s.ledger = { found: L.LEDGER.pages.map((x) => x.id), unread: [] };
+          (await import('/src/scenes/LedgerScene.ts')).openLedger(scene, s, mode, id);
+          await new Promise((r) => setTimeout(r, 400));
+          if (at) { const book = game.scene.getScene('Ledger'); book.at = at; book.draw(); }
+        }
         if (sc.sail) { await new Promise((r) => setTimeout(r, 500)); const cards = game.scene.getScene('Cards'); cards.sailing = true; cards.draw(); }
         if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
         if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, done: () => {}, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }

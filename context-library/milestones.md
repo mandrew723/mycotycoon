@@ -79,6 +79,7 @@ A second tour, after Marge's: the player makes their first grow bag one step at 
 | `order_done` | First order delivered | First order delivered | Order filled! Orders pay better than the market, so keep an eye out for more. | – | Only Got it |
 | `first_wild` | First wild find | First wild mushroom picked (replaces the usual find note) | A wild find! Wild mushrooms start out "unconfirmed". Show them to Wren at her cottage in Port Bellows and she'll tell you what they are. | Wren's cottage | Wren confirms a find (or Got it) |
 | `field_guide` | The field guide | Pocket field guide bought | Your own field guide! Read it any time in the Mycopedia, under Field guide. Once Wren has checked a kind of mushroom for you twice, you can identify the next one yourself. Name {letter_ids} kinds yourself and Wren will write you a letter. | Mycopedia button | You open the Mycopedia (or Got it) |
+| `street_lamps` | Dark street lamps | In Port Bellows after the market has closed for the day, you've harvested, own the shelving rack (or dismissed `two_kits`), can afford a lamp, no lamp is fixed yet, and the first-bag tour is done | The street lamps are out, so Port Bellows shuts early. You can fix one for {lamp_price}. Light them all, and the market and general store stay open later. *(outdoors only)* | The lamp by the market | You fix a lamp |
 | `two_kits` | Two kits growing | Two kits growing at once, before you own the shelving rack | Two kits going, and your shelf is full! For more room, buy a shelving rack at the general store (open {store}). | General store | You buy the shelving rack (or Got it) |
 | `rack` | A shelving rack | ✅ You own the shelving rack, its new spots are filled, and you have no grow tent yet (Andrew, 21 Dec) | Your shelf is full again! For more room, the next step is a grow tent for the spare room, at the general store (open {store}). | General store | Grow tent bought |
 | `tent` | A grow tent | Grow tent bought | Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin. | Old shed | Shed roof fixed |
@@ -262,6 +263,21 @@ Not cards: the **Sail to the island** checklist (Mycopedia, Goals, from the firs
 
 When a card sends you to a town you haven't walked to, the arrow at the screen's edge now has the town's name under it.
 
+### 2n. Your uncle's ledger 🟡 (30 Dec, v0.75.0; words in `src/data/ledger.json`, rules in `src/game/ledger.ts`)
+Not guide cards: the book is a screen of its own, and the guide waits while it's open. A new page shows a banner, then opens by itself once you've been calm in the cabin for a moment. One page per visit, at least two game hours apart. All of them stay in the Mycopedia's **Ledger** tab, where the business can be renamed. Saves from before the ledger get the opening once, on their next cabin visit, with reached pages already found.
+
+| Page | Turns up when |
+|---|---|
+| The opening, then naming your business | A new game starts |
+| A free basket | You pick your first wild mushroom |
+| My own bag | You start your first home-made bag |
+| Lights in the ground | You're outside near home or in Port Bellows once the threads glow (about 8:15 PM) |
+| Market day | Your first grown batch is sold |
+| A promise kept | Your first order is delivered |
+| The bank | $500 earned in all |
+| Lamp oil | All six street lamps are lit |
+| Torn out | $1,500 earned in all |
+
 ## 3. Paths through the first days
 
 The main path, then the side roads. Each arrow is one card.
@@ -307,7 +323,7 @@ The main path, then the side roads. Each arrow is one card.
 Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old saves). The deep chamber and the five puzzles will add their cards when they are built.
 
 ## Changelog
-- **26 Dec (faster middle game, v0.74.0, Q-86):** `certified` now sends you to pick Gus's first contract; `contract` retired; `growers_open` moved to the first delivered contract, after `ridge_hint`; `lodge_supplier` says you can hire a grower for every place; new `growers_all`. New test starts "Gus's first contract" and "First grower". No new town, welcome, or field guide page. {crates}, {species} for contracts, and {due} are no longer used. Growers now say in the morning report when their racks' climate gear is still boxed (Q-87).
+- **26 Dec (faster middle game, v0.76.0, Q-86):** `certified` now sends you to pick Gus's first contract; `contract` retired; `growers_open` moved to the first delivered contract, after `ridge_hint`; `lodge_supplier` says you can hire a grower for every place; new `growers_all`. New test starts "Gus's first contract" and "First grower". No new town, welcome, or field guide page. {crates}, {species} for contracts, and {due} are no longer used. Growers now say in the morning report when their racks' climate gear is still boxed (Q-87).
 - **26 Dec (where do I go next, first chapters):** `tess_asks` is back as "Find Tess's café"; `finale` and `permit` end with the next big goal; Journey's Next step shows it too; the edge arrow names the town; new placeholder `{next_goal}`.
 - **25 Dec (boat and island pay, v0.67.0):** new card `ready_to_sail` with `{boat_line}`; `island_seen` now says you need a boat and a farm that runs without you. New test start "Ready to sail".
 - **25 Dec (farm runs itself, part 1, v0.66.0):** new cards `growers_open`, `standing_order`, `driver_open`, `driver_hire`, `manager_open`, and `runs_itself` (section 2l); new placeholders `{stock}`, `{stock_kinds}`, `{stock_towns}`, and `{self_days}`. No new town or welcome, and no field guide page (no new mushroom).
@@ -360,3 +376,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **26 Dec (one new island mushroom at a time, v0.68.0, Q-84):** no new cards. `lab_grown` now sends you back to the island. New island notes "Pink oyster, ready to go" (time to row home) and "Back with pink oysters". New test start "Back to the island".
 - **26 Dec (install automation, Cinder Ridge rake, Andrew):** gear from a shop's Gear tab arrives boxed (not the rake). Walking into where it belongs shows a "New gear to install" panel with one Install button; the `shed` card says so and now closes on install. The truffle rake is sold only at the trading post (`grove_first`, the trading post welcome, and the no-rake message say so).
 - **26 Dec (install reminder, Andrew):** leaving a shop after buying gear opens "Install your new gear?": one row per building with a Go there button (travel time shown; it goes straight inside, where the Install button waits), and Close. It shows every time, not once (an exception to the no-repeat rule, at Andrew's request).
+- **30 Dec (v0.75.0, Q-88, Q-89):** new card `street_lamps`; new section 2n for the ledger. The market and store hours in cards follow the lamps. Test starts: The ledger opening, and Evening in Port Bellows.

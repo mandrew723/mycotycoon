@@ -381,3 +381,15 @@ Everything here is in `src/data/fantastic.json` (words, clues, answers, numbers)
 ✅ **Growers come in steps (Andrew, 26 Dec, Q-86):** one grower, for any one place, after your first delivered Gus contract; one for every place once Bea takes you on as a supplier. The driver, the manager, and the boat still wait for the first made-up mushroom.
 
 Growers keep racks planted from a standing order, a driver sells the morning's picking on shop shelves (they keep 15%), and a manager looks after it all. Three days that the team could have handled alone will unlock sailing. Full rules and what was built: `build-brief-land-automation.md`.
+
+## Port Bellows street lamps ✅ idea (Andrew, 30 Dec 2026, Q-89; game v0.75.0, 🟡 details)
+✅ A side quest: fix the street lights so business can stay open longer. It is the small, early echo of Saltmere's harbour lights and lighthouse.
+- 🟡 Six lamps start out dark. Walk up to one and pay $15. It lights up for good.
+- 🟡 With all six lit, the farmers' market closes at 7 PM (was 4 PM) and the general store at 8 PM (was 6 PM). The apothecary keeps its hours.
+- 🟡 Marge tells you your uncle used to keep them going, and a ledger page follows.
+- Numbers and words: `src/data/lamps.json`. Rules: `src/game/lamps.ts`.
+
+## Land and buildings ✅ DECIDED, not built (Andrew, 30 Dec 2026, Q-90)
+✅ Players place their own buildings and buy land around the cabin, because expanding doesn't look like much today. Closer to RollerCoaster Tycoon than Stardew. It is the next build after the ledger, ahead of trade journeys and challenges. Plan and show Andrew the layout rules first.
+🟡 Ideas only: limited land, spots that affect profit (damp and shady saves misting, crowding spreads mold), and a working yard with crates, a loading area, and your company sign.
+

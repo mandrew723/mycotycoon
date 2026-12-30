@@ -22,6 +22,7 @@ import { showPopup } from './PopupScene';
 import * as Harbour from '../game/harbour';
 import { drawBadge, drawRibbon } from '../ui/goalArt';
 import { MOLD, PIXEL_SHEETS, bagLook, loadBagSheets } from '../ui/bagArt';
+import { openLedger } from './LedgerScene';
 import menu from '../data/kitsMenu.json';
 
 // Two picture-card screens shown on top of whichever screen is open:
@@ -29,7 +30,7 @@ import menu from '../data/kitsMenu.json';
 //  - the basket: each mushroom you can sell, with its art and how much you have.
 // The rules (what counts as discovered, prices) are in src/game/catalog.ts. The clock pauses while it's open.
 
-type Mode = 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide' | 'caveair';
+type Mode = 'basket' | 'kits' | 'goals' | 'badges' | 'orders' | 'notebook' | 'journey' | 'fieldguide' | 'caveair' | 'ledger';
 /** "300 g" or "6 kg" */
 const amount = (g: number) => (g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${g} g`);
 const PER_PAGE = 10; // 5 across, 2 down (the Kits menu has its own: KM.perPage)
@@ -145,10 +146,10 @@ export class CardsScene extends Phaser.Scene {
   private tabs() {
     const waiting = Goals.rewardsWaiting(this.s);
     const open = orderRows(this.s).length + (Sig.menuOrder(this.s) ? 1 : 0) + (Harbour.bookings(this.s) ? 1 : 0);
-    const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook']];
+    const list: [Mode, string][] = [['fieldguide', 'Field guide'], ['orders', open ? `Orders (${open})` : 'Orders'], ['goals', waiting ? `Goals (${waiting})` : 'Goals'], ['badges', 'Badges'], ['journey', 'Journey'], ['notebook', 'Notebook'], ['ledger', 'Ledger']];
     if (Fa.chamberOpen(this.s)) list.splice(1, 0, ['caveair', 'Cave air']);
     // More tabs will keep coming, so the row scrolls: ◀ ▶ arrows, or drag/swipe it sideways (Andrew, 20 Dec).
-    const STEP = 92, TAB_W = 90, FULL_X = 36, FULL_W = 664;
+    const STEP = list.length === 8 ? 81 : 92, TAB_W = STEP - 2, FULL_X = 36, FULL_W = 664;
     const total = list.length * STEP - (STEP - TAB_W);
     const scrolls = total > FULL_W;
     const viewX = scrolls ? FULL_X + 40 : FULL_X;
@@ -172,6 +173,11 @@ export class CardsScene extends Phaser.Scene {
       const b = new Button(this, i * STEP, 24, TAB_W, 40, label, () => {
         if (dragged || !inView(i) && scrolls) return; // a swipe isn't a tap, and half-hidden tabs stay shut
         if (this.mode === mode) return;
+        if (mode === 'ledger') { // your uncle's book is a screen of its own
+          openLedger(this, this.s, 'browse');
+          this.scene.stop();
+          return;
+        }
         this.mode = mode;
         this.sailing = false;
         this.page = 0;
@@ -927,7 +933,7 @@ export class CardsScene extends Phaser.Scene {
     const grams = sellable.reduce((n, c) => n + c.grams, 0);
     const value = sellable.reduce((n, c) => n + c.value, 0);
     this.heading('Your basket', sellable.length
-      ? `${grams} g in all, worth about $${value} at the farmers' market (open ${hoursText('market')}).`
+      ? `${grams} g in all, worth about $${value} at the farmers' market (open ${hoursText('market', this.s)}).`
       : 'Nothing to sell yet.');
     if (cards.length === 0) {
       this.ordersButton();
