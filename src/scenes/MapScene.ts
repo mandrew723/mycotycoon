@@ -2183,10 +2183,10 @@ export class MapScene extends Phaser.Scene {
       if (art) c.add(this.add.image(x + 44, y + 40, art).setDisplaySize(64, 64));
       this.text(c, x + 86, y + 16, G.species(id).name, 19, C.cream, W - 96);
       this.text(c, x + 86, y + 42, `$${info.pay} at grade A`, 16, C.gold, W - 96);
-      this.text(c, x + 16, y + 86, `Needs ${T.kg(info.need)}`, 16, C.cream, W - 32);
-      this.text(c, x + 16, y + 110, `In your basket: ${T.kg(info.have)}`, 16, C.tan, W - 32);
-      this.text(c, x + 16, y + 134, `Growing: ${info.growing} pack${info.growing === 1 ? '' : 's'}`, 16, C.tan, W - 32);
-      this.text(c, x + 16, y + 158, `New packs: ${info.days} days to first pick`, 16, C.tan, W - 32);
+      this.text(c, x + 16, y + 80, `${T.kg(info.need)} by ${info.due}`, 16, C.cream, W - 32);
+      this.text(c, x + 16, y + 105, `In your basket: ${T.kg(info.have)}`, 16, C.tan, W - 32);
+      this.text(c, x + 16, y + 130, `Growing: ${info.growing} pack${info.growing === 1 ? '' : 's'}`, 16, C.tan, W - 32);
+      this.text(c, x + 16, y + 155, `New packs: ${info.days} days to first pick`, 16, C.tan, W - 32);
       this.button(c, x + 16, y + 192, W - 32, 50, 'Pick this one', () => {
         const msg = T.pickContract(s, id);
         saveGame(s);

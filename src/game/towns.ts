@@ -48,7 +48,9 @@ interface TownsConfig {
     grocer: Hours & { name: string; owner: string; crateGrams: number; priceFactor: number; hello: string; wildNote: string; vendorLines: string[] };
     contract: {
       offerWeekday: string; dueWeekday: string; minDays: number; choices: number; fromTop: number; startCrates: number; stepCrates: number; maxCrates: number;
-      payFactor: number; streakBonus: number; maxBonus: number; news: string; waiting: string; offerLine: string; pickTitle: string; pickAsk: string; picked: string; thanks: string; missed: string; none: string;
+      payFactor: number; streakBonus: number; maxBonus: number;
+      barn: { speciesId: string; payFactor: number; minDays: number; learnAsk: string; pickAsk: string }; // what he asks barn owners for, at a better price
+      news: string; waiting: string; offerLine: string; pickTitle: string; pickAsk: string; picked: string; thanks: string; missed: string; none: string;
     };
     feedStore: Hours & { name: string; owner: string; hello: string };
   };
@@ -551,10 +553,18 @@ export function contractGramsReady(s: GameState): number {
 
 /** What delivering the contract would pay with the basket as it is (full price plus the streak bonus). */
 export function contractPay(s: GameState): number {
-  const c = CONTRACT();
   const base = contractLots(s).reduce((n, { lot, take }) => n + fullValue({ ...lot, grams: take }), 0);
-  return Math.round(base * c.payFactor * (1 + contractBonus(s)));
+  return Math.round(base * contractRate(contract(s)?.speciesId) * (1 + contractBonus(s)));
 }
+
+/** How many times the full price Gus pays in a contract: more for what only the barn grows (30 Dec). */
+export const contractRate = (speciesId?: string): number => (speciesId === CONTRACT().barn.speciesId ? CONTRACT().barn.payFactor : CONTRACT().payFactor);
+const timesWord = (n: number) => (n === 2 ? 'double' : n === 3 ? 'triple' : `${n} times`);
+/** "full price", or "double price" for barn mushrooms. */
+export const contractPriceText = (speciesId: string): string => (contractRate(speciesId) === 1 ? 'full price' : `${timesWord(contractRate(speciesId))} price`);
+
+/** You own the barn and know how to grow what Gus wants from it. */
+const barnReady = (s: GameState): boolean => s.owned.includes('barn_buy') && !speciesLock(s, CONTRACT().barn.speciesId);
 
 /** "3 crates of cremini by Saturday (day 12)" */
 export function contractText(s: GameState): string {
@@ -563,12 +573,12 @@ export function contractText(s: GameState): string {
   const left = k.dueDay - s.day;
   const when = left === 0 ? 'today' : left === 1 ? 'tomorrow' : `${weekday(k.dueDay)} (day ${k.dueDay})`;
   const bonus = contractBonus(s);
-  return `${k.crates} crate${k.crates === 1 ? '' : 's'} of ${species(k.speciesId).name.toLowerCase()} by ${when}, full price${bonus ? ` +${Math.round(bonus * 100)}% streak bonus` : ''}`;
+  return `${k.crates} crate${k.crates === 1 ? '' : 's'} of ${species(k.speciesId).name.toLowerCase()} by ${when}, ${contractPriceText(k.speciesId)}${bonus ? ` +${Math.round(bonus * 100)}% streak bonus` : ''}`;
 }
 
 /** The mushrooms Gus chooses from: the kinds you grow the most of (on your racks or in the basket), most first. */
 function contractKinds(s: GameState): string[] {
-  const sold = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('mine') && !melts(id)?.fades);
+  const sold = growableSpecies().filter((id) => ECON.prices[id] && ECON.shop.some((i) => i.kind === 'kit' && i.speciesId === id) && !speciesLock(s, id) && !species(id).rooms?.includes('mine') && id !== CONTRACT().barn.speciesId && !melts(id)?.fades);
   const grams = (id: string) => s.grows.reduce((n, g) => n + (g?.speciesId === id && g.stage !== 'spent' && g.stage !== 'lost' ? species(id).baseYieldGrams : 0), 0)
     + s.basket.reduce((n, l) => n + (l.speciesId === id && !l.wild ? l.grams : 0), 0);
   const have = new Map(sold.map((id) => [id, grams(id)]));
@@ -590,8 +600,10 @@ function offerContract(s: GameState): string[] {
   const t = hollisbend(s);
   const c = CONTRACT();
   const pool = contractKinds(s);
+  const barn = barnReady(s);
+  while (pool.length > c.choices - (barn ? 1 : 0)) pool.splice(Math.floor(Math.random() * pool.length), 1);
+  if (barn) pool.push(c.barn.speciesId); // barn owners can always choose what the barn grows
   if (!pool.length) return [];
-  while (pool.length > c.choices) pool.splice(Math.floor(Math.random() * pool.length), 1);
   t.contractOffer = { speciesIds: pool, crates: Math.min(c.maxCrates, c.startCrates + c.stepCrates * (t.contractStreak ?? 0)) };
   t.contractOffered = true;
   const line = c.news.replace('{crates}', String(t.contractOffer.crates)).replace('{mushrooms}', orWords(pool));
@@ -599,10 +611,10 @@ function offerContract(s: GameState): string[] {
   return [line];
 }
 
-/** The day a contract picked today would be due: the first Saturday with enough days to grow it. */
-export function contractDueDay(s: GameState): number {
+/** The day a contract picked today would be due: the first Saturday with enough days to grow it (barn trays take longer). */
+export function contractDueDay(s: GameState, speciesId?: string): number {
   const c = CONTRACT();
-  let due = s.day + c.minDays;
+  let due = s.day + (speciesId === c.barn.speciesId ? c.barn.minDays : c.minDays);
   while (weekday(due) !== c.dueWeekday) due++;
   return due;
 }
@@ -612,7 +624,10 @@ const dueText = (day: number) => `${weekday(day)}, day ${day}`;
 /** What the grocer screen says while an offer waits, and what Gus says on the picking screen. */
 export function offerText(s: GameState, which: 'offerLine' | 'pickAsk'): string {
   const o = contractOffer(s);
-  return o ? CONTRACT()[which].replace('{crates}', String(o.crates)).replace('{mushrooms}', orWords(o.speciesIds)).replace('{due}', dueText(contractDueDay(s))) : '';
+  if (!o) return '';
+  const b = CONTRACT().barn;
+  const text = which === 'pickAsk' && s.owned.includes('barn_buy') ? (o.speciesIds.includes(b.speciesId) ? b.pickAsk : b.learnAsk) : CONTRACT()[which];
+  return text.replace('{crates}', String(o.crates)).replace('{mushrooms}', orWords(o.speciesIds)).replace('{mushroom}', species(b.speciesId).name.toLowerCase()).replace('{times}', timesWord(b.payFactor));
 }
 
 /** Take Gus's offer for one of its mushrooms. The clock starts today. */
@@ -621,7 +636,7 @@ export function pickContract(s: GameState, speciesId: string): string {
   if (!o?.speciesIds.includes(speciesId)) return CONTRACT().none;
   if (banDay(s, 'gus') !== undefined) return AUDITS.gus.banned.replace('{day}', String(banDay(s, 'gus')));
   const t = hollisbend(s);
-  t.contract = { speciesId, crates: o.crates, dueDay: contractDueDay(s) };
+  t.contract = { speciesId, crates: o.crates, dueDay: contractDueDay(s, speciesId) };
   t.contractOffer = undefined;
   const line = CONTRACT().picked.replace('{crates}', String(o.crates)).replace('{mushroom}', species(speciesId).name.toLowerCase()).replace('{due}', dueText(t.contract.dueDay));
   log(s, line);
@@ -629,7 +644,7 @@ export function pickContract(s: GameState, speciesId: string): string {
 }
 
 /** What helps you choose: what you have, what's growing, how long a new pack takes, and roughly what it pays. */
-export function contractChoice(s: GameState, speciesId: string): { have: number; growing: number; days: number; need: number; pay: number } {
+export function contractChoice(s: GameState, speciesId: string): { have: number; growing: number; days: number; need: number; pay: number; due: string } {
   const sp = species(speciesId);
   const need = (contractOffer(s)?.crates ?? 0) * HOLLIS.grocer.crateGrams;
   return {
@@ -637,7 +652,8 @@ export function contractChoice(s: GameState, speciesId: string): { have: number;
     growing: s.grows.filter((g) => g?.speciesId === speciesId && g.stage !== 'spent' && g.stage !== 'lost').length,
     days: sp.colonizeDays + sp.pinDays + sp.fruitDays,
     need,
-    pay: Math.round((need / 100) * (ECON.prices[speciesId]?.perHundredGrams ?? 0) * ECON.gradeMultiplier.A * CONTRACT().payFactor * (1 + contractBonus(s))),
+    pay: Math.round((need / 100) * (ECON.prices[speciesId]?.perHundredGrams ?? 0) * ECON.gradeMultiplier.A * contractRate(speciesId) * (1 + contractBonus(s))),
+    due: dueText(contractDueDay(s, speciesId)),
   };
 }
 
@@ -655,9 +671,15 @@ function contractMorning(s: GameState): string[] {
     log(s, c.missed);
     lines.push(c.missed);
   }
+  // The barn was finished while an offer waited: it's one of the choices from this morning
+  const waiting = t.contractOffer?.speciesIds;
+  if (waiting && barnReady(s) && !waiting.includes(c.barn.speciesId)) waiting.splice(c.choices - 1, waiting.length, c.barn.speciesId);
+  // The first morning you can grow cremini in the barn, Gus comes to you: no waiting for Monday
+  const barnNews = barnReady(s) && !t.barnAsked;
+  if (barnNews && !t.contract) t.barnAsked = true;
   // Certified before Gus made offers, and never had a contract? Then the first one comes right away
   const first = !t.contractOffered && !contractsDone(s);
-  if (!t.contract && !t.contractOffer && (first || weekday(s.day) === c.offerWeekday)) lines.push(...offerContract(s));
+  if (!t.contract && !t.contractOffer && (first || barnNews || weekday(s.day) === c.offerWeekday)) lines.push(...offerContract(s));
   return lines;
 }
 onMorning(licenceMorning, 'last');

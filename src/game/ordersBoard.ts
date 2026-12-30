@@ -3,7 +3,7 @@
 // Nothing here changes the game: it only reads the basket and the grow spots.
 import { compostFactor, room, roomOf, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
-import { auditNotices, contract, contractBonus, contractOffer, contractOrder, weeklyOrder } from './towns';
+import { auditNotices, contract, contractBonus, contractOffer, contractOrder, contractPriceText, weeklyOrder } from './towns';
 import type { BasketLot, GameState, Grade } from './types';
 
 export interface OrderRow {
@@ -68,7 +68,7 @@ export function orderRows(s: GameState): OrderRow[] {
   const co = contractOrder(s);
   if (k && co) {
     const bonus = contractBonus(s);
-    raws.push({ from: co.from, town: 'Hollis Bend', speciesId: co.speciesId, grams: co.grams, minGrade: co.minGrade, dueDay: k.dueDay, payText: `full price${bonus ? ` +${Math.round(bonus * 100)}%` : ''}` });
+    raws.push({ from: co.from, town: 'Hollis Bend', speciesId: co.speciesId, grams: co.grams, minGrade: co.minGrade, dueDay: k.dueDay, payText: `${contractPriceText(k.speciesId)}${bonus ? ` +${Math.round(bonus * 100)}%` : ''}` });
   }
 
   // Share the basket out the same way the game keeps mushrooms back: each order takes the best grades that fit it.

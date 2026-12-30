@@ -825,7 +825,7 @@
       "soldAt": "barn",
       "room": "barn",
       "addsSpots": 8,
-      "description": "The Pruitts sell you the barn outright, and a crew fits two racks of 8 compost trays. A hot, dry valley, so the air dries out fast. Cremini and portobello grow here, and only here.",
+      "description": "The Pruitts sell you the barn outright, and a crew fits two racks of 8 compost trays. A hot, dry valley, so the air dries out fast. Cremini and portobello grow here, and only here. Gus's contracts pay triple for cremini.",
       "buildDays": 3,
       "alsoRooms": [
         "barn2"

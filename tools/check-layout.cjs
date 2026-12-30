@@ -49,7 +49,7 @@ const SCREENS = {
   // The farm that runs itself: hiring, the grower's order, and the Goals checklist
   growersTab: { ...menu('openStaff("", "grower")'), set: 'land' }, teamTab: { ...menu('openStaff("", "team")'), set: 'land' }, teamPick: { ...menu('openStaff("", "team")'), set: 'landPick' },
   growersOne: { ...menu('openStaff("", "grower")'), set: 'offer' }, // one grower for now (after your first Gus contract)
-  grocerOffer: { ...menu('openMarket("hollisbend")'), set: 'offer' }, contractPick: { ...menu('openContractPick()'), set: 'offer' },
+  grocerOffer: { ...menu('openMarket("hollisbend")'), set: 'offer' }, contractPick: { ...menu('openContractPick()'), set: 'offer' }, contractPickBarn: { ...menu('openContractPick()'), set: 'offer', barn: true },
   grocerContract: { ...menu('openMarket("hollisbend")'), set: 'deal' }, ordersOffer: { ...page('orders'), set: 'offer' },
   orderPicker: { ...grow('shed', 'shed'), call: 'showOrders()', set: 'land' }, orderButton: { ...grow('shed', 'shed'), set: 'land' }, sail: { ...page('goals'), set: 'land', sail: true },
   oldBoat: menu('openBoat()'), boatNeeds: { ...menu('openBoat()'), set: 'landBoat' }, boatReady: { ...menu('openBoat()'), set: 'landSail' },
@@ -250,7 +250,7 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.set === 'offer' || sc.set === 'deal') {
           // The longest names Gus can ask for, at the biggest size, with the best bonus
           const k = { crates: 8 };
-          s.towns = { hollisbend: { certified: true, contractsDone: 6, contractStreak: 6, contractOffered: true, ...(sc.set === 'offer' ? { contractOffer: { speciesIds: ['golden_oyster', 'lions_mane'], ...k } } : { contract: { speciesId: 'golden_oyster', dueDay: 20, ...k } }) } };
+          s.towns = { hollisbend: { certified: true, contractsDone: 6, contractStreak: 6, contractOffered: true, ...(sc.set === 'offer' ? { contractOffer: { speciesIds: ['golden_oyster', sc.barn ? 'cremini' : 'lions_mane'], ...k } } : { contract: { speciesId: 'golden_oyster', dueDay: 20, ...k } }) } };
           s.staff = [{ id: 'hazel', place: 'saltmere', daysWorked: 3 }];
         }
         if (sc.set === 'staff') s.staff = [{ id: 'pip', place: 'cabin', daysWorked: 20 }, { id: 'hal', place: 'cabin', daysWorked: 20 }];

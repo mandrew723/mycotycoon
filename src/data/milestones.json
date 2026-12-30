@@ -331,14 +331,14 @@
     {
       "id": "certified",
       "name": "Certified",
-      "text": "Certified! Gus has a contract for you at the grocer: pick a mushroom you already grow, and deliver it on time for full price. The Pruitts will sell you the barn now, too.",
+      "text": "Certified! Gus has a contract for you at the grocer: pick a mushroom you already grow, and deliver it on time for full price. The Pruitts will sell you the barn now, and Gus pays triple for the cremini it grows.",
       "point": "hollis-grocer",
       "gotIt": true
     },
     {
       "id": "barn",
       "name": "The big red barn",
-      "text": "The barn grows cremini in trays. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more.",
+      "text": "The barn grows cremini in trays, and Gus's contracts pay triple for them. Spread 2 scoops of your own rich compost under a tray for a bigger harvest. Wait two days past ready and they open into portobellos, which sell for more.",
       "point": "hollis-barn",
       "gotIt": true
     },
