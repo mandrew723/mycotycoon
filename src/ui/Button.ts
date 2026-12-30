@@ -16,6 +16,7 @@ export class Button extends Phaser.GameObjects.Container {
   private enabledState = true;
   private selectedState = false;
   private mark: Phaser.GameObjects.Rectangle;
+  private dot?: Phaser.GameObjects.Arc;
   private bw: number;
   private bh: number;
   private tint?: number;
@@ -131,6 +132,23 @@ export class Button extends Phaser.GameObjects.Container {
     }
     this.fit();
     this.draw(false);
+    return this;
+  }
+
+  /** Keeps the button still while the map scrolls under it, its tap area too (Phaser moves only the outside by itself). */
+  pin() {
+    this.setScrollFactor(0);
+    for (const o of this.list) (o as Phaser.GameObjects.Zone).setScrollFactor(0);
+    return this;
+  }
+
+  /** A small gold dot in the corner: something new is waiting inside. */
+  setDot(on: boolean) {
+    if (on && !this.dot) {
+      this.dot = this.scene.add.circle(this.bw - 11, 11, 6, C.gold).setStrokeStyle(2, 0x2b1a10).setScrollFactor(this.scrollFactorX, this.scrollFactorY);
+      this.addAt(this.dot, this.getIndex(this.hit));
+    }
+    this.dot?.setVisible(on);
     return this;
   }
 

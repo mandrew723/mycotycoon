@@ -19,6 +19,7 @@
    10,
    26
   ],
+  "land": [3, 28],
   "saltmere": [
    86,
    32
@@ -816,7 +817,7 @@
    "prompt": "Look at the old mine",
    "label": "The old mine"
   },
-    {"id": "barn-plot", "sprite": "map-sign", "x": 11, "y": 29, "w": 1, "h": 1, "door": [11, 30], "action": "homebarn", "show": "plot", "label": "A flat spot", "prompt": "Look at the flat spot"},
+    {"id": "land-board", "sprite": "map-board", "x": 3, "y": 27, "w": 1, "h": 1, "door": [3, 28], "action": "land", "label": "Your land", "prompt": "Plan your land"},
     {"id": "home-barn", "sprite": "map-homebarn", "x": 10, "y": 27, "w": 3, "h": 3, "door": [11, 30], "action": "homebarn", "show": "homebarn", "label": "Your pig barn", "prompt": "Go into the pig barn"},
     {"id": "pen-spot-firpasture", "sprite": "map-sign", "x": 123, "y": 10, "w": 1, "h": 1, "door": [123, 9], "action": "pen", "show": "penspot", "grove": "firpasture", "label": "Pen spot", "prompt": "Look at the pen spot"},
     {"id": "pen-firpasture", "sprite": "map-pen", "x": 122, "y": 10, "w": 2, "h": 1, "door": [123, 9], "action": "pen", "show": "pen", "grove": "firpasture", "label": "Pig pen", "prompt": "Go to the pig pen"},

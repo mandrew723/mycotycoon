@@ -12,6 +12,7 @@ import { checkOpenings } from './roads';
 import { LEVELS, type TownId } from './townLevels';
 import { AUDITS, RIDGE } from './towns';
 import { stats } from './stats';
+import { seedYard } from './yard';
 import { arrive, skipAhead } from './island';
 import { updateForecast } from './weather';
 import type { GameState, Grade, Stage } from './types';
@@ -60,6 +61,7 @@ export interface TestStart {
   cave: { clued?: string[]; solved?: string[]; harvested?: string[]; growing?: { id: string; age: number; knock?: string }[] };
   staff: { id: string; place: string }[];
   pantry: { recipeId: string; grade: Grade; count: number }[];
+  yard?: GameState['yard']; // where your buildings stand and which land you own (left out: as an older save would have it)
   land?: Partial<NonNullable<GameState['land']>>; // growers' standing orders, the driver, and the manager (game/land.ts)
 }
 
@@ -162,6 +164,8 @@ export function buildStart(id: string): GameState {
   s.visited.push(...t.visited);
   s.towns = structuredClone(t.towns);
   s.truffles = t.truffles ? structuredClone(t.truffles) : undefined;
+  s.yard = t.yard ? structuredClone(t.yard) : undefined;
+  seedYard(s);
   for (const p of s.truffles?.pigs ?? []) Object.assign(p, { arrivesDay: s.day - 10, fedDay: s.day });
   if (s.truffles?.seen) { const seen = s.truffles.seen; s.truffles.seen = false; visitGroves(s); s.truffles.seen = seen; }
   if (t.licenceIn !== undefined) {

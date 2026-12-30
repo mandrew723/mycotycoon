@@ -80,7 +80,7 @@
       "id": "finale",
       "name": "The basics",
       "tip": true,
-      "cabin": "That's the basics! The Mycopedia keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}",
+      "cabin": "That's the basics! The Mycopedia (the open book) keeps your news and orders and tracks every mushroom you find, and Activities has chores for spare hours, like making your own grow bags. {next_goal}",
       "map": "That's the basics! Go to the cabin each morning to tend your kits, sell at the market, and explore when you have time. {next_goal}",
       "gotIt": true
     }
@@ -164,7 +164,7 @@
     {
       "id": "goals",
       "name": "First goal",
-      "text": "You reached your first goal! Open the Mycopedia, tap the Goals tab, then Collect for the reward.",
+      "text": "You reached your first goal! Open the Mycopedia (the open book), tap the Goals tab, then Collect for the reward.",
       "point": "mycopedia",
       "gotIt": true
     },
@@ -213,7 +213,7 @@
     {
       "id": "tent",
       "name": "A grow tent",
-      "text": "Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: fix up the old shed beside the cabin.",
+      "text": "Your tent is up! Harvests are smaller than on the shelf, but there's room for 8 more bags. They share air, so mold can jump to a neighbour. Next big step: the old shed. Tap its door to rebuild it on any spot you like.",
       "point": "shed",
       "gotIt": true
     },
@@ -227,7 +227,7 @@
     {
       "id": "shed_sealed",
       "name": "Shed walls sealed",
-      "text": "Sealed walls! The old cannery on the Port Bellows dock is for sale. It turns mushrooms into teas and dried packs.",
+      "text": "Sealed walls, and a bigger shed! Every rack needs clear ground beside it: the land board by your cabin moves buildings and sells more woods. Next, the old cannery on the Port Bellows dock is for sale. It turns mushrooms into teas and dried packs.",
       "point": "cannery",
       "gotIt": true
     },
@@ -400,8 +400,8 @@
     {
       "id": "raked_first",
       "name": "Your first truffle",
-      "text": "A truffle! Show a new kind to Wren first. Raked ones are never better than grade B, and Bea wants grade A. That takes a pig: there's a flat spot for a barn by your cabin.",
-      "point": "barn-plot",
+      "text": "A truffle! Show a new kind to Wren first. Raked ones are never better than grade B, and Bea wants grade A. That takes a pig, and a pig needs a barn. Build one at the land board by your cabin.",
+      "point": "land-board",
       "gotIt": true
     },
     {
