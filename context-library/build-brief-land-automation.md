@@ -10,6 +10,8 @@
 - The player keeps: what to grow, the fantastical mushrooms and their puzzles, foraging, pig hunts, special orders, Gus's contracts, the cannery, and Bea's menu.
 
 ## Trigger
+✅ **Changed by Andrew, 26 Dec (Q-86):** growers come earlier, in steps: one after the first delivered Gus contract, one for every place once Bea takes you on. The rest of this section still holds for the driver, the manager, and the boat.
+
 The first fantastical mushroom harvested in the deep chamber (the mine's third part, opened by Bea's signature menu, Q-80). `build-brief-cinder-ridge-3-mine.md` section C sets a flag on that harvest, which growers unlock on, and makes the island appear once all five are harvested. The boat and sailing belong to this brief. Staffable mine rooms are `mine`, `mine2`, and `mine3`; `deepchamber` is not staffable and doesn't count.
 
 ## Step 1 · Growers
