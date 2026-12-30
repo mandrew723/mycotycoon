@@ -33,15 +33,6 @@ export function openHomeBarn(h: MapScene, message = '') {
   const s = h.s;
   const w = Tr.TRUFFLES.words;
   const b = Tr.TRUFFLES.barn;
-  if (!Tr.barnLevel(s)) {
-    const { c, close, top } = h.modal(w.plotTitle, money(h), 340);
-    h.text(c, 190, top + 96, `${w.plotNote} A pig barn holds ${b.stalls} stalls and a feed bin.`, 17, C.tan, 580);
-    h.text(c, 190, top + 190, message, 15, C.amber, 580);
-    h.button(c, 200, top + 264, 300, 56, `${w.buildBarn} ($${b.price})`, after(h, close, (m) => openHomeBarn(h, m), () => Tr.buildBarn(s)), C.button, C.buttonEdge)
-      .setEnabled(s.money >= b.price);
-    h.button(c, 560, top + 264, 200, 56, 'Leave', close);
-    return;
-  }
   const pigs = Tr.pigs(s);
   const { c, close, top } = h.modal(w.barnTitle, `Feed bin: ${Tr.feedBin(s)} scoop${Tr.feedBin(s) === 1 ? '' : 's'}  ·  ${pigs.length} of ${Tr.stalls(s)} stalls  ·  ${money(h)}`, 520);
   const reopen = (m: string) => openHomeBarn(h, m);

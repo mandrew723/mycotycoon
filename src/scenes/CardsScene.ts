@@ -76,7 +76,7 @@ export class CardsScene extends Phaser.Scene {
     this.tabScroll = 0;
     this.tabDrag = undefined;
     this.kitsTab = 'kits'; // the menu always opens on the Kits tab
-    this.building = this.s.inside ?? 'cabin'; // opens on the building you're standing in
+    this.building = this.s.inside?.startsWith('shed') ? 'shed' : this.s.inside ?? 'cabin'; // opens on the building you're standing in
     this.message = '';
   }
 

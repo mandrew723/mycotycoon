@@ -7,6 +7,7 @@ import contaminationData from '../data/contamination.json';
 import economyData from '../data/economy.json';
 import roomData from '../data/rooms.json';
 import homemadeData from '../data/homemade.json';
+import yardData from '../data/yard.json';
 import * as Wx from './weather';
 import { meltCheck, stampPicked } from './melt';
 import { recordHarvest, stats } from './stats';
@@ -17,6 +18,42 @@ export const CONTAM = contaminationData as unknown as ContaminationConfig;
 const LOG_LIMIT = 40;
 export const ECON = economyData as unknown as EconomyConfig;
 export const ROOMS = (roomData as unknown as { rooms: Record<string, RoomConfig> }).rooms;
+
+/**
+ * The sheds you can add once the first is full (Andrew, 30 Dec; prices in src/data/yard.json). Each is a copy of the old
+ * shed with sealed walls: five racks, the same gear, and its own air filter.
+ */
+{
+  const later: [string, RoomConfig][] = [];
+  const gear = ECON.shop.filter((i) => i.room === 'shed' && i.perExtraRoom !== undefined);
+  const filter = ECON.shop.find((i) => i.id === 'shed_cleanroom')!;
+  const drafty = ECON.shop.find((i) => i.id === 'shed_walls')!.humidityDropFactor ?? 1;
+  let before = 'shed_rack5';
+  for (const k of yardData.moreSheds) {
+    const ids = [1, 2, 3, 4, 5].map((n) => (n === 1 ? k.id : `${k.id}${n}`));
+    ids.forEach((id, i) => {
+      later.push([id, { ...ROOMS.shed, name: `${k.name}, rack ${i + 1}`, short: i ? `${k.name} · ${i + 1}` : k.name, place: k.name, dryFactor: ROOMS.shed.dryFactor * drafty }]);
+      const itemId = i ? `${k.id}_rack${i + 1}` : k.id;
+      ECON.shop.push({
+        id: itemId, name: i ? `Rack ${i + 1}` : k.name, price: i ? k.rackPrices[i - 1] : k.price, kind: 'slot', soldAt: i ? k.id : 'yard', room: id, addsSpots: 8,
+        requires: before, buildDays: 1, grows: k.id, description: i ? `Another section on the side of ${k.name}, with a rack of 8 bags.` : 'One rack and sealed walls. Worth it when your markets want more than you can grow.',
+      });
+      before = itemId;
+    });
+    for (const g of gear) g.rooms!.push(...ids);
+    ECON.shop.push({ ...filter, id: `${k.id}_cleanroom`, name: `Air filter for ${k.name}`, room: k.id, rooms: ids, requires: k.id });
+  }
+  // Keep each building's racks together, in the order the place tabs show them
+  const rest = Object.entries(ROOMS);
+  const at = rest.findIndex(([id]) => id === 'shed5') + 1;
+  for (const id of Object.keys(ROOMS)) delete ROOMS[id];
+  Object.assign(ROOMS, Object.fromEntries([...rest.slice(0, at), ...later, ...rest.slice(at)]));
+}
+/** Every rack in the sheds you can add later (staff count them as part of your land). */
+export const LATER_SHED_ROOMS: string[] = Object.keys(ROOMS).filter((id) => yardData.moreSheds.some((k) => id.startsWith(k.id)));
+
+/** What the ground a building stands on does to its racks (set in yard.ts). 1 = no change. */
+export const placeFactor = { dry: (_s: GameState, _roomId: string): number => 1, mold: (_s: GameState, _roomId: string): number => 1 };
 
 /**
  * Automation follows you only where you pay for it (Andrew, 20 Dec): a humidifier, fan or climate system with
@@ -129,7 +166,7 @@ export function newGame(): GameState {
   const s: GameState = {
     version: 1, day: 1, minutes: DAY_START, grows: Array(spots).fill(null), spotRooms: Array(spots).fill('shelf'), room: 'shelf', selected: 0, kitStock: { pearl_oyster: ECON.startingKits },
     money: ECON.startingMoney, basket: [], owned: ['second_spot'], visited: ['cabin'], totalEarned: 0, forecast: [], harvests: [], journal: {}, log: [],
-    guide: { done: [], log: [], tour: 'waiting' }, homemadeStarted: 0, gearPerRoom: true,
+    guide: { done: [], log: [], tour: 'waiting' }, homemadeStarted: 0, gearPerRoom: true, yard: { plots: [], sheds: [], work: [] },
   };
   stats(s); // goals start counting from day 1
   Wx.updateForecast(s);
@@ -259,14 +296,14 @@ const inRoom = (roomId: string) => (i: { room?: string; rooms?: string[] }) => (
 
 /** Gear like the shed's air filter makes mold less likely in its spaces. */
 export function roomMoldFactor(s: GameState, roomId: string): number {
-  let f = 1;
+  let f = placeFactor.mold(s, roomId);
   for (const item of ECON.shop.filter(inRoom(roomId))) if (installed(s, item.id) && item.moldFactor) f *= item.moldFactor;
   return f;
 }
 
 /** The humidity tent (and the grow tent itself) slow how fast the air dries out in their space. */
 function humidityDropFactor(s: GameState, roomId: string): number {
-  let f = room(roomId).dryFactor;
+  let f = room(roomId).dryFactor * placeFactor.dry(s, roomId);
   for (const item of ECON.shop.filter(inRoom(roomId))) if (installed(s, item.id) && item.humidityDropFactor) f *= item.humidityDropFactor;
   return f;
 }
@@ -938,7 +975,7 @@ export function sleepUntilSomethingHappens(s: GameState): { nights: number; repo
   do {
     report = sleep(s);
     nights++;
-  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day && s.harbour?.book?.day !== s.day); // (an audit heads-up or result stops a long sleep so you see it, and so does Pink Night)
+  } while (skip && canSleepThrough(s) && stages() === start && nights < 30 && !inspectorDue(s) && s.auditNoteDay !== s.day && s.cave?.newsDay !== s.day && s.yard?.newsDay !== s.day && s.harbour?.book?.day !== s.day); // (an audit heads-up or result stops a long sleep so you see it, and so does Pink Night)
   return { nights, report };
 }
 

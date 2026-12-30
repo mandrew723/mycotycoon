@@ -1,12 +1,13 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
+import * as Yard from './yard';
 import { lampClose } from './lamps';
 import { noteSale } from './land';
 import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies, installPlace, needsInstall } from './growLogic';
 import { findConfig, speciesName } from './forage';
 import { fresh, hoursLeft, melts } from './melt';
 import { activeOrder, countsForOrder } from './orders';
-import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, onlyBeaBuys, priceAtMarket, weeklyOrder } from './towns';
+import { type MarketId, TOWNS, buyerBanText, contractOrder, gateOrders, hollisbend, hoursOf, isOpenAt, marketHours, onlyBeaBuys, payFactor, priceAtMarket, weeklyOrder } from './towns';
 import { LEVELS, type TownId, addTownXp, townLevel } from './townLevels';
 import { recordFresh, recordSale } from './stats';
 import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
@@ -177,7 +178,7 @@ export function shopItem(id: string): ShopItem | undefined {
 
 /** Gear, guides and shelf spots can only be bought once; kits and spawn as many times as you like. */
 export function alreadyOwned(s: GameState, item: ShopItem): boolean {
-  return item.kind !== 'kit' && item.kind !== 'spawn' && item.kind !== 'feed' && s.owned.includes(item.id);
+  return item.kind !== 'kit' && item.kind !== 'spawn' && item.kind !== 'feed' && (s.owned.includes(item.id) || Yard.itemUnderway(s, item.id));
 }
 
 /** The item you still need to own before you can buy this one (e.g. the second spot before the rack). */
@@ -187,7 +188,8 @@ export function missingRequirement(s: GameState, item: ShopItem): ShopItem | und
 }
 
 /** "First you need: grow tent ($150)", or (for store gear that needs a shed repair) "First fix up the old shed (roof $150)". */
-export function needText(need: ShopItem, item?: ShopItem): string {
+export function needText(need: ShopItem, item?: ShopItem, s?: GameState): string {
+  if (s && Yard.itemUnderway(s, need.id)) return `The crew is still working on this: ${need.name.toLowerCase()}`;
   return need.soldAt === 'shed' && item?.soldAt !== 'shed' ? `First fix up the old shed (roof $${need.price})` : `First you need: ${need.name.toLowerCase()} ($${need.price})`;
 }
 
@@ -216,19 +218,30 @@ export function needsCertificate(s: GameState, item: ShopItem): boolean {
 
 export const CERTIFICATE_LOCK = 'a food-safety certificate (book the inspection at the Hollis Bend county office)';
 
-export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store'): string {
+export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store', spot?: Yard.Spot): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
   if (!item.soldAt && where === 'store' && !isOpen('store', s)) return `The store is closed. It's open ${hoursText('store', s)}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
-  if (need) return `${needText(need, item)}.`;
+  if (need) return `${needText(need, item, s)}.`;
   const lock = townLevelLock(s, item);
   if (lock) return `Not yet: ${townLevelText(lock)} Selling there makes it grow.`;
   const kits = kitLock(s, item);
   if (kits) return `Not yet: ${kits} Straw comes from the farmer at the market, spawn from here, then Prep the next batch in Activities.`;
   if (needsCertificate(s, item)) return `Not yet: the ${item.name.toLowerCase()} is for certified growers. You need ${CERTIFICATE_LOCK}.`;
+  const space = Yard.growLock(s, item);
+  if (space) return space;
   if (s.money < item.price) return `You need $${item.price - s.money} more for the ${item.name.toLowerCase()}.`;
+  if (item.buildDays) {
+    // A crew builds it: you pay now, and it's yours on the morning they finish (Andrew, 30 Dec)
+    if (!Yard.startWork(s, item, spot)) return Yard.W('noSpot');
+    s.money -= item.price;
+    const work = Yard.yard(s).work.find((w) => w.item === item.id)!;
+    const said = `${item.name} ($${item.price}): the crew starts today. ${Yard.whenText(s, work)}`;
+    log(s, said);
+    return said;
+  }
   s.money -= item.price;
   let msg: string;
   if (item.kind === 'kit') {
@@ -401,6 +414,15 @@ function takeFrom(group: SellGroup, grams: number): BasketLot[] {
   }
   return out;
 }
+
+/** Today's price here for 100 g of a mushroom: at full price, and once this market has had plenty (the grocer never does). */
+export function priceTag(s: GameState, m: MarketId, lot: BasketLot): { full: number; plenty: number } {
+  const per100 = ECON.prices[lot.speciesId]?.perHundredGrams ?? findConfig(lot.speciesId)?.perHundredGrams ?? 0;
+  const full = per100 * ECON.gradeMultiplier[lot.grade] * (lot.priceFactor ?? 1) * payFactor(s, m, lot);
+  return { full, plenty: m === 'hollisbend' ? full : full * TOWNS.overflowFactor };
+}
+/** A price in dollars and cents, without the cents when there are none: "$11", "$9.90". */
+export const priceText = (n: number): string => { const r = Math.round(n * 100) / 100; return `$${Number.isInteger(r) ? r : r.toFixed(2)}`; };
 
 /** What a chosen amount of each group would fetch here today (after the market's demand). */
 export function priceChoice(s: GameState, m: MarketId, groups: SellGroup[], chosen: Record<string, number>) {

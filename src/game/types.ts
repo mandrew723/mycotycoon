@@ -137,6 +137,8 @@ export interface ShopItem {
   room?: string; // which grow space it belongs to (see src/data/rooms.json); shelf if not set
   rooms?: string[]; // every space its effect works in, when that's more than its own room
   soldAt?: string; // a building ('shed', 'loft', 'logyard', 'barn', 'cannery'): bought on the map. Items without it are sold at the store and the co-op
+  buildDays?: number; // a crew has to build it: how many nights until it's yours (30 Dec)
+  grows?: string; // the shed it puts up or makes bigger (its id in the yard, see game/yard.ts)
   townLevel?: number; // the town its building is in must have grown to at least this level before you can buy it (the town comes from its room)
   moldFactor?: number; // multiplies the chance of mold in its spaces
   requiresCertificate?: boolean; // only sold to growers with the Hollis Bend food-safety certificate
@@ -180,6 +182,11 @@ export interface DayWeather {
   wind: string; // calm, breezy, windy
 }
 
+/** Where a shed stands: the square of its left post, and how many racks were added on each side. */
+export interface ShedPlace { id: string; x: number; y: number; left: number; right: number }
+/** A job for the building crew: a new building, one more rack, or a move. 'done' is the morning it's ready. */
+export interface YardWork { what: 'shed' | 'rack' | 'move'; id: string; item?: string; side?: 'left' | 'right'; x?: number; y?: number; done: number }
+
 export interface GameState {
   version: 1;
   day: number;
@@ -188,7 +195,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
-  inside?: 'cabin' | 'shed' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
+  inside?: 'cabin' | 'shed' | 'shedb' | 'shedc' | 'shedd' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
   outside?: [number, number]; // the map square you're standing on while you're out; unset indoors
   selected: number; // which shelf spot the care buttons act on
   kitStock: Record<string, number>; // unopened grow kits waiting in the cupboard, per species
@@ -197,6 +204,7 @@ export interface GameState {
   owned: string[]; // shop upgrades bought (gear and shelf spots)
   visited: string[]; // places reached on foot at least once (unlocks fast travel)
   totalEarned: number;
+  yard?: { plots: string[]; sheds: ShedPlace[]; pigbarn?: { x: number; y: number }; work: YardWork[]; newsDay?: number }; // your land (game/yard.ts); unset in saves from before it
   lamps?: string[]; // Port Bellows street lamps you've paid to fix (game/lamps.ts)
   company?: string; // the name of your business, chosen in the ledger (30 Dec)
   /** Your uncle's ledger: pages found, pages waiting to be read, and whether the opening is still to come (game/ledger.ts). */

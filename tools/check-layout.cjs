@@ -22,6 +22,8 @@ const grow = (room, inside = 'cabin') => ({ scene: 'Grow', room, inside });
 const menu = (call, save = 'rich') => ({ scene: 'Map', call, save });
 const page = (mode) => ({ scene: 'Grow', room: 'shelf', inside: 'cabin', page: mode });
 const isle = (island, set = 'island') => ({ scene: 'Island', island, set });
+// Your land: 'yard' is run on the scene, then it's drawn again
+const land = (yard, set) => ({ scene: 'Yard', yard, set });
 const SCREENS = {
   title: { scene: 'Title' }, whatsNew: { scene: 'Title', call: 'showNews()' },
   activities: { ...grow('shelf'), call: 'showActivities()' }, morning: { ...grow('shelf'), call: 'showMorningNews(1, ["A bag is ready to harvest.", "It rained all night."])' },
@@ -54,7 +56,11 @@ const SCREENS = {
   countyOffice: { ...menu('openInspector()'), set: 'lodge1' }, mine: menu('openMine()'),
   mineLeaseShop: { ...menu('openMine()'), set: 'lodge3' }, mineOpenShop: { ...menu('openMine()'), set: 'mineOpen' }, mineTunnel: { ...grow('mine', 'mine'), set: 'mineOpen' },
   mineJobs: { ...menu('openJobs()'), set: 'mineOpen' }, mineKits: { ...page('kits'), set: 'mineOpen' }, mineStore: { ...menu('openStore(0)'), set: 'mineOpen' },
-  barnPlot: { ...menu(), ui: 'openHomeBarn(m)', set: 'seen' }, pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
+  // Your land from above: looking, a plot, a building, choosing a spot, no room left, and the later sheds
+  yard: land(''), yardOffers: land('', 'yardFull'), yardPlot: land("picked = { kind: 'plot', id: 'riverside' }"), yardShed: land("picked = { kind: 'building', id: 'shed' }", 'yardFull'),
+  yardPlace: land("begin('shed')"), yardPlaceB: land("begin('shedb')", 'yardFull'), yardPigBarn: land("begin('pigbarn')", 'yardFull'), yardBuilding: { ...land('', 'yardBusy') }, yardPoor: land("begin('shed')", 'yardPoor'),
+  shedFull: { ...menu('openShed()'), set: 'yardFull' }, shedB: { ...menu('openShed("shedb")'), set: 'yardB' }, shedBInside: { ...grow('shedb', 'shedb'), set: 'yardB' }, hollisBarn: { ...menu('openBarn()'), set: 'yardFull' },
+  pigBarn: { ...menu(), ui: 'openHomeBarn(m)', set: 'pigs' },
   penSpot: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'seen' }, pen: { ...menu(), ui: 'openPen(m, "firpasture")', set: 'pigs' },
   farm: { ...menu(), ui: 'openFarm(m)', set: 'seen' }, farmBuy: { ...menu(), ui: 'openFarm(m)', set: 'barn' },
   // Bea's signature menu: the desk before and after, the order card, the auction, the break-through, and the cannery bench
@@ -274,6 +280,17 @@ const ONLY = process.env.ONLY?.split(',');
           s.grows = ['pearl_oyster', 'cremini', 'lions_mane'].flatMap((id) => Array.from({ length: 6 }, () => ({ ...s.grows[0], speciesId: id })));
         }
         if (sc.set === 'islandNoFarm') s.grows = [];
+        // Your land: the shed isn't built yet on the plain screens, and five racks full (with a second shed) on the others
+        const Yd = await import('/src/game/yard.ts');
+        if (sc.scene === 'Yard' && (!sc.set || sc.set === 'yardPoor')) { s.owned = s.owned.filter((i) => !i.startsWith('shed_')); if (sc.set) s.money = 20; }
+        if (sc.set === 'yardFull' || sc.set === 'yardB' || sc.set === 'yardBusy') {
+          s.truffles = { seen: true };
+          for (const n of [2, 3, 4, 5]) { G.addSpots(s, `shed${n}`, 8); if (n > 2) s.owned.push(`shed_rack${n}`); }
+        }
+        s.yard = undefined;
+        Yd.seedYard(s);
+        if (sc.set === 'yardBusy') { s.owned.push('shed_rack5'); (await import('/src/game/economy.ts')).buy(s, 'shedb', 'store'); Yd.buildPigBarn(s, Yd.suggest(s, 'pigbarn')); }
+        if (sc.set === 'yardB') { s.yard.plots.push('hollow'); (await import('/src/game/economy.ts')).buy(s, 'shedb', 'store'); s.day++; Yd.finishWork(s); s.room = sc.room ?? 'shelf'; }
         const game = window.game;
         game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
         await new Promise((r) => setTimeout(r, 100));
@@ -288,6 +305,7 @@ const ONLY = process.env.ONLY?.split(',');
           await new Promise((r) => setTimeout(r, 400));
           if (at) { const book = game.scene.getScene('Ledger'); book.at = at; book.draw(); }
         }
+        if (sc.yard) { new Function('m', `m.${sc.yard}`)(scene); scene.draw(); }
         if (sc.sail) { await new Promise((r) => setTimeout(r, 500)); const cards = game.scene.getScene('Cards'); cards.sailing = true; cards.draw(); }
         if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
         if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, done: () => {}, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
