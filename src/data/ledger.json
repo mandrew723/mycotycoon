@@ -1,0 +1,68 @@
+{
+  "_readme": "YOUR UNCLE'S LEDGER (Andrew, 30 Dec: the money is the story, Q-88). Every word here is a first draft until Andrew has played it. 'opening' is what a new game starts with: two spreads, the second one names your business. 'pages' are your uncle's old entries. Each one turns up when you do the thing in 'when' (src/game/ledger.ts), waits for you in the cabin, and can be read again in the Mycopedia. 'earned' minus 'spent' is always 5: that is the joke, and the mystery. Don't say where the money went before Hush Island does. Keep an entry to about 60 words so it fits the page. Names with 'fi' or 'fl' are handled by the game.",
+  "nameMax": 22,
+  "nameIdeas": ["Cap & Stem", "The Damp Cabin Co.", "Port Bellows Mushrooms", "Good Rot Trading", "Moss & Money", "The Spore Merchant"],
+  "words": {
+    "title": "Your uncle's ledger",
+    "earned": "Earned",
+    "spent": "Spent",
+    "left": "Left over",
+    "next": "Next",
+    "skip": "Skip",
+    "back": "Back",
+    "close": "Close the book",
+    "idea": "Another idea",
+    "start": "Open for business",
+    "save": "Save the name",
+    "rename": "Change your business name",
+    "namePrompt": "The next page is blank. What will you call your business?",
+    "renamePrompt": "What will you call your business?",
+    "nameHint": "Type a name",
+    "newPage": "A new page in your uncle's ledger. It's back at your cabin.",
+    "newPageHere": "A new page in your uncle's ledger.",
+    "count": "Page {n} of {of}",
+    "yours": "{company} has earned {money} so far."
+  },
+  "opening": {
+    "intro": "For thirty years, your uncle sold mushrooms along this coast. He wrote down every dollar.\n\nThe book says he made a fortune. He left you his cabin, one grow kit, and all the money he had: $5.\n\nYou hand in your notice in the city and take the morning bus.",
+    "heading": "Thirty years, all told",
+    "earned": 214306,
+    "spent": 214301,
+    "note": "Spent on what? He never wrote it down.",
+    "last": "His last line reads:\n\n\"The rest is up to you. Start with oysters. They forgive almost anything.\""
+  },
+  "pages": [
+    {
+      "id": "first_find", "when": { "wildPicked": 1 }, "title": "A free basket", "date": "March 3, first year", "earned": 9, "spent": 4,
+      "text": "Found supper under a log. The woods don't send a bill.\n\nShowed it to Wren before I ate it. She said, \"Hm.\" From Wren, that's a speech.\n\nBought this book, so I'll know where the money goes."
+    },
+    {
+      "id": "first_bag", "when": { "homemade": 1 }, "title": "My own bag", "date": "April 11, first year", "earned": 38, "spent": 33,
+      "text": "Made a grow bag myself. Straw, spawn, hot water, and patience. It cost me less than the store wants for one.\n\nThat's the whole trade, as far as I can tell. Do the dull part yourself, and keep the difference."
+    },
+    {
+      "id": "threads", "when": { "threads": true }, "title": "Lights in the ground", "date": "June 2, first year", "earned": 160, "spent": 155,
+      "text": "Walked home after dark without a lamp, and didn't need one. Thin green lines in the ground, running from mushroom to mushroom.\n\nFollowed one until my boots were full of water. It was going somewhere.\n\nTold nobody."
+    },
+    {
+      "id": "first_sale", "when": { "soldGrown": true }, "title": "Market day", "date": "June 14, first year", "earned": 212, "spent": 207,
+      "text": "Sold my first grown batch, all of it, before noon. Marge from the next stall bought a bag and told me how to cook it. Twice.\n\nShe asked what I'd do with the money. I said rope.\n\nIt was rope."
+    },
+    {
+      "id": "first_order", "when": { "orders": 1 }, "title": "A promise kept", "date": "September 20, first year", "earned": 890, "spent": 885,
+      "text": "Marge's order, on time and top grade. People will pay extra for somebody who turns up.\n\nBought forty bags of spawn. The man at the store asked where I was going to put it all. I've got room for eight.\n\nI said I'd manage."
+    },
+    {
+      "id": "earned_500", "when": { "earned": 500 }, "title": "The bank", "date": "May 6, fourth year", "earned": 11420, "spent": 11415,
+      "text": "The bank wrote to say I should open a savings account. I wrote back to say I have one.\n\nThey wrote again to ask which bank.\n\nI said it's more of a place."
+    },
+    {
+      "id": "lamps", "when": { "lamps": true }, "title": "Lamp oil", "date": "November 2, sixth year", "earned": 24930, "spent": 24925,
+      "text": "Forty tins of lamp oil, and new glass for the one by the market.\n\nMarge asked if I knew who keeps lighting the lamps. I said it was probably the council.\n\nWe haven't got a council."
+    },
+    {
+      "id": "earned_1500", "when": { "earned": 1500 }, "title": "Torn out", "date": "October 9, eleventh year", "earned": 61775, "spent": 61770,
+      "text": "Best year yet. Paint for the boat again. Every spring she goes a little farther than she should.\n\nIf anybody reads this: the money was never lost. It was planted.\n\n(The next few pages have been torn out.)"
+    }
+  ]
+}

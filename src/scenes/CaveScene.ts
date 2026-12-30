@@ -1,3 +1,4 @@
+import { soundPlace } from '../ui/sound';
 import Phaser from 'phaser';
 import * as Fa from '../game/fantastic';
 import * as G from '../game/growLogic';
@@ -60,6 +61,7 @@ export class CaveScene extends Phaser.Scene {
   }
 
   create() {
+    soundPlace('quiet', this.s);
     const s = this.s;
     this.overlay = undefined;
     crisp(this, PUZZLE_SHEETS.map(([k]) => k));

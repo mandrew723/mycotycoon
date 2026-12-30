@@ -1,5 +1,6 @@
 // Coast towns beyond Port Bellows, and how much each market will buy (its demand).
 // All numbers live in src/data/towns.json.
+import { lampClose } from './lamps';
 import fantastic from '../data/fantastic.json';
 import stallData from '../data/stall.json';
 import townsData from '../data/towns.json';
@@ -85,7 +86,7 @@ export const AUDITS = TOWNS.audits;
 
 export function marketHours(m: MarketId, s: GameState): Hours & { name: string; vendorLines: string[] } {
   // Saltmere's market stays open into the evening once the harbour lights are on
-  return m === 'saltmere' ? { ...SALT.market, closeHour: marketClose(s, SALT.market.closeHour) } : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : ECON.market;
+  return m === 'saltmere' ? { ...SALT.market, closeHour: marketClose(s, SALT.market.closeHour) } : m === 'fernhollow' ? FERN.market : m === 'hollisbend' ? HOLLIS.grocer : m === 'cinderridge' ? RIDGE.lodge : { ...ECON.market, closeHour: lampClose(s, 'market', ECON.market.closeHour) };
 }
 
 export function isOpenAt(h: Hours, minutes: number) {

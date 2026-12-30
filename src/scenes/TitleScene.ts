@@ -6,6 +6,8 @@ import { TEST_MODE } from '../game/testMode';
 import { STARTS, TEST_TEXT, buildStart, type TestStart } from '../game/testStarts';
 import { Button } from '../ui/Button';
 import { newsButton, newsPanel } from '../ui/releaseNotes';
+import { companyLabel } from '../game/ledger';
+import { nextSound, soundLabel, soundPlace } from '../ui/sound';
 import { C, SANS, SERIF, hex } from '../ui/theme';
 import { ART_SCALE, crisp, loadSharedArt } from '../ui/pixel';
 
@@ -32,6 +34,7 @@ export class TitleScene extends Phaser.Scene {
     crisp(this, ['title-bg', 'title-logo', 'ui-kit', 'ui-icons']);
     const cx = width / 2;
     this.overlay = undefined;
+    soundPlace('title');
 
     // The cabin at dawn in the foggy woods, with the logo in the sky
     this.add.image(0, 0, 'title-bg').setOrigin(0).setScale(ART_SCALE);
@@ -52,7 +55,13 @@ export class TitleScene extends Phaser.Scene {
       newsButton(this, cx, 224, () => this.showNews());
     }
 
-    if (!TEST_MODE) this.fullScreenOption();
+    if (!TEST_MODE) {
+      this.fullScreenOption();
+      const sound = new Button(this, 752, 12, 150, 40, soundLabel(), () => {
+        nextSound();
+        sound.setText(soundLabel());
+      }, C.plain, C.plainEdge);
+    }
 
     this.add
       .text(width - 12, height - 10, `v${__APP_VERSION__}`, {
@@ -80,7 +89,8 @@ export class TitleScene extends Phaser.Scene {
       const x = left + i * (w + gap);
       const saved = loadSlot(slot);
       this.add.rectangle(x, y, w, h, 0x1f2a24, 0.85).setOrigin(0).setStrokeStyle(2, 0x0f1512, 0.9);
-      this.add.text(x + w / 2, y + 10, `Game ${slot}`, { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setOrigin(0.5, 0);
+      // Your business's name, once it has one
+      this.add.text(x + w / 2, y + 10, (saved && companyLabel(saved)) || `Game ${slot}`, { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream), wordWrap: { width: w - 16 } }).setOrigin(0.5, 0).fitLines(1, 15);
       this.add.text(x + w / 2, y + 46, saved ? this.slotSummary(saved) : 'Empty', {
         fontFamily: SANS, fontSize: '17px', color: hex(saved ? C.cream : C.dim), align: 'center', lineSpacing: 4,
       }).setOrigin(0.5, 0);
@@ -130,7 +140,8 @@ export class TitleScene extends Phaser.Scene {
     const s = buildStart(t.id);
     setActiveSlot(1);
     saveGame(s);
-    this.scene.start(s.island?.here ? 'Island' : 'Map', { state: s, at: t.at });
+    if (s.ledger?.opening) this.scene.start('Grow', { state: s });
+    else this.scene.start(s.island?.here ? 'Island' : 'Map', { state: s, at: t.at });
   }
 
   private slotSummary(s: GameState) {
@@ -162,6 +173,7 @@ export class TitleScene extends Phaser.Scene {
 
   private startFresh(slot: number) {
     const s = newGame();
+    s.ledger = { found: [], unread: [], opening: true }; // the story starts with your uncle's book
     setActiveSlot(slot);
     saveGame(s);
     this.scene.start('Grow', { state: s });

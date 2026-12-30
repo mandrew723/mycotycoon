@@ -6,6 +6,7 @@ import type { GameState, Grow } from './types';
 import { updateForecast } from './weather';
 import { quietStart } from './goals';
 import { seed as seedGuide } from './guide';
+import { seedLedger } from './ledger';
 import { TEST_MODE } from './testMode';
 
 export const SLOT_COUNT = 4;
@@ -114,6 +115,7 @@ function upgrade(raw: string | null): GameState | null {
       s.gearPerRoom = true;
     }
     if (!s.guide) seedGuide(s); // saves from before the guide: mark what they've passed done, so no flood of cards
+    seedLedger(s); // saves from before the ledger: it's waiting in the cabin
     quietStart(s); // saves from before goals: count what they already did, without a pile of banners
     return s;
   } catch {

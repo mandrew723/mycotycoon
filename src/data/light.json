@@ -1,0 +1,37 @@
+{
+  "_readme": "How the light changes through the day on the walking map (Andrew, 30 Dec: foggy by day, lanterns by night). 'day' lists times (in hours, 24-hour clock) and the colour laid over everything: white changes nothing, darker colours darken. It blends smoothly from one to the next. 'weather' tints the whole day. 'windows' says where the lit windows are in each building's picture, in picture dots from the top left, and 'windowsOn'/'windowsOff' when they glow. 'fog' is how thick the mist is. 'threads' are the glowing lines in the ground after dark: 'start' of them on day one, one more for every 'perEarned' dollars earned. All numbers are guesses until Andrew has played it.",
+  "day": [
+    [0, "#5a6496"], [5, "#66709e"], [6, "#d8b8b4"], [7.5, "#fbeee0"], [10, "#ffffff"], [15, "#ffffff"], [17, "#ffe6c4"],
+    [18.5, "#e0a69a"], [20, "#8c82b0"], [21.5, "#646e9e"], [24, "#5a6496"]
+  ],
+  "weather": { "sunny": "#ffffff", "cloudy": "#eceef0", "foggy": "#e6ecec", "rainy": "#d2dae2", "windy": "#f2f4f4" },
+  "fog": { "sunny": 0.16, "cloudy": 0.28, "foggy": 0.5, "rainy": 0.26, "windy": 0.14, "dawnExtra": 0.22, "banks": 7 },
+  "windowsOn": 17.5, "windowsFull": 19, "windowsOff": 23.5,
+  "playerLantern": 150, "windowGlow": 78,
+  "threads": { "from": 19.5, "full": 21, "start": 2, "perEarned": 250, "color": "#8df0c8" },
+  "windows": {
+    "map-apothecary": [[22,14],[22,36],[31,33]],
+    "map-barn": [[17,65],[22,19],[22,55],[29,34],[47,41],[66,34],[73,55],[73,65]],
+    "map-cabin": [[6,52],[21,52],[38,66],[39,27],[39,50],[63,62]],
+    "map-cannery": [[48,38]],
+    "map-cannery-fixed": [[14,28],[14,49],[32,28],[47,38],[61,47],[71,55],[84,54]],
+    "map-elevator": [[7,50],[16,37],[41,63]],
+    "map-farmhouse": [[12,20],[14,31],[36,56],[37,25],[53,27]],
+    "map-feedstore": [[35,27]],
+    "map-grocer": [[13,18],[14,45],[47,61],[48,41],[73,53],[82,44]],
+    "map-homebarn": [[15,47],[23,53],[46,54],[56,46]],
+    "map-house": [[12,32],[24,32],[25,16],[37,32]],
+    "map-house-blue": [[11,33],[24,16],[24,33],[37,33]],
+    "map-lab": [[12,26],[15,12],[25,28],[36,26]],
+    "map-lodge": [[37,55],[38,32],[64,54],[65,32]],
+    "map-logyard-fixed": [[22,38]],
+    "map-market": [[19,40],[54,31]],
+    "map-mill": [[23,23],[41,48],[57,21],[57,49],[75,48]],
+    "map-mine": [[35,29]],
+    "map-office": [[22,32]],
+    "map-shed-fixed": [[24,17]],
+    "map-store": [[22,20],[24,50],[47,20],[49,49],[72,20],[73,50]],
+    "map-terrace": [[19,22],[36,23],[57,21]],
+    "map-tradingpost": [[24,35],[47,28],[58,30]]
+  }
+}

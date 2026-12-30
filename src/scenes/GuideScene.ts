@@ -321,7 +321,7 @@ export class GuideScene extends Phaser.Scene {
     const pad = 14;
     const w = inMenu ? 620 : CARD[this.place].w;
     const title = this.add.text(pad, 10, Tour.tourTitle(step), { fontFamily: SERIF, fontSize: '19px', color: hex(C.amber) }).fitLines(1, 15);
-    const body = this.add.text(pad, 38, Tour.tourWords(step, moment), {
+    const body = this.add.text(pad, 38, Tour.tourWords(this.s!, step, moment), {
       fontFamily: SANS, fontSize: '17px', color: hex(C.cream), wordWrap: { width: w - pad * 2 }, lineSpacing: 3,
     });
     const next = step === 'intro' ? T.goLabel : step === 'done' ? T.doneLabel : '';

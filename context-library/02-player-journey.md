@@ -96,10 +96,13 @@ Build order: (1) road, town, permit, market demand: built 16 Dec, game v0.16.0; 
 ## Story and characters ✅
 ✅ There is a storyline. It sets the tone but isn't critical to gameplay: players who skip dialogue can still play fine.
 
-### Premise ✅ (Andrew, 1 Dec)
-The player is **burnt out from working for "the man."** Out of the blue comes a unique opportunity: an **inherited cabin on some land** near the quaint town of **Port Bellows**. They move there to start over, and mushrooms become the new life. (A mix of the earlier "inheritance" and "fresh start" ideas.)
+### Premise ✅ (Andrew, 30 Dec: "Yes, lead with the ledger"; replaces 1 Dec)
+The story is told through **money**. Your uncle sold mushrooms along this coast for thirty years and wrote every dollar in a ledger. It says he earned $214,306 and spent $214,301. He left you the cabin, one grow kit, and the $5. Where did it go? You hand in your notice in the city (one line; the burnt-out job is no longer the story) and take over.
 
-🟡 Open to develop: who left the cabin and why, what's on the land (woods, a creek, an old shed?), and whether a long-term goal like the legendary mushroom hint gets folded in.
+- ✅ A new game opens on the ledger. 🟡 Two pages, under a minute, and skippable. On the second page you **name your business**.
+- 🟡 His old pages turn up as you do what he once did: a first find, a first bag, a first sale, the glowing threads, an order, the street lamps, and money earned ($500, $1,500). Each has a dry joke, a true lesson, and $5 left over. They open by themselves in the cabin, one per visit, and stay in the Mycopedia's Ledger tab.
+- 🟡 **Never say where the money went before Hush Island.** Early pages only hint: rope, spawn for more bags than he could hold, lamp oil. The $1,500 page says "the money was never lost. It was planted."
+- 🔒 Pages for later towns, trade journeys, and monthly challenges come in later builds.
 
 ### Port Bellows 🟡
 A small, quaint town: the hub for shops, the market, suppliers, and recurring characters. Details (coastal? a harbor, given "Port"?) to workshop.

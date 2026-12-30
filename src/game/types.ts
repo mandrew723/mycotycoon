@@ -197,6 +197,10 @@ export interface GameState {
   owned: string[]; // shop upgrades bought (gear and shelf spots)
   visited: string[]; // places reached on foot at least once (unlocks fast travel)
   totalEarned: number;
+  lamps?: string[]; // Port Bellows street lamps you've paid to fix (game/lamps.ts)
+  company?: string; // the name of your business, chosen in the ledger (30 Dec)
+  /** Your uncle's ledger: pages found, pages waiting to be read, and whether the opening is still to come (game/ledger.ts). */
+  ledger?: { found: string[]; unread: string[]; opening?: boolean; readAt?: number; threads?: boolean };
   oddJobDay?: number; // the day of the last odd job
   oddJobsToday?: number;
   forecast: DayWeather[]; // today first, then the next 6 days
