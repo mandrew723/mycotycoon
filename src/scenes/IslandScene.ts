@@ -1,3 +1,4 @@
+import { soundPlace } from '../ui/sound';
 import Phaser from 'phaser';
 import * as I from '../game/island';
 import { artFor } from '../game/catalog';
@@ -104,6 +105,7 @@ export class IslandScene extends Phaser.Scene {
   }
 
   create() {
+    soundPlace('island', this.s);
     crisp(this, ['island-tiles', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'island-sprouts', 'map-player', 'ui-kit', 'ui-icons', 'ui-pointer', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
     this.isle = I.arrive(this.s);
     this.live = new Set(this.isle.live);

@@ -1,0 +1,18 @@
+{
+  "_readme": "PORT BELLOWS STREET LAMPS (Andrew, 30 Dec: fix the street lights so business can stay open longer). The six lamps ('ids' match src/data/map.json) start out dark. Each costs 'price' dollars to fix, and lights up for good. Once all are lit, the farmers' market and the general store close at 'closeHour' (24-hour clock) if that is later than their usual time (economy.json). The price, the hours, and the words are guesses until Andrew has played it. Saltmere's harbour lights are the bigger version of this, late in the game.",
+  "ids": ["pb-lamp1", "pb-lamp2", "pb-lamp3", "pb-lamp4", "pb-lamp5", "pb-lamp6"],
+  "price": 15,
+  "closeHour": { "market": 19, "store": 20 },
+  "words": {
+    "title": "A dark street lamp",
+    "status": "{lit} of {of} lamps lit",
+    "about": "The glass is cracked and the wick is gone. Fixing it costs {price}, and it stays lit for good.",
+    "why": "With every lamp lit, people would stay out later: the farmers' market would close at {market} and the general store at {store}.",
+    "pay": "Fix it ({price})",
+    "short": "You have {money}, so not yet.",
+    "leave": "Not now",
+    "one": "The lamp is lit. {left} still dark.",
+    "doneTitle": "Port Bellows is lit",
+    "done": "Marge puts her crates back down. \"Well, now I'm staying.\"\n\nThe farmers' market now closes at {market}, and the general store at {store}.\n\n\"Your uncle used to keep these going,\" she says. \"Never told anyone it was him. We all knew.\""
+  }
+}

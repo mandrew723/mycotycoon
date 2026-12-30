@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { openWaiting } from './LedgerScene';
+import { checkPages, companyLabel } from '../game/ledger';
+import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
 import { ClockTicker, clockLabel } from '../game/clockTicker';
@@ -121,6 +124,7 @@ export class GrowScene extends Phaser.Scene {
   private overlay?: Phaser.GameObjects.Container;
   private clock = new ClockTicker();
   private lastShownClock = '';
+  private settled = 0; // how long the cabin has been calm, so a ledger page never cuts in
 
   constructor() {
     super('Grow');
@@ -186,10 +190,10 @@ export class GrowScene extends Phaser.Scene {
     this.art = this.add.graphics().setDepth(1);
     // Each bag's own buttons sit on top of everything
     this.slots.forEach((slot, i) => {
-      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.mist);
+      slot.mist = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (playSound('mist'), Guide.mark(this.s, 'mist'), G.mist(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.mist);
       slot.mist.repeatGapMs = 60;
       slot.mist.padTap(CARE_PAD);
-      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.fan);
+      slot.fan = new Button(this, 0, 0, CARE_SIZE, CARE_SIZE, '', () => this.onBag(i, () => (playSound('fan'), Guide.mark(this.s, 'fan'), G.fan(this.s))), C.care, C.careEdge).setDepth(4).setIconArt('ui-care', CARE_ICON.fan);
       slot.fan.repeatGapMs = 60;
       slot.fan.padTap(CARE_PAD);
       slot.action = new Button(this, 0, 0, 100, 44, '', () => this.bagAction(i)).setDepth(4);
@@ -271,6 +275,9 @@ export class GrowScene extends Phaser.Scene {
     if (this.startData.message) this.setFeedback(this.startData.message);
     if (this.startData.sleepReason) this.doSleep(this.startData.sleepReason);
     this.offerInstall();
+    soundPlace(this.s.inside === 'cabin' ? 'cabin' : 'quiet', this.s);
+    if (this.s.ledger?.opening && this.s.inside === 'cabin' && !this.overlay) openWaiting(this, this.s);
+    this.settled = 0;
     showGuide(this, this.s, 'cabin');
     // Showing a new manager round: walking into a building counts it
     const seen = Land.visit(this.s, G.townOfRoom(G.currentRoom(this.s)));
@@ -445,7 +452,7 @@ export class GrowScene extends Phaser.Scene {
       if (!cards.length) this.act(G.startKit(this.s, all[0]));
       else this.chooseKit(cards);
     } else if (g.stage === 'spent' || g.stage === 'lost') this.act(G.compost(this.s));
-    else if (G.canHarvest(g)) this.act(G.harvest(this.s));
+    else if (G.canHarvest(g)) { playSound('pick'); this.act(G.harvest(this.s)); }
   }
 
   /** Shows a message in the info panel, trimmed to two lines; the full text is in the notebook. */
@@ -499,6 +506,8 @@ export class GrowScene extends Phaser.Scene {
     this.activitiesBtn.setText(this.cleanState().spot ? 'Activities •' : 'Activities');
     this.sleepBtn.setText(G.sleepLabel(s)).setEnabled(G.canSleepNow(s));
     this.goalsBtn.setText(Goals.rewardsWaiting(s) || O.activeOrder(s) ? 'Mycopedia •' : 'Mycopedia');
+    listenForSales(s);
+    checkPages(s);
     showGoalNews(this, s);
   }
 
@@ -513,7 +522,7 @@ export class GrowScene extends Phaser.Scene {
     if (!spots.includes(s.selected)) s.selected = spots[0] ?? 0;
     const inRack = isRack(roomId);
     const twoRows = roomId.startsWith('tent') || inRack;
-    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : 'Your cabin');
+    this.placeText.setText(roomId.startsWith('mine') ? 'The old mine' : roomId.startsWith('barn') ? 'The big red barn' : roomId.startsWith('logyard') ? 'The log yard' : roomId.startsWith('loft') ? 'The net loft' : inRack ? 'The old shed' : roomId === 'tent2' ? 'Second grow tent' : roomId === 'tent' ? 'Grow tent' : roomId === 'kitchen' ? 'The cabin kitchen' : companyLabel(s) || 'Your cabin');
     this.status.refresh();
     fitPlace(this.placeText, this.dayText, this.status, 360);
 
@@ -814,6 +823,12 @@ export class GrowScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     if (this.overlay || popupOpen(this)) return; // the clock stops while a report or panel is open
     if (tourOn(this.s)) return; // the first-bag tour stops the clock
+    // A page of your uncle's ledger waits for you here, and opens itself once things are calm
+    this.settled += delta;
+    if (this.settled > 1500 && this.s.inside === 'cabin' && openWaiting(this, this.s)) {
+      this.settled = 0;
+      return;
+    }
     const t = this.clock.tick(this.s, delta);
     if (!t.moved) return;
     if (t.bedtime) {

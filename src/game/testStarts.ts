@@ -1,6 +1,7 @@
 // Builds the ready-made games for test mode (?test). What each one contains is in src/data/testStarts.json.
 // Anything the game's own data decides (town level money, Bea's tasting, audit timing) is read from that data,
 // so the starting points stay right when it is tuned.
+import { LEDGER, quietPages } from './ledger';
 import data from '../data/testStarts.json';
 import { CAVE_IDS, cave, freeSpot, mushroom, type CaveId } from './fantastic';
 import { visitGroves } from './truffles';
@@ -40,6 +41,7 @@ export interface TestStart {
   kitStock: Record<string, number>;
   basket: Lot[];
   firstBag?: boolean; // day 1 again: the first kit is sealed, the other spot is empty, and no home-made bag yet (sets off the first-bag tour)
+  opening?: boolean; // a brand-new game: your uncle's ledger, then naming the business
   tasting?: boolean; // fill the basket with what Bea's delivery asks for
   truffles?: GameState['truffles']; // groves, barn, pigs and pens
   mold?: boolean; // a couple of bags have mold to clean
@@ -93,7 +95,7 @@ function resolve(id: string): TestStart {
     selfIds: [], grown: [], kitStock: {}, basket: [], staff: [], pantry: [], found: [], cave: {},
   };
   // 'tasting' and 'firstBag' belong to the one start that has them, not to the ones built on it
-  return layer({ ...base, tasting: false, firstBag: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
+  return layer({ ...base, tasting: false, firstBag: false, opening: false }, t as unknown as Record<string, unknown>) as unknown as TestStart;
 }
 
 export const STARTS: TestStart[] = FILE.starts.map((t) => resolve(t.id));
@@ -221,5 +223,9 @@ export function buildStart(id: string): GameState {
   if (t.islandWoken) skipAhead(s, t.islandWoken, t.islandHome ?? []);
   if (t.island) arrive(s);
   if (t.rained) s.yesterdayWeather = 'rainy';
+  // The ledger: pages you'd have read by now are read, and the business has a name
+  if (t.opening) return { ...newGame(), ledger: { found: [], unread: [], opening: true } };
+  s.company = LEDGER.nameIdeas[0];
+  quietPages(s);
   return s;
 }

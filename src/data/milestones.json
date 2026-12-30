@@ -195,6 +195,7 @@
       "point": "mycopedia",
       "gotIt": true
     },
+    {"id": "street_lamps", "name": "Dark street lamps", "text": "The street lamps are out, so Port Bellows shuts early. You can fix one for {lamp_price}. Light them all, and the market and general store stay open later.", "point": "pb-lamp2"},
     {
       "id": "two_kits",
       "name": "Two kits growing",

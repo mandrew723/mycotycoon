@@ -1,0 +1,21 @@
+{
+  "_readme": "The game's sounds (Andrew, 30 Dec). Everything is made by the browser, so there are no sound files. 'volume' is how loud each part is, from 0 to 1 (steady sounds like the sea need tiny numbers). 'music' has a day tune and a night tune: 'tempo' is beats a minute, each chord is a list of note pitches with the lowest first, the tune goes round 'repeats' times and then rests for 'restSeconds'. All guesses until Andrew has heard them.",
+  "labels": { "all": "Sound: on", "nomusic": "Sound: no music", "off": "Sound: off" },
+  "volume": {
+    "sea": 0.16, "wind": 0.18, "rain": 0.03, "stove": 0.2, "crackle": 0.08, "bird": 0.03, "cricket": 0.014,
+    "bass": 0.07, "chord": 0.028, "melody": 0.035,
+    "page": 0.12, "mist": 0.05, "fan": 0.12, "tap": 0.04, "pick": 0.09, "till": 0.08
+  },
+  "music": {
+    "day": {
+      "tempo": 66, "beatsPerChord": 4, "repeats": 3, "restSeconds": 35, "melodyChance": 0.6,
+      "scale": [196.0, 220.0, 246.9, 293.7, 329.6],
+      "chords": [[196.0, 246.9, 293.7, 392.0], [164.8, 196.0, 246.9, 329.6], [130.8, 196.0, 261.6, 329.6], [146.8, 220.0, 293.7, 370.0]]
+    },
+    "night": {
+      "tempo": 50, "beatsPerChord": 4, "repeats": 3, "restSeconds": 45, "melodyChance": 0.45,
+      "scale": [164.8, 196.0, 220.0, 246.9, 293.7],
+      "chords": [[164.8, 196.0, 246.9, 293.7], [130.8, 164.8, 196.0, 246.9], [110.0, 164.8, 196.0, 261.6], [123.5, 146.8, 185.0, 220.0]]
+    }
+  }
+}

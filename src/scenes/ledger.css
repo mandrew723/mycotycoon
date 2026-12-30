@@ -1,0 +1,9 @@
+/* The box for typing your business name, laid over the ledger's page */
+.ledger-name {
+  position: fixed; z-index: 4; box-sizing: border-box; margin: 0; padding: 0 12px; border: 2px solid #7a5a40; border-radius: 4px;
+  background: #fff8e8; color: #4a2f1f; font-family: "Pixelify Sans", Georgia, serif; font-variant-ligatures: none;
+  user-select: text; -webkit-user-select: text;
+}
+.ledger-name::placeholder { color: #a08468; opacity: 1; }
+.ledger-name:focus { outline: 3px solid #eab24a; }
+@media (orientation: portrait) and (max-width: 900px) { .ledger-name { display: none; } } /* "turn your phone" is showing */

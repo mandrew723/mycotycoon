@@ -1,5 +1,6 @@
 // Money rules: selling at the market, buying at the store, odd jobs, opening hours.
 // All numbers live in src/data/economy.json.
+import { lampClose } from './lamps';
 import { noteSale } from './land';
 import { ECON, addSpots, advanceClock, clockText, log, room, roomsOwned, species, supplies, installPlace, needsInstall } from './growLogic';
 import { findConfig, speciesName } from './forage';
@@ -43,13 +44,19 @@ export function basketSummary(s: GameState): { name: string; grade: Grade; grams
 
 export type Place = 'market' | 'store';
 
-export function isOpen(place: Place, minutes: number): boolean {
+/** Opening hours in Port Bellows: later once the street lamps are lit. */
+export function placeHours(place: Place, s: GameState): { openHour: number; closeHour: number } {
   const h = place === 'market' ? ECON.market : ECON.store;
-  return minutes >= h.openHour * 60 && minutes < h.closeHour * 60;
+  return { openHour: h.openHour, closeHour: lampClose(s, place, h.closeHour) };
 }
 
-export function hoursText(place: Place): string {
-  const h = place === 'market' ? ECON.market : ECON.store;
+export function isOpen(place: Place, s: GameState): boolean {
+  const h = placeHours(place, s);
+  return s.minutes >= h.openHour * 60 && s.minutes < h.closeHour * 60;
+}
+
+export function hoursText(place: Place, s: GameState): string {
+  const h = placeHours(place, s);
   return `${clockText(h.openHour * 60)} to ${clockText(h.closeHour * 60)}`;
 }
 
@@ -212,7 +219,7 @@ export const CERTIFICATE_LOCK = 'a food-safety certificate (book the inspection 
 export function buy(s: GameState, id: string, where: 'store' | 'coop' = 'store'): string {
   const item = shopItem(id);
   if (!item) return 'Not for sale.';
-  if (!item.soldAt && where === 'store' && !isOpen('store', s.minutes)) return `The store is closed. It's open ${hoursText('store')}.`;
+  if (!item.soldAt && where === 'store' && !isOpen('store', s)) return `The store is closed. It's open ${hoursText('store', s)}.`;
   if (alreadyOwned(s, item)) return `You already have the ${item.name.toLowerCase()}.`;
   const need = missingRequirement(s, item);
   if (need) return `${needText(need, item)}.`;

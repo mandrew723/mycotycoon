@@ -66,4 +66,14 @@ Damp forest morning. Cozy cabin. Curious naturalist's notebook. Satisfying harve
 5. Zooming out on a big farm you built.
 
 ## Audio 🟡
-Soft acoustic or lo-fi music. Nature ambience (rain, birds, a humidifier hum). Satisfying sounds for misting, harvesting, cash register.
+Built in v0.75.0, all made by the browser, so there are no sound files or licences. Volumes and tunes are in `src/data/sound.json`; 🟡 all of it until Andrew has listened.
+- Sea, wind, rain, birds by day, crickets by night, and a crackling stove in the cabin.
+- A slow, sparse day tune and a night tune, with long rests between.
+- A till when money comes in, a page turning, misting, fanning, and picking.
+- Menu and title screen button: on, no music, off.
+
+## The world's look ✅ direction, 🟡 details (Andrew, 30 Dec; v0.75.0)
+✅ Not a Stardew look-alike. Day is foggy, night is lanterns. Port Bellows first, other towns later (they already get the light and fog).
+- Light changes through the day and with the weather (`src/data/light.json`). Windows glow in the evening and go dark near midnight. Signs and names always stay readable.
+- Trees no longer stand in rows, and grass creeps over path edges, in Port Bellows and the cabin woods.
+- **Glowing threads:** after dark, thin green lines run through the ground from the cabin to where mushrooms are up today. Two at first, and one more for every $250 earned.

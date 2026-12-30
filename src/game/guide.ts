@@ -3,7 +3,8 @@
 // the full list is context-library/milestones.md. No drawing here (that's src/scenes/GuideScene.ts).
 import MS from '../data/milestones.json';
 import MAPDATA from '../data/map.json';
-import { hoursText, oddJobHoursOk, oddJobsLeftToday } from './economy';
+import { LAMP_PRICE, lampsLit } from './lamps';
+import { hoursText, isOpen, oddJobHoursOk, oddJobsLeftToday } from './economy';
 import { TOUR_TEXT, bagCost, canFinish, tourOwed, tourRecap } from './bagTour';
 import { needsCare, ECON, species, spotsIn } from './growLogic';
 import { LEVELS, townLevel, townProgress, type TownId } from './townLevels';
@@ -194,6 +195,9 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   tent: (s) => own(s, 'grow_tent'),
   shed: (s) => own(s, 'shed_roof'),
   shed_sealed: (s) => own(s, 'shed_walls'),
+  // After the market shuts, once more shelf space is dealt with, so the lamps never compete with the first rack (30 Dec)
+  street_lamps: (s, place) => place === 'map' && here === 'town' && lampsLit(s) === 0 && s.money >= LAMP_PRICE && harvested(s)
+    && (own(s, 'shelf_rack') || has(s, 'two_kits')) && !tourOwed(s) && !isOpen('market', s) && s.minutes >= 12 * 60,
   town_level: (s) => !!grownTown(s),
   road_closed: () => false, // retired (Andrew, 20 Dec): the sign panel already says what opens the road, so the card only repeated it
   coast_open: (s) => !!s.roadsOpened?.includes('coast'),
@@ -284,6 +288,7 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   first_wild: (s) => Object.keys(s.found ?? {}).length > 0, // Wren has confirmed a find
   first_lost: (s) => growing(s) || harvested(s),
   two_kits: (s) => own(s, 'shelf_rack'),
+  street_lamps: (s) => lampsLit(s) > 0,
   rack: (s) => own(s, 'grow_tent'),
   tent: (s) => own(s, 'shed_roof'),
   shed: (s) => ['shed_humidifier', 'shed_fan', 'shed_climate'].some((id) => own(s, id) && !s.boxed?.includes(id)),
@@ -368,10 +373,11 @@ export function nextGoal(s: GameState): string | undefined {
 function fill(text: string, s: GameState, id: string): string | null {
   const vars: Record<string, () => string | undefined> = {
     next_goal: () => nextGoal(s) ?? 'Happy growing!',
-    market: () => hoursText('market'),
-    store: () => hoursText('store'),
+    market: () => hoursText('market', s),
+    store: () => hoursText('store', s),
     bag_cost: () => `$${bagCost(s)}`,
     money: () => `$${s.money}`,
+    lamp_price: () => `$${LAMP_PRICE}`,
     own_bags: () => String(ECON.storeKitsAfterHomemade ?? 0),
     saltmere_market: () => hoursOf(T.marketHours('saltmere', s)),
     cafe: () => hoursOf(T.SALT.cafe),
@@ -577,7 +583,7 @@ export interface JourneyRow { id: string; day: number; name: string; text: strin
 export function journey(s: GameState): { next: string | null; rows: JourneyRow[] } {
   const next = pick(s, 'cabin', true) ?? pick(s, 'map', true) ?? pick(s, 'any', true);
   const rows = [...(s.guide?.log ?? [])].reverse().map((l): JourneyRow => {
-    if (l.id === 'bag_tour') return { id: l.id, day: l.day, name: TOUR_TEXT.name, text: tourRecap(), welcome: false };
+    if (l.id === 'bag_tour') return { id: l.id, day: l.day, name: TOUR_TEXT.name, text: tourRecap(s), welcome: false };
     const w = GUIDE_TEXT.welcomes.find((x) => x.id === l.id);
     if (w) return { id: l.id, day: l.day, name: `Welcome to ${w.name}`, text: null, welcome: true };
     const e = [...GUIDE_TEXT.extras, ...GUIDE_TEXT.steps].find((x) => x.id === l.id);
