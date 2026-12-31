@@ -277,7 +277,7 @@ export class YardScene extends Phaser.Scene {
     }
     const roof = E.shopItem('shed_roof')!, lock = E.missingRequirement(s, roof);
     if (!Yard.shedOf(s, 'shed')) {
-      this.text(TX, y + 4, `Your uncle's old shed can be rebuilt on any spot you like.${lock ? ` First you need: ${E.needText(lock, roof, s)}.` : ''}`, 16, C.cream, TW, 3);
+      this.text(TX, y + 4, `Your uncle's old shed can be rebuilt on any spot you like.${lock ? ` ${E.needText(lock, roof, s)}.` : ''}`, 16, C.cream, TW, 3);
       if (!lock) this.button(TX, y + 54, TW, `Choose a spot · $${roof.price}`, () => this.begin('shed'), s.money >= roof.price);
     }
     else if (!shed && y < 300) this.text(TX, y + 4, this.nextShedNote(), 16, C.dim, TW, 2);
