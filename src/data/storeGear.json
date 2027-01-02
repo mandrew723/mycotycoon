@@ -1,0 +1,37 @@
+{
+  "_readme": "HOW THE STORE'S GEAR TAB IS SORTED (Andrew, 2 Jan): a button for each building, in the order the player gets them, shown only for buildings with gear on the shelf. 'rooms' lists grow spaces (rooms.json); 'racks' matches a building and all its racks (e.g. 'shed' = shed, shed2...). The last building (no 'rooms' or 'racks') takes whatever is left. 'names' are the short names used under a building button, by item id (economy.json); an add-on uses its main item's name, and a later shed's air filter uses shed_cleanroom's. Gear with add-ons gets where it goes added on: a name from 'spots', or else 'rack N'. Gear not listed keeps its full name.",
+  "buildings": [
+    { "id": "cabin", "label": "Cabin", "rooms": ["shelf", "kitchen", "tent", "tent2"] },
+    { "id": "shed", "label": "Shed", "racks": "shed" },
+    { "id": "shedb", "label": "Shed B", "racks": "shedb" },
+    { "id": "shedc", "label": "Shed C", "racks": "shedc" },
+    { "id": "shedd", "label": "Shed D", "racks": "shedd" },
+    { "id": "loft", "label": "Net loft", "racks": "loft" },
+    { "id": "logyard", "label": "Log yard", "racks": "logyard" },
+    { "id": "barn", "label": "Barn", "racks": "barn" },
+    { "id": "mine", "label": "Mine", "racks": "mine" },
+    { "id": "other", "label": "Other" }
+  ],
+  "names": {
+    "humidity_tent": "Humidity tent",
+    "humidifier": "Humidifier",
+    "timer_fan": "Clip fan",
+    "climate_controller": "Climate controller",
+    "shed_humidifier": "Humidifier",
+    "shed_fan": "Timer fan",
+    "shed_climate": "Climate system",
+    "shed_cleanroom": "Air filter (whole shed)",
+    "loft_fan": "Timer fan",
+    "loft_climate": "Climate system",
+    "yard_sprinkler": "Sprinkler",
+    "yard_fan": "Breeze fan",
+    "yard_climate": "Climate system",
+    "barn_mister": "Misting line",
+    "barn_fans": "Big fans",
+    "barn_climate": "Climate system",
+    "barn_scrubber": "Air scrubber (whole barn)",
+    "mine_fan": "Cold-room fan"
+  },
+  "spots": { "shelf": "shelf", "kitchen": "kitchen shelf", "tent": "tent", "tent2": "second tent", "mine": "tunnel", "mine2": "gallery 1", "mine3": "gallery 2" },
+  "rack": "rack {n}"
+}

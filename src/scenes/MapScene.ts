@@ -55,6 +55,7 @@ import { Atmosphere, inWildArea, roughEdges, scatterTrees, threadLight } from '.
 import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { showGoalNews } from '../ui/goalArt';
 import * as Yard from '../game/yard';
+import * as SG from '../game/storeGear';
 import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
 
@@ -2000,7 +2001,7 @@ export class MapScene extends Phaser.Scene {
   // ---------- Menus ----------
 
   /** A centred panel that pauses the clock. Returns the container and a close function. */
-  modal(title: string, subtitle: string, h = 420) {
+  modal(title: string, subtitle: string, h = 420, w = 660) {
     // The menu is placed where the camera is looking, and the camera holds still while it's open.
     // (Tap areas inside a fixed-to-screen container don't line up once the camera has scrolled.)
     const cam = this.cameras.main;
@@ -2008,7 +2009,7 @@ export class MapScene extends Phaser.Scene {
     const c = this.add.container(Math.round(cam.scrollX), Math.round(cam.scrollY)).setDepth(20);
     const top = (540 - h) / 2;
     const dim = this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
-    const box = framePanel(this, 150, top, 660, h);
+    const box = framePanel(this, 480 - w / 2, top, w, h);
     const t = this.add.text(480, top + 16, title, { fontFamily: SERIF, fontSize: '26px', color: hex(C.cream) }).setOrigin(0.5, 0);
     const sub = this.add.text(480, top + 52, subtitle, { fontFamily: SANS, fontSize: '16px', color: hex(C.tan), align: 'center', wordWrap: { width: 600 } }).setOrigin(0.5, 0).fitLines(2, 13);
     c.add([dim, box, t, sub]);
@@ -2438,6 +2439,8 @@ export class MapScene extends Phaser.Scene {
    */
   /** What's in the shopping basket at the general store or co-op: item id to how many (Andrew, 20 Dec). Emptied on leaving. */
   private cart: Record<string, number> = {};
+  /** The building last picked on a shop's Gear tab (storeGear.json), so buying doesn't jump you back to the cabin. */
+  private gearAt = '';
 
   private shopPanel(o: {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
@@ -2463,25 +2466,43 @@ export class MapScene extends Phaser.Scene {
     const groups = left.length ? left : o.groups.slice(0, 1).map((g) => ({ ...g, items: [] as ShopItem[] }));
     const tab = Math.max(0, Math.min(o.tab, groups.length - 1));
     const perPage = 3; // three roomy rows, so words fit at a size a phone can read (20 Dec)
-    const items = groups[tab]?.items ?? [];
+    // The Gear tab is sorted by building (Andrew, 2 Jan): with more than one, a column of building buttons sits on the
+    // left, and what you own stays on the list, at the bottom of its building
+    const isGear = groups[tab]?.items.some((i) => i.kind === 'gear') ?? false;
+    const gear = isGear ? o.groups.flatMap((g) => g.items).filter((i) => i.kind === 'gear') : [];
+    const buildings = SG.gearBuildings(gear);
+    const at = (buildings.find((b) => b.id === this.gearAt) ?? buildings[0])?.id;
+    const dx = buildings.length > 1 ? 116 : 0; // the list moves right to make room
+    const x0 = 190 + dx;
+    const items = isGear ? SG.gearIn(s, gear, at) : groups[tab]?.items ?? [];
     const pages = Math.max(1, Math.ceil(items.length / perPage));
     const page = Math.max(0, Math.min(o.page, pages - 1));
     const n = G.kitsTotal(s);
-    const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520);
+    const { c, close, top } = this.modal(o.title, `${o.subtitle}  ·  You have $${s.money} and ${n} kit${n === 1 ? '' : 's'} at home.`, 520, dx ? 840 : 660);
+    if (dx) buildings.forEach((b, k) => {
+      const on = b.id === at;
+      const btn = this.button(c, 84 + (k % 2) * 106, top + 136 + Math.floor(k / 2) * 58, 100, 50, b.label, () => {
+        if (on) return;
+        this.gearAt = b.id;
+        close();
+        o.reopen(tab, 0);
+      }, on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
+      btn.setSelected(on);
+    });
     // With only one kind of thing for sale, its name is a plain heading: a lone tab button looked like it did nothing
     // (Andrew, 21 Dec). Otherwise tabs: the open one is lit, the others are plain.
     const tabW = Math.min(140, Math.floor((580 - (groups.length - 1) * 8) / groups.length));
     if (groups.length === 1 && groups[0]) {
-      this.text(c, 190, top + 100, groups[0].label, 19, C.gold, 580);
-      c.add(this.add.rectangle(190, top + 128, 580, 2, C.panelEdge).setOrigin(0));
+      this.text(c, x0, top + 100, groups[0].label, 19, C.gold, 580);
+      c.add(this.add.rectangle(x0, top + 128, 580, 2, C.panelEdge).setOrigin(0));
     } else groups.forEach((g, k) => {
       const on = k === tab;
-      const b = this.button(c, 190 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
+      const b = this.button(c, x0 + k * (tabW + 8), top + 88, tabW, 42, g.label, () => { if (!on) { close(); o.reopen(k, 0); } },
         on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
       b.setSelected(on);
       if (!on && g.items.some((i) => i.kind === 'spawn')) b.setData('tour', 'tab');
     });
-    if (!items.length) this.text(c, 190, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
+    if (!items.length) this.text(c, x0, top + 150, "You've bought everything for sale here. Come back when there's more.", 16, C.tan, 580);
     // The items on this page
     items.slice(page * perPage, page * perPage + perPage).forEach((item, i) => {
       const y = top + 136 + i * 82;
@@ -2496,21 +2517,21 @@ export class MapScene extends Phaser.Scene {
       const art = item.speciesId ? artFor(item.speciesId) : item.art; // or the item's own picture (the field guide book)
       const pic = art && this.textures.exists(art);
       const icon = !pic && item.icon ? (ICON as Record<string, number>)[item.icon] : undefined; // e.g. the field guide's book
-      const tx = pic || icon !== undefined ? 252 : 190;
+      const tx = x0 + (pic || icon !== undefined ? 62 : 0);
       if (pic) {
-        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
-        c.add(this.add.image(217, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
+        c.add(this.add.rectangle(x0, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(x0 + 27, y + 3, art!).setOrigin(0.5, 0).setAlpha(need && !owned ? 0.5 : 1));
       } else if (icon !== undefined) {
-        c.add(this.add.rectangle(190, y, 54, 54, 0x000000, 0.25).setOrigin(0));
-        c.add(this.add.image(217, y + 27, 'ui-icons', icon).setScale(ART_SCALE * 1.5).setAlpha(need && !owned ? 0.5 : 1));
+        c.add(this.add.rectangle(x0, y, 54, 54, 0x000000, 0.25).setOrigin(0));
+        c.add(this.add.image(x0 + 27, y + 27, 'ui-icons', icon).setScale(ART_SCALE * 1.5).setAlpha(need && !owned ? 0.5 : 1));
       }
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
-      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
-      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item, s)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : space ? space : item.buildDays ? `${item.description} Takes ${item.buildDays} day${item.buildDays === 1 ? '' : 's'} to build.` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
+      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${isGear ? SG.gearName(item) : item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - x0)).fitLines(1, 14);
+      this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item, s)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : space ? space : item.buildDays ? `${item.description} Takes ${item.buildDays} day${item.buildDays === 1 ? '' : 's'} to build.` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - x0)).fitLines(3, 13)
       if (o.cart && !owned && !need) {
         const full = !repeatable(item) && inCart > 0;
-        const ab = this.button(c, 620, y + 8, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {
+        const ab = this.button(c, 620 + dx, y + 8, 150, 50, full ? 'In basket' : `Add $${item.price}`, () => {
           cart[item.id] = inCart + 1;
           close();
           o.reopen(tab, page, `${item.name} added to your basket.`);
@@ -2519,7 +2540,7 @@ export class MapScene extends Phaser.Scene {
         if (item.kind === 'spawn') ab.setData('tour', 'add');
         return;
       }
-      const b = this.button(c, 620, y + 8, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
+      const b = this.button(c, 620 + dx, y + 8, 150, 50, owned ? o.ownedWord(item) : need ? 'Locked' : `${o.buyWord(item)} $${item.price}`, () => {
         if (o.onBuy?.(item)) return;
         const msg = E.buy(s, item.id, o.where ?? 'store');
         saveGame(s);
@@ -2529,16 +2550,16 @@ export class MapScene extends Phaser.Scene {
       }, C.button, C.buttonEdge);
       b.setEnabled(o.canBuy && !owned && !need && s.money >= item.price);
     });
-    this.text(c, 190, top + 384, o.message, 15, C.amber, 580).fitLines(2);
+    this.text(c, x0, top + 384, o.message, 15, C.amber, 580).fitLines(2);
     if (o.cart) {
       const lines = cartLines();
       const words = lines.length ? lines.map((l) => `${l.n} × ${l.item.name.toLowerCase()}`).join(', ') : 'empty';
-      this.text(c, 190, top + 422, `Basket: ${words}${lines.length ? `  ·  $${cartTotal()}` : ''}`, 15, lines.length ? C.cream : C.dim, 500).fitLines(1);
-      if (lines.length) this.button(c, 700, top + 416, 70, 32, 'Clear', () => { this.cart = {}; close(); o.reopen(tab, page, 'Basket emptied.'); }, C.plain, C.plainEdge);
+      this.text(c, x0, top + 422, `Basket: ${words}${lines.length ? `  ·  $${cartTotal()}` : ''}`, 15, lines.length ? C.cream : C.dim, 500).fitLines(1);
+      if (lines.length) this.button(c, 700 + dx, top + 416, 70, 32, 'Clear', () => { this.cart = {}; close(); o.reopen(tab, page, 'Basket emptied.'); }, C.plain, C.plainEdge);
     }
     // Bottom row: page buttons (when needed), an optional extra button, and Leave
     const y = top + 452;
-    let x = 190;
+    let x = x0;
     if (pages > 1) {
       const bw = o.cart ? 92 : 112;
       this.button(c, x, y, bw, 52, '◀ Back', () => { close(); o.reopen(tab, page - 1); }).setEnabled(page > 0);
@@ -2548,7 +2569,7 @@ export class MapScene extends Phaser.Scene {
     }
     if (o.cart) {
       const total = cartTotal();
-      this.button(c, x, y, Math.min(200, 608 - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
+      this.button(c, x, y, Math.min(200, 608 + dx - x), 52, total ? `Checkout $${total}` : 'Checkout', () => {
         const done: string[] = [];
         const extras: string[] = [];
         const boxedBefore = s.boxed?.length ?? 0;
@@ -2571,9 +2592,9 @@ export class MapScene extends Phaser.Scene {
     }
     if (o.extra) {
       const e = o.extra;
-      this.button(c, x, y, Math.min(200, 608 - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
+      this.button(c, x, y, Math.min(200, 608 + dx - x), 52, e.label, () => { close(); e.onPress(); }, C.activity, C.activityEdge).setEnabled(e.enabled);
     }
-    this.button(c, 620, y, 150, 52, 'Leave', () => {
+    this.button(c, 620 + dx, y, 150, 52, 'Leave', () => {
       this.cart = {};
       close();
       const bought = this.newGear.filter((id) => s.boxed?.includes(id));
