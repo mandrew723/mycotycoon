@@ -188,6 +188,7 @@ export class MapScene extends Phaser.Scene {
   private actBtn!: Phaser.GameObjects.Text;
   private catalogBtn!: Button;
   private lampArt = new Map<string, Phaser.GameObjects.Image>(); // Port Bellows' street lamps
+  private posts: Phaser.GameObjects.Image[] = []; // lamp posts: thin and tall, so people can walk behind them
   private boatImg?: Phaser.GameObjects.Image; // the old boat on the dock, repainted once it's mended
   private near?: MapObject; // the building or sign you're standing at, if any
   private nearF?: Folk; // the person you could talk to, if any
@@ -306,6 +307,7 @@ export class MapScene extends Phaser.Scene {
     this.builders = [];
     this.makeDarkLamp();
     this.lampArt.clear();
+    this.posts = [];
     for (const o of MAP.objects) if (this.visible(o)) this.addObject(o);
 
     // Locked roads: a gate, bridge or barrier across the road until you have what it needs (src/game/roads.ts)
@@ -447,6 +449,12 @@ export class MapScene extends Phaser.Scene {
       const img = this.add.image(left, foot, sprite, o.frame).setOrigin(0, 1).setScale(PX);
       if (o.frame === undefined) img.setOrigin(0).setY(o.y * TS);
       if (TOWN_SIGNS.includes(sprite)) this.townSigns.push(img);
+      // A lamp post only stands on its bottom square; the square behind its glass is open to walk through
+      const post = sprite === 'map-lamp';
+      if (post) {
+        this.posts.push(img);
+        img.once('destroy', () => { this.posts = this.posts.filter((p) => p !== img); });
+      }
       if (o.action === 'boat') this.boatImg = img;
       if (o.crew) for (let i = 0; i < o.w - wings.length; i++) scaffold(left + i * TS);
       if (o.crew || o.site) this.addBuilder(left + (o.w - wings.length - 0.5) * TS, foot, crewArt);
@@ -467,8 +475,8 @@ export class MapScene extends Phaser.Scene {
         this.hoursBadges.push({ o, img, text });
       }
       for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) {
-        this.blocked[y][x] = true;
-        this.objectAt[y][x] = o;
+        if (!post || y === o.y + o.h - 1) this.blocked[y][x] = true;
+        this.objectAt[y][x] = o; // tapping anywhere on the picture still means this thing
       }
       const town = signTown(sprite) ?? (o.action ? SELLS_IN[o.action] : undefined);
       const labelled = (o.action && o.action !== 'travel' && o.action !== 'jobs' && o.action !== 'lamp') || o.note;
@@ -1179,6 +1187,7 @@ export class MapScene extends Phaser.Scene {
       }
     }
     this.air.update(delta, this.player.x, this.player.y);
+    this.sortPosts();
     for (const b of this.builders) b.setVisible(this.s.minutes >= 7 * 60 && this.s.minutes < 18 * 60);
     this.refreshPrompt();
     if (this.overlay || popupOpen(this)) return; // the clock pauses while a shop or menu is open
@@ -1421,6 +1430,16 @@ export class MapScene extends Phaser.Scene {
       const sprite = this.add.sprite(x * TS + TS / 2, y * TS + TS - 2, 'map-folk', f0).setScale(PX).setOrigin(0.5, 1).setDepth(4.5).setAlpha(0);
       this.tweens.add({ targets: sprite, alpha: 1, duration: 400 });
       this.folk.push({ p, sprite, f0, tx: x, ty: y, facing: 'down', wait: this.folkWait(), moving: false, steps: 0 });
+    }
+  }
+
+  /** Draws each lamp post over whoever is behind it, and under whoever is in front. */
+  private sortPosts() {
+    for (const img of this.posts) {
+      const base = img.y + img.displayHeight - TS; // the top edge of the square the post stands on
+      const behind = (who: Phaser.GameObjects.Sprite) => who.y < base && Math.abs(who.x - (img.x + img.displayWidth / 2)) < TS;
+      // Townsfolk are drawn at 4.5 and you at 5
+      img.setDepth(behind(this.player) ? 5.1 : this.folk.some((f) => behind(f.sprite)) ? 4.6 : 4.4);
     }
   }
 
@@ -1803,7 +1822,7 @@ export class MapScene extends Phaser.Scene {
     const out: [number, number][] = [];
     for (let y = a.fromY ?? 0; y <= Math.min(ROWS - 1, a.toY ?? ROWS); y++) for (let x = a.fromX; x <= a.toX; x++) {
       const ch = MAP.rows[y][x];
-      if (this.isFree(x, y) && ch !== '=' && ch !== 's' && ch !== 'b') out.push([x, y]);
+      if (this.isFree(x, y) && !this.objectAt[y][x] && ch !== '=' && ch !== 's' && ch !== 'b') out.push([x, y]);
     }
     return out;
   }
@@ -1815,7 +1834,7 @@ export class MapScene extends Phaser.Scene {
     for (const [id, b] of Object.entries(MAP.forageBoxes)) {
       out[id] = [];
       for (let y = b.fromY; y <= Math.min(ROWS - 1, b.toY); y++) for (let x = b.fromX; x <= b.toX; x++) {
-        if (this.isFree(x, y) && !b.skip.includes(MAP.rows[y][x]) && !doors.has(`${x},${y}`)) out[id].push([x, y]);
+        if (this.isFree(x, y) && !this.objectAt[y][x] && !b.skip.includes(MAP.rows[y][x]) && !doors.has(`${x},${y}`)) out[id].push([x, y]);
       }
     }
     return out;
@@ -1833,7 +1852,7 @@ export class MapScene extends Phaser.Scene {
       const [x, y] = queue.shift()!;
       const ch = MAP.rows[y][x];
       const boxed = MAP.areas.some((a) => inBox(a, x, y)); // the headland and the north have their own mushrooms
-      if (x < MAP.woodsToX && !boxed && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
+      if (x < MAP.woodsToX && !boxed && !this.objectAt[y][x] && ch !== '=' && ch !== 'b' && !doors.has(`${x},${y}`)) out.push([x, y]);
       for (const [dx, dy] of Object.values(DIRS)) {
         const nx = x + dx, ny = y + dy;
         if (!this.isFree(nx, ny) || seen.has(`${nx},${ny}`)) continue;
