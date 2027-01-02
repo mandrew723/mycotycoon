@@ -1050,7 +1050,8 @@
     {"id": "enoki_kit", "name": "Enoki bottle", "price": 14, "kind": "kit", "speciesId": "enoki", "requires": "guide_enoki", "description": "A bottle of enoki spawn for the mine. About 10 days to start, then two harvests of 400 g."},
     {"id": "guide_nameko", "name": "Nameko growing notes", "price": 110, "kind": "guide", "speciesId": "nameko", "requires": "mine_lease", "description": "Teaches you nameko, grown in bottles in the mine. Three harvests of glossy amber caps."},
     {"id": "nameko_kit", "name": "Nameko bottle", "price": 16, "kind": "kit", "speciesId": "nameko", "requires": "guide_nameko", "description": "A bottle of nameko spawn for the mine. About 8 days to start, then three harvests of 350 g."},
-    {"id": "mine_fan", "name": "Cold-room fan", "price": 180, "perExtraRoom": 105, "kind": "gear", "room": "mine", "rooms": ["mine", "mine2", "mine3"], "requires": "mine_lease", "alsoRequires": ["shed_roof"], "autoFreshAir": {"turnOnBelow": 5, "fillTo": 30, "humidityCost": 1}, "description": "A quiet fan made for cold rooms, fitted to the tunnel. Each gallery rack needs an add-on."}
+    {"id": "mine_fan", "name": "Cold-room fan", "price": 180, "perExtraRoom": 105, "kind": "gear", "room": "mine", "rooms": ["mine", "mine2", "mine3"], "requires": "mine_lease", "alsoRequires": ["shed_roof"], "autoFreshAir": {"turnOnBelow": 5, "fillTo": 30, "humidityCost": 1}, "description": "A quiet fan made for cold rooms, fitted to the tunnel. Each gallery rack needs an add-on."},
+    {"id": "mine_mister", "name": "Cold-room mister", "price": 180, "perExtraRoom": 105, "kind": "gear", "room": "mine", "rooms": ["mine", "mine2", "mine3"], "requires": "mine_lease", "alsoRequires": ["shed_roof"], "autoHumidity": {"aboveGoodMin": 10}, "description": "A fine mist that keeps the tunnel bottles damp. Each gallery rack needs an add-on."}
   ],
   "oddJobs": {
     "hours": 4,

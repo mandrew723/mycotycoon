@@ -38,7 +38,7 @@ const SCREENS = {
   installShed: { ...grow('shed', 'shed'), set: 'boxed' }, installTent: { ...grow('tent'), set: 'boxed' }, installCabin: { ...grow('shelf'), set: 'boxed' },
   gearShed: { ...grow('shed', 'shed'), set: 'gear' }, gearBarn: { ...grow('barn', 'barn'), set: 'gear' }, gearCabin: { ...grow('shelf'), set: 'gear' },
   installCannery: { ...menu('openCannery()'), set: 'boxed' }, installBarn: { ...grow('barn', 'barn'), set: 'boxed' },
-  askOne: menu('askInstall(["humidifier", "timer_fan"])'), askAll: menu('askInstall(["humidifier", "shed_climate", "loft_climate", "yard_climate", "barn_climate", "mine_fan", "cannery_dehumidifier"])'),
+  askOne: menu('askInstall(["humidifier", "timer_fan"])'), askAll: menu('askInstall(["humidifier", "shed_climate", "loft_climate", "yard_climate", "barn_climate", "mine_fan", "mine_mister", "cannery_dehumidifier"])'),
   tradingPost: menu('openTradingPost()'), tradingPostGear: menu('openTradingPost(3)'), shedStore: menu('openStore(3)'),
   // The Gear tab with every building owned ('allGear'): one screen per building button, and page 2 of a long one
   ...Object.fromEntries(['cabin', 'shed', 'shedb', 'shedc', 'shedd', 'loft', 'logyard', 'barn', 'mine', 'other'].map((b) => [`gearStore_${b}`, { ...menu('openStore(3)'), set: 'allGear', gearAt: b }])),
