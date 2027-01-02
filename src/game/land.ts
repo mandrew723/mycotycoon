@@ -4,6 +4,9 @@
 import staffData from '../data/staff.json';
 import { bookDeepClean, deepCleanOffer } from './deepClean';
 import { lotValue, splitForOrder } from './economy';
+import { pinkOrders } from './harbour';
+import { W as labWords, plateHold } from './lab';
+import { fresh, melts } from './melt';
 import { ECON, ROOMS, addCompost, boxedGear, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
 import { STAFF, growerLimit, hired, person, places, shift, wageFor, pickPortobellos } from './staff';
 import { buyerBanText, demandLeft, kg, lodgeSupplier, onlyBeaBuys, priceAtMarket, type MarketId } from './towns';
@@ -98,15 +101,18 @@ export function toggleKeep(s: GameState, speciesId: string) {
   l.keep = l.keep.includes(speciesId) ? l.keep.filter((x) => x !== speciesId) : [...l.keep, speciesId];
 }
 
+/** Pinks a picker left for an order that you didn't take in time: the driver sells them for what they'll fetch. */
+const faded = (s: GameState, l: BasketLot) => l.team !== undefined && !!melts(l.speciesId)?.fades && !fresh(s, l);
+
 /** The driver sells what the pickers picked this morning. Returns what reached you after the shops' cut. */
 function deliver(s: GameState): number {
   const l = land(s);
   const split = splitForOrder(s);
-  const goes = split.sell.filter((x) => x.team === s.day && !x.wild && !onlyBeaBuys(x.speciesId) && !l.keep.includes(x.speciesId));
+  const goes = split.sell.filter((x) => (x.team === s.day || faded(s, x)) && !x.wild && !onlyBeaBuys(x.speciesId) && !l.keep.includes(x.speciesId));
   if (!goes.length) return 0;
   const shops = SHOPS.filter((x) => x.open(s) && !buyerBanText(s, x.id));
   let takings = 0;
-  for (const lot of goes) {
+  for (const lot of goes.sort((a, b) => b.day - a.day)) { // (today's first, while the shops still want them)
     let left = lot.grams;
     while (left > 0) {
       // The shop that pays the most per gram for the next part; a shop's full-price share runs out, then it pays less
@@ -128,6 +134,13 @@ function deliver(s: GameState): number {
   s.totalEarned += paid;
   if (paid > 0) l.delivered = true;
   return paid;
+}
+
+/** What the driver left behind for Tess and her harbour: pinks only count the day they're picked, so say so this morning. */
+function heldToday(s: GameState, name: string): string {
+  const pinks = [plateHold(s), ...pinkOrders(s)].filter((o) => !!o);
+  const grams = splitForOrder(s).keep.filter((l) => l.team === s.day && pinks.some((o) => o.speciesId === l.speciesId)).reduce((n, l) => n + l.grams, 0);
+  return grams ? labWords('driverKept', { name, n: grams, who: listAnd(pinks.map((o) => o.from)) }) : '';
 }
 
 // ---------- The manager ----------
@@ -294,7 +307,10 @@ function crewMorning(s: GameState): string[] {
       s.money -= driver.wage;
       wages += driver.wage;
       sales = deliver(s);
+      const held = heldToday(s, driver.name);
+      if (held) problems.push(held); // (the manager passes this on, too)
       lines.push(sales ? `${driver.name} delivered to the shops: $${sales} to you after their cut. Paid $${driver.wage}.` : `${driver.name} had nothing to deliver. Paid $${driver.wage}.`);
+      if (held) lines.push(held);
     }
   }
   refreshLand(s);

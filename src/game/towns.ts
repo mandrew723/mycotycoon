@@ -125,7 +125,7 @@ function usualDemandLeft(s: GameState, m: MarketId, speciesId: string): number |
   if (unknownHere(s, base, speciesId)) return 0;
   // A bigger town (town level) takes more at full price
   // Co-op rank (Q-67): Otis takes more from members in good standing
-  const k = demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : m === 'saltmere' ? extraDemand(s) : 0);
+  const k = m === 'saltmere' ? demandScale(s, m) * (1 + extraDemand(s)) : demandScale(s, m) + (m === 'fernhollow' ? coopDemandBonus(s) : 0);
   const cfg = { max: Math.round(base.max * k), perDay: Math.round(base.perDay * k) };
   const d = s.demand?.[m];
   if (!d || d.left[speciesId] === undefined) return cfg.max;
