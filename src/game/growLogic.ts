@@ -63,6 +63,10 @@ export const placeFactor = { dry: (_s: GameState, _roomId: string): number => 1,
 export function addOnId(gearId: string, roomId: string): string {
   return `${gearId}+${roomId}`;
 }
+/** A space's name inside a sentence: "the old shed, rack 2", but "Shed B, rack 2" keeps its capital letters. */
+function placeInWords(name: string): string {
+  return name.startsWith('Shed ') ? name : `the ${name.replace(/^The /, '').replace(/^[A-Z]/, (c) => c.toLowerCase())}`;
+}
 for (const item of [...ECON.shop]) {
   if (item.perExtraRoom === undefined || !item.rooms) continue;
   const home = item.room ?? 'shelf';
@@ -74,7 +78,7 @@ for (const item of [...ECON.shop]) {
       id: addOnId(item.id, r), name: `${base}: add ${ROOMS[r]?.short ?? r}`, price: item.perExtraRoom, kind: 'gear',
       room: r, rooms: [r], requires: item.id, addOnFor: r,
       ...(item.autoHumidity ? { autoHumidity: item.autoHumidity } : {}), ...(item.autoFreshAir ? { autoFreshAir: item.autoFreshAir } : {}),
-      description: `Fits your ${base.toLowerCase()} to ${ROOMS[r]?.name.toLowerCase() ?? r} too.`,
+      description: `Fits your ${base.toLowerCase()} to ${placeInWords(ROOMS[r]?.name ?? r)} too.`,
     });
   }
 }

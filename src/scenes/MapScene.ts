@@ -55,6 +55,7 @@ import { Atmosphere, inWildArea, roughEdges, scatterTrees, threadLight } from '.
 import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { showGoalNews } from '../ui/goalArt';
 import * as Yard from '../game/yard';
+import * as SG from '../game/storeGear';
 import { LEVELS, townLevel, townProgress, type TownId } from '../game/townLevels';
 import { drawTravelMap, loadTravelMap } from '../ui/travelMap';
 
@@ -2439,6 +2440,8 @@ export class MapScene extends Phaser.Scene {
    */
   /** What's in the shopping basket at the general store or co-op: item id to how many (Andrew, 20 Dec). Emptied on leaving. */
   private cart: Record<string, number> = {};
+  /** The building last picked on a shop's Gear tab (storeGear.json), so buying doesn't jump you back to the cabin. */
+  private gearAt = '';
 
   private shopPanel(o: {
     title: string; subtitle: string; groups: { label: string; items: ShopItem[] }[]; tab: number; page: number; message: string;
@@ -2464,7 +2467,13 @@ export class MapScene extends Phaser.Scene {
     const groups = left.length ? left : o.groups.slice(0, 1).map((g) => ({ ...g, items: [] as ShopItem[] }));
     const tab = Math.max(0, Math.min(o.tab, groups.length - 1));
     const perPage = 3; // three roomy rows, so words fit at a size a phone can read (20 Dec)
-    const items = groups[tab]?.items ?? [];
+    // The Gear tab is sorted by building (Andrew, 2 Jan): with more than one, a dropdown in the corner picks it, and
+    // what you own stays on the list, at the bottom of its building
+    const isGear = groups[tab]?.items.some((i) => i.kind === 'gear') ?? false;
+    const gear = isGear ? o.groups.flatMap((g) => g.items).filter((i) => i.kind === 'gear') : [];
+    const buildings = SG.gearBuildings(gear);
+    const at = (buildings.find((b) => b.id === this.gearAt) ?? buildings[0])?.id;
+    const items = isGear ? SG.gearIn(s, gear, at) : groups[tab]?.items ?? [];
     const pages = Math.max(1, Math.ceil(items.length / perPage));
     const page = Math.max(0, Math.min(o.page, pages - 1));
     const n = G.kitsTotal(s);
@@ -2507,7 +2516,7 @@ export class MapScene extends Phaser.Scene {
       }
       const inCart = cart[item.id] ?? 0;
       const own = o.cart && repeatable(item) ? `  ·  own ${haveOf(item)}${inCart ? ` (+${inCart})` : ''}` : '';
-      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
+      this.text(c, tx, y, `${owned ? '✓ ' : need ? '🔒 ' : ''}${isGear ? SG.gearName(item) : item.name}  ·  $${item.price}${own}`, 18, need ? C.dim : C.cream, 420 - (tx - 190)).fitLines(1, 14);
       this.text(c, tx, y + 26, needItem ? `${E.needText(needItem, item, s)}. ${item.description}` : needCert ? `First you need ${E.CERTIFICATE_LOCK}. ${item.description}` : townLock ? `${E.townLevelText(townLock)} ${item.description}` : kitLock ? `${kitLock} ${item.description}` : space ? space : item.buildDays ? `${item.description} Takes ${item.buildDays} day${item.buildDays === 1 ? '' : 's'} to build.` : item.description, 15, need ? C.amber : C.tan, 410 - (tx - 190)).fitLines(3, 13)
       if (o.cart && !owned && !need) {
         const full = !repeatable(item) && inCart > 0;
@@ -2581,6 +2590,29 @@ export class MapScene extends Phaser.Scene {
       this.newGear = [];
       if (bought.length) this.askInstall(bought);
     }).setData('tour', 'leave');
+    if (buildings.length > 1) this.buildingDropdown(c, top, buildings, at, (id) => {
+      this.gearAt = id;
+      close();
+      o.reopen(tab, 0);
+    });
+  }
+
+  /** "Shed B ▾" in a shop's top corner. Tapping it drops the list of buildings; tapping outside puts it away. */
+  private buildingDropdown(c: Phaser.GameObjects.Container, top: number, buildings: { id: string; label: string }[], at: string, pick: (id: string) => void) {
+    const x = 164, w = 132, row = 46;
+    const open = () => {
+      const list = this.add.container(0, 0);
+      c.add(list);
+      list.add(this.add.rectangle(0, 0, 960, 540, 0x000000, 0.5).setOrigin(0).setInteractive().on('pointerup', () => list.destroy()));
+      list.add(framePanel(this, x - 10, top + 48, w + 20, buildings.length * row + 12));
+      buildings.forEach((b, k) => {
+        const on = b.id === at;
+        const btn = this.button(list, x, top + 55 + k * row, w, row - 2, b.label, () => (on ? list.destroy() : pick(b.id)), on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge);
+        btn.setSelected(on);
+      });
+    };
+    const label = buildings.find((b) => b.id === at)?.label;
+    this.button(c, x, top + 10, w, 40, `${label}  ▾`, open, C.activity, C.activityEdge).setData('open', open);
   }
 
   /** Gear bought on this visit to a shop, still to be mentioned when you walk out. */

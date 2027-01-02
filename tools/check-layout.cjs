@@ -40,6 +40,10 @@ const SCREENS = {
   installCannery: { ...menu('openCannery()'), set: 'boxed' }, installBarn: { ...grow('barn', 'barn'), set: 'boxed' },
   askOne: menu('askInstall(["humidifier", "timer_fan"])'), askAll: menu('askInstall(["humidifier", "shed_climate", "loft_climate", "yard_climate", "barn_climate", "mine_fan", "mine_mister", "cannery_dehumidifier"])'),
   tradingPost: menu('openTradingPost()'), tradingPostGear: menu('openTradingPost(3)'), shedStore: menu('openStore(3)'),
+  // The Gear tab with every building owned ('allGear'): one screen per building button, and page 2 of a long one
+  ...Object.fromEntries(['cabin', 'shed', 'shedb', 'shedc', 'shedd', 'loft', 'logyard', 'barn', 'mine', 'other'].map((b) => [`gearStore_${b}`, { ...menu('openStore(3)'), set: 'allGear', gearAt: b }])),
+  gearList: { ...menu('openStore(3)'), set: 'allGear', gearList: true }, gearListCoop: { ...menu('openCoopShop(3)'), set: 'allGear', gearList: true },
+  gearStorePage2: { ...menu('openStore(3, 1)'), set: 'allGear', gearAt: 'shed' }, gearCoop: { ...menu('openCoopShop(3)'), set: 'allGear', gearAt: 'shedb' }, gearTradingPost: { ...menu('openTradingPost(3)'), set: 'allGear', gearAt: 'other' },
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
   coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
   cafe: menu('openCafe()'), marge: menu('openMarge()'), travel: menu('openTravel()'),
@@ -309,6 +313,13 @@ const ONLY = process.env.ONLY?.split(',');
         Yd.seedYard(s);
         if (sc.set === 'yardBusy') { s.owned.push('shed_rack5'); (await import('/src/game/economy.ts')).buy(s, 'shedb', 'store'); Yd.buildPigBarn(s, Yd.suggest(s, 'pigbarn')); }
         if (sc.set === 'yardB') { s.yard.plots.push('hollow'); (await import('/src/game/economy.ts')).buy(s, 'shedb', 'store'); s.day++; Yd.finishWork(s); s.room = sc.room ?? 'shelf'; }
+        if (sc.set === 'allGear') {
+          // Every rack of every building, and each system bought for its first rack, so all the add-ons are on the shelf
+          for (const room of Object.keys(G.ROOMS)) if (!s.grows.some((_, i) => G.roomOf(s, i) === room)) G.addSpots(s, room, 8);
+          s.owned.push(...G.ECON.shop.filter((i) => i.kind === 'slot' || i.id === 'cannery_buy').map((i) => i.id));
+          s.owned.push('shed_humidifier', 'shed_fan', 'shed_climate', 'loft_climate', 'barn_mister', 'mine_fan', 'mine_mister', 'humidifier', 'climate_controller', 'yard_sprinkler');
+          s.money = 99999;
+        }
         const game = window.game;
         game.scene.getScenes(true).forEach((x) => game.scene.stop(x.scene.key));
         await new Promise((r) => setTimeout(r, 100));
@@ -327,11 +338,13 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.sail) { await new Promise((r) => setTimeout(r, 500)); const cards = game.scene.getScene('Cards'); cards.sailing = true; cards.draw(); }
         if (sc.puzzle) (await import('/src/scenes/cavePuzzles.ts')).openPuzzle(scene, sc.puzzle);
         if (sc.over) { scene.scene.launch(sc.over, { from: scene, s, done: () => {}, title: sc.over === 'Popup' ? '7-day forecast' : 'Prep a home-made straw bag', steps: (await import('/src/data/activities.json')).default.activities[0].variants[0].steps, body: Array(9).fill('A long line of words, to make a tall window.').join('\n') }); scene.scene.bringToTop(sc.over); }
+        if (sc.gearAt) scene.gearAt = sc.gearAt;
         if (sc.call) {
           const fn = sc.call.slice(0, sc.call.indexOf('('));
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
         }
+        if (sc.gearList) scene.overlay.list.find((o) => o.getData?.('open')).getData('open')();
         if (sc.island) new Function('I', 'm', `m.${sc.island}`)(I, scene);
         if (sc.sig) {
           const Sg = await import('/src/scenes/signatureUI.ts');
