@@ -7,6 +7,7 @@ Part one, the shore, is **built as a test start** (game v0.58.0, 23 Dec 2026): a
 - **At home:** learn to grow pinks and light Saltmere's harbour before sailing back.
 - **Trip two:** the shore stays green. Pinks open a new area with its own knots, and the king oyster is there. The same knots are never put back to sleep.
 - **Every island mushroom gets its own trip**, so each needs an expansion plan. 🟡 Outline: shore (pink), high meadow (king), fallen wood (beech), misty ravine (reishi), dark hollow (orange cordyceps), then the heart. Built one trip at a time.
+- **Every new round on the island waits for a goalpost on the mainland.** Before trip two it is lighting Saltmere's harbour. 🟡 The later ones (lodge guests, Gus's truck, the clinic, the mill and a feast) are in the plan.
 - This replaces "the first knot gives the pink oyster, the second gives the king oyster" below, which is still how the game works today. 🟡 The new area (a dry high meadow with springs) and all numbers: https://claude.ai/artifact/XWqKcrrKJNGHqQe8YBjLhF
 
 ## Decided ✅ (Andrew, 24 Dec 2026, after playing the first days)
