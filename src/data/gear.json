@@ -1,0 +1,33 @@
+{
+  "_readme": "FAN AND HUMIDIFIER SETTINGS (Andrew, 1 Jan: tap a rack's fan, humidifier, or climate controller to turn it up, down, off, or on; the climate controller has both). Every rack starts on 'normal', which fits each mushroom by itself, as the gear always has. The other numbers are guesses. 'air' (fan) and 'damp' (humidifier) count from a mushroom's own good line (species.json 'goodMin'): the fan starts when the air falls below 'startAt' and stops at 'stopAt'; the humidifier keeps the air at 'holdAt'. 'soaked' holds it at dripping wet. 'dries' is how much harder the fan dries the air. A few mushrooms do better on another setting: 'likes' in species.json, with 'air' ('low' or 'off') or 'damp' ('high'), and 'yieldFactor' for how much heavier the harvest gets. 'bands' says what counts as that setting: for 'low' air, between 'from' and 0 below the good line; for 'off' air, below 'under'; for 'high' damp, 'over' or more. 'fullAt' is the share of its growing hours it needs for the whole bonus.",
+  "air": {
+    "low": { "startAt": -25, "stopAt": -5, "dries": 0.5 },
+    "high": { "startAt": 30, "stopAt": 45, "dries": 3 }
+  },
+  "damp": {
+    "low": { "holdAt": -10 },
+    "high": { "soaked": true }
+  },
+  "bands": { "airLowFrom": -30, "airOffUnder": 25, "dampHighOver": 90, "fullAt": 0.6 },
+  "words": {
+    "air": "Fresh air (fan)",
+    "damp": "Humidity (humidifier or mister)",
+    "off": "Off",
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "about": "Normal suits nearly every mushroom. This changes the whole rack.",
+    "onRack": "Growing on this rack:",
+    "empty": "Nothing is growing on this rack yet.",
+    "loves": "♥ {name}: just how it likes it. Heavier harvests!",
+    "could": "✓ {name}: fine, but it would like the {gear} on {level} better.",
+    "fine": "✓ {name}: happy.",
+    "stuffy": "✗ {name}: too stuffy for it. Fan it by hand, or turn the fan up.",
+    "dry": "✗ {name}: too dry for it. Mist it by hand, or turn the humidifier up.",
+    "wet": "✗ {name}: too wet for it. Turn the humidifier down.",
+    "fan": "fan",
+    "humidifier": "humidifier",
+    "set": "{place}: {gear} set to {level}.",
+    "tap": "Tap it any time to change its setting."
+  }
+}

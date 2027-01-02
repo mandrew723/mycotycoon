@@ -5,8 +5,8 @@ import catalogData from '../data/catalog.json';
 import { ECON, derivedFrom, growableSpecies, room, species, speciesLock } from './growLogic';
 import { FORAGE, RARITY_LABEL, findConfig, forageState, speciesName } from './forage';
 import { lotValue, splitForOrder } from './economy';
-import { hoursLeft, meltText } from './melt';
-import type { GameState, Grade } from './types';
+import { fresh, hoursLeft, meltText, melts } from './melt';
+import type { BasketLot, GameState, Grade } from './types';
 
 interface CatalogConfig {
   recognizeAfterConfirmed: boolean;
@@ -86,11 +86,14 @@ export interface BasketCard {
   art?: string;
   name: string;
   grams: number;
-  grades: string; // e.g. "A 200 g · B 80 g"
+  grades: string; // "Grade A", or "Grades A, B, and C"
   value: number; // what the sellable part would fetch now
   kept: number; // grams held back for an open order
+  melts?: string; // "melts in 5 h", for the ones that don't keep
   unconfirmed?: boolean;
 }
+
+const gradeList = (g: Grade[]) => (g.length === 1 ? `Grade ${g[0]}` : `Grades ${g.length === 2 ? g.join(' and ') : `${g.slice(0, -1).join(', ')}, and ${g[g.length - 1]}`}`);
 
 /** One card per species in the basket, plus cards for finds still waiting for Wren. */
 export function basketCards(s: GameState): BasketCard[] {
@@ -114,8 +117,8 @@ export function basketCards(s: GameState): BasketCard[] {
   }
   const out: BasketCard[] = [...cards.values()].map(({ byGrade, meltsIn, ...c }) => ({
     ...c,
-    grades: (Object.keys(byGrade) as Grade[]).sort().map((g) => `${g} ${byGrade[g]} g`).join(' · ')
-      + (meltsIn === undefined ? '' : ` · ${meltText(c.id, meltsIn)}`),
+    grades: gradeList((Object.keys(byGrade) as Grade[]).sort()),
+    ...(meltsIn === undefined ? {} : { melts: meltText(c.id, meltsIn) }),
   }));
   // Finds that still need Wren: you can see them, but not what they are.
   const waiting = new Map<string, BasketCard>();
@@ -125,6 +128,29 @@ export function basketCards(s: GameState): BasketCard[] {
     waiting.set(f.id, c);
   }
   return [...out, ...waiting.values()];
+}
+
+export interface BasketPile { grade: Grade; note: string; grams: number; value: number; kept: number }
+
+/** One mushroom's piles in the basket: each grade, split where the same grade sells differently (picked today, extra blue, wild). */
+export function basketPiles(s: GameState, id: string): BasketPile[] {
+  const noteFor = (l: BasketLot) => [
+    (l.priceFactor ?? 1) > 1 ? 'extra blue' : '',
+    melts(l.speciesId)?.fades ? (fresh(s, l) ? 'picked today' : 'faded') : hoursLeft(s, l) !== undefined ? meltText(l.speciesId, hoursLeft(s, l)!) : '',
+    l.wild ? 'wild' : '',
+  ].filter(Boolean).join(', ');
+  const key = (l: BasketLot) => `${l.grade}:${noteFor(l)}`;
+  const kept = new Map<string, number>();
+  for (const l of splitForOrder(s).keep) if (l.speciesId === id) kept.set(key(l), (kept.get(key(l)) ?? 0) + l.grams);
+  const piles = new Map<string, BasketPile>();
+  for (const l of s.basket) {
+    if (l.speciesId !== id) continue;
+    const p = piles.get(key(l)) ?? { grade: l.grade, note: noteFor(l), grams: 0, value: 0, kept: kept.get(key(l)) ?? 0 };
+    p.grams += l.grams;
+    p.value += lotValue(l);
+    piles.set(key(l), p);
+  }
+  return [...piles.values()].sort((a, b) => a.grade.localeCompare(b.grade) || b.value / b.grams - a.value / a.grams);
 }
 
 /** The one-line count on the grow screen. */

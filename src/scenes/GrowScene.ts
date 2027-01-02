@@ -4,6 +4,7 @@ import { checkPages, companyLabel } from '../game/ledger';
 import { listenForSales, playSound, soundPlace } from '../ui/sound';
 import { installPanel } from '../ui/installPanel';
 import * as G from '../game/growLogic';
+import * as Gear from '../game/gear';
 import { ClockTicker, clockLabel } from '../game/clockTicker';
 import { saveGame } from '../game/save';
 import type { GameState, Grow } from '../game/types';
@@ -123,6 +124,7 @@ export class GrowScene extends Phaser.Scene {
   private outsideBtn!: Button;
   private goalsBtn!: Button;
   private overlay?: Phaser.GameObjects.Container;
+  private gearTags: Phaser.GameObjects.Text[] = []; // what each piece of gear is set to, when it isn't normal
   private clock = new ClockTicker();
   private lastShownClock = '';
   private settled = 0; // how long the cabin has been calm, so a ledger page never cuts in
@@ -174,6 +176,13 @@ export class GrowScene extends Phaser.Scene {
     // Gear you own stands on the cabin floor
     this.humidifier = this.add.image(300, BAR_Y + 18, 'gear-humidifier').setOrigin(0.5, 1).setScale(PX).setVisible(false);
     this.fanArt = this.add.image(390, BAR_Y + 18, 'gear-fan').setOrigin(0.5, 1).setScale(PX).setVisible(false);
+
+    // Tap a fan, humidifier, or climate controller to change its setting (Andrew, 1 Jan)
+    const tappable = (img: Phaser.GameObjects.Image, dials: Gear.Dial[]) => img.setInteractive({ useHandCursor: true }).on('pointerup', () => this.openGear(dials));
+    tappable(this.humidifier, ['damp']);
+    tappable(this.fanArt, ['air']);
+    tappable(this.climateArt, ['damp', 'air']);
+    this.gearTags = [0, 1].map(() => this.add.text(0, 0, '', { fontFamily: SANS, fontSize: '14px', color: hex(C.cream), backgroundColor: hex(C.panel), padding: { x: 5, y: 2 }, align: 'center' }).setOrigin(0.5, 0).setDepth(2).setVisible(false));
 
     for (let i = 0; i < MAX_SPRITES; i++) {
       const bag = this.add.image(0, 0, 'grow-bags', 0).setOrigin(0.5, 1).setScale(PX);
@@ -298,6 +307,51 @@ export class GrowScene extends Phaser.Scene {
     this.orderKey = label;
     this.orderBtn?.destroy();
     this.orderBtn = show ? new Button(this, ORDER.x, ORDER.y, ORDER.w, ORDER.h, label, () => !this.overlay && this.showOrders(), want ? C.button : C.plain, want ? C.buttonEdge : C.plainEdge).setDepth(4) : undefined;
+  }
+
+  /** The settings panel for this rack's fan, humidifier, or climate controller (both). */
+  private openGear(dials: Gear.Dial[]) {
+    if (this.overlay || popupOpen(this) || tourOn(this.s)) return;
+    const s = this.s, roomId = G.currentRoom(s);
+    const owned = G.ownedGear(s, roomId);
+    const has = { air: owned.some((i) => i.autoFreshAir), damp: owned.some((i) => i.autoHumidity) };
+    const c = this.add.container(0, 0).setDepth(10);
+    this.overlay = c;
+    const close = () => { c.destroy(); this.overlay = undefined; };
+    const kinds = [...new Set(G.spotsIn(s, roomId).map((i) => s.grows[i]).filter((g) => g && g.stage !== 'lost' && g.stage !== 'spent').map((g) => g!.speciesId))];
+    const shown = kinds.slice(0, 4);
+    const h = 208 + dials.length * 86 + Math.max(1, shown.length) * 24;
+    const top = (540 - h) / 2;
+    c.add([this.add.rectangle(0, 0, 960, 540, 0x000000, 0.6).setOrigin(0).setInteractive(), framePanel(this, 190, top, 580, h)]);
+    const say = (x: number, y: number, text: string, size: number, color: number, font = SANS) => {
+      const t = this.add.text(x, y, text, { fontFamily: font, fontSize: `${size}px`, color: hex(color), wordWrap: { width: 530 } });
+      c.add(t);
+      return t;
+    };
+    say(480, top + 16, `${G.room(roomId).short}: ${dials.length > 1 ? 'climate controller' : Gear.dialName(dials[0])}`, 24, C.cream, SERIF).setOrigin(0.5, 0);
+    say(480, top + 50, Gear.words('about'), 15, C.tan).setOrigin(0.5, 0);
+    dials.forEach((d, k) => {
+      const y = top + 80 + k * 86;
+      say(215, y, Gear.words(d), 16, C.cream);
+      Gear.LEVELS.forEach((level, i) => {
+        const on = Gear.levelOf(s, roomId, d) === level;
+        c.add(new Button(this, 210 + i * 136, y + 24, 130, 48, Gear.words(level), () => {
+          Gear.setLevel(s, roomId, d, level);
+          saveGame(s);
+          close();
+          this.refresh();
+          this.setFeedback(Gear.words('set', { place: G.room(roomId).short, gear: Gear.dialName(d), level: Gear.words(level).toLowerCase() }));
+          this.openGear(dials);
+        }, on ? C.button : C.plain, on ? C.buttonEdge : C.plainEdge).setSelected(on));
+      });
+    });
+    const y = top + 84 + dials.length * 86;
+    say(215, y, Gear.words(shown.length ? 'onRack' : 'empty'), 15, C.tan);
+    shown.forEach((id, i) => {
+      const v = Gear.verdict(s, roomId, G.species(id), has);
+      say(215, y + 22 + i * 24, v.text, 16, v.mood === 'loves' ? C.gold : v.mood === 'bad' ? C.amber : C.cream).fitLines(1, 13);
+    });
+    c.add(new Button(this, 380, top + h - 64, 200, 50, 'Done', close, C.plain, C.plainEdge));
   }
 
   private showOrders() {
@@ -487,10 +541,15 @@ export class GrowScene extends Phaser.Scene {
     if (g && G.needsCare(g)) {
       // The bars on the bag, in words (so colour isn't the only clue)
       const sp = G.species(g.speciesId);
-      const hum = g.humidity < sp.humidity.goodMin ? '✗ dry, mist' : g.humidity >= sp.humidity.tooWet ? '✗ too wet' : '✓';
-      const air = g.freshAir < sp.freshAir.goodMin ? '✗ stuffy, fan' : '✓';
+      const line = Gear.careLines(sp);
+      const loves = (d: Gear.Dial, v: number) => { const b = Gear.likedBand(sp, d); return b && v >= b[0] && v <= b[1] ? '♥' : '✓'; };
+      const hum = g.humidity < line.dry ? '✗ dry, mist' : g.humidity >= line.wet ? '✗ too wet' : loves('damp', g.humidity);
+      const air = g.freshAir < line.stale ? '✗ stuffy, fan' : loves('air', g.freshAir);
       const gear = G.gearRunning(s, G.currentRoom(s));
-      const auto = gear.controller ? ' (controller on)' : gear.humidity || gear.air ? ' (gear on)' : '';
+      const room = G.currentRoom(s);
+      const set = (['damp', 'air'] as const).filter((d) => (d === 'air' ? gear.air : gear.humidity && gear.humidity !== 'tent on') && Gear.levelOf(s, room, d) !== 'normal')
+        .map((d) => `${Gear.dialName(d)} ${Gear.levelOf(s, room, d)}`).join(', ');
+      const auto = set ? ` (${set})` : gear.controller ? ' (controller on)' : gear.humidity || gear.air ? ' (gear on)' : '';
       const risk = this.riskText.text.replace(/^\S+ \d+% clean\s+·\s+/, '');
       this.riskText.setText(`Humidity ${g.humidity}% ${hum} · Air ${g.freshAir}% ${air}${auto} · ${risk}`);
     }
@@ -725,6 +784,15 @@ export class GrowScene extends Phaser.Scene {
     }
     // The climate box hangs on the wall, right of the bags
     this.climateArt.setVisible(!cabin && gear.controller).setPosition(roomId.startsWith('tent') ? 862 : 860, roomId.startsWith('tent') ? 160 : 170);
+    // A little tag says when a setting isn't normal
+    const box = !cabin && gear.controller;
+    const tags: [Gear.Dial, Phaser.GameObjects.Image][] = box ? [['damp', this.climateArt], ['air', this.climateArt]] : [...(humidifier ? [['damp', this.humidifier] as [Gear.Dial, Phaser.GameObjects.Image]] : []), ...(fan ? [['air', this.fanArt] as [Gear.Dial, Phaser.GameObjects.Image]] : [])];
+    this.gearTags.forEach((t) => t.setVisible(false));
+    tags.filter(([d]) => Gear.levelOf(this.s, roomId, d) !== 'normal').forEach(([d, img], i) => {
+      const r = img.getBounds();
+      const level = Gear.words(Gear.levelOf(this.s, roomId, d));
+      this.gearTags[i].setText(box ? `${d === 'air' ? 'Fan' : 'Humid'}: ${level.toLowerCase()}` : level).setPosition(r.centerX, box ? r.bottom + 2 + i * 22 : r.bottom - 20).setVisible(true);
+    });
     this.rackLetter.setVisible(inRack).setText(`Rack ${roomId.match(/\d+$/)?.[0] ?? 1}`).setPosition(124, 432);
     if ((roomId.startsWith('shed') && G.installed(this.s, `${buildingOf(roomId)}_cleanroom`)) || (roomId.startsWith('barn') && G.installed(this.s, 'barn_scrubber'))) {
       // The air filter: a pale vent box (drawn, no pixel art yet) by the window
@@ -799,16 +867,18 @@ export class GrowScene extends Phaser.Scene {
       const careY = Math.max(top - 8, CARE_TOP);
       mist.setPosition(x - 16 - CARE_SIZE, careY).setVisible(true);
       fan.setPosition(x + 16, careY).setVisible(true);
-      const bar = (y: number, value: number, goodMin: number, goodMax: number) => {
+      const line = Gear.careLines(sp);
+      const bar = (y: number, value: number, goodMin: number, goodMax: number, liked?: [number, number]) => {
         const bx = x - 44, w = 88, h = 8;
         const ok = value >= goodMin && value <= goodMax;
         a.fillStyle(0x1d1411, 0.85).fillRect(bx - 2, y - 2, w + 4, h + 4);
         a.fillStyle(C.green, 0.3).fillRect(bx + (w * goodMin) / 100, y, (w * (goodMax - goodMin)) / 100, h);
+        if (liked) a.fillStyle(C.green, 0.6).fillRect(bx + (w * liked[0]) / 100, y, (w * (liked[1] - liked[0])) / 100, h); // where it grows heavier
         a.fillStyle(ok ? C.blue : C.amber, 1).fillRect(bx, y, Math.max(3, (w * value) / 100), h);
         a.lineStyle(2, C.cream, 0.9).lineBetween(bx + (w * goodMin) / 100, y - 2, bx + (w * goodMin) / 100, y + h + 2);
       };
-      bar(baseY - 30, g.humidity, sp.humidity.goodMin, sp.humidity.tooWet - 1);
-      bar(baseY - 16, g.freshAir, sp.freshAir.goodMin, 100);
+      bar(baseY - 30, g.humidity, line.dry, Math.min(100, line.wet - 1), Gear.likedBand(sp, 'damp'));
+      bar(baseY - 16, g.freshAir, line.stale, 100, Gear.likedBand(sp, 'air'));
     }
     if (g.stage === 'ready') {
       // A small glowing "Ready" tag just above the bars; the Harvest button itself only
@@ -1242,7 +1312,8 @@ export class GrowScene extends Phaser.Scene {
     if (g.contamination || g.stage === 'ready' || g.stage === 'spent' || g.stage === 'lost') return true;
     if (!G.needsCare(g)) return false;
     const sp = G.species(g.speciesId);
-    return g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
+    const line = Gear.careLines(sp);
+    return g.humidity < line.dry || g.freshAir < line.stale;
   }
 
 }

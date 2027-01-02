@@ -11,6 +11,7 @@ import yardData from '../data/yard.json';
 import * as Wx from './weather';
 import { meltCheck, stampPicked } from './melt';
 import { recordHarvest, stats } from './stats';
+import * as Gear from './gear';
 import type { ChoreStep, DayWeather, ContaminantConfig, ContaminationConfig, EconomyConfig, GameState, Grade, Grow, RoomConfig, SpeciesConfig } from './types';
 
 const SPECIES = speciesData as unknown as Record<string, SpeciesConfig>;
@@ -349,7 +350,7 @@ export function installGear(s: GameState, roomId: string): string {
   const items = boxedGear(s, roomId);
   if (!items.length) return '';
   s.boxed = s.boxed!.filter((id) => !items.some((i) => i.id === id));
-  const msg = `Installed in ${installPlace(roomId)}! ${[...new Set(items.map(gearEffect))].join(' ')}`;
+  const msg = `Installed in ${installPlace(roomId)}! ${[...new Set(items.map(gearEffect))].join(' ')}${items.some((i) => i.autoHumidity || i.autoFreshAir) ? ` ${Gear.words('tap')}` : ''}`;
   log(s, msg);
   return msg;
 }
@@ -380,16 +381,16 @@ function runGear(s: GameState, g: Grow, roomId: string) {
   for (const i of gear) {
     if (!i.autoFreshAir) continue;
     // Like a real timer fan: it runs now and then (when the air is nearly stuffy), not every hour.
-    const fan = i.autoFreshAir;
-    if (g.freshAir < sp.freshAir.goodMin + fan.turnOnBelow) {
-      g.freshAir = Math.min(100, sp.freshAir.goodMin + fan.fillTo);
-      g.humidity = clamp(g.humidity - fan.humidityCost); // fanning dries the air a little
+    const fan = Gear.fanFor(Gear.levelOf(s, roomId, 'air'), sp.freshAir.goodMin, i.autoFreshAir);
+    if (fan && g.freshAir < fan.below) {
+      g.freshAir = Math.min(100, fan.to);
+      g.humidity = clamp(g.humidity - fan.cost); // fanning dries the air a little
     }
   }
   for (const i of gear) {
     if (!i.autoHumidity) continue;
-    const target = Math.min(sp.humidity.tooWet - 1, sp.humidity.goodMin + i.autoHumidity.aboveGoodMin);
-    if (g.humidity < target) g.humidity = target;
+    const target = Gear.dampFor(Gear.levelOf(s, roomId, 'damp'), sp, i.autoHumidity.aboveGoodMin);
+    if (target !== undefined && g.humidity < target) g.humidity = target;
   }
 }
 
@@ -473,7 +474,7 @@ export function mist(s: GameState): string {
     g.quality = Math.max(sp.penalties.qualityFloor, g.quality - sp.mistBruise);
     bruise = ` The drips leave little brown bruises on the ${sp.name.toLowerCase()} (quality ${g.quality}%). A humidifier keeps it damp without touching it.`;
   }
-  return g.humidity >= sp.humidity.tooWet
+  return g.humidity >= Gear.careLines(sp).wet
     ? `Dripping wet! Too much water can cause rot overnight.${bruise}`
     : `Psst psst. Humidity now ${g.humidity}%.${bruise}`;
 }
@@ -537,6 +538,11 @@ export function harvest(s: GameState, spot = s.selected): string {
   const hot = sp.warmBonus && tempIn(s, roomOf(s, spot)) >= sp.warmBonus.minTempF ? sp.warmBonus : undefined;
   if (hot) yieldFactor *= hot.yieldFactor;
 
+  // Enoki like stale air, and nameko like it soaking: the right gear setting makes them heavier
+  const suit = Gear.suitFactor(g, sp);
+  yieldFactor *= suit;
+  const suited = sp.likes && suit - 1 >= (sp.likes.yieldFactor - 1) / 2 ? ` ${sp.likes.text}` : '';
+
   const flushFactor = sp.flushYield[g.flush] ?? sp.flushYield[sp.flushYield.length - 1];
   const richFactor = compostFactor(g); // your own rich compost mixed in
   const roomFactor = room(roomOf(s, spot)).harvestFactor ?? 1; // hand-tended bags at the cabin grow bigger
@@ -569,10 +575,12 @@ export function harvest(s: GameState, spot = s.selected): string {
   }
   g.daysInStage = 0;
   g.quality = 100; // each flush starts fresh
+  g.openHours = undefined;
+  g.suitHours = undefined;
 
   // Say why the grade isn't A, so a perfectly timed pick doesn't look like a contradiction.
   const why = grade === 'A' ? '' : ` Grade ${grade} because of dry or stuffy spells while they grew (quality ${quality}%). Keep both bars above their lines for grade A.`;
-  const msg = `Harvested ${grams} g of ${productName} (grade ${grade}), ${timingNote}.${why} Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${hot ? ` ${hot.text}` : ''}${sp.ripens && productId === sp.ripens.speciesId ? ` ${sp.ripens.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
+  const msg = `Harvested ${grams} g of ${productName} (grade ${grade}), ${timingNote}.${why} Into the basket to sell in town.${cool ? ` ${cool.text}` : ''}${hot ? ` ${hot.text}` : ''}${suited}${sp.ripens && productId === sp.ripens.speciesId ? ` ${sp.ripens.text}` : ''}${first ? ' New journal entry!' : ''} ${next}`;
   log(s, msg);
   return msg;
 }
@@ -702,9 +710,11 @@ function passHour(s: GameState) {
     const { dry: damp, stale } = weatherIn(wx, r);
     const dry = humidityDropFactor(s, r) * damp;
     const sp = species(g.speciesId);
-    if (g.humidity < sp.humidity.goodMin) g.dryHours++;
-    else if (g.humidity >= sp.humidity.tooWet) g.wetHours++;
-    if (g.freshAir < sp.freshAir.goodMin) g.stuffyHours++;
+    const line = Gear.careLines(sp);
+    if (g.humidity < line.dry) g.dryHours++;
+    else if (g.humidity >= line.wet) g.wetHours++;
+    if (g.freshAir < line.stale) g.stuffyHours++;
+    Gear.countHour(g, sp);
     g.humidity = clamp(g.humidity - Math.round(sp.humidity.hourlyDrop * dry));
     g.freshAir = clamp(g.freshAir - Math.round(sp.freshAir.hourlyDrop * stale));
     runGear(s, g, r);
@@ -817,9 +827,10 @@ function nightForGrow(s: GameState, g: Grow, i: number): { before: string[]; aft
     // A kit that goes to bed in good shape holds there overnight: it can drift down to its good line, never below.
     // (Playtest fix, 16 Dec: waking up already dried out felt like a punishment for sleeping.)
     const overnight = (v: number, drop: number, good: number) => clamp(Math.max(v - drop, v >= good ? Math.min(v, good + 5) : 0));
-    const wasLow = g.humidity < sp.humidity.goodMin || g.freshAir < sp.freshAir.goodMin;
+    const line = Gear.careLines(sp);
+    const wasLow = g.humidity < line.dry || g.freshAir < line.stale;
     g.humidity = overnight(g.humidity, Math.round(sp.humidity.nightlyDrop * humidityDropFactor(s, roomOf(s, i)) * weatherIn(wx, roomOf(s, i)).dry), sp.humidity.goodMin);
-    g.freshAir = overnight(g.freshAir, Math.round(sp.freshAir.nightlyDrop * weatherIn(wx, roomOf(s, i)).stale), sp.freshAir.goodMin);
+    g.freshAir = overnight(g.freshAir, Math.round(sp.freshAir.nightlyDrop * weatherIn(wx, roomOf(s, i)).stale), line.stale);
     if (wasLow) report.push('Tip: mist and fan before bed. A kit that goes to bed above both lines stays there overnight.');
   }
   return { before: report, after: [], lost: contam.lost };
@@ -1076,8 +1087,9 @@ export function attentionList(s: GameState): Attention[] {
     if (g.stage === 'ready') out.push({ slot: i, key: 'ready', text: `${who} is ready to harvest!`, short: `${who} is ready to pick` });
     if (needsCare(g)) {
       const sp = species(g.speciesId);
-      if (g.humidity < sp.humidity.goodMin) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to ${where} and mist it.`, short: `${who} needs misting` });
-      if (g.freshAir < sp.freshAir.goodMin) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to ${where} and fan it.`, short: `${who} needs fresh air` });
+      const line = Gear.careLines(sp);
+      if (g.humidity < line.dry) out.push({ slot: i, key: 'dry', text: `${who} is drying out. Head to ${where} and mist it.`, short: `${who} needs misting` });
+      if (g.freshAir < line.stale) out.push({ slot: i, key: 'stuffy', text: `${who} needs fresh air. Head to ${where} and fan it.`, short: `${who} needs fresh air` });
     }
   });
   return out;
