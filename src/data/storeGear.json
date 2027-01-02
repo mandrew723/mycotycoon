@@ -30,7 +30,8 @@
     "barn_fans": "Big fans",
     "barn_climate": "Climate system",
     "barn_scrubber": "Air scrubber (whole barn)",
-    "mine_fan": "Cold-room fan"
+    "mine_fan": "Cold-room fan",
+    "mine_mister": "Cold-room mister"
   },
   "spots": { "shelf": "shelf", "kitchen": "kitchen shelf", "tent": "tent", "tent2": "second tent", "mine": "tunnel", "mine2": "gallery 1", "mine3": "gallery 2" },
   "rack": "rack {n}"

@@ -317,7 +317,7 @@ const ONLY = process.env.ONLY?.split(',');
           // Every rack of every building, and each system bought for its first rack, so all the add-ons are on the shelf
           for (const room of Object.keys(G.ROOMS)) if (!s.grows.some((_, i) => G.roomOf(s, i) === room)) G.addSpots(s, room, 8);
           s.owned.push(...G.ECON.shop.filter((i) => i.kind === 'slot' || i.id === 'cannery_buy').map((i) => i.id));
-          s.owned.push('shed_humidifier', 'shed_fan', 'shed_climate', 'loft_climate', 'barn_mister', 'mine_fan', 'humidifier', 'climate_controller', 'yard_sprinkler');
+          s.owned.push('shed_humidifier', 'shed_fan', 'shed_climate', 'loft_climate', 'barn_mister', 'mine_fan', 'mine_mister', 'humidifier', 'climate_controller', 'yard_sprinkler');
           s.money = 99999;
         }
         const game = window.game;
