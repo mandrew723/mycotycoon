@@ -42,7 +42,7 @@
     },
     {
       "id": "threads", "when": { "threads": true }, "title": "Lights in the ground", "date": "June 2, first year", "earned": 160, "spent": 155,
-      "text": "Walked home after dark without a lamp, and didn't need one. Thin green lines in the ground, running from mushroom to mushroom.\n\nFollowed one until my boots were full of water. It was going somewhere.\n\nTold nobody."
+      "text": "Walked home after dark without a lamp, and didn't need one. Thin green lines in the ground, running from mushroom to mushroom.\n\nFollowed one until my boots were full of water. It was going somewhere.\n\nMushrooms, it turned out. Whatever was up that day.\n\nTold nobody."
     },
     {
       "id": "first_sale", "when": { "soldGrown": true }, "title": "Market day", "date": "June 14, first year", "earned": 212, "spent": 207,
