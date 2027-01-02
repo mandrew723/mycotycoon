@@ -95,7 +95,7 @@ const SCREENS = {
   terraceEarly: { ...menu(), set: 'saltAll', hb: 'openTerrace(m)' }, terraceNight: { ...menu(), set: 'saltNight', hb: 'openTerrace(m, ["pink_oyster", "lions_mane"])' },
   terracePick: { ...menu(), set: 'saltNight', hb: 'pickDish(m, ["pink_oyster"], 1)' }, terraceServed: { ...menu(), set: 'saltNight', hb: 'showServed(m, H.serve(m.s, ["pink_oyster", "lions_mane", "chestnut", "pioppino", undefined, "shiitake"]))', wait: 3500 },
   nightOrders: { ...page('orders'), set: 'saltAll' }, nightMarket: { ...menu('openMarket("saltmere")'), set: 'saltNight' },
-  labCafe: { ...menu('openCafe()'), set: 'lab3' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
+  labCafe: { ...menu('openCafe()'), set: 'lab3' }, labCafeShort: { ...menu('openCafe()'), set: 'lab3Short' }, labCafeNext: { ...menu('openCafe()'), set: 'lab3Next' }, labOrders: { ...page('orders'), set: 'lab3Short' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
   boatEarly: { ...menu('openBoat()'), set: 'islandEarly' },
   islandDock: { ...menu('openBoat()'), set: 'islandDone' },
   // The deep chamber: its page, its puzzles, and the places that lead to it
@@ -269,12 +269,21 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.set?.startsWith('island')) { I.arrive(s); s.island.seen = ['arrive', ...(sc.set === 'islandNew' ? ['goal'] : I.ISLE.lessons.map((l) => l.id))]; }
         if (sc.set === 'islandPink') { s.island.home = ['pink_oyster']; s.island.starters.pink_oyster = 3; }
         if (sc.set?.startsWith('lab')) {
-          const n = Number(sc.set.slice(3));
+          const n = parseInt(sc.set.slice(3), 10);
           I.skipAhead(s, ['west'], ['pink_oyster', ...(n ? ['king_oyster'] : [])]);
           s.money = n ? 5000 : 200;
           if (n) s.lab = { pink_oyster: { readyDay: s.day, ...(n > 2 ? { buyers: true, plateDue: s.day + 5, plates: 2, fresh: 2300 } : {}) } };
           if (n > 1) { s.owned.push('guide_pink_oyster'); s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' }; }
           if (n > 2) s.basket.push({ day: s.day, speciesId: 'pink_oyster', grams: 700, grade: 'A' }, { day: s.day - 1, speciesId: 'pink_oyster', grams: 300, grade: 'A', priceFactor: 0.35 });
+          if (n > 2) s.towns = { ...s.towns, saltmere: { trial: true, permit: true } };
+          // Tess's longest answers: chestnuts wanted too, and pinks that are too few, too old, and not good enough
+          if (sc.set === 'lab3Short') {
+            s.journal.chestnut = { timesHarvested: 2, bestGrade: 'A' };
+            s.towns = { ...s.towns, saltmere: { trial: true, permit: true, weeklyDue: s.day + 5 } };
+            s.owned.push('guide_chestnut');
+            s.basket = [{ day: s.day, speciesId: 'pink_oyster', grams: 325, grade: 'A' }, { day: s.day, speciesId: 'pink_oyster', grams: 1285, grade: 'C' }, { day: s.day - 1, speciesId: 'pink_oyster', grams: 1900, grade: 'A', priceFactor: 0.35 }];
+          }
+          if (sc.set === 'lab3Next') Object.assign(s.lab.pink_oyster, { plateFrom: s.day + 3, plateDue: s.day + 9 });
         }
         if (sc.set === 'islandFind') {
           const logs = [];

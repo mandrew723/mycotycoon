@@ -9,10 +9,12 @@ Tess's first pink plate gets people talking. She pins a harbour plan to a board 
 
 | Job | Cost 🟡 | What you see | What changes 🟡 |
 |---|---|---|---|
-| Harbour lights | $3,000, 500 g of pinks | Seven lamps that glow after dark, two moored boats, townsfolk out until 9 PM | The market closes at 9 PM, not 5 PM. From 5 PM, that day's pinks sell for 25% more |
-| Tess's terrace | $6,000, 1 kg of pinks | Tables outside the café, two visitors around town | Pink Night, every Saturday |
-| The old lighthouse | $12,000, 2 kg of pinks, after 3 Pink Nights | The dark lighthouse is lit and turns at night, a ferry, up to four visitors | The market takes 50% more of everything. Pink Night has six tables, not five |
-| Harbour festival, again and again | $8,000, then $4,000 more each time, 1.5 kg of pinks. One Pink Night between festivals | Flags and evening fireworks, more at each of the first festivals | For 3 days the market takes twice its usual amount on top, and pays 25% more |
+| Harbour lights | $3,000, 500 g of pinks | Seven lamps that glow after dark, two moored boats, townsfolk out until 9 PM | The market closes at 9 PM, not 5 PM. From 5 PM, that day's pinks sell for 25% more. Saltmere pays 10% more and buys 50% more of everything, for good |
+| Tess's terrace | $6,000, 1 kg of pinks | Tables outside the café, two visitors around town | Pink Night, every Saturday. Another 10% and 50% |
+| The old lighthouse | $12,000, 2 kg of pinks, after 3 Pink Nights | The dark lighthouse is lit and turns at night, a ferry, up to four visitors | Pink Night has six tables, not five. Another 10% and 50%, so 30% and 150% in all |
+| Harbour festival, again and again | $8,000, then $4,000 more each time, 1.5 kg of pinks. One Pink Night between festivals | Flags and evening fireworks, more at each of the first festivals | For 3 days the market takes even more on top, and pays 25% more |
+
+✅ Andrew (1 Jan 2027, "proceed with both"): every finished job makes Saltmere pay more and buy more of everything you grow, for good, because a player felt pinks weren't worth it and the jobs gave little back. 🟡 10% and 50% a job.
 
 Pinks can be brought bit by bit. A job with everything it needs is finished the next morning.
 

@@ -4,6 +4,8 @@
 import { compostFactor, room, roomOf, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
 import { auditNotices, contract, contractBonus, contractOffer, contractOrder, contractPriceText, weeklyOrder } from './towns';
+import { fresh } from './melt';
+import { plate, plateOrder } from './lab';
 import type { BasketLot, GameState, Grade } from './types';
 
 export interface OrderRow {
@@ -55,7 +57,7 @@ function kitFacts(speciesId: string) {
   return { days: sp.colonizeDays + sp.pinDays + sp.fruitDays, grams: Math.round((sp.baseYieldGrams * (sp.flushYield[0] ?? 1) * 0.9) / 5) * 5 };
 }
 
-interface Raw { from: string; town: string; speciesId: string; grams: number; minGrade: Grade; dueDay: number; payText: string }
+interface Raw { sameDay?: boolean; from: string; town: string; speciesId: string; grams: number; minGrade: Grade; dueDay: number; payText: string }
 
 /** Every open order, in the order the game keeps mushrooms back for them (Marge, Tess, Gus). */
 export function orderRows(s: GameState): OrderRow[] {
@@ -64,6 +66,8 @@ export function orderRows(s: GameState): OrderRow[] {
   if (a) raws.push({ from: a.cfg.from, town: 'Port Bellows', speciesId: a.cfg.speciesId, grams: a.cfg.grams, minGrade: a.cfg.minGrade, dueDay: a.order.dueDay, payText: `$${orderPay(a.cfg)}` });
   const w = weeklyOrder(s);
   if (w) raws.push({ from: w.cfg.from, town: 'Saltmere', speciesId: w.cfg.speciesId, grams: w.cfg.grams, minGrade: w.cfg.minGrade, dueDay: w.dueDay, payText: `$${orderPay(w.cfg)}` });
+  const pl = plate(s);
+  if (pl && plateOrder(s)) raws.push({ from: pl.cfg.from, town: 'Saltmere', speciesId: pl.cfg.speciesId, grams: pl.cfg.grams, minGrade: pl.cfg.minGrade, dueDay: pl.dueDay, payText: `$${orderPay(pl.cfg)}`, sameDay: true });
   const k = contract(s);
   const co = contractOrder(s);
   if (k && co) {
@@ -87,7 +91,7 @@ export function orderRows(s: GameState): OrderRow[] {
     let need = r.grams;
     for (const lot of [...pool].sort((x, y) => x.grade.localeCompare(y.grade))) {
       if (need <= 0) break;
-      if (!countsForOrder(lot, r)) continue;
+      if (!countsForOrder(lot, r) || (r.sameDay && !fresh(s, lot))) continue;
       const take = Math.min(lot.grams, need);
       lot.grams -= take;
       need -= take;
@@ -97,7 +101,15 @@ export function orderRows(s: GameState): OrderRow[] {
     const daysLeft = r.dueDay - s.day;
     let onTheWay = 0;
     let late = 0;
-    for (const h of growing.get(r.speciesId) ?? []) {
+    let bags = growing.get(r.speciesId) ?? [];
+    if (r.sameDay) {
+      // Only one day's picking counts: the best day before it's due (today's adds to what you've already picked today)
+      const ready = bags.filter((h) => h && h.days <= daysLeft && h.grade <= r.minGrade);
+      const onDay = (d: number) => ready.filter((h) => h!.days === d).reduce((n, h) => n + h!.grams, d === 0 ? have : 0);
+      const best = [...new Set(ready.map((h) => h!.days))].sort((a, b) => onDay(b) - onDay(a) || a - b)[0];
+      bags = ready.filter((h) => h!.days === best);
+    }
+    for (const h of bags) {
       if (!h || claimed.has(h) || h.grade > r.minGrade) continue; // 'A' < 'B' < 'C': a worse grade than asked doesn't count
       if (have + onTheWay >= r.grams) break;
       claimed.add(h);
@@ -116,6 +128,7 @@ export function orderRows(s: GameState): OrderRow[] {
     else if (!makes && late > 0) note = `Short, and a new kit takes ~${kit.days} days (due in ${Math.max(0, daysLeft)}). Pick what's growing the moment it's ready.`;
     else if (!makes) note = `A new kit takes ~${kit.days} days but it's due in ${Math.max(0, daysLeft)}: too late to start from scratch. Buy or grow ahead next time.`;
     else note = `Start about ${kitsToStart} more ${name} kit${kitsToStart === 1 ? '' : 's'} today (~${kit.days} days to the first harvest).${inStock ? ` You have ${inStock} unstarted.` : ''}`;
+    if (r.sameDay) note = have >= r.grams ? 'Take it to her today: it has to be picked and delivered on the same day.' : `Only one day's picking counts, so start about ${Math.ceil(r.grams / kit.grams)} kits on the same day. Yesterday's don't count.`;
     rows.push({
       from: r.from, town: r.town, speciesId: r.speciesId, speciesName: species(r.speciesId).name, grams: r.grams,
       gradeText: r.minGrade === 'A' ? 'grade A' : r.minGrade === 'C' ? 'any grade' : `grade ${r.minGrade} or better`,
