@@ -23,7 +23,7 @@ export function gearBuildings(items: ShopItem[]): { id: string; label: string }[
   return BUILDINGS.filter((b) => items.some((i) => gearBuilding(i) === b.id));
 }
 
-/** "Climate system, rack 3": the building button already says which building. */
+/** "Climate system, rack 3": the dropdown already says which building. */
 export function gearName(i: ShopItem): string {
   const id = mainId(i);
   const name = NAMES[id];

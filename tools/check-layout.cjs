@@ -42,6 +42,7 @@ const SCREENS = {
   tradingPost: menu('openTradingPost()'), tradingPostGear: menu('openTradingPost(3)'), shedStore: menu('openStore(3)'),
   // The Gear tab with every building owned ('allGear'): one screen per building button, and page 2 of a long one
   ...Object.fromEntries(['cabin', 'shed', 'shedb', 'shedc', 'shedd', 'loft', 'logyard', 'barn', 'mine', 'other'].map((b) => [`gearStore_${b}`, { ...menu('openStore(3)'), set: 'allGear', gearAt: b }])),
+  gearList: { ...menu('openStore(3)'), set: 'allGear', gearList: true }, gearListCoop: { ...menu('openCoopShop(3)'), set: 'allGear', gearList: true },
   gearStorePage2: { ...menu('openStore(3, 1)'), set: 'allGear', gearAt: 'shed' }, gearCoop: { ...menu('openCoopShop(3)'), set: 'allGear', gearAt: 'shedb' }, gearTradingPost: { ...menu('openTradingPost(3)'), set: 'allGear', gearAt: 'other' },
   market: menu('openMarket("port_bellows")'), marketShop: menu('openMarketBuy()'), coop: menu('openMarket("fernhollow")'),
   coopShop: menu('openCoopShop()'), grocer: menu('openMarket("hollisbend")'), apothecary: menu('openApothecary()'),
@@ -334,6 +335,7 @@ const ONLY = process.env.ONLY?.split(',');
           if (typeof scene[fn] !== 'function') return false;
           new Function('m', `m.${sc.call}`)(scene);
         }
+        if (sc.gearList) scene.overlay.list.find((o) => o.getData?.('open')).getData('open')();
         if (sc.island) new Function('I', 'm', `m.${sc.island}`)(I, scene);
         if (sc.sig) {
           const Sg = await import('/src/scenes/signatureUI.ts');
