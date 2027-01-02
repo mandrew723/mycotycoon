@@ -41,7 +41,13 @@
     "short": "You need {need}.",
     "next": "Next on the bench: the {name}. This part of the lab isn't built yet.",
     "nextAway": "Another knot on Hush Island may hide another mushroom.",
-    "plate": "🍽 Tess's pink plate: {text}.\nYou have {n} g picked today.",
-    "plateShort": "Tess's pink plate needs {grams} g, picked today. You have {n} g."
+    "plate": "🍽 Tess's pink plate: {text}.",
+    "plateReady": "You have {n} g picked today. That's enough!",
+    "plateHave": "You have {n} g picked today, and need {more} g more.",
+    "plateOld": "{n} g was picked before today, so Tess can't use it.",
+    "platePoor": "{n} g is below grade {grade}, too low for Tess.",
+    "plateNext": "🍽 Tess has had her pink plate. She'll want the next one from {day}.",
+    "plateUnknown": "🍽 Tess hasn't heard about pink oysters yet. Find buyers at Wren's lab first.",
+    "driverKept": "{name} left {n} g of today's pink oysters in your basket for {who}. Pinks only count the day they're picked."
   }
 }

@@ -5,7 +5,7 @@ import { shopItem } from './economy';
 import { log, onMorning } from './growLogic';
 import { speciesName } from './forage';
 import { fresh } from './melt';
-import { countsForOrder, dueDayFor, orderPay, orderText } from './orders';
+import { countsForOrder, dueDayFor, orderPay, orderText, weekday } from './orders';
 import { recordOrder } from './stats';
 import { addTownXp } from './townLevels';
 import type { BasketLot, GameState, LabProject, OrderConfig } from './types';
@@ -150,6 +150,21 @@ export function plate(s: GameState): { p: ProjectConfig; cfg: OrderConfig; dueDa
   return p && { p, cfg: plateConfig(p), dueDay: s.lab![p.id].plateDue! };
 }
 
+/** The open plate as an order that keeps today's pinks back. Not once its day has passed: then it waits for your next visit. */
+export function plateOrder(s: GameState): { from: string; speciesId: string; grams: number; minGrade: OrderConfig['minGrade']; sameDay: true } | undefined {
+  const now = plate(s);
+  return now && s.day <= now.dueDay ? { from: now.cfg.from, speciesId: now.cfg.speciesId, grams: now.cfg.grams, minGrade: now.cfg.minGrade, sameDay: true } : undefined;
+}
+
+/** The same order, but only on a day whose picking could fill it. Held-back pinks fade overnight, so too few for Tess are better sold. */
+export function plateHold(s: GameState): ReturnType<typeof plateOrder> {
+  const o = plateOrder(s);
+  const now = plate(s);
+  if (!o || !now) return undefined;
+  const more = s.grows.some((g) => g?.speciesId === o.speciesId && g.stage === 'ready'); // (still waiting to be picked)
+  return more || plateGrams(s, now.cfg) >= o.grams ? o : undefined;
+}
+
 /** Visiting the café: a plate you missed is let go (it costs nothing), and Tess asks for the next. Returns what she says. */
 export function plateCheck(s: GameState): string | undefined {
   const now = plate(s);
@@ -162,16 +177,41 @@ export function plateCheck(s: GameState): string | undefined {
 const plateLots = (s: GameState, cfg: OrderConfig) => s.basket.filter((l) => countsForOrder(l, cfg) && fresh(s, l));
 export const plateGrams = (s: GameState, cfg: OrderConfig) => plateLots(s, cfg).reduce((n, l) => n + l.grams, 0);
 
+/** What you have towards the plate, and if it isn't enough, exactly why not. */
+export function plateWhy(s: GameState): string {
+  const now = plate(s);
+  if (!now) return '';
+  const { cfg } = now, have = plateGrams(s, cfg);
+  if (have >= cfg.grams) return W('plateReady', { n: have });
+  const all = s.basket.filter((l) => l.speciesId === cfg.speciesId);
+  const sum = (lots: BasketLot[]) => lots.reduce((n, l) => n + l.grams, 0);
+  const old = sum(all.filter((l) => !fresh(s, l))), poor = sum(all.filter((l) => fresh(s, l) && !countsForOrder(l, cfg)));
+  return [
+    have || !(old || poor) ? W('plateHave', { n: have, more: cfg.grams - have }) : '',
+    old ? W('plateOld', { n: old }) : '',
+    poor ? W('platePoor', { n: poor, grade: cfg.minGrade }) : '',
+  ].filter(Boolean).join(' ');
+}
+
 export function plateText(s: GameState): string {
   const now = plate(s);
-  return now ? W('plate', { text: orderText(s, now.cfg, now.dueDay), n: plateGrams(s, now.cfg) }) : '';
+  return now ? `${W('plate', { text: orderText(s, now.cfg, now.dueDay) })}\n${plateWhy(s)}` : '';
+}
+
+/** Why Tess isn't asking for a plate today, when you might expect her to: she's had this week's, or she hasn't heard of it yet. */
+export function plateLater(s: GameState): string {
+  const p = LAB.projects.find((q) => !q.soon && home(s, q.id));
+  if (!p || plate(s)) return '';
+  const from = s.lab?.[p.id]?.plateFrom;
+  if (from !== undefined && s.day < from) return W('plateNext', { day: weekday(from) });
+  return stage(s, p) === 'buyers' ? W('plateUnknown') : '';
 }
 
 export function deliverPlate(s: GameState): string {
   const now = plate(s);
   if (!now) return '';
   const { p, cfg } = now, have = plateGrams(s, cfg);
-  if (have < cfg.grams) return W('plateShort', { grams: cfg.grams, n: have });
+  if (have < cfg.grams) return plateWhy(s);
   takeOut(s, plateLots(s, cfg).sort((a, b) => a.grade.localeCompare(b.grade)), cfg.grams);
   const pay = orderPay(cfg);
   s.money += pay;

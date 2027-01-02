@@ -226,7 +226,7 @@ The hint line shows the first of these that is true: day 1 planting, the shore i
 | `lab_learn` | The morning the study is finished (the morning report says so, too) | You buy the growing notes | The lab |
 | `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says to row back to the island: you'll bring pink starters, and the next knot can wake | You pay to find buyers | The lab |
 
-Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
+Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. Her café says why a plate can't be handed over yet (picked before today, too few, too low a grade), when she wants the next one, or that she needs to hear of pinks first. The plate is on the Orders page, and the driver's morning line says when pinks were left in the basket for her. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
 
 **Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters, where the next knot can now wake (`island_back` test start).
 
@@ -237,6 +237,8 @@ Tess asks for her pink plate herself, on the lab's last step and in her café, s
 | `harbour_lights` | The morning the lights are finished | The terrace is finished | Saltmere market |
 | `pink_night` | The morning the terrace is finished. Says when, where the wishes are, and what to bring | You host a Pink Night | The terrace |
 | `harbour_ferry` | The morning the lighthouse is lit. Also introduces the festival | A festival has its money and its pinks | The harbour board |
+
+`harbour_lights` and `harbour_ferry` say what Saltmere pays and buys by then (`{salt_pays}`, `{salt_buys}`, from `comeback` in `harbour.json`).
 
 The morning report says when a job is done, the day before Pink Night, on the day, if you missed it, and when a festival starts and ends.
 
@@ -379,3 +381,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **26 Dec (install automation, Cinder Ridge rake, Andrew):** gear from a shop's Gear tab arrives boxed (not the rake). Walking into where it belongs shows a "New gear to install" panel with one Install button; the `shed` card says so and now closes on install. The truffle rake is sold only at the trading post (`grove_first`, the trading post welcome, and the no-rake message say so).
 - **26 Dec (install reminder, Andrew):** leaving a shop after buying gear opens "Install your new gear?": one row per building with a Go there button (travel time shown; it goes straight inside, where the Install button waits), and Close. It shows every time, not once (an exception to the no-repeat rule, at Andrew's request).
 - **30 Dec (v0.75.0, Q-88, Q-89):** new card `street_lamps`; new section 2n for the ledger. The market and store hours in cards follow the lamps. Test starts: The ledger opening, and Evening in Port Bellows.
+- **1 Jan (Tess's order and Saltmere's comeback, v0.80.0, Q-84):** no new cards. `harbour_lights` and `harbour_ferry` now say how much more Saltmere pays and buys (`{salt_pays}` and `{salt_buys}` replace `{ferry_more}`). New test start "Pinks for Tess".
