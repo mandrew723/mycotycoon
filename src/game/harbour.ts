@@ -37,10 +37,17 @@ export const festivalOn = (s: GameState) => { const f = s.harbour?.festival; ret
 
 /** When the harbour market closes, once the lights are on. */
 export const marketClose = (s: GameState, usual: number) => (built(s, 'lights') ? HARBOUR.lights.closeHour : usual);
+/** Every finished job makes Saltmere pay more and buy more of everything, for good (Andrew, 1 Jan). Shares: 0.2 = 20% more. */
+export function comeback(s: GameState): { price: number; demand: number } {
+  const n = HARBOUR.jobs.filter((j) => built(s, j.id)).length;
+  return { price: n * HARBOUR.comeback.price, demand: n * HARBOUR.comeback.demand };
+}
 /** How much more of everything the market takes (0.5 = half again). */
-export const extraDemand = (s: GameState) => (built(s, 'lighthouse') ? HARBOUR.lighthouse.demand : 0) + (festivalOn(s) ? HARBOUR.festival.demand : 0);
-/** What it pays on top: the festival, and the evening crowd for today's pinks. */
-export function priceBoost(s: GameState, lot: BasketLot): number {
+export const extraDemand = (s: GameState) => comeback(s).demand + (festivalOn(s) ? HARBOUR.festival.demand : 0);
+/** What it pays on top: the town's comeback, and whatever is going on today. */
+export const priceBoost = (s: GameState, lot: BasketLot) => (1 + comeback(s).price) * todayBoost(s, lot);
+/** Just for now: the festival, and the evening crowd for today's pinks. */
+export function todayBoost(s: GameState, lot: BasketLot): number {
   const evening = built(s, 'lights') && lot.speciesId === PINK && fresh(s, lot) && s.minutes >= HARBOUR.lights.eveningHour * 60;
   return (festivalOn(s) ? HARBOUR.festival.factor : 1) * (evening ? HARBOUR.lights.eveningFactor : 1);
 }
@@ -64,7 +71,7 @@ function jobWords(s: GameState, text: string): string {
   const f = harbour(s).festival;
   return fill(text, {
     close: clockText(HARBOUR.lights.closeHour * 60), from: clockText(HARBOUR.lights.eveningHour * 60), evening: percent(HARBOUR.lights.eveningFactor - 1),
-    day: N.weekday, demand: percent(HARBOUR.lighthouse.demand), n: harbour(s).festivals + 1, days: HARBOUR.festival.days,
+    day: N.weekday, pays: percent(HARBOUR.comeback.price), buys: percent(HARBOUR.comeback.demand), n: harbour(s).festivals + 1, days: HARBOUR.festival.days,
     factor: percent(HARBOUR.festival.factor - 1), until: f ? weekday(f.until) : '',
   });
 }
@@ -103,7 +110,7 @@ export function board(s: GameState): Board {
     status: wait ?? W(state.paid ? 'paid' : 'unpaid', { price: cash(job.price), left: kilos(left), have: kilos(have) }),
     pay: wait || state.paid ? undefined : { label: W('pay', { price: cash(job.price) }), ok: s.money >= job.price },
     give: wait || left <= 0 ? undefined : { label: `${W('give')} (${kilos(Math.min(left, have))})`, ok: have > 0 },
-    visitors: W('visitors', { n: visitors(s) }),
+    visitors: [W('visitors', { n: visitors(s) }), comeback(s).price ? W('comeback', { pays: percent(comeback(s).price), buys: percent(comeback(s).demand) }) : ''].filter(Boolean).join('  ·  '),
   };
 }
 
@@ -154,6 +161,16 @@ export function givePinks(s: GameState): string {
   takeOut(s, pinkLots(s), n);
   state.given = (state.given ?? 0) + n;
   return W('gave', { n: kilos(n) }) + finishIfReady(s, job);
+}
+
+/** Pinks the harbour is waiting for, kept back from sales: the crew's share once you've paid, and tonight's Pink Night. */
+export function pinkOrders(s: GameState): { from: string; speciesId: string; grams: number; minGrade: BasketLot['grade']; sameDay: true }[] {
+  if (!planUp(s)) return [];
+  const out: ReturnType<typeof pinkOrders> = [];
+  const job = nextJob(s), state = harbour(s).jobs[job.id], left = job.pinks - (state?.given ?? 0);
+  if (state?.paid && left > 0 && !waiting(s, job)) out.push({ from: HARBOUR.crew, speciesId: PINK, grams: left, minGrade: 'C', sameDay: true });
+  if (built(s, 'terrace') && harbour(s).book?.day === s.day && !servedToday(s)) out.push({ from: N.name, speciesId: PINK, grams: N.grams, minGrade: 'B', sameDay: true });
+  return out;
 }
 
 // ---------- Pink Night ----------

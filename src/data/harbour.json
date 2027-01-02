@@ -1,23 +1,24 @@
 {
-  "_readme": "SALTMERE COMES BACK TO LIFE (Andrew, 24 and 25 Dec: context-library/build-brief-saltmere.md). All its words and numbers; every number is a guess until Andrew has played it. It starts once Tess has had her first pink plate. 'jobs' are done in order: each costs 'price' dollars and 'pinks' grams of pink oysters picked that same day (they feed the crew; you can bring them bit by bit), and is finished the next morning. 'nights' = Pink Nights you must have hosted first. 'lights' keeps the market open until 'closeHour', and from 'eveningHour' fresh pinks sell at 'eveningFactor' there. 'lighthouse' makes Saltmere's market take 'demand' more of everything (0.5 = half again). 'festival' can be paid for again and again: 'price' plus 'priceStep' for each one before it. It lasts 'days', and the market takes 'demand' more and pays 'factor' times the price. 'night' is Pink Night: 'weekday', from 'fromHour' to 'untilHour', 'guests' tables ('guestsFerry' once the ferry runs), 'grams' of mushrooms a table, and what each pays. Each mushroom can go to one table a night. 'tastes' gives every mushroom two tastes; a guest wants two ('want'): both right is a love, one is a like. The tastes are only told in words ('tasteWords' and 'notes'), so the player works out who wants what. The game picks guests whose favourite is something you've grown, or (one table at most) a wild one you've found that isn't rare. Rare wild ones can still be served, and guests with those wishes only come once that mushroom can be grown. The first guest always wants pinks. 'visitors' are only for show, on the harbour board.",
+  "_readme": "SALTMERE COMES BACK TO LIFE (Andrew, 24 and 25 Dec: context-library/build-brief-saltmere.md). All its words and numbers; every number is a guess until Andrew has played it. It starts once Tess has had her first pink plate. 'jobs' are done in order: each costs 'price' dollars and 'pinks' grams of pink oysters picked that same day (they feed the crew; you can bring them bit by bit), and is finished the next morning. 'nights' = Pink Nights you must have hosted first. 'lights' keeps the market open until 'closeHour', and from 'eveningHour' fresh pinks sell at 'eveningFactor' there. 'comeback' is what every finished job adds for good: Saltmere pays 'price' more and buys 'demand' more of everything (0.5 = half again). 'crew' is who the pinks for a job you've paid for are kept back for. 'festival' can be paid for again and again: 'price' plus 'priceStep' for each one before it. It lasts 'days', and the market takes 'demand' more and pays 'factor' times the price. 'night' is Pink Night: 'weekday', from 'fromHour' to 'untilHour', 'guests' tables ('guestsFerry' once the ferry runs), 'grams' of mushrooms a table, and what each pays. Each mushroom can go to one table a night. 'tastes' gives every mushroom two tastes; a guest wants two ('want'): both right is a love, one is a like. The tastes are only told in words ('tasteWords' and 'notes'), so the player works out who wants what. The game picks guests whose favourite is something you've grown, or (one table at most) a wild one you've found that isn't rare. Rare wild ones can still be served, and guests with those wishes only come once that mushroom can be grown. The first guest always wants pinks. 'visitors' are only for show, on the harbour board.",
   "title": "Tess's harbour plan",
   "hello": "Pinned to the board, in chalk and coffee rings.",
   "jobs": [
     { "id": "lights", "name": "Harbour lights", "price": 3000, "pinks": 500,
-      "about": "Lamps along the harbour, so the boats come back. The market stays open until {close}, and pinks picked that day sell for {evening}% more after {from}.",
+      "about": "Lamps along the harbour, so the boats come back. The market stays open until {close}, and that day's pinks sell for {evening}% more after {from}. Saltmere pays {pays}% more and buys {buys}% more of everything, for good.",
       "news": "The harbour lights are on in Saltmere! Two fishing boats came home to look, and stayed. The market now closes at {close}." },
     { "id": "terrace", "name": "Tess's terrace", "price": 6000, "pinks": 1000,
-      "about": "Tables outside the café, and visitors to fill them. Every {day}, you and Tess host Pink Night: match each guest with a mushroom.",
+      "about": "Tables outside the café, and visitors to fill them. Every {day}, you and Tess host Pink Night: match each guest with a mushroom. Saltmere pays another {pays}% more and buys another {buys}% more.",
       "news": "Tess's terrace is open, and there are strangers in Saltmere! The first Pink Night guests have booked." },
     { "id": "lighthouse", "name": "The old lighthouse", "price": 12000, "pinks": 2000, "nights": 3,
-      "about": "Light it again and the ferry will call. Saltmere's market takes {demand}% more of everything, and Pink Night gets another table.",
+      "about": "Light it again and the ferry will call. Pink Night gets another table, and Saltmere pays another {pays}% more and buys another {buys}% more.",
       "news": "Last night the old lighthouse lit up for the first time in thirty years. This morning, the ferry came." }
   ],
   "lights": { "closeHour": 21, "eveningHour": 17, "eveningFactor": 1.25 },
-  "lighthouse": { "demand": 0.5 },
+  "comeback": { "price": 0.1, "demand": 0.5 },
+  "crew": "the harbour crew",
   "festival": {
     "name": "Harbour festival", "price": 8000, "priceStep": 4000, "pinks": 1500, "days": 3, "demand": 1, "factor": 1.25,
-    "about": "Festival {n}: {days} days of flags and fireworks. The market takes twice as much and pays {factor}% more. Each one is bigger than the last, and costs more.",
+    "about": "Festival {n}: {days} days of flags and fireworks. The market takes even more and pays {factor}% more. Each one is bigger than the last, and costs more.",
     "news": "The harbour festival starts today! Saltmere's market pays {factor}% more until {until}.",
     "over": "The last festival flags are coming down in Saltmere. Tess is already sketching the next one."
   },
@@ -88,6 +89,7 @@
   "visitors": { "before": 12, "lights": 60, "terrace": 180, "perNight": 15, "lighthouse": 420, "perFestival": 150 },
   "words": {
     "visitors": "Visitors this week: {n}",
+    "comeback": "Saltmere pays {pays}% more, and buys {buys}% more",
     "row": "{name}: ${price} and {pinks} of pinks",
     "rowDone": "{name}",
     "rowNights": "{name}: after {n} Pink Nights ({have} so far)",

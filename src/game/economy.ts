@@ -13,6 +13,8 @@ import { recordFresh, recordSale } from './stats';
 import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
 import { addStanding } from './coopRank';
 import { menuKeeps } from './signature';
+import { plateHold } from './lab';
+import { pinkOrders } from './harbour';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -66,8 +68,8 @@ export function hoursText(place: Place, s: GameState): string {
  * and what's free to sell.
  */
 export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { keep: BasketLot[]; sell: BasketLot[]; short: OrderShortfall[] } {
-  // Marge's order, Tess's weekly order, Gus's contract and Bea at the lodge (each keeps back its own mushrooms)
-  const orders = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, contractOrder(s), ...gateOrders(s), ...menuKeeps(s)].filter((c) => !!c);
+  // Marge's order, Tess's weekly orders, Gus's contract, Bea at the lodge, and Saltmere's harbour (each keeps back its own mushrooms)
+  const orders: Held[] = [activeOrder(s)?.cfg, weeklyOrder(s)?.cfg, plateHold(s), contractOrder(s), ...gateOrders(s), ...menuKeeps(s), ...pinkOrders(s)].filter((c) => !!c);
   let sell: BasketLot[] = [...basket];
   const keep: BasketLot[] = [];
   const short: OrderShortfall[] = [];
@@ -75,7 +77,7 @@ export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { k
     let need = cfg.grams;
     const rest: BasketLot[] = [];
     for (const lot of [...sell].sort((x, y) => x.grade.localeCompare(y.grade))) {
-      const counts = countsForOrder(lot, cfg);
+      const counts = countsForOrder(lot, cfg) && (!cfg.sameDay || fresh(s, lot));
       if (!counts || need <= 0) { rest.push(lot); continue; }
       const take = Math.min(lot.grams, need);
       need -= take;
@@ -87,6 +89,9 @@ export function splitForOrder(s: GameState, basket: BasketLot[] = s.basket): { k
   }
   return { keep, sell, short };
 }
+
+/** What an order keeps back. 'sameDay': only mushrooms picked today count (pink oysters). */
+type Held = { from: string; speciesId: string; grams: number; minGrade: Grade; wildOk?: boolean; sameDay?: boolean };
 
 /** An open order that the mushrooms in a basket can't fully cover. */
 export interface OrderShortfall { from: string; speciesId: string; needGrams: number; missing: number }
@@ -398,8 +403,8 @@ export function orderShortfalls(s: GameState, m: MarketId, groups: SellGroup[], 
   const before = splitForOrder(s).short;
   const left = s.basket.map((l) => ({ ...l }));
   removeSold(left, sold, m);
-  const was = (from: string) => before.find((b) => b.from === from)?.missing ?? 0;
-  return splitForOrder(s, left.filter((l) => l.grams > 0)).short.filter((a) => a.missing > was(a.from));
+  const was = (a: OrderShortfall) => before.find((b) => b.from === a.from && b.speciesId === a.speciesId)?.missing ?? 0;
+  return splitForOrder(s, left.filter((l) => l.grams > 0)).short.filter((a) => a.missing > was(a));
 }
 
 /** The basket lots that make up `grams` of a group. */

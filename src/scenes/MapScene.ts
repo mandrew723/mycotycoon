@@ -2104,9 +2104,10 @@ export class MapScene extends Phaser.Scene {
       const limit = crate ? (crates ? `${crates} crate${crates === 1 ? '' : 's'}, ${Math.round(T.HOLLIS.grocer.priceFactor * 100)}% pay, no limit` : `not a full crate yet (${T.kg(crate)} each)`) : '';
       const melt = g.meltsIn === undefined ? '' : meltText(g.speciesId, g.meltsIn);
       const surge = T.surgeFactor(this.s, m, g.speciesId);
-      const crowd = m === 'saltmere' ? Harbour.priceBoost(this.s, g.lots[0]) : 1; // the festival and the evening crowd
+      const crowd = m === 'saltmere' ? Harbour.todayBoost(this.s, g.lots[0]) : 1; // the festival and the evening crowd
+      const comeback = m === 'saltmere' && Harbour.comeback(this.s).price ? `pays ${Math.round(Harbour.comeback(this.s).price * 100)}% more here` : ''; // the harbour jobs, for good
       const hot = surge > 1 ? `in demand, ${surge}x today!` : crowd > 1 ? `pays ${Math.round((crowd - 1) * 100)}% more ${Harbour.festivalOn(this.s) ? 'today' : 'this evening'}!` : '';
-      this.text(c, 240, y + 38, [`You have ${T.kg(g.grams)}`, hot || melt || limit].filter(Boolean).join(' · '), 13, hot || melt ? C.amber : C.tan, 270).fitLines(1, 11);
+      this.text(c, 240, y + 38, [`You have ${T.kg(g.grams)}`, hot || melt || limit || comeback].filter(Boolean).join(' · '), 13, hot || melt ? C.amber : C.tan, 270).fitLines(1, 11);
       this.priceBar(c, 240, y + 18, 262, g.grams, left === undefined || crate ? g.grams : Math.min(left, g.grams), pick, E.priceTag(this.s, m, g.lots[0]));
       const set = (v: number) => reopen(page, { ...chosen, [g.key]: Math.max(0, Math.min(maxPick, v)) }, message);
       // "Full" = the most the market pays full price for today (what's left of its demand), never more than you have
@@ -2129,7 +2130,7 @@ export class MapScene extends Phaser.Scene {
     let y = top + (pages > 1 ? 384 : 350);
     const a = O.activeOrder(this.s);
     let orderLine: Phaser.GameObjects.Text | undefined;
-    const tess = T.weeklyOrder(this.s);
+    const tess = T.weeklyOrder(this.s) ?? Lab.plateOrder(this.s);
     if (home && a) {
       orderLine = this.text(c, 190, y, `📋 ${a.cfg.from}'s order: ${O.orderText(this.s, a.cfg, a.order.dueDay)}. Take it to her cottage by the harbour. You can still sell it here, but you'll be warned.`, 14, C.cream, 590);
     } else if (home && this.s.totalEarned === 0) {
@@ -3185,7 +3186,7 @@ export class MapScene extends Phaser.Scene {
       const order = this.text(c, 190, top + (pink ? 176 : 200), T.weeklyText(this.s), 15, C.cream, 580);
       if (pink) {
         // The lab's mushroom of the week, beside her chestnuts
-        const line = this.text(c, 190, top + (w ? 246 : 200), Lab.plateText(this.s), 15, C.cream, 580);
+        const line = this.text(c, 190, top + (w ? 246 : 200), Lab.plateText(this.s), 15, C.cream, 580).fitLines(5, 12);
         const give = this.button(c, 376, bottom, 190, 56, `Deliver ${F.speciesName(pink.p.id).toLowerCase()}`, () => {
           line.setText(Lab.deliverPlate(this.s)).setColor(hex(C.amber));
           this.refreshTruffles(); // Tess pins up her harbour plan after the first plate
@@ -3194,7 +3195,9 @@ export class MapScene extends Phaser.Scene {
           give.setEnabled(false);
         }, C.activity, C.activityEdge);
         give.setEnabled(Lab.plateGrams(this.s, pink.cfg) >= pink.cfg.grams);
+        give.onDisabledPress = () => { if (Lab.plate(this.s)) line.setText(Lab.plateText(this.s)).setColor(hex(C.amber)); }; // why it's grey
       }
+      else this.text(c, 190, top + (w ? 262 : 200), Lab.plateLater(this.s), 15, C.cream, 580);
       if (w) {
         const deliver = this.button(c, pink ? 176 : 200, bottom, pink ? 190 : 300, 56, 'Deliver chestnuts', () => {
           order.setText(T.deliverWeekly(this.s)).setColor(hex(C.amber));
