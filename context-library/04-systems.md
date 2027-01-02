@@ -351,7 +351,7 @@ The road to each next town is blocked just past its signpost until you have its 
 
 
 ## 4.5n Cinder Ridge: the old mine and the ridge's wild finds ✅ DECIDED (Andrew, 22 Dec 2026, Q-80; 🟡 numbers)
-- **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation.
+- **Lease:** after Bea's truffle delivery, at the mine. Tunnel $2,000 (one rack of 8 bottles); gallery $3,000 (two more racks, Cinder Ridge town level 2). Cold-room fan $180, $105 for each gallery rack, after the shed roof like all automation. Cold-room mister (v0.81.0, fixes a gap a tester found: the mine could only be aired, so unattended bottles came out grade C): the same prices and rules. ✅ Each room has its own add-on; no one-purchase fit-out, for the mine or for Sheds B to D, because finding each add-on is part of paying attention (Andrew, 1 Jan 2027).
 - **Climate:** always 50°F, and the weather never changes how fast bottles dry or go stale. Mold spreads along a rack (25%).
 - **Enoki** (mine only): 10 + 3 + 4 days, 2 harvests of 400 g, $18 per 100 g. Notes $90, bottle $14. **Nameko:** 8 + 2 + 3 days, 3 harvests of 350 g, $18 per 100 g. ✅ Nothing else grows in the mine (Andrew, 23 Dec, Q-83). Notes $110, bottle $16. Sold at stores.
 - Pickers and cleaners can work the mine. Gus's contracts don't ask for mine mushrooms.

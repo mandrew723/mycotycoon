@@ -7,7 +7,7 @@ import { lotValue, splitForOrder } from './economy';
 import { pinkOrders } from './harbour';
 import { W as labWords, plateHold } from './lab';
 import { fresh, melts } from './melt';
-import { ECON, ROOMS, addCompost, boxedGear, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
+import { ECON, addCompost, boxedGear, gearRunning, growsIn, growableSpecies, heapMax, log, newKit, onMorning, readyPhase, room, roomsOwned, species, speciesLock, spotsIn, supplies } from './growLogic';
 import { STAFF, growerLimit, hired, person, places, shift, wageFor, pickPortobellos } from './staff';
 import { buyerBanText, demandLeft, kg, lodgeSupplier, onlyBeaBuys, priceAtMarket, type MarketId } from './towns';
 import type { BasketLot, GameState, LandState } from './types';
@@ -206,7 +206,7 @@ function missingToday(s: GameState, short: Set<string>, unpaid: string[], sales:
   }
   if (unpaid.length) out.push(`${listAnd(unpaid)} couldn't be paid.`);
   if (sales < costs || sales <= 0) {
-    const bare = owned.filter((r) => { const gear = gearRunning(s, r); return !ROOMS[r].steadyF && (!gear.humidity || !gear.air); });
+    const bare = owned.filter((r) => { const gear = gearRunning(s, r); return !gear.humidity || !gear.air; });
     const why = bare.length ? ` ${listAnd(bare.map((r) => room(r).short))} ${bare.length === 1 ? 'has' : 'have'} no ${bare.some((r) => boxedGear(s, r).length) ? 'installed ' : ''}climate gear, so little grows there.` : '';
     out.push(`Shop sales ($${sales}) didn't cover wages and supplies ($${costs}).${why}`);
   }
