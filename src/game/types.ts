@@ -25,6 +25,7 @@ export interface SpeciesConfig {
   coolBonus?: { maxTempF: number; priceFactor: number; text: string };
   warmBonus?: { minTempF: number; yieldFactor: number; text: string }; // golden oysters: picked on a hot day, the harvest is heavier
   // Cremini: picked on the ready day or the next they're cremini; left 'afterDays' days the caps open and the harvest is portobello
+  likes?: { air?: 'low' | 'off'; damp?: 'high'; yieldFactor: number; text: string }; // does better on another gear setting (game/gear.ts)
   ripens?: { afterDays: number; speciesId: string; name: string; yieldFactor: number; flavor: string; text: string };
   stageText?: { babies?: string; ready?: string };
 }
@@ -46,6 +47,8 @@ export interface Grow {
   contamination: { type: string; spottedDay: number } | null;
   lostTo?: string; // which contaminant ruined it, when stage is 'lost'
   homemade?: boolean; // a bag you made yourself from straw and spawn (a bit more likely to get mold)
+  openHours?: number; // hours out of the bag this flush, and how many of them it had the air it likes (game/gear.ts)
+  suitHours?: number;
   rich?: boolean; // the tray was bedded with your own rich compost (bigger harvests)
 }
 
@@ -195,6 +198,7 @@ export interface GameState {
   grows: (Grow | null)[]; // one entry per bag spot; null = empty spot
   spotRooms?: string[]; // which grow space each spot is in (same order as grows); all 'shelf' in older saves
   room?: string; // the grow space on screen
+  gearLevels?: Record<string, { air?: 'off' | 'low' | 'high'; damp?: 'off' | 'low' | 'high' }>; // per grow space; left out = normal
   inside?: 'cabin' | 'shed' | 'shedb' | 'shedc' | 'shedd' | 'loft' | 'logyard' | 'barn' | 'mine'; // the building you walked into; Go outside always leaves through its door
   outside?: [number, number]; // the map square you're standing on while you're out; unset indoors
   selected: number; // which shelf spot the care buttons act on

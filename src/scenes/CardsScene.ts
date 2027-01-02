@@ -58,6 +58,7 @@ export class CardsScene extends Phaser.Scene {
   private mode: Mode = 'fieldguide';
   private s!: GameState;
   private page = 0;
+  private pile?: string; // the mushroom whose grades are open over the basket
   private kitsTab: KitsTab = 'kits';
   private building = 'cabin';
   private caveId?: Fa.CaveId; // the made-up mushroom open on the Cave air page (undefined = all five)
@@ -71,6 +72,7 @@ export class CardsScene extends Phaser.Scene {
     this.mode = data.mode;
     this.s = data.s;
     this.page = 0;
+    this.pile = undefined;
     this.caveId = data.focus as Fa.CaveId | undefined;
     this.guidePage = undefined;
     this.tabScroll = 0;
@@ -140,6 +142,9 @@ export class CardsScene extends Phaser.Scene {
     if (book) return; // the book page has its own buttons along the bottom
     if (this.mode !== 'basket' && this.mode !== 'kits') this.tabs();
     new Button(this, 776, 462, 140, 50, 'Close', () => this.scene.stop());
+    // A tapped mushroom's grades open over the basket, buttons and all
+    const open = this.mode === 'basket' && this.pile ? K.basketCards(this.s).find((c) => c.id === this.pile && !c.unconfirmed) : undefined;
+    if (open) this.drawPiles(open);
   }
 
   /** True while a field guide page is open and the open-book picture is there to draw it on. */
@@ -932,6 +937,29 @@ export class CardsScene extends Phaser.Scene {
     a.fillStyle(C.cream, 1).fillRect(cx - 1, cy - 4, 3, 9).fillRect(cx - 1, cy + 7, 3, 3);
   }
 
+  /** One mushroom's grades, over the basket: how much of each, what it's worth, and what's kept for orders (Andrew, 1 Jan). */
+  private drawPiles(card: K.BasketCard) {
+    const piles = K.basketPiles(this.s, card.id).slice(0, 7);
+    const row = 38, h = 196 + piles.length * row, top = (540 - h) / 2, left = 190, w = 580;
+    this.add.rectangle(0, 0, 960, 540, 0x000000, 0.55).setOrigin(0).setInteractive();
+    framePanel(this, left, top, w, h);
+    if (card.art && this.textures.exists(card.art)) this.add.image(left + 64, top + 16, card.art).setOrigin(0.5, 0).setDisplaySize(72, 72);
+    this.add.text(480, top + 18, card.name, { fontFamily: SERIF, fontSize: '24px', color: hex(C.cream) }).setOrigin(0.5, 0);
+    this.add.text(480, top + 52, `${card.grams} g in all`, { fontFamily: SANS, fontSize: '17px', color: hex(C.tan) }).setOrigin(0.5, 0);
+    piles.forEach((p, i) => {
+      const y = top + 98 + i * row;
+      const at = (x: number, text: string, color: number, right = false) => this.add.text(x, y, text, { fontFamily: SANS, fontSize: '18px', color: hex(color) }).setOrigin(right ? 1 : 0, 0);
+      if (i) this.add.rectangle(left + 28, y - 8, w - 56, 1, 0xffffff, 0.15).setOrigin(0);
+      at(left + 30, `Grade ${p.grade}`, p.grade === 'A' ? C.gold : C.cream);
+      at(left + 120, p.note, C.tan);
+      at(left + 345, `${p.grams} g`, C.cream, true);
+      at(left + 430, `$${p.value}`, C.cream, true);
+      if (p.kept) at(left + w - 28, `${p.kept} g kept`, C.amber, true).setFontSize(16);
+    });
+    if (piles.some((p) => p.kept)) this.add.text(left + 30, top + h - 54, 'Kept: put aside for an open order.', { fontFamily: SANS, fontSize: '15px', color: hex(C.tan) });
+    new Button(this, 560, top + h - 68, 180, 50, 'Back', () => { this.pile = undefined; this.draw(); });
+  }
+
   private drawBasket() {
     const cards = K.basketCards(this.s);
     const sellable = cards.filter((c) => !c.unconfirmed);
@@ -949,7 +977,7 @@ export class CardsScene extends Phaser.Scene {
     }
     const orderFrom = activeOrder(this.s)?.cfg.from;
     this.paged(cards).forEach((c, i) => {
-      const { x, y, img } = this.card(i, c.art);
+      const { x, y, img } = this.card(i, c.art, c.unconfirmed ? undefined : () => { this.pile = c.id; this.draw(); });
       this.line(x, y + 100, c.name, 17, INK, SERIF);
       this.line(x, y + 118, `${c.grams} g`, 18, INK).setFontStyle('bold');
       if (c.unconfirmed) {
@@ -958,13 +986,13 @@ export class CardsScene extends Phaser.Scene {
         this.line(x, y + 141, `Ask ${FORAGE.expert.name} what it is`, 12, INK_SOFT);
         return;
       }
-      this.line(x, y + 136, c.grades, 12, INK_SOFT);
-      this.line(x, y + 149, c.kept ? `${c.kept} g needed for ${orderFrom ?? 'an order'}` : `about $${c.value}`, 13, '#6a3f1f');
+      this.line(x, y + 136, c.grades, 12, INK_SOFT); // the amounts are a tap away, where there's room to read them
+      this.line(x, y + 149, c.kept ? `${c.kept} g needed for ${orderFrom ?? 'an order'}` : `about $${c.value}${c.melts ? ` · ${c.melts}` : ''}`, 13, '#6a3f1f');
     });
     const waiting = cards.filter((c) => c.unconfirmed).length;
     this.footer(waiting
       ? `Cards with a ? are new finds: ${FORAGE.expert.name} in Port Bellows must identify them before you can sell them.`
-      : 'Prices shown are for today\'s grades. Better grades (A) sell for more.', 560);
+      : 'Tap a mushroom to see how much you have of each grade. Better grades (A) sell for more.', 560);
     this.ordersButton();
   }
 }

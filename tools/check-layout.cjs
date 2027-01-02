@@ -34,6 +34,9 @@ const SCREENS = {
   chore: { scene: 'Map', over: 'MiniGame' }, gameMenu: { scene: 'Map', over: 'Menu' }, popup: { scene: 'Map', over: 'Popup' }, fastForward: { scene: 'Map', over: 'Speed' },
   shelf: grow('shelf'), tent: grow('tent'), shed: grow('shed', 'shed'), loft: grow('loft', 'loft'),
   logyard: grow('logyard', 'logyard'), barn: grow('barn', 'barn'),
+  // Fan and humidifier settings, and one mushroom's grades in the basket
+  setClimate: { ...grow('tent'), set: 'dials', dial: ['damp', 'air'] }, setFan: { ...grow('barn', 'barn'), set: 'dials', dial: ['air'] }, dialTags: { ...grow('barn', 'barn'), set: 'dials' }, tentTags: { ...grow('tent'), set: 'dials' },
+  basketGrades: { ...page('basket'), set: 'piles', pile: 'pink_oyster' }, basketMany: { ...page('basket'), set: 'piles' },
   // New automation waiting in its box, the same rooms once it's installed, and the trading post's truffle rake
   installShed: { ...grow('shed', 'shed'), set: 'boxed' }, installTent: { ...grow('tent'), set: 'boxed' }, installCabin: { ...grow('shelf'), set: 'boxed' },
   gearShed: { ...grow('shed', 'shed'), set: 'gear' }, gearBarn: { ...grow('barn', 'barn'), set: 'gear' }, gearCabin: { ...grow('shelf'), set: 'gear' },
@@ -201,8 +204,16 @@ const ONLY = process.env.ONLY?.split(',');
         const pig = (id, name, place, trained) => ({ id, name, place, arrivesDay: 1, trained, fedDay: 1 });
         const bea = (extra) => { s.towns = { hollisbend: { certified: true }, cinderridge: { asked: true, ...extra } }; };
         const gadgets = ['humidifier', 'timer_fan', 'shed_humidifier', 'shed_fan', 'climate_controller', 'barn_mister', 'barn_fans', 'humidity_tent', 'compost_big', 'shed_cleanroom', 'barn_scrubber', 'cannery_dehumidifier', 'cannery_buy'];
-        if (sc.set === 'boxed' || sc.set === 'gear') s.owned.push(...gadgets);
+        if (sc.set === 'boxed' || sc.set === 'gear' || sc.set === 'dials') s.owned.push(...gadgets);
         if (sc.set === 'boxed') s.boxed = [...gadgets];
+        if (sc.set === 'dials') {
+          s.gearLevels = { tent: { air: 'low', damp: 'high' }, barn: { air: 'high', damp: 'off' } };
+          ['lions_mane', 'golden_oyster', 'pink_oyster', 'blue_oyster'].forEach((id, k) => G.spotsIn(s, sc.room).forEach((i, n) => { if (n % 4 === k) s.grows[i].speciesId = id; }));
+        }
+        if (sc.set === 'piles') {
+          s.lab = { pink_oyster: { readyDay: 1, buyers: true, plateDue: 6 } };
+          s.basket = [0, 1].flatMap((d) => ['A', 'B', 'C'].map((grade) => ({ day: s.day - d, speciesId: 'pink_oyster', grams: 11250, grade }))).concat(['golden_oyster', 'blue_oyster', 'enoki'].flatMap((id) => ['A', 'B', 'C'].map((grade) => ({ day: s.day, speciesId: id, grams: 1285, grade, priceFactor: id === 'blue_oyster' ? 1.25 : 1, pickedAt: s.day * 1440 + 500 }))));
+        }
         if (sc.set === 'lodge1') bea({});
         if (sc.set === 'booked') bea({ licence: { paid: true, visits: [4, 7, 10] } });
         if (sc.set === 'lodge2') bea({ supplier: true });
@@ -343,6 +354,8 @@ const ONLY = process.env.ONLY?.split(',');
           new Function('Hu', 'H', 'm', `Hu.${sc.hb}`)(Hu, H, scene);
           await new Promise((r) => setTimeout(r, sc.wait ?? 0));
         }
+        if (sc.dial) scene.openGear(sc.dial);
+        if (sc.pile) { await new Promise((r) => setTimeout(r, 600)); const k = game.scene.getScene('Cards'); k.pile = sc.pile; k.draw(); }
         if (sc.ui) {
           const Ui = await import('/src/scenes/truffleUI.ts');
           new Function('Ui', 'm', `Ui.${sc.ui}`)(Ui, scene);

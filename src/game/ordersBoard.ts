@@ -5,6 +5,7 @@ import { compostFactor, room, roomOf, species } from './growLogic';
 import { orderPay, weekday, activeOrder, countsForOrder } from './orders';
 import { auditNotices, contract, contractBonus, contractOffer, contractOrder, contractPriceText, weeklyOrder } from './towns';
 import { fresh } from './melt';
+import { suitFactor } from './gear';
 import { plate, plateOrder } from './lab';
 import type { BasketLot, GameState, Grade } from './types';
 
@@ -47,7 +48,7 @@ function nextHarvest(g: NonNullable<GameState['grows'][number]>, roomFactor: num
   }
   const f = sp.flushYield[flush];
   if (f === undefined) return undefined; // no more flushes
-  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * compostFactor(g) * roomFactor) / 5) * 5;
+  const grams = Math.round((sp.baseYieldGrams * f * (g.quality / 100) * compostFactor(g) * roomFactor * suitFactor(g, sp)) / 5) * 5;
   return { days, grams, grade: grade(g.quality, sp) };
 }
 
