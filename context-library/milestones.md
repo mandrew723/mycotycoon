@@ -198,7 +198,7 @@ The page lists below are the pages after the greeting, in the host's voice; word
 Other things that are **not** cards: the audit heads-up also shows as a morning-report line, a banner and a line on the Orders page; a failed audit shows as a morning-report line and a line on the Orders page and in the Gus and lodge screens; Bea's weekly order also shows as a morning-report line and on the Orders page; the badges "Top of the road" (walked into Cinder Ridge), "Chef's pick" (Bea's supplier) and "Spotless" (first audit passed), "Liquid gold" (first truffle oil), "Signature dish" (on Bea's menu), and "Record bid" (a $3,000 auction) have banners. Morels also get a morning-report line the day after rain (once you've been to Cinder Ridge), and the badges "Ash treasure" (first morel) and "Pine prize" (first porcini) have banners.
 
 ### 2i. Hush Island notes 🟡 (test start only, v0.58.0; words in `src/data/island.json`)
-The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). The mainland card that points to the boat is `ready_to_sail` (section 2l).
+The island has no guide cards. It uses one hint line at the top of the screen, pop-up notes, and on day 1 an arrow over the thing to tap (hint, lessons, and arrow are all off when tips are off). The mainland cards that point to the boat are `ready_to_sail` (section 2l) and `island_more` (section 2k).
 
 | Note | Shows when |
 |---|---|
@@ -207,34 +207,38 @@ The island has no guide cards. It uses one hint line at the top of the screen, p
 | Each mushroom eats its own ground | Morning of day 2. The other two starters appear |
 | The Hush | Morning of day 3. The Hush starts, and its count and the weather appear |
 | Your own two hands | Morning of day 4, or as soon as you have a new mushroom to settle. The Work button appears |
-| Your goal | You tap Knots in the top bar |
-| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. The pink oyster's note says it's time to row home, and that the other knots won't wake until pink oysters grow on your farm (grade A) |
-| Back with pink oysters | Your first landing after picking a grade A pink oyster at home. Says the next knot can wake now, with another new mushroom under it |
+| Your goal | You tap Knots in the top bar. Between trips, it lists what the mainland needs first |
+| Pink oyster (or king oyster), ready to go | You pick up a fully grown new mushroom. Says it's time to row home |
+| Past the edge of the map | Your first landing once the goalpost is met (trip two). Says pinks eat the soaked logs in the gully |
+| The high meadow is dry | The first morning green ground reaches the meadow. Damp ground, water, and springs |
 | Your uncle's journal | You tap his camp: every page found so far, in order |
 | A knot wakes, with its journal page | The morning a knot wakes, once each |
-| A new mushroom | Right after the first knot wakes (first trip), and after the second knot wakes (second trip). One at a time (Andrew, 25 Dec). Says where to settle it and that it only grows when looked after |
-| The shore is awake | All three knots awake. Nights taken and your badge |
-| Your boat | You use the boat, here or at the Port Bellows dock (the old boat is always there). Shows your pay, what's in your pack, and the next supply load |
+| A new mushroom | Right after the last knot of a trip wakes: pink oyster on the shore, king oyster in the high meadow. Says where to settle it and that it only grows when looked after |
+| The shore (or high meadow) is awake | The last knot of the trip is awake. Nights taken, your badge, and a clue about what's under the island |
+| Your boat | You use the boat, here or at the Port Bellows dock (the old boat is always there). Shows your pay, what's in your pack, and the next supply load. Between trips, the dock shows the goalpost checklist |
 | Effort / Tonight and tomorrow | You tap Effort, the weather, or the Hush in the top bar |
 
-The hint line shows the first of these that is true: day 1 planting, the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, a grown one to row home, the violet squares (a reminder every other day; the marks themselves show every day), the last knot waiting for both new mushrooms, a knot that's ready to wake tonight, and how far the nearest knot is from waking. Between finding the pink oyster and growing it at home, the line says to grow toward the next knot ready for your next trip, then to take the mushroom home, and (if you come back too early) to pick a grade A one on the farm first. The sign at the edge of the screen points to the boat when it's time to go home, and the boat's screen on the dock says the next knot is still waiting.
+Short lines under a tapped square say why to do a job there (water, stones, a spring), that a dry patch waits for water, and what a far knot or spring needs. The first two knots also say you have one more effort a day.
+
+The hint line shows the first of these that is true: day 1 planting, the shore is awake, how to use Work mode or the starter in hand, a new mushroom is fully grown, a mushroom to pick, out of effort, a new mushroom to settle, a new mushroom wants something, a grown one to row home, the violet squares (a reminder every other day; the marks themselves show every day), a blocked spring in reach, the gully to cross, a knot that's ready to wake tonight, and how far the nearest knot is from waking. Between trips, the line says to take the mushroom home, and then that there's nothing more to wake until the mainland is ready. The sign at the edge of the screen points to the boat when it's time to go home.
 
 ### 2j. The mushroom lab 🟡 (v0.63.0)
 | Card | Shows when | Closes when | Points to |
 |---|---|---|---|
 | `lab_open` | You bring a new mushroom home from the island | The study has started | The lab |
 | `lab_learn` | The morning the study is finished (the morning report says so, too) | You buy the growing notes | The lab |
-| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says to row back to the island: you'll bring pink starters, and the next knot can wake | You pay to find buyers | The lab |
+| `lab_grown` | You pick your first pink oyster at grade A, before you've found buyers. Also says the rest of the island can wait | You pay to find buyers | The lab |
 
 Tess asks for her pink plate herself, on the lab's last step and in her café, so there's no card for it. Her café says why a plate can't be handed over yet (picked before today, too few, too low a grade), when she wants the next one, or that she needs to hear of pinks first. The plate is on the Orders page, and the driver's morning line says when pinks were left in the basket for her. The pink oyster has a Catalog entry but no field guide page, because it doesn't grow wild.
 
-**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate, and back to the island with pink starters, where the next knot can now wake (`island_back` test start).
+**Path:** `lab_open` → study → sleep → `lab_learn` → notes and 4 kits → grade A harvest → `lab_grown` → buyers → Tess's plate → Saltmere's harbour (2k).
 
 ### 2k. Saltmere comes back to life 🟡 (v0.65.0)
 | Card | Shows when | Closes when | Points to |
 |---|---|---|---|
 | `harbour_plan` | You've delivered Tess's first pink plate | You read the harbour plan | The harbour board |
-| `harbour_lights` | The morning the lights are finished | The terrace is finished | Saltmere market |
+| `harbour_lights` | The morning the lights are finished. Says to try the evening market | You sell pinks at the evening market, or the terrace is finished | Saltmere market |
+| `island_more` | The goalpost is met (grade A pink, harbour lit, pinks sold at an evening market) and the shore is awake. Says to row back | Trip two starts | The boat |
 | `pink_night` | The morning the terrace is finished. Says when, where the wishes are, and what to bring | You host a Pink Night | The terrace |
 | `harbour_ferry` | The morning the lighthouse is lit. Also introduces the festival | A festival has its money and its pinks | The harbour board |
 
@@ -242,7 +246,7 @@ Tess asks for her pink plate herself, on the lab's last step and in her café, s
 
 The morning report says when a job is done, the day before Pink Night, on the day, if you missed it, and when a festival starts and ends.
 
-**Path:** Tess's first plate → `harbour_plan` → pay and bring pinks → sleep → `harbour_lights` → the same → `pink_night` → three Saturdays → pay and bring pinks → `harbour_ferry` → festivals.
+**Path:** Tess's first plate → `harbour_plan` → pay and bring pinks → sleep → `harbour_lights` → evening market → `island_more` → trip two on the island. The terrace and the lighthouse can be done before or after it: `pink_night` → three Saturdays → pay and bring pinks → `harbour_ferry` → festivals.
 
 ### 2l. The farm that runs itself (Q-81, v0.66.0, 🟡 words and unlock tasks)
 The cards come in this order, each after its step is reached. All have Got it and Skip tips.
@@ -384,3 +388,4 @@ Q-63 to Q-65 in `07-open-questions.md` (Skip tips covering milestones too; old s
 - **30 Dec (v0.75.0, Q-88, Q-89):** new card `street_lamps`; new section 2n for the ledger. The market and store hours in cards follow the lamps. Test starts: The ledger opening, and Evening in Port Bellows.
 - **1 Jan (Tess's order and Saltmere's comeback, v0.80.0, Q-84):** no new cards. `harbour_lights` and `harbour_ferry` now say how much more Saltmere pays and buys (`{salt_pays}` and `{salt_buys}` replace `{ferry_more}`). New test start "Pinks for Tess".
 - **1 Jan (fan and humidifier settings, v0.83.0, Q-92):** no new cards. The message after installing gear says to tap it to change its setting, and `mine_open` says so for the mine. Enoki's and nameko's kit notes say which setting they like. New test start "Fan and mister settings".
+- **1 Jan (island trips one and two, v0.84.0, Q-84):** new card `island_more`. `lab_grown` no longer sends you straight back to the island, and `harbour_lights` says to try the evening market. New island notes "Past the edge of the map", "The high meadow is dry", and "The high meadow is awake"; "Back with pink oysters" is gone. New Goals button "Back to the island". Test starts: new "One knot to go", "The first evening market", and "Top of the meadow"; "Back to the island" is now "The high meadow".

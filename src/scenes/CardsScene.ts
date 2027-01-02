@@ -13,6 +13,7 @@ import * as Fa from '../game/fantastic';
 import { hoursText } from '../game/economy';
 import { activeOrder, orderShort } from '../game/orders';
 import * as Goals from '../game/goals';
+import * as Isle from '../game/island';
 import * as Land from '../game/land';
 import * as Guide from '../game/guide';
 import { noOrdersText, orderRows } from '../game/ordersBoard';
@@ -317,12 +318,16 @@ export class CardsScene extends Phaser.Scene {
   /** The Goals page: one row per track with its next target, a progress bar, its ribbon and a Collect button. */
   private drawGoals() {
     // "Sail to the island": one checklist, from your first made-up mushroom on (Q-81)
-    const sail = Land.farmOpen(this.s) && (Land.hasGrower(this.s) || !!this.s.land);
+    const sail = !this.s.island && Land.farmOpen(this.s) && (Land.hasGrower(this.s) || !!this.s.land);
     if (sail && this.sailing) return this.drawSail();
     if (sail) {
       const done = Land.sailChecklist(this.s).filter((l) => l.done).length;
       new Button(this, 36, 462, 270, 50, `Sail to the island (${done}/9)`, () => { this.sailing = true; this.draw(); }, C.activity, C.activityEdge);
     }
+    // Between two trips: what the mainland needs before the next part of the island opens
+    const isle = this.s.island && Isle.between(this.s.island);
+    if (isle && this.sailing) return this.drawNextTrip();
+    if (isle) new Button(this, 36, 462, 270, 50, `Back to the island (${Isle.goalpost(this.s).filter((l) => l.done).length}/3)`, () => { this.sailing = true; this.draw(); }, C.activity, C.activityEdge);
     const rows = Goals.goalRows(this.s);
     const waiting = Goals.rewardsWaiting(this.s);
     this.heading('Goals', waiting ? `${waiting} reward${waiting === 1 ? '' : 's'} ready: tap Collect!` : 'Each goal has a next target, forever.');
@@ -354,11 +359,21 @@ export class CardsScene extends Phaser.Scene {
       }
     });
     const tip = 'Streak goals count your best run, so a broken streak never takes a ribbon away. Collect rewards any time.';
-    if (!sail) this.footer(this.message || tip);
+    if (!sail && !isle) this.footer(this.message || tip);
     else this.add.text(322, 466, this.message || 'Streak goals count your best run. Collect rewards any time.', { fontFamily: SANS, fontSize: '14px', color: hex(C.tan), wordWrap: { width: 430 }, lineSpacing: 2 });
   }
 
   private sailing = false;
+
+  /** The goalpost before the next trip to the island. */
+  private drawNextTrip() {
+    this.heading('Back to the island', 'The mainland comes first.');
+    framePanel(this, 180, 110, 600, 250, UI.paperPanel);
+    const met = Isle.goalpostMet(this.s);
+    this.add.text(204, 130, Isle.W(met ? 'sailOutReady' : 'nextTrip'), { fontFamily: SANS, fontSize: '16px', color: INK, wordWrap: { width: 552 }, lineSpacing: 3 });
+    Isle.goalpost(this.s).forEach((l, i) => this.add.text(204, 196 + i * 48, `${l.done ? '✔' : '☐'} ${l.text}`, { fontFamily: SANS, fontSize: '16px', color: l.done ? '#2f6a2f' : INK, wordWrap: { width: 552 } }));
+    new Button(this, 36, 462, 270, 50, 'Back to goals', () => { this.sailing = false; this.draw(); }, C.plain, C.plainEdge);
+  }
 
   private drawSail() {
     this.heading('Sail to the island', 'Get the farm running without you.');

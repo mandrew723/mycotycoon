@@ -37,6 +37,7 @@ Right now, almost everything is 🟡. That's expected. The goal of v0.1 is to gi
 | `build-brief-your-kits.md` | Brief: the Kits chip as a picture menu with a Kits tab and a Growing tab (Q-62). |
 | `build-brief-expansions.md` | Step 5 brief: more racks for every building and more cannery stations, gated by town level. |
 | `build-brief-island-1-shore.md` | Brief: Hush Island. The shore (built as a test start), the mushroom lab, the five new species, and the build order (Q-84). |
+| `build-brief-island-2-meadow.md` | Brief: Hush Island's trip two, the high meadow, the mainland goalposts, and the outline of all six trips (Q-84, built v0.84.0). |
 | `04d-processing-and-staff.md` | Late game: the cannery for dried goods, teas and tinctures, and hiring staff (first proposal). |
 | `05-art-and-audio.md` | Look, feel, and sound direction. |
 | `06-glossary.md` | Shared vocabulary, both real mycology terms and game terms. |
@@ -188,3 +189,4 @@ When it's time to build, put this folder at the root of the code project and kee
 - **v0.80.0 (1 Jan 2027): Tess's order, and a comeback that pays (Q-84).** ✅ Andrew, after a player's notes: list Tess's pink plate on the Orders page, keep her pinks back from the driver and Sell all, and say why the button is grey; every finished harbour job makes Saltmere pay more and buy more. 🟡 10% and 50% a job. New test start: Pinks for Tess.
 - **v0.81.0 (1 Jan 2027): a mister for the mine (Q-83b).** A tester found the mine could be aired but not misted. ✅ Andrew: automation stays one add-on per room, with no one-purchase fit-out.
 - **v0.83.0 (1 Jan 2027): fan and humidifier settings, and grades in the basket (Q-92).** ✅ Andrew: tap a rack's gear to set it, normal suits most mushrooms and a few want something else, and tap a mushroom in the basket to see its grades. 🟡 The steps, and the 25% for enoki and nameko.
+- **v0.84.0 (1 Jan 2027): island trips one and two (Q-84).** ✅ Andrew: wake all three shore knots, then get the pink oyster; a goalpost on the mainland before each round; trip two is a new area with the king oyster; one trip for each island mushroom; what's under the island stays a mystery until trip six. Built: the shore's new rewards, the three-step goalpost (grade A pink, harbour lights, first evening market), and the high meadow with its gully, dry ground, springs, and three knots. 🟡 All numbers, words, and the map. Stand-in art. Old saves keep everything.

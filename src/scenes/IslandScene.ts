@@ -21,6 +21,8 @@ const BAR_H = 74; // the starter bar along the bottom
 /** Pictures in island-tiles.png: the sleeping ground first, then the living ground. */
 const ASLEEP: Record<string, number[]> = { l: [0, 1, 2], h: [3, 4, 5], o: [6], T: [7], '#': [8], b: [9], '~': [10, 11] };
 const ALIVE: Record<string, number[]> = { grass: [12, 12, 13, 12, 14], T: [15], '#': [16], b: [17], '~': [18, 19] };
+/** Pictures in island-meadow.png: the dry meadow and the gully, before life comes back. */
+const MEADOW = { g: [0, 1, 2], t: 3, bloom: 4, w: [5, 6], spring: 7, open: 8 };
 const KNOT = { asleep: 0, awake: 1, root: 2 };
 
 type Dir = 'down' | 'left' | 'right' | 'up';
@@ -94,6 +96,7 @@ export class IslandScene extends Phaser.Scene {
   preload() {
     loadSharedArt(this);
     this.load.spritesheet('island-tiles', 'assets/pixel/island-tiles.png', { frameWidth: 24, frameHeight: 24 });
+    this.load.spritesheet('island-meadow', 'assets/pixel/island-meadow.png', { frameWidth: 24, frameHeight: 24 });
     this.load.spritesheet('island-knots', 'assets/pixel/island-knots.png', { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('island-bird', 'assets/pixel/island-bird.png', { frameWidth: 16, frameHeight: 16 });
     this.load.spritesheet('island-finds', 'assets/pixel/island-finds.png', { frameWidth: 16, frameHeight: 16 });
@@ -106,7 +109,7 @@ export class IslandScene extends Phaser.Scene {
 
   create() {
     soundPlace('island', this.s);
-    crisp(this, ['island-tiles', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'island-sprouts', 'map-player', 'ui-kit', 'ui-icons', 'ui-pointer', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
+    crisp(this, ['island-tiles', 'island-meadow', 'island-knots', 'island-bird', 'island-finds', 'island-tent', 'island-boat', 'island-sprouts', 'map-player', 'ui-kit', 'ui-icons', 'ui-pointer', ...I.STARTER_IDS.map((id) => artFor(id)!)]);
     this.isle = I.arrive(this.s);
     this.live = new Set(this.isle.live);
     this.path = [];
@@ -125,7 +128,7 @@ export class IslandScene extends Phaser.Scene {
     this.tiles = [];
     for (let i = 0; i < I.COLS * I.ROWS; i++) {
       const [x, y] = I.xy(i);
-      this.tiles.push(this.add.image(x * TS, y * TS, 'island-tiles', this.frameFor(i)).setOrigin(0).setScale(ART_SCALE));
+      this.tiles.push(this.add.image(x * TS, y * TS, ...this.frameFor(i)).setOrigin(0).setScale(ART_SCALE));
     }
     this.threads = this.add.graphics().setDepth(1);
     this.stones = this.add.graphics().setDepth(1.5);
@@ -181,11 +184,10 @@ export class IslandScene extends Phaser.Scene {
     if (!this.isle.seen.includes('arrive')) {
       this.isle.seen.push('arrive');
       this.begin(() => this.afterNote(I.W('arriveTitle'), I.W('arrive'), () => this.teach(() => this.go())));
-    } else if (this.isle.home?.length && I.FINDS.length > (this.isle.finds?.length ?? 0) && !this.isle.seen.includes(this.backWith())) {
-      // Back with the mushroom the next knot was waiting for
-      this.isle.seen.push(this.backWith(), `brought${this.s.day}`);
-      const name = I.STARTERS[this.isle.home[this.isle.home.length - 1] as I.StarterId].name.toLowerCase();
-      this.begin(() => this.afterNote(I.W('backTitle', { name }), I.W('back', { name, n: I.ISLE.bringOver }), () => this.teach(() => this.go())));
+    } else if ((this.isle.trip ?? 1) > 1 && !this.isle.seen.includes(`trip${this.isle.trip}`)) {
+      // The mainland is ready, and the next part of the island is open
+      this.isle.seen.push(`trip${this.isle.trip}`, `brought${this.s.day}`);
+      this.begin(() => this.afterNote(I.W('backTitle'), I.W('back', { n: I.count(this.isle, 'pink_oyster') }), () => this.teach(() => this.go())));
     } else if (I.lessonDue(this.isle)) this.begin(() => this.teach(() => this.go()));
     else if (this.isle.home?.length && this.isle.broughtDay === this.s.day && !this.isle.seen.includes(`brought${this.s.day}`)) {
       this.isle.seen = [...this.isle.seen.filter((x) => !x.startsWith('brought')), `brought${this.s.day}`];
@@ -217,20 +219,30 @@ export class IslandScene extends Phaser.Scene {
   }
 
   /** Which picture a square shows. Trees, rocks, sand, and sea come back to life when living ground is near. */
-  private frameFor(i: number): number {
+  private frameFor(i: number): [string, number] {
     const [x, y] = I.xy(i);
     const vary = (list: number[]) => list[(x * 7 + y * 13 + ((x * y) % 5)) % list.length];
-    if (this.live.has(i)) return vary(ALIVE.grass);
+    const shore = (f: number): [string, number] => ['island-tiles', f], meadow = (f: number): [string, number] => ['island-meadow', f];
+    if (this.live.has(i)) return shore(vary(ALIVE.grass));
     const g = I.ground(this.isle, i);
-    if (g === 'R' || g === 'K') return this.nearLife(x, y, 1) ? 12 : 3;
-    if (ALIVE[g] && this.nearLife(x, y, g === '~' ? 4 : g === 'b' ? 3 : 2)) return vary(ALIVE[g]);
-    return vary(ASLEEP[g] ?? [0]);
+    if (g === 'S') return meadow(this.isle.springs?.includes(i) ? MEADOW.open : MEADOW.spring);
+    if (g === 't') return meadow(this.nearLife(x, y, 2) ? MEADOW.bloom : MEADOW.t);
+    if (g === 'g' || g === 'w') return meadow(vary(MEADOW[g]));
+    if (g === 'R' || g === 'K') return shore(this.nearLife(x, y, 1) ? 12 : 3);
+    if (ALIVE[g] && this.nearLife(x, y, g === '~' ? 4 : g === 'b' ? 3 : 2)) return shore(vary(ALIVE[g]));
+    return shore(vary(ASLEEP[g] ?? [0]));
   }
 
   /** New living ground is paler until a knot wakes and makes it yours for good. */
   private tintNew() {
     const safe = new Set(this.isle.safe);
-    this.tiles.forEach((t, i) => (this.live.has(i) && !safe.has(i) ? t.setTint(0xffffb8) : t.clearTint()));
+    this.tiles.forEach((t, i) => {
+      // Damp ground in the dry meadow is darker: everywhere on a rainy day, and around open springs
+      const damp = I.inMeadow(i) && !this.live.has(i) && 'loh'.concat('g').includes(I.ground(this.isle, i)) && I.damp(this.isle, i, this.isle.day);
+      if (this.live.has(i) && !safe.has(i)) t.setTint(0xffffb8);
+      else if (damp) t.setTint(0x8fa3b8);
+      else t.clearTint();
+    });
   }
 
   private nearLife(x: number, y: number, r: number): boolean {
@@ -241,7 +253,7 @@ export class IslandScene extends Phaser.Scene {
   }
 
   private repaint() {
-    this.tiles.forEach((t, i) => t.setFrame(this.frameFor(i)));
+    this.tiles.forEach((t, i) => t.setTexture(...this.frameFor(i)));
     this.tintNew();
     for (const k of I.KNOTS) this.knotPics.get(k.id)!.setFrame(this.isle.woken.includes(k.id) ? KNOT.awake : KNOT.asleep);
   }
@@ -347,7 +359,7 @@ export class IslandScene extends Phaser.Scene {
     fixed(framePanel(this, 0, 0, 960, 50), 8);
     this.title = fixed(this.add.text(16, 24, '', { fontFamily: SERIF, fontSize: '22px', color: hex(C.cream) }).setOrigin(0, 0.5));
     const E = I.ISLE.effort;
-    this.effort = word(236, C.gold, () => this.note(I.W('effortTitle'), I.W('effortBody', { of: E.perDay, ...E }), 17));
+    this.effort = word(236, C.gold, () => this.note(I.W('effortTitle'), I.W('effortBody', { ...E, of: I.effortDay(this.isle), spring: (this.isle.trip ?? 1) > 1 ? I.W('effortSpring', { n: E.spring }) : '' }), 17));
     this.hush = word(398, 0xd9c2f2, () => this.showAhead());
     this.weather = word(556, C.tan, () => this.showAhead());
     this.knotsText = word(740, C.cream, () => this.showGoal());
@@ -384,12 +396,12 @@ export class IslandScene extends Phaser.Scene {
   private refresh() {
     const isle = this.isle;
     this.title.setText(`${I.ISLE.name}  ·  Day ${isle.day}`);
-    this.effort.setText(I.W('effort', { n: isle.effort, of: I.ISLE.effort.perDay }));
+    this.effort.setText(I.W('effort', { n: isle.effort, of: I.effortDay(isle) }));
     // Nothing shows up here until it has been explained
     const hush = I.taught(isle, 'hush');
     this.hush.setText(I.allAwake(isle) || !hush ? '' : I.W('hushBar', { n: I.hushOn(isle, isle.day) }));
     this.weather.setText(!hush ? '' : `${I.rainOn(isle.day) ? '🌧 ' : ''}${I.W(I.rainOn(isle.day) ? 'rainTonight' : 'dryTonight')}`);
-    this.knotsText.setText(I.W('knotsBar', { n: isle.woken.length, of: I.KNOTS.length }));
+    this.knotsText.setText(I.W('knotsBar', { n: I.knotsNow(isle).filter((k) => isle.woken.includes(k.id)).length, of: I.knotsNow(isle).length }));
     for (const [id, b] of this.starterBtns) {
       b.setText(`${I.STARTERS[id].short} x${I.count(isle, id)}`);
       b.setSelected(this.chosen === id);
@@ -423,8 +435,6 @@ export class IslandScene extends Phaser.Scene {
     }
   }
 
-  private backWith() { return `back_${this.isle.home?.[this.isle.home.length - 1]}`; }
-
   /** One line that always says what to do next. */
   private nextHint(): string {
     const isle = this.isle;
@@ -433,30 +443,29 @@ export class IslandScene extends Phaser.Scene {
       if (this.chosen) return I.W(isle.patches.length ? 'hintAgain' : 'hintFirst');
       return I.W(isle.patches.length ? 'hintSleep' : 'hintPick');
     }
-    if (I.allAwake(isle)) return I.W('hintDone');
     if (this.working) return I.W('workHint');
     if (this.chosen) return I.W('hintTap');
     const grown = isle.finds?.find((f) => f.at !== undefined && !f.picked && I.ripe(f));
     if (grown) return I.W('hintRipe', { name: I.findConfig(grown).name.toLowerCase() });
-    if (isle.fruit.length) return I.W('hintFruit');
+    if (isle.fruit.length && !I.allAwake(isle)) return I.W('hintFruit');
     if (!isle.effort) return I.W('hintRest');
     const inHand = I.carried(isle);
     if (inHand && isle.live.some((i) => I.siteOk(isle, i))) return I.W('hintSettle', { name: I.findConfig(inHand).name.toLowerCase(), ground: I.findConfig(inHand).ground });
     const wants = isle.finds?.find((f) => f.at !== undefined && !f.picked && !I.looked(isle, f));
     if (wants) return I.W('hintTend', { name: I.findConfig(wants).name.toLowerCase(), ask: this.askWord(wants) });
     if (I.packed(isle)) return I.W('hintHome', { list: I.packed(isle) });
+    if (I.between(isle)) return I.W('hintBetween');
+    const k = I.nextKnot(isle);
+    if (!k) return I.W('hintDone');
+    const way = (i: number) => `${I.wayTo([this.px, this.py], I.xy(i))} of you`;
+    // Trip two starts at the gully, which only pink oysters can cross
+    const edge = I.plantSpots(isle, 'pink_oyster').find((i) => I.ground(isle, i) === 'w');
+    if (edge !== undefined && !isle.live.some(I.inMeadow) && !isle.patches.some((q) => q.id === 'pink_oyster') && I.count(isle, 'pink_oyster')) return I.W('hintGully', { where: way(edge) });
+    if (isle.effort >= I.ISLE.effort.spring && [...new Set(isle.live.flatMap(I.beside))].some((i) => I.jobsAt(isle, i).includes('spring'))) return I.W('hintSpring');
     if (isle.day % 2 === 0 && I.hushTonight(isle).length) return I.W('hintHush');
-    const k = I.nextKnot(isle)!;
-    const first = I.homeFirst(isle), knot = `${k.name[0].toUpperCase()}${k.name.slice(1)}`;
-    if (first) {
-      const name = I.findConfig(first).name.toLowerCase(), n = I.touching(isle, k);
-      if (first.home) return I.W('hintFarm', { name });
-      if (n >= k.sides) return I.W('hintAheadDone', { name, knot });
-      return I.W('hintAhead', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n, sides: k.sides });
-    }
-    if (isle.woken.length === I.KNOTS.length - 1 && I.findsLeft(isle) && I.touching(isle, k) >= k.sides) return I.W('hintLast');
+    const knot = `${k.name[0].toUpperCase()}${k.name.slice(1)}`;
     if (I.touching(isle, k) >= k.sides) return I.W('hintReady', { knot });
-    const plant = isle.effort === I.ISLE.effort.perDay && I.kinds(isle).some((id) => I.count(isle, id) && I.plantSpots(isle, id).length);
+    const plant = isle.effort === I.effortDay(isle) && I.kinds(isle).some((id) => I.count(isle, id) && I.plantSpots(isle, id).length);
     return I.W(plant ? 'hintPlant' : 'hintKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides });
   }
 
@@ -482,7 +491,7 @@ export class IslandScene extends Phaser.Scene {
 
   /** While the next sleeping knot is off screen, a small sign at the edge says which way it is (or your boat, when it's time to go home). */
   private pointToKnot() {
-    const first = I.homeFirst(this.isle), goHome = !!first?.picked;
+    const goHome = !!I.findNow(this.isle)?.picked;
     const k = this.stopped() || !I.taught(this.isle, 'goal') ? undefined
       : goHome ? { at: I.ISLE.boat, name: I.W('boatSign') } : I.nextKnot(this.isle);
     const cam = this.cameras.main;
@@ -499,28 +508,31 @@ export class IslandScene extends Phaser.Scene {
 
   /** What the island is for, and how far along you are. */
   private showGoal() {
-    const isle = this.isle, finds = isle.finds ?? [], k = I.nextKnot(isle), first = I.homeFirst(isle);
-    const got = finds.filter((f) => f.picked).length, home = finds.filter((f) => f.home).length, all = I.FINDS.length;
+    const isle = this.isle, k = I.nextKnot(isle), find = I.findNow(isle), now = I.knotsNow(isle);
     const tick = (done: boolean) => (done ? '✔' : '☐');
-    this.note(I.W('goalTitle'), I.W('goalBody', {
-      a: tick(!k), b: tick(got === all), c: tick(home === all), n: isle.woken.length, of: I.KNOTS.length, m: got, h: home, ofm: all,
-      next: first ? I.W(first.home ? 'goalFarm' : first.picked ? 'goalHome' : 'goalRaise', { name: I.findConfig(first).name.toLowerCase() })
-        : k ? I.W('goalKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides }) : I.W('hintDone'),
-    }));
+    const count = { a: tick(!k), n: now.filter((q) => isle.woken.includes(q.id)).length, of: now.length };
+    if (I.between(isle)) { this.note(I.W('goalTitle'), I.W('goalBetween', { list: I.goalpostList(this.s) })); return; }
+    if (k) {
+      this.note(I.W('goalTitle'), I.W('goalBodyNone', { ...count, next: I.W('goalKnot', { knot: k.name, where: `${I.wayTo([this.px, this.py], k.at)} of you`, n: I.touching(isle, k), sides: k.sides }) }));
+      return;
+    }
+    const name = find ? I.findConfig(find).name.toLowerCase() : '';
+    this.note(I.W('goalTitle'), I.W('goalBody', { ...count, b: tick(!!find?.picked), c: tick(!!find?.home), name, next: find?.home ? I.W('hintDone') : I.W(find?.picked ? 'goalHome' : 'goalRaise', { name }) }));
   }
 
   /** Explains the next thing, if it's time: the goal on the first day, then one new idea a day. */
   private teach(then: () => void) {
     const l = this.s.guide?.off ? undefined : I.lessonDue(this.isle);
-    if (this.s.guide?.off) for (const q of I.ISLE.lessons) if (this.isle.day >= q.day && !I.taught(this.isle, q.id)) this.isle.seen.push(q.id);
+    if (this.s.guide?.off) for (const q of I.ISLE.lessons) if (!('trip' in q) && this.isle.day >= q.day && !I.taught(this.isle, q.id)) this.isle.seen.push(q.id);
     if (!l) { then(); return; }
-    const show = () => this.afterNote(l.title, l.text.replace('{of}', String(I.ISLE.effort.perDay)), () => { this.isle.seen.push(l.id); saveGame(this.s); then(); }, 18);
-    if (l.id === 'goal') this.lookAtKnot(I.nextKnot(this.isle)!, show);
+    const show = () => this.afterNote(l.title, l.text.replace('{of}', String(I.effortDay(this.isle))), () => { this.isle.seen.push(l.id); saveGame(this.s); then(); }, 18);
+    if (l.id === 'goal' || l.id === 'dry') this.lookAtKnot(I.nextKnot(this.isle)!, show);
+    else if (l.id === 'gully') this.lookAtKnot({ at: I.ISLE.gullyView }, show);
     else show();
   }
 
   /** Glides the view over to a knot and rings it, then carries on. */
-  private lookAtKnot(k: I.Knot, then: () => void) {
+  private lookAtKnot(k: { at: number[] }, then: () => void) {
     const cam = this.cameras.main;
     cam.stopFollow();
     cam.pan((k.at[0] + 1) * TS, (k.at[1] + 1) * TS, 900, 'Sine.easeInOut');
@@ -549,7 +561,7 @@ export class IslandScene extends Phaser.Scene {
         if (!jobs.length) continue;
         const [x, y] = I.xy(i);
         const here = this.spot === i;
-        const color = here ? 0xffffff : jobs.includes('settle') || jobs.includes('tend') ? 0xf59ab0 : jobs.includes('stones') ? 0xd8d4c8 : jobs.includes('water') ? 0x8fc7ea : 0xeab24a;
+        const color = here ? 0xffffff : jobs.includes('settle') || jobs.includes('tend') ? 0xf59ab0 : jobs.includes('spring') ? 0x7fe0ff : jobs.includes('stones') ? 0xd8d4c8 : jobs.includes('water') ? 0x8fc7ea : 0xeab24a;
         g.fillStyle(color, here ? 0.45 : 0.12).fillRect(x * TS + 3, y * TS + 3, TS - 6, TS - 6);
         g.lineStyle(3, color, 0.9).strokeRect(x * TS + 3, y * TS + 3, TS - 6, TS - 6);
       }
@@ -611,7 +623,7 @@ export class IslandScene extends Phaser.Scene {
     const cfg = I.STARTERS[id];
     const pv = I.preview(this.isle, id, i);
     const n = pv.tonight.length + pv.later.length;
-    const words = I.W(pv.back ? 'previewBack' : 'previewNone', { n, nights: I.nights(pv.nights), back: `${pv.back} ${pv.back === 1 ? 'starter' : 'starters'}`, meal: cfg.meal });
+    const words = I.W(pv.tonight.length < 2 && I.inMeadow(i) && !I.damp(this.isle, i, this.isle.day) ? 'previewDry' : pv.back ? 'previewBack' : 'previewNone', { n, nights: I.nights(pv.nights), back: `${pv.back} ${pv.back === 1 ? 'starter' : 'starters'}`, meal: cfg.meal });
     this.card(i, words, [{ label: `${I.W('plantHere')} (${I.ISLE.effort.plant})`, go: () => this.goAndDo(i, () => this.plantAt(id, i)) }]);
   }
 
@@ -669,9 +681,10 @@ export class IslandScene extends Phaser.Scene {
   private jobWords(jobs: I.Job[], i: number): string {
     const f = I.findAt(this.isle, i), hand = I.carried(this.isle);
     if (f && jobs[0] === 'tend') return this.findWords(f);
-    if (hand && jobs[0] === 'settle') return I.W(this.isle.safe.includes(i) ? 'settleSafeWhy' : 'settleWhy', { name: I.findConfig(hand).name.toLowerCase(), n: I.needAt(this.isle, i) - hand.stage });
+    if (hand && jobs[0] === 'settle') return I.W(I.allAwake(this.isle) ? 'settleAwakeWhy' : this.isle.safe.includes(i) ? 'settleSafeWhy' : 'settleWhy', { name: I.findConfig(hand).name.toLowerCase(), n: I.needAt(this.isle, i) - hand.stage });
+    if (jobs[0] === 'water' && I.inMeadow(i) && !I.damp(this.isle, i, this.isle.day)) return I.W('waterDryWhy');
     if (jobs.length > 1) return I.W('bothWhy');
-    return I.W(`${jobs[0] as 'stones' | 'water' | 'haul' | 'dig'}Why`);
+    return I.W(`${jobs[0] as 'stones' | 'water' | 'haul' | 'dig' | 'spring'}Why`);
   }
 
   private findWords(f: IslandFind): string {
@@ -682,8 +695,9 @@ export class IslandScene extends Phaser.Scene {
   private workAt(job: I.Job, i: number) {
     if (!I.work(this.isle, job, i)) return;
     saveGame(this.s);
-    this.tiles[i].setFrame(this.frameFor(i));
-    this.puff(i, job === 'water' ? 0x8fc7ea : 0xd8c4a0);
+    this.tiles[i].setTexture(...this.frameFor(i));
+    if (job === 'spring') this.repaint();
+    this.puff(i, job === 'water' || job === 'spring' ? 0x8fc7ea : 0xd8c4a0);
     // If Work is on, keep working while there's effort left
     if (this.working && this.isle.effort) this.startWork(true);
     else this.choose(undefined);
@@ -761,7 +775,7 @@ export class IslandScene extends Phaser.Scene {
     this.hushMarks.clear();
     r.taken.forEach((i, k) => this.time.delayedCall(500 + k * 60, () => {
       this.live.delete(i);
-      this.tiles[i].setFrame(this.frameFor(i)).clearTint();
+      this.tiles[i].setTexture(...this.frameFor(i)).clearTint();
       this.puff(i, 0xb9a6dc);
     }));
     const from = 700 + (r.taken.length ? 400 + r.taken.length * 60 : 0);
@@ -800,19 +814,20 @@ export class IslandScene extends Phaser.Scene {
     const next = () => {
       const k = show.shift();
       if (k) {
-        this.lookAtKnot(k, () => this.afterNote(k.title, `Your uncle's journal:\n\n${k.page}\n\nThe knot gives you one starter of each mushroom.`, next));
+        this.lookAtKnot(k, () => this.afterNote(k.title, `${k.mine ? '' : 'Your uncle\'s journal:\n\n'}${k.page}\n\nThe knot gives you one starter of each mushroom.${k.effort ? ` ${I.W('stronger')}` : ''}`, next));
+        return;
+      }
+      if (r.done) {
+        r.done = false;
+        const n = this.isle.nightsTaken ?? this.isle.day - 1, part = I.tripOf(this.isle);
+        const got = I.medal(this.isle, n), above = part.medals[part.medals.indexOf(got) - 1];
+        this.afterNote(I.W(`doneTitle_${part.id}` as 'doneTitle_shore'), I.W(`done_${part.id}` as 'done_shore', { nights: I.nights(n), medal: got.name, better: above ? I.W('better', { next: above.name, n: above.nights }) : I.W('best') }), next);
         return;
       }
       if (found) {
         const c = I.findConfig(found);
         found = undefined;
-        this.afterNote(`${I.W('foundTitle')}: ${c.name.toLowerCase()}`, I.W('found', { page: c.page, ground: c.ground }), next);
-        return;
-      }
-      if (r.done) {
-        const n = this.isle.nightsTaken ?? this.isle.day - 1;
-        const got = I.medal(n), above = I.ISLE.medals[I.ISLE.medals.indexOf(got) - 1];
-        this.afterNote(I.W('doneTitle'), I.W('done', { nights: I.nights(n), medal: got.name, better: above ? I.W('better', { next: above.name, n: above.nights }) : I.W('best') }), wake);
+        this.afterNote(`${I.W('foundTitle')}: ${c.name.toLowerCase()}`, I.W('found', { page: c.page, ground: c.ground, n: I.ISLE.finding.stagesAwake }), next);
         return;
       }
       this.teach(wake);
@@ -917,7 +932,7 @@ export class IslandScene extends Phaser.Scene {
   private pickHere() {
     const find = I.lift(this.isle, I.at(this.px, this.py));
     if (find) {
-      this.note(I.W('liftTitle', { name: find.name }), I.homeFirst(this.isle) ? I.W('liftHome', { name: find.name.toLowerCase() }) : I.W(`lift_${find.id}` as 'lift_pink_oyster'));
+      this.note(I.W('liftTitle', { name: find.name }), I.W(`lift_${find.id}` as 'lift_pink_oyster'));
       saveGame(this.s);
       this.refresh();
     }
@@ -952,7 +967,8 @@ export class IslandScene extends Phaser.Scene {
       const cfg = I.STARTERS[this.chosen];
       if (I.plantSpots(this.isle, this.chosen).includes(i)) this.lookAt(i);
       else if (this.spot !== undefined) this.choose(this.chosen);
-      else if ('loh'.includes(I.ground(this.isle, i)) && !this.live.has(i)) this.say(cfg.eats.includes(I.ground(this.isle, i)) ? I.W('notEdge') : I.W('wrongGround', { name: cfg.name, food: cfg.food }));
+      else if (I.isSpring(i)) { this.choose(undefined); this.say(I.W(this.isle.springs?.includes(i) ? 'springOpen' : 'springFar')); }
+      else if ('lohgw'.includes(I.ground(this.isle, i)) && !this.live.has(i)) this.say(cfg.eats.includes(I.ground(this.isle, i)) ? I.W('notEdge') : I.W('wrongGround', { name: cfg.name, food: cfg.food }));
       else { this.choose(undefined); this.walkTo(i); }
       return;
     }
@@ -960,6 +976,12 @@ export class IslandScene extends Phaser.Scene {
   }
 
   private walkTo(i: number) {
+    if (I.isSpring(i)) {
+      // Tapping a spring you can reach goes straight to opening it
+      if (I.jobsAt(this.isle, i).includes('spring')) { this.toast.setVisible(false); if (this.isle.effort) this.lookAtWork(i); else this.say(I.W('tired')); }
+      else this.say(I.W(this.isle.springs?.includes(i) ? 'springOpen' : 'springFar'));
+      return;
+    }
     const place = this.places.find((p) => p.squares.includes(i));
     if (place && this.near() === place && !this.moving) { this.use(place); return; }
     const ends = place ? place.squares.flatMap(I.beside).filter((q) => this.free(q)) : this.free(i) ? [i] : [];
@@ -999,10 +1021,8 @@ export class IslandScene extends Phaser.Scene {
     else if (p.id === 'boat') this.openBoat();
     else {
       const k = I.KNOTS.find((q) => q.id === p.id)!;
-      const first = I.homeFirst(this.isle), n = I.touching(this.isle, k);
       if (this.isle.woken.includes(k.id)) this.note(k.title, k.page);
-      else if (first) this.say(I.W('knotWaits', { name: I.findConfig(first).name.toLowerCase() }) + (n < k.sides ? ` ${I.W('knotWaitsToo', { sides: k.sides, n })}` : ''));
-      else this.say(I.W(I.findsLeft(this.isle) && this.isle.woken.length === I.KNOTS.length - 1 ? 'knotLast' : 'knotAsleep', { sides: k.sides, n }));
+      else this.say(k.trip > (this.isle.trip ?? 1) ? I.W('knotFar') : I.W('knotAsleep', { sides: k.sides, n: I.touching(this.isle, k) }));
     }
   }
 
@@ -1011,10 +1031,11 @@ export class IslandScene extends Phaser.Scene {
   private openCamp() {
     if (!this.isle.seen.includes('camp')) { this.isle.seen.push('camp'); saveGame(this.s); }
     // One page at a time, in the order they were found
-    const pages = [I.W('camp'), ...this.isle.woken.map((id) => I.KNOTS.find((k) => k.id === id)!.page)];
+    const found = this.isle.woken.map((id) => I.KNOTS.find((k) => k.id === id)!), pages = [I.W('camp'), ...found.map((k) => k.page)];
+    const total = I.KNOTS.filter((k) => k.trip <= (this.isle.trip ?? 1)).length + 1;
     const turn = (n: number) => {
       if (n >= pages.length) return;
-      this.afterNote(n ? I.W('campTitleN', { n: n + 1 }) : I.W('campTitle'), `${pages[n]}\n\n${I.W('campAgain', { n: pages.length, total: I.KNOTS.length + 1 })}`, () => turn(n + 1), 16);
+      this.afterNote(n ? I.W(found[n - 1].mine ? 'campTitleMine' : 'campTitleN', { n: n + 1 }) : I.W('campTitle'), `${pages[n]}\n\n${I.W('campAgain', { n: pages.length, total })}`, () => turn(n + 1), 16);
     };
     turn(0);
   }
