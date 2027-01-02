@@ -297,6 +297,7 @@ export interface HarbourState {
   nights: number; // Pink Nights hosted
   full: number; // nights when every table loved it
   lastNight?: number; // the day of the last one you hosted
+  evening?: boolean; // you've sold fresh pinks at the evening market
   book?: { day: number; guests: number[] }; // who has booked (places in the 'wishes' list in harbour.json)
   festivals: number; // festivals paid for
   festival?: { from: number; until: number }; // the latest one
@@ -357,6 +358,10 @@ export interface IslandState {
   broughtDay?: number; // the mainland day you last rowed those over
   load?: Record<string, number>; // the mix of starters you asked the supply boat for
   nightsTaken?: number; // how many nights it took to wake the whole shore
+  trip?: number; // which part of the island you're waking: 1 the shore (none = 1), 2 the high meadow
+  tripDay?: number; // the day this trip started
+  springs?: number[]; // springs you've opened, in the dry meadow
+  rows?: number; // how many rows the map had when this was saved (older saves are moved down to fit)
 }
 
 /** Bea's signature menu (stage 3): see src/game/signature.ts. */

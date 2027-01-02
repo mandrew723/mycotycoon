@@ -14,7 +14,7 @@ import { TRUFFLES, addFeed, feedBin, feedOnSale } from './truffles';
 import { addStanding } from './coopRank';
 import { menuKeeps } from './signature';
 import { plateHold } from './lab';
-import { pinkOrders } from './harbour';
+import { eveningMarket, harbour, pinkOrders } from './harbour';
 import type { BasketLot, GameState, Grade, OddJob, ShopItem } from './types';
 
 export function lotValue(lot: BasketLot): number {
@@ -122,7 +122,7 @@ export function sellAll(s: GameState, m: MarketId = 'port_bellows'): string {
   s.totalEarned += value;
   s.basket = keep;
   recordSale(s, value);
-  countFresh(s, sell);
+  countFresh(s, m, sell);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const held = kept ? ` (You keep ${kept} g back for orders.)` : '';
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
@@ -346,8 +346,11 @@ const groupKey = (l: BasketLot, m?: MarketId) => `${l.speciesId}:${m === 'hollis
 const faded = (l: BasketLot) => !!melts(l.speciesId)?.fades && (l.priceFactor ?? 1) < 1;
 
 /** Counts what was sold on the day it was picked, for the lab's goals. */
-function countFresh(s: GameState, lots: BasketLot[]) {
-  for (const l of lots) if (melts(l.speciesId)?.fades && fresh(s, l)) recordFresh(s, l.speciesId, l.grams);
+function countFresh(s: GameState, m: MarketId, lots: BasketLot[]) {
+  for (const l of lots) if (melts(l.speciesId)?.fades && fresh(s, l)) {
+    recordFresh(s, l.speciesId, l.grams);
+    if (m === 'saltmere' && eveningMarket(s)) harbour(s).evening = true;
+  }
 }
 
 /** What you can sell right now, grouped by mushroom and grade. */
@@ -455,7 +458,7 @@ export function sellChosen(s: GameState, m: MarketId, chosen: Record<string, num
   s.money += value;
   s.totalEarned += value;
   recordSale(s, value);
-  countFresh(s, lots);
+  countFresh(s, m, lots);
   const chat = h.vendorLines[Math.floor(Math.random() * h.vendorLines.length)];
   const glut = cheapGrams > 0 ? ` This market already had plenty, so ${cheapGrams} g went for less.` : '';
   const msg = first

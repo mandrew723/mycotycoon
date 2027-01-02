@@ -2,13 +2,8 @@
 
 Part one, the shore, is **built as a test start** (game v0.58.0, 23 Dec 2026): add `?test` to the game address, go to page 2, and pick Hush Island. Players can't reach it any other way yet. The readable plan, with the reasoning, is at https://claude.ai/artifact/B6wDfrPa3awdgeZzbeP8DV
 
-## Decided ✅ (Andrew, 1 Jan 2027): two trips, not built yet
-- **Trip one:** wake all three shore knots, and only then get the pink oyster.
-- **At home:** learn to grow pinks and light Saltmere's harbour before sailing back.
-- **Trip two:** the shore stays green. Pinks open a new area with its own knots, and the king oyster is there. The same knots are never put back to sleep.
-- **Every island mushroom gets its own trip**, so each needs an expansion plan. 🟡 Outline: shore (pink), high meadow (king), fallen wood (beech), misty ravine (reishi), dark hollow (orange cordyceps), then the heart. Built one trip at a time.
-- **Every new round on the island waits for a goalpost on the mainland.** Before trip two it is lighting Saltmere's harbour. 🟡 The later ones (lodge guests, Gus's truck, the clinic, the mill and a feast) are in the plan.
-- This replaces "the first knot gives the pink oyster, the second gives the king oyster" below, which is still how the game works today. 🟡 The new area (a dry high meadow with springs) and all numbers: https://claude.ai/artifact/XWqKcrrKJNGHqQe8YBjLhF
+## Decided ✅ (Andrew, 1 Jan 2027), built in v0.84.0
+The island is now played in **trips**, and the shore is trip one: wake all three knots, and only then get the pink oyster. Trip two, the mainland goalposts, and the outline of all six trips are in `build-brief-island-2-meadow.md`. This replaces "the first knot gives the pink oyster, the second gives the king oyster" (25 Dec).
 
 ## Decided ✅ (Andrew, 24 Dec 2026, after playing the first days)
 - The island is a whole new way to play, so the game must **guide the player through how it works and what the goal is**.
@@ -35,15 +30,14 @@ All numbers, words, and the map are in `src/data/island.json`. Rules are in `src
 - **A guided start (v0.63.0).** The goal comes first: the view glides to the nearest knot, and a note says what waking it is for. Then one new idea a day: day 1 planting only, with an arrow over the thing to tap; day 2 the other two mushrooms; day 3 the Hush, which is quiet until then; day 4 working by hand. Buttons stay hidden until they've been explained. A sign at the edge of the screen shows the way to the next knot, and tapping Knots shows the goal and how far along you are.
 - **Planting.** Pearl oysters eat fallen logs, wine caps eat dry leaves (the fast one), and shaggy manes crack hard ground. Threads creep outward each night. A big enough meal earns starters back.
 - **The Hush.** Each night the grey takes the thinnest and furthest new ground, 3 squares up to 12, then it ebbs. The squares are marked in violet all day. Stones, or filling in around a square, protect it. It never takes ground you had when a knot last woke.
-- **Effort.** 6 a day: plant 1, ring with stones 1, carry water 2, haul a log or break hard ground 3, settle a new mushroom 2, water it 2, feed it 1 plus a starter.
-- **Knots.** Three. Each wakes when enough living squares touch it, gives a journal page and one starter of each kind, and makes everything joined to it yours for good.
-- **New mushrooms, one at a time** ✅ (Andrew, 25 Dec: "I feel like I should get one at a time"). The first knot gives the pink oyster, and that ends the first trip: 🟡 the other knots won't wake until you've picked a grade A pink oyster on your own farm and rowed back with pink starters. Then the second knot gives the king oyster. Until then, green ground you grow toward the next knot counts for your next trip, and the Hush starts small again when you return. Games that already had both mushrooms are not changed. Only mushrooms the lab can teach you hold a knot back, so the king oyster doesn't yet. Settle one on the ground it likes (eaten logs, cracked hard ground), then look after it: each stage it wants water (rain does that for free) or a starter to feed on, and it only grows on nights it got it. On new ground it takes 5 stages, but the Hush can reach it, which costs one stage. On ground that's yours for good it takes 8.
-- **The last knot waits** until both new mushrooms have been grown.
-- **Badges** for the fewest nights: Gold 23, Silver 30, Bronze, counted over both trips (raised from 19 and 25 in v0.68.0). Shown at the end only; not yet on the Badges page.
+- **Effort.** 6 a day at first, 8 after two knots: plant 1, ring with stones 1, carry water 2, haul a log or break hard ground 3, settle a new mushroom 2, water it 2, feed it 1 plus a starter.
+- **Knots.** Three. 🟡 The west knot needs 4 green squares touching it, the east and north knots 6 (v0.84.0). Each gives a journal page and one starter of each kind, and makes everything joined to it yours for good. The Hush takes 2 more squares a night for each knot awake.
+- **New mushrooms, one at a time** ✅ (Andrew, 25 Dec and 1 Jan). The pink oyster shows itself when all three shore knots are awake. 🟡 The first two knots each give a journal page, one starter of each kind, and one more effort a day, for good. Settle the new mushroom on the ground it likes (eaten logs or leaves), then look after it: each stage it wants water (rain does that for free) or a starter to feed on, and it only grows on nights it got it. The Hush is gone by then, so it takes 3 stages.
+- **Badges** for the fewest nights on this trip: 🟡 Gold 18, Silver 28, Bronze. Shown when the last knot wakes; not yet on the Badges page.
 - **Supply boat.** 4 starters every third morning. A kind is on offer once 6 packs of its cousins are growing at home (oysters, cremini, lion's mane). The mix is picked at your boat. Anyone who has run out of a kind gets one free, and after 10 nights without waking a knot the boat brings extra, so nobody gets stuck.
 - **Pay.** $100 for each night something grew, up to 7 nights a trip.
 
-**Checked by simulation:** a careful planner always finished, usually in 18 to 28 nights (a few runs on a small farm took 32 to 43). With one mushroom at a time (v0.68.0), a very strong computer player takes about 9 nights on the first trip and 8 on the second, 4 more in all than before. Resting without planting never wins, and neither does planting at random without looking after the new mushrooms.
+**Checked by simulation (v0.84.0):** a strong computer player wakes the shore in 11 to 16 nights, a medium one in 10 to 19, and a careless one in 19 to 56. Nobody got stuck.
 
 ## The mushroom lab: pink oyster, as built (v0.63.0) 🟡
 Words and numbers are in `src/data/lab.json`, rules in `src/game/lab.ts`, and the screen is `openLab()` in `MapScene.ts`.

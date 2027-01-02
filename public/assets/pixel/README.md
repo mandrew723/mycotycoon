@@ -70,6 +70,7 @@ Every picture is shown at exactly 2x. To replace one, keep the same file name, s
 | ui-supplies.png | 192x48 | 4 frames of 48x48: straw bundle, straw bag, rich compost, compost heap | Your Kits menu supply cards (art request #65) |
 | ui-pointer.png | 72x24 | 3 frames of 24x24: arrow pointing right, brighter arrow, sparkle ring | The guide's direction arrow (art request #67; acorn and leaves removed by Andrew, 20 Dec) |
 | island-tiles.png | 480x24 | 20 of 24x24, asleep: dry leaves x3, hard ground x3, fallen log, bare tree, rock, sand, sea x2; alive: grass, flowers, long grass, fir, mossy rock, sand, sea x2 | Hush Island's ground (art #116) |
+| island-meadow.png | 216x24 | 9 of 24x24: dry grass x3, thistle asleep, thistle in flower, soaked log x2, blocked spring, open spring | Hush Island's high meadow and gully. A stand-in, no art request yet |
 | island-knots.png | 144x48 | 3 of 48x48: asleep, awake, the mother root | The island's great stumps (art #115) |
 | island-tent.png, island-boat.png | 48x48, 72x36 | one picture each | The uncle's tent, and the rowing boat on the island and at the dock (art #117) |
 | island-bird.png, island-finds.png | 32x16 | 2 of 16x16: wings up, wings down; pink oyster, king oyster | Birds on awake stumps, and the new mushrooms (art #117) |

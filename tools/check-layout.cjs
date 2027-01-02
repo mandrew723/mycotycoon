@@ -79,14 +79,22 @@ const SCREENS = {
   dig: { ...menu(), ui: 'openDig(m, "Clementine", () => {})', set: 'pigs' }, feedShop: { ...menu('openStore(1)'), set: 'pigs' },
   // Hush Island: just landed, then raising a new mushroom, then the whole shore awake with every page found
   island: isle(), islandPlant: isle('choose("wine_cap"); m.lookAt(I.plantSpots(m.isle, "wine_cap")[0])'), islandAhead: isle('showAhead()'),
-  islandLift: isle('note(I.W("liftTitle", { name: "Pink oyster" }), I.W("liftHome", { name: "pink oyster" }))', 'islandFirst'), islandGoHome: isle('showGoal()', 'islandFirst'),
-  islandHintHome: isle('refresh()', 'islandFirst'), islandKnotWaits: isle('use({ id: "east" })', 'islandFirst'),
-  islandGoalFarm: isle('showGoal()', 'islandEarly'), islandHintFarm: isle('refresh()', 'islandEarly'),
-  islandBack: isle('note(I.W("backTitle", { name: "pink oyster" }), I.W("back", { name: "pink oyster", n: 3 }))', 'islandPink'),
+  islandLift: isle('note(I.W("liftTitle", { name: "Pink oyster" }), I.W("lift_pink_oyster"))', 'islandFirst'), islandGoHome: isle('showGoal()', 'islandFirst'),
+  islandHintHome: isle('refresh()', 'islandFirst'), islandKnot: isle('use({ id: "east" })'), islandKnotFar: isle('use({ id: "top" })'),
+  islandBetween: isle('showGoal()', 'islandEarly'), islandHintBetween: isle('refresh()', 'islandEarly'),
+  islandBack: isle('note(I.W("backTitle"), I.W("back", { n: 3 }))', 'islandPink'),
+  islandShoreDone: isle('note(I.W("doneTitle_shore"), I.W("done_shore", { nights: "29 nights", medal: "Bronze", better: I.W("better", { next: "Silver", n: 28 }) }))'),
+  islandMeadowDone: isle('note(I.W("doneTitle_meadow"), I.W("done_meadow", { nights: "31 nights", medal: "Bronze", better: I.W("better", { next: "Silver", n: 30 }) }))'),
+  islandKnotPage: isle('note(I.KNOTS[1].title, "Your uncle\'s journal:\\n\\n" + I.KNOTS[1].page + "\\n\\nThe knot gives you one starter of each mushroom. " + I.W("stronger"))'),
+  islandGully: isle('note(I.ISLE.lessons[4].title, I.ISLE.lessons[4].text, 18)'), islandDry: isle('note(I.ISLE.lessons[5].title, I.ISLE.lessons[5].text, 18)'),
+  meadow: isle('refresh()', 'islandMeadow'), meadowEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { ...I.ISLE.effort, of: 8, spring: I.W("effortSpring", { n: 4 }) }), 17)', 'islandMeadow'),
+  meadowSpring: isle('lookAtWork([...new Set(m.isle.live.flatMap(I.beside))].find((i) => I.jobsAt(m.isle, i).includes("spring")))', 'islandMeadow'),
+  meadowDry: isle('choose("wine_cap"); m.lookAt(I.plantSpots(m.isle, "wine_cap").find((i) => I.inMeadow(i) && !I.dampNear(m.isle, i)))', 'islandMeadow'),
+  meadowPage: isle('note(I.KNOTS[4].title, I.KNOTS[4].page + "\\n\\nThe knot gives you one starter of each mushroom.")'),
   islandWork: isle('startWork(true); m.lookAtWork(m.isle.live.find((i) => I.jobsAt(m.isle, i).length > 1))', 'islandFind'),
-  islandTend: isle('tapAt(m.isle.finds[0].at)', 'islandFind'), islandFindNote: isle('note("A new mushroom: king oyster", I.W("found", { page: I.FINDS[1].page, ground: I.FINDS[1].ground }))', 'islandFind'),
+  islandTend: isle('tapAt(m.isle.finds[0].at)', 'islandFind'), islandFindNote: isle('note("A new mushroom: king oyster", I.W("found", { page: I.FINDS[1].page, ground: I.FINDS[1].ground, n: 3 }))', 'islandFind'),
   islandMorning: isle('say(["The Hush took 3. 11 squares came alive.", I.W("uprooted", { name: "king oyster" }), I.W("grew", { name: "pink oyster", stage: 2, need: 5 }), I.W("crate", { list: "2 pearl oyster, 1 wine cap, and 1 shaggy mane" })].join("\\n"))', 'islandFind'),
-  islandEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { of: 6, ...I.ISLE.effort }), 17)'),
+  islandEffort: isle('note(I.W("effortTitle"), I.W("effortBody", { of: 6, ...I.ISLE.effort, spring: "" }), 17)'),
   islandCamp: isle('openCamp()', 'islandDone'), islandBoat: isle('openBoat()', 'islandDone'), islandBoatSmall: isle('openBoat()', 'islandNoFarm'),
   islandLessons1: isle('note(I.ISLE.lessons[0].title, I.ISLE.lessons[0].text, 18)'), islandLessons2: isle('note(I.ISLE.lessons[1].title, I.ISLE.lessons[1].text, 18)'),
   islandLessons3: isle('note(I.ISLE.lessons[2].title, I.ISLE.lessons[2].text, 18)'), islandLessons4: isle('note(I.ISLE.lessons[3].title, I.ISLE.lessons[3].text, 18)'),
@@ -100,7 +108,7 @@ const SCREENS = {
   nightOrders: { ...page('orders'), set: 'saltAll' }, nightMarket: { ...menu('openMarket("saltmere")'), set: 'saltNight' },
   labCafe: { ...menu('openCafe()'), set: 'lab3' }, labCafeShort: { ...menu('openCafe()'), set: 'lab3Short' }, labCafeNext: { ...menu('openCafe()'), set: 'lab3Next' }, labOrders: { ...page('orders'), set: 'lab3Short' }, labMarket: { ...menu('openMarket("saltmere")'), set: 'lab3' },
   boatEarly: { ...menu('openBoat()'), set: 'islandEarly' },
-  islandDock: { ...menu('openBoat()'), set: 'islandDone' },
+  islandDock: { ...menu('openBoat()'), set: 'islandDone' }, islandDockNext: { ...menu('openBoat()'), set: 'islandEarly' }, islandDockReady: { ...menu('openBoat()'), set: 'islandMet' },
   // The deep chamber: its page, its puzzles, and the places that lead to it
   deepChamber: { scene: 'Cave', set: 'cave' }, cavePlant: { scene: 'Cave', set: 'cave', call: 'choose(4)' }, cavePuzzles: { scene: 'Cave', set: 'cave', call: 'choose()' },
   ...Object.fromEntries(['doorbell_doug', 'captain_pinchworth', 'grumpus', 'puffball_mcgee', 'old_mother_mossy'].flatMap((id) => [
@@ -281,7 +289,7 @@ const ONLY = process.env.ONLY?.split(',');
         if (sc.set === 'islandPink') { s.island.home = ['pink_oyster']; s.island.starters.pink_oyster = 3; }
         if (sc.set?.startsWith('lab')) {
           const n = parseInt(sc.set.slice(3), 10);
-          I.skipAhead(s, ['west'], ['pink_oyster', ...(n ? ['king_oyster'] : [])]);
+          I.skipAhead(s, ['west', 'east', 'north'], ['pink_oyster', ...(n ? ['king_oyster'] : [])]);
           s.money = n ? 5000 : 200;
           if (n) s.lab = { pink_oyster: { readyDay: s.day, ...(n > 2 ? { buyers: true, plateDue: s.day + 5, plates: 2, fresh: 2300 } : {}) } };
           if (n > 1) { s.owned.push('guide_pink_oyster'); s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' }; }
@@ -302,8 +310,14 @@ const ONLY = process.env.ONLY?.split(',');
           Object.assign(s.island, { day: 9, woken: ['west', 'east'], finds: [{ id: 'pink_oyster', stage: 1, need: 5, at: logs[4] }, { id: 'king_oyster', stage: 0, need: 5 }] });
           s.island.ground[logs[9]] = 'h';
         }
-        // One new mushroom at a time: the pink oyster is in your pack (islandFirst), or you came back before growing one (islandEarly)
-        if (sc.set === 'islandFirst' || sc.set === 'islandEarly') Object.assign(s.island, { day: 9, wokeDay: 3, woken: ['west'], finds: [{ id: 'pink_oyster', stage: 5, need: 5, picked: true, home: sc.set === 'islandEarly' }] });
+        // The shore is awake: the pink oyster is in your pack (islandFirst), home but the mainland isn't ready (islandEarly), or all set (islandMet)
+        if (['islandFirst', 'islandEarly', 'islandMet'].includes(sc.set)) Object.assign(s.island, { day: 23, wokeDay: 20, woken: ['west', 'east', 'north'], finds: [{ id: 'pink_oyster', stage: 3, need: 3, picked: true, home: sc.set !== 'islandFirst' }] });
+        if (sc.set === 'islandMet') { s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' }; s.harbour = { jobs: { lights: { doneDay: 1 } }, nights: 0, full: 0, festivals: 0, evening: true }; }
+        if (sc.set === 'islandMeadow') {
+          s.journal.pink_oyster = { timesHarvested: 2, bestGrade: 'A' };
+          I.skipAhead(s, ['west', 'east', 'north', 'hill'], ['pink_oyster']); I.arrive(s);
+          Object.assign(s.island, { springs: [], effort: 8, day: 33, wokeDay: 32, x: 18, y: 17 });
+        }
         if (sc.set === 'islandDone') {
           s.island.woken = I.KNOTS.map((k) => k.id); s.island.away = 9; s.island.finds = I.FINDS.map((f) => ({ id: f.id, stage: 5, need: 5, picked: true }));
           s.grows = ['pearl_oyster', 'cremini', 'lions_mane'].flatMap((id) => Array.from({ length: 6 }, () => ({ ...s.grows[0], speciesId: id })));

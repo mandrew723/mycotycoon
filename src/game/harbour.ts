@@ -46,9 +46,11 @@ export function comeback(s: GameState): { price: number; demand: number } {
 export const extraDemand = (s: GameState) => comeback(s).demand + (festivalOn(s) ? HARBOUR.festival.demand : 0);
 /** What it pays on top: the town's comeback, and whatever is going on today. */
 export const priceBoost = (s: GameState, lot: BasketLot) => (1 + comeback(s).price) * todayBoost(s, lot);
+/** The lights are on and it's late enough for the evening crowd. */
+export const eveningMarket = (s: GameState) => built(s, 'lights') && s.minutes >= HARBOUR.lights.eveningHour * 60;
 /** Just for now: the festival, and the evening crowd for today's pinks. */
 export function todayBoost(s: GameState, lot: BasketLot): number {
-  const evening = built(s, 'lights') && lot.speciesId === PINK && fresh(s, lot) && s.minutes >= HARBOUR.lights.eveningHour * 60;
+  const evening = eveningMarket(s) && lot.speciesId === PINK && fresh(s, lot);
   return (festivalOn(s) ? HARBOUR.festival.factor : 1) * (evening ? HARBOUR.lights.eveningFactor : 1);
 }
 

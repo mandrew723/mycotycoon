@@ -16,6 +16,7 @@ import * as Fa from './fantastic';
 import { speciesName } from './forage';
 import { activeOrder } from './orders';
 import * as Harbour from './harbour';
+import * as Isle from './island';
 import { labOpen, onBench, stage } from './lab';
 import { hoursOf } from './towns';
 import { ROADS, keyMet, levelTowns, roadOpen } from './roads';
@@ -242,6 +243,7 @@ const DUE: Record<string, (s: GameState, place: GuidePlace) => boolean> = {
   // Saltmere comes back to life (25 Dec): Tess's plan, then what each finished job lets you do
   harbour_plan: Harbour.planUp,
   harbour_lights: (s) => Harbour.built(s, 'lights'),
+  island_more: (s) => !!s.island && Isle.between(s.island) && Isle.goalpostMet(s),
   pink_night: (s) => Harbour.built(s, 'terrace'),
   harbour_ferry: (s) => Harbour.built(s, 'lighthouse'),
   menu_ask: (s) => Sig.menuAsked(s) && own(s, 'mine_lease'),
@@ -322,7 +324,8 @@ const CLOSE: Record<string, (s: GameState) => boolean> = {
   lab_learn: (s) => !['away', 'study', 'studying', 'learn'].includes(labAt(s)),
   lab_grown: (s) => ['deliver', 'done'].includes(labAt(s)),
   harbour_plan: (s) => has(s, 'read_harbour'),
-  harbour_lights: (s) => Harbour.built(s, 'terrace'),
+  harbour_lights: (s) => Harbour.built(s, 'terrace') || !!s.harbour?.evening,
+  island_more: (s) => (s.island?.trip ?? 1) > 1,
   pink_night: (s) => (s.harbour?.nights ?? 0) > 0,
   harbour_ferry: (s) => (s.harbour?.festivals ?? 0) > 0,
   menu_ask: Sig.onTheMenu,
