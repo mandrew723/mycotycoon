@@ -2,6 +2,12 @@
 
 Part one, the shore, is **built as a test start** (game v0.58.0, 23 Dec 2026): add `?test` to the game address, go to page 2, and pick Hush Island. Players can't reach it any other way yet. The readable plan, with the reasoning, is at https://claude.ai/artifact/B6wDfrPa3awdgeZzbeP8DV
 
+## Decided ✅ (Andrew, 1 Jan 2027): two trips, not built yet
+- **Trip one:** wake all three shore knots, and only then get the pink oyster.
+- **At home:** learn to grow pinks and light Saltmere's harbour before sailing back.
+- **Trip two:** the shore stays green. Pinks open a new area with its own knots, and the king oyster is there. The same knots are never put back to sleep.
+- This replaces "the first knot gives the pink oyster, the second gives the king oyster" below, which is still how the game works today. 🟡 The new area (a dry high meadow with springs) and all numbers: https://claude.ai/artifact/XWqKcrrKJNGHqQe8YBjLhF
+
 ## Decided ✅ (Andrew, 24 Dec 2026, after playing the first days)
 - The island is a whole new way to play, so the game must **guide the player through how it works and what the goal is**.
 - The island's job is to **transform the mainland's economy**. No new mainland levels.
